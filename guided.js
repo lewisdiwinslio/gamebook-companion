@@ -1980,11 +1980,14 @@ function planSvg(c, key, R){
   const curK = c.g && c.g.sec ? R.p[c.g.sec] : null;
   /* ways you have actually gone, between places */
   const went = {}; for(const e of Object.keys(M.e)){ const [f,t] = e.split('>'), a = R.p[f], b2 = R.p[t]; if(a && b2 && a!==b2) went[[a,b2].sort().join('|')] = 1; }
-  const C = R.cell || 78, xs = ks.map(k=>P[k][0]), ys = ks.map(k=>P[k][1]);
+  let P2 = P;
+  /* a long journey: close up the empty stretches between the places you have reached, keeping their order */
+  if(R.squeeze){ const sq = i => { const v = [...new Set(ks.map(k => P[k][i]))].sort((a,b)=>a-b), m = {}; let at = 0; v.forEach((x, j) => { if(j) at += Math.min(x - v[j-1], R.squeeze); m[x] = at; }); return m; }; const mx0 = sq(0), my0 = sq(1); P2 = {}; for(const k of Object.keys(P)) P2[k] = seen[k] ? [mx0[P[k][0]], my0[P[k][1]]] : P[k]; }
+  const C = R.cell || 78, xs = ks.map(k=>P2[k][0]), ys = ks.map(k=>P2[k][1]);
   /* doors you have seen but not gone through: a short line toward the place, which stays hidden */
   const stubs = []; for(const [a,b2,t] of R.links){ if(t!=='w') continue; const A1 = seen[a], B1 = seen[b2]; if(A1 && !B1) stubs.push([a,b2]); else if(B1 && !A1) stubs.push([b2,a]); }
   const mx = Math.min(...xs) - .8, my = Math.min(...ys) - .8, Mx = Math.max(...xs) + .8, My = Math.max(...ys) + .9;
-  const X = k => (P[k][0]-mx)*C, Y = k => (P[k][1]-my)*C + 10, w = Math.max((Mx-mx)*C, 160), h = (My-my)*C + 20;
+  const X = k => (P2[k][0]-mx)*C, Y = k => (P2[k][1]-my)*C + 10, w = Math.max((Mx-mx)*C, 160), h = (My-my)*C + 20;
   const walks = R.links.filter(([a,b2,t]) => t==='w' && seen[a] && seen[b2] && went[[a,b2].sort().join('|')]).map(([a,b2]) => `<line x1="${X(a)}" y1="${Y(a)}" x2="${X(b2)}" y2="${Y(b2)}"/>`).join('');
   const st = stubs.map(([a,b2]) => { const dx = P[b2][0]-P[a][0], dy = P[b2][1]-P[a][1], l = Math.hypot(dx,dy)||1, ux = dx/l, uy = dy/l, x = X(a), y = Y(a); return `<g class="stub"><title>A way you have not taken</title><line x1="${x+ux*16}" y1="${y+uy*16}" x2="${x+ux*30}" y2="${y+uy*30}"/><text x="${x+ux*38}" y="${y+uy*38+4}">?</text></g>`; }).join('');
   const jumped = {}; for(const [a,b2,t] of R.links){ if(t!=='j' || !went[[a,b2].sort().join('|')]) continue; (jumped[a]=jumped[a]||[]).push(b2); (jumped[b2]=jumped[b2]||[]).push(a); }

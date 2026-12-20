@@ -39,7 +39,7 @@ const KEY = n => 'Key numbered ' + n;
 const N = {invis:'Potion of Invisibility', eye:'Jewel of the Eye of the Cyclops', cheese:'Cheese', bow:'Bow with Silver Arrow', stick:'Y-shaped Stick', glove:'Silky Black Glove', boat:'Boat House Keys', shield:'Iron Shield with Golden Crescent', crucifix:'Silver Crucifix (worth 4 Gold Pieces)', chisel:'Silver Chisel', stake:'Wooden Stakes', candle:'Blue Candle', helm:'Iron Helmet (+1 Attack Strength)', boots:'Red Leather Boots', sword313:'Steel-bladed Sword'};
 const PG = [22, 22, 23, 23, 23, 23, 24, 24, 24, 24, 26, 26, 26, 27, 27, 27, 28, 28, 29, 29, 29, 30, 30, 30, 30, 31, 31, 32, 33, 33, 33, 33, 34, 34, 34, 36, 36, 36, 36, 37, 38, 38, 38, 38, 39, 39, 39, 39, 39, 40, 40, 40, 40, 41, 41, 41, 42, 42, 44, 44, 44, 44, 45, 45, 45, 45, 46, 46, 46, 46, 48, 48, 48, 48, 48, 49, 49, 49, 49, 50, 50, 52, 52, 52, 52, 53, 53, 54, 54, 54, 55, 55, 55, 55, 55, 56, 56, 58, 58, 58, 59, 59, 59, 60, 60, 60, 60, 62, 63, 63, 64, 64, 64, 64, 64, 65, 65, 66, 66, 66, 66, 66, 68, 68, 69, 69, 70, 70, 70, 70, 70, 71, 72, 72, 74, 74, 74, 74, 75, 75, 76, 78, 78, 78, 79, 79, 80, 80, 80, 81, 81, 81, 82, 82, 82, 82, 84, 85, 85, 85, 86, 86, 87, 87, 87, 88, 88, 90, 90, 90, 91, 91, 91, 91, 92, 92, 92, 92, 92, 94, 94, 94, 95, 95, 95, 96, 96, 96, 96, 98, 98, 98, 100, 100, 100, 101, 101, 101, 102, 102, 103, 103, 104, 104, 104, 106, 106, 106, 107, 107, 107, 107, 108, 108, 108, 110, 110, 110, 110, 111, 111, 111, 112, 112, 112, 112, 112, 114, 114, 115, 115, 115, 115, 116, 116, 116, 116, 118, 118, 118, 118, 119, 119, 119, 120, 121, 121, 121, 121, 122, 122, 124, 124, 124, 125, 125, 126, 126, 126, 127, 127, 127, 127, 127, 128, 130, 130, 130, 130, 131, 131, 131, 131, 131, 132, 134, 134, 134, 134, 134, 135, 135, 135, 136, 136, 136, 138, 138, 139, 139, 139, 140, 140, 140, 140, 141, 141, 143, 143, 144, 144, 144, 146, 146, 146, 147, 147, 147, 147, 148, 148, 150, 150, 150, 151, 151, 151, 151, 152, 152, 152, 152, 152, 152, 154, 154, 154, 155, 155, 156, 156, 156, 157, 157, 158, 160, 160, 160, 160, 161, 162, 162, 162, 162, 163, 163, 164, 164, 166, 166, 166, 167, 167, 167, 168, 168, 168, 170, 170, 171, 171, 171, 171, 171, 172, 172, 172, 174, 174, 174, 174, 175, 175, 175, 175, 176, 176, 176, 176, 177, 177, 178, 178, 180, 180, 180, 180, 181, 181, 181, 181, 182, 182, 182, 184, 184, 185, 185, 185, 185, 186];
 const PGEND = [22, 22, 23, 23, 23, 23, 24, 24, 24, 26, 26, 26, 27, 27, 27, 28, 28, 28, 29, 29, 30, 30, 30, 30, 31, 31, 32, 32, 33, 33, 33, 33, 34, 34, 34, 36, 36, 36, 37, 38, 38, 38, 38, 38, 39, 39, 39, 39, 39, 40, 40, 40, 41, 41, 41, 42, 42, 42, 44, 44, 44, 44, 45, 45, 45, 45, 46, 46, 46, 46, 48, 48, 48, 48, 49, 49, 49, 49, 50, 50, 50, 52, 52, 52, 53, 53, 54, 54, 54, 54, 55, 55, 55, 55, 56, 56, 56, 58, 58, 58, 59, 59, 60, 60, 60, 60, 62, 62, 63, 64, 64, 64, 64, 64, 64, 65, 65, 66, 66, 66, 66, 66, 68, 69, 69, 69, 70, 70, 70, 70, 71, 72, 72, 72, 74, 74, 74, 74, 75, 76, 76, 78, 78, 79, 79, 79, 80, 80, 80, 81, 81, 81, 82, 82, 82, 84, 84, 85, 85, 86, 86, 86, 87, 87, 87, 88, 88, 90, 90, 90, 91, 91, 91, 91, 92, 92, 92, 92, 92, 94, 94, 95, 95, 95, 96, 96, 96, 96, 96, 98, 98, 100, 100, 100, 101, 101, 101, 102, 102, 103, 103, 103, 104, 104, 104, 106, 106, 106, 107, 107, 107, 107, 108, 108, 110, 110, 110, 110, 111, 111, 111, 111, 112, 112, 112, 112, 112, 114, 114, 115, 115, 115, 115, 116, 116, 116, 116, 118, 118, 118, 118, 119, 119, 120, 120, 121, 121, 121, 122, 122, 124, 124, 124, 125, 125, 126, 126, 126, 126, 127, 127, 127, 127, 128, 128, 130, 130, 130, 130, 131, 131, 131, 131, 132, 132, 134, 134, 134, 134, 135, 135, 135, 136, 136, 136, 136, 138, 138, 139, 139, 139, 140, 140, 140, 141, 141, 143, 143, 143, 144, 144, 144, 146, 146, 146, 147, 147, 147, 148, 148, 148, 150, 150, 150, 151, 151, 151, 151, 152, 152, 152, 152, 152, 154, 154, 154, 155, 155, 156, 156, 156, 156, 157, 157, 158, 160, 160, 160, 161, 161, 162, 162, 162, 163, 163, 163, 164, 164, 166, 166, 167, 167, 167, 168, 168, 168, 170, 170, 170, 171, 171, 171, 171, 172, 172, 172, 172, 174, 174, 174, 175, 175, 175, 175, 176, 176, 176, 176, 177, 177, 177, 178, 178, 180, 180, 180, 181, 181, 181, 181, 182, 182, 182, 182, 184, 184, 185, 185, 185, 185, 188];
-def('start', note('Sword, leather armour, a backpack with Provisions for ten meals, and a lantern. You may eat only where a page says you may.'), to(1));
+def('start', note('Sword, leather armor, a backpack with Provisions for ten meals, and a lantern. You may eat only where a page says you may.'), to(1));
 def(1, ch('A junction inside the cave.', ['West', 71], ['East', 278]));
 def(2, luck(269, 16, 'Test your Luck as you creep away from the Ogre'));
 def(3, ch('The ferryman wants 3 Gold Pieces.', ['Pay him 3 Gold Pieces', [{t:'pay', n:3}, to(272)], 'gold>=3'], ['Threaten him', 127]));
@@ -101,7 +101,7 @@ def(58, ch('A bench and a sign: rest here.', ['Stop and eat Provisions', 15, 'pr
 def(59, to(150));
 def(60, to(48));
 def(61, fight(foe('Giant Spider', 7, 8), {win:29, flee:{to:375, after:2, label:'Escape down the passageway'}}));
-def(62, ch('A large armoured door.', ['Try the door', 6], ['Go back and through the narrow opening', 89]));
+def(62, ch('A large armored door.', ['Try the door', 6], ['Go back and through the narrow opening', 89]));
 def(63, ch('A deep laugh as you stoop.', ['Continue', 281], ['Turn back', 10]));
 def(64, end('dead', 'The Ghoul has you.'));
 def(65, ch('The servant joins in against you.', ['Escape through the door', escp(293)], ['Continue the fight', 372]));
@@ -224,7 +224,7 @@ def(178, to(162));
 def(179, iff('f:mino', [note('You killed the Minotaur here before: the room is empty.'), to(54)], [fight(foe('Minotaur', 9, 9), {win:[flag('mino'), to(258)], flee:{to:54, after:3, label:'Escape through the door'}})]));
 def(180, ch('A dead end.', ['Back to the junction and east', 70], ['Back to the junction and north', 329], ['Investigate the dead end', 22]));
 def(181, sk(-1, 'the agony in your ears'), ch('Find a way out soon!', ['The west wall', 355], ['The north wall', 265]));
-def(182, st(-2, 'the acid vapour'), fn('chest139', {again:true}));
+def(182, st(-2, 'the acid vapor'), fn('chest139', {again:true}));
 def(183, sk(1, 'your victory'), st(5, 'your victory'), ch('A thin leather case under the hatch.', ['Open the case', 266], ['Leave it and walk out', 237]));
 def(184, ch('Alone in the Boat House.', ['Search the drawers', 322], ['Investigate the tools', 34]));
 def(185, lk(2), to(162));
@@ -358,7 +358,7 @@ def(309, fight([foe('First Rat', 5, 4), foe('Second Rat', 6, 3), foe('Third Rat'
 def(310, ch('Normal weapons do not hurt it. Choose your weapon.', ['Your own weapon', [unflag('silverW')]], ['The Silver Chisel', [flag('silverW', 'Silver Chisel')], 'has:'+N.chisel], ['The Silver Crucifix', [flag('silverW', 'Silver Crucifix')], 'has:'+N.crucifix]), to(211));
 def(311, ch('Star tiles and hand tiles.', ['Walk across to the door', 305], ['Step only on the stars', 178], ['Step only on the hands', 108]));
 def(312, to(308));
-def(313, sk(1), lk(1), ch('Take any two: which do you write down first?', ['The leather armour', [flag('first313', 1), item('Spare Leather Armour')]], ['The wooden shield', [flag('first313', 2), item('Wooden Shield')]], ['The steel-bladed sword', [flag('first313', 3), item(N.sword313)]], ['The 8 Gold Pieces', [flag('first313', 4), gold(8)]], ['The silver crucifix', [flag('first313', 5), item(N.crucifix)]]), fn('second313'), to(221));
+def(313, sk(1), lk(1), ch('Take any two: which do you write down first?', ['The leather armor', [flag('first313', 1), item('Spare Leather Armor')]], ['The wooden shield', [flag('first313', 2), item('Wooden Shield')]], ['The steel-bladed sword', [flag('first313', 3), item(N.sword313)]], ['The 8 Gold Pieces', [flag('first313', 4), gold(8)]], ['The silver crucifix', [flag('first313', 5), item(N.crucifix)]]), fn('second313'), to(221));
 def(314, ch('A door in the east wall.', ['Open it', 223], ['Walk further up the passage', 300]));
 def(315, ch('No secret passages, it seems.', ['Double-check', 306], ['Don\'t', 291]));
 def(316, dice('2d6', 'sw316', 'Roll two dice against your Stamina'), fn('swim316'));
@@ -406,7 +406,7 @@ def(354, ch('A bend in the passage.', ['West', 308], ['South', 52], ['West, chec
 def(355, sk(-1, 'the noise'), ch('No way out here.', ['The east wall', 181], ['The north wall', 265]));
 def(356, to(358));
 def(357, ch('A large cavern with no way through.', ['Return to the junction', 269], ['Enter the cavern', 57]));
-def(358, ch('The Warlock stands before a door with two locks.', ['Grip your sword and advance', 142], ['Look through your pack for a weapon', 105], ['Look around the room for another means of attack or defence', 389]));
+def(358, ch('The Warlock stands before a door with two locks.', ['Grip your sword and advance', 142], ['Look through your pack for a weapon', 105], ['Look around the room for another means of attack or defense', 389]));
 def(359, ch('A crossroads.', ['North', 190], ['South', 94], ['East', 121], ['West', 385]));
 def(360, to(89));
 def(361, item(KEY(125)), skill(136, [sk(-2, 'the poison gas'), st(-3, 'the poison gas'), to(136)], 'Roll two dice against your Skill as you hold your breath'));
@@ -452,8 +452,8 @@ def(400, end('win', 'The Warlock\'s treasure and his spell book are yours.'));
 
 const keysOf = c => (c.inv||[]).map(x => String(x).match(/^Key numbered (\d+)$/)).filter(Boolean).map(m => +m[1]);
 const R313 = {1:72, 2:132, 3:27, 4:110, 5:170};
-const L313 = [null, 'The leather armour', 'The wooden shield', 'The steel-bladed sword', 'The 8 Gold Pieces', 'The silver crucifix'];
-const G313 = {1:[item('Spare Leather Armour')], 2:[item('Wooden Shield')], 3:[item(N.sword313)], 4:[gold(8)], 5:[item(N.crucifix)]};
+const L313 = [null, 'The leather armor', 'The wooden shield', 'The steel-bladed sword', 'The 8 Gold Pieces', 'The silver crucifix'];
+const G313 = {1:[item('Spare Leather Armor')], 2:[item('Wooden Shield')], 3:[item(N.sword313)], 4:[gold(8)], 5:[item(N.crucifix)]};
 const wightFight = (s, o) => fight(foe('Wight', 9, s), o);
 const fnx = {
   restoreSk1(c, st, h){ if(+c.sk < +c.skI) h.chg(c, 'sk', 1, {why:'the enchanted bench'}); else h.say(c, 'Your Skill is already at its Initial level.'); return []; },
@@ -517,8 +517,8 @@ const fnx = {
     F._scorch = false; if(r[0] <= 2){ h.chg(c, 'st', -1, {why:'the fiery breath'}); F._scorch = true; if(+c.st <= 0) return 'dead'; } else h.say(c, r[0] + ': you avoid the blast.'); return null; }
 };
 const book = {id:'ff:1', sys:'ff', title:'The Warlock of Firetop Mountain', series:'Fighting Fantasy', start:'start', S, fn:fnx,
-  gold0:0, prov0:10, kit:['Leather Armour', 'Backpack', 'Lantern'],
-  kitText:'You start with a sword, leather armour, a backpack, a lantern and Provisions for ten meals, and a potion of your choice. You may eat only where a page says you may.',
+  gold0:0, prov0:10, kit:['Leather Armor', 'Backpack', 'Lantern'],
+  kitText:'You start with a sword, leather armor, a backpack, a lantern and Provisions for ten meals, and a potion of your choice. You may eat only where a page says you may.',
   startLine:'At last your two-day hike is over: the cave entrance of Firetop Mountain.',
   onWoundAll(c, st){ return (c.inv||[]).some(x => String(x).indexOf(N.shield)===0) && !st.onWound ? 'shield' : null; },
   fightAdj(c, st, kind, x, v){ if(kind==='sk' && (c.inv||[]).some(x => String(x).indexOf('Iron Helmet')===0)) return v + 1; return v; },

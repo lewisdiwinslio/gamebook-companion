@@ -217,6 +217,7 @@ function loseOpts(c, st){ let o = inv(c).slice();
   if(st.only==='spell') o = o.filter(x => ARTE().some(a => nk(a)===nk(x) || nk(x).startsWith(nk(a))) || (book(c).magicItems||[]).some(a => nk(a)===nk(x)));
   else if(Array.isArray(st.only)) o = o.filter(x => st.only.some(a => nk(a)===nk(x)));
   if(!o.length && st.money){ if(num(c.gold) > 0) o.push('$gold'); if(num(c.prov) > 0) o.push(st.prov1 ? '$prov1' : '$prov'); }
+  if(st.gold1 && num(c.gold) > 0) o.push('$gold1');
   return o; }
 
 /* ---------- combat, as the rules in every Sorcery! book give it ---------- */
@@ -231,6 +232,7 @@ function startFight(c, st){
   if(st.key && F(c)._mid && F(c)._mid[st.key]){ const m = F(c)._mid[st.key]; foes.forEach((x, i) => { if(m.foes[i]!=null) x.st = m.foes[i]; }); champs.forEach((x, i) => { if(m.champs[i]!=null) x.st = m.champs[i]; }); allies.forEach((x, i) => { if(m.allies && m.allies[i]!=null) x.st = m.allies[i]; }); }
   c.g.fight = {foes, champs, allies, mode:st.mode || (foes.length>1 ? 'seq' : 'one'), rnd:0, won:0, lost:0, last:null, lostRow:0, wonRow:0, pend:null, skB:num(F(c)._skNext)};
   if(F(c)._skNext){ say(c, `This fight your Skill is ${F(c)._skNext>0?'+':''}${F(c)._skNext}.`); delete F(c)._skNext; }
+  { const bk0 = book(c); if(bk0 && bk0.fightStart) bk0.fightStart(c, st, c.g.fight, {say, F}); }
   const nm = foes.map(f => `${f.n} (Skill ${f.sk}, Stamina ${f.st})`).join(', ');
   if(st.key && F(c)._mid && F(c)._mid[st.key]){ c.g.fight.rnd = num(F(c)._mid[st.key].rnd); c.g.fight.odFrom = c.g.fight.rnd; say(c, 'The fight goes on.'); return; }
   say(c, `Fight: ${nm}.${st.mode==='all'?' They attack together.':''}${allies.length?` On your side: ${allies.map(x=>x.n).join(', ')}.`:''}${champs.length?` Fighting for you: ${champs.map(x=>`${x.n} (Skill ${x.sk}, Stamina ${x.st})`).join(', ')}.`:''}`);
@@ -376,7 +378,7 @@ function stepView(c){
         ${sp.length && wiz(c) && F(c).trembling && st._tr==null ? `<p class="hint">The trembling disease: to cast a spell here you must first roll a die. 1 to 5 picks the spell in that place from the left; a 6 lets you choose freely.</p>${diceBtn('sgtremble', 'Roll for your spell', 1, null, '')}` : sp.length ? `<p class="hint">${wiz(c) ? `${st._tr!=null && st._tr<6 ? 'The die gives you only this spell. ' : ''}${ok.length?'Or cast a spell. ':'Cast a spell. '}You choose by its three letters, from memory: the Spell Book stays at home. The section you turn to takes the spell's Stamina.` : 'Glandragor\'s friend Vik is one of the choices here.'}</p><div class="gopts spells">${sp.filter(([x, i]) => st._tr==null || st._tr>=6 || i===st._tr-1).map(([[k], i]) => `<button data-a="sgcast" data-v="${i}"><span><b class="spc">${esc(k)}</b></span></button>`).join('')}</div>` : ''}`; }
     case 'eat': if(F(c).noEat) return `${L('You cannot eat anything more today.')}<div class="gopts"><button data-a="sgeat" data-v="0"><span>Go on</span></button></div>`; return `${L(esc(st.q || 'You may eat a meal of Provisions'), `You have ${num(c.prov)} meal${num(c.prov)===1?'':'s'}. A meal here restores ${F(c).ate && st.n2!=null ? st.n2 : st.n} Stamina${st.n2!=null && st.n2!==st.n ? ` (${st.n} for your first meal of the day, ${st.n2} if you have eaten already)` : ''}.`)}<div class="gopts">${num(c.prov)>0?`<button data-a="sgeat" data-v="1"><span>Eat a meal</span><b>+${F(c).ate && st.n2!=null ? st.n2 : st.n}</b></button>${has(c,'Bomba')?`<button data-a="sgeat" data-v="2"><span>Eat a meal with the Bomba</span><b>+${2*(F(c).ate && st.n2!=null ? st.n2 : st.n)}</b></button>`:''}`:''}<button data-a="sgeat" data-v="0"><span>${num(c.prov)>0?'Don\'t eat':'You have nothing to eat'}</span></button></div>`;
     case 'lose': { const o = loseOpts(c, st), left = num(st.n||1) - num(st.done);
-      return `${L(esc(st.q || 'Choose what you lose'), `${left} more to cross off.`)}<div class="gopts">${o.map(x => `<button data-a="sglose" data-v="${esc(x)}"><span>${esc(x==='$gold'?`Your gold (${num(c.gold)})`:x==='$prov'?`Your Provisions (${num(c.prov)})`:x==='$prov1'?'One meal of Provisions':x)}</span></button>`).join('')}</div>`; }
+      return `${L(esc(st.q || 'Choose what you lose'), `${left} more to cross off.`)}<div class="gopts">${o.map(x => `<button data-a="sglose" data-v="${esc(x)}"><span>${esc(x==='$gold'?`Your gold (${num(c.gold)})`:x==='$prov'?`Your Provisions (${num(c.prov)})`:x==='$prov1'?'One meal of Provisions':x==='$gold1'?`One Gold Piece (you have ${num(c.gold)})`:x)}</span></button>`).join('')}</div>`; }
     case 'peek': return `${L('You may look through the Spell Book now', 'Five minutes, as the book allows. You may not look at it again on this quest.')}${spellBook(c, true)}<div class="gopts"><button data-a="sgpeek"><span>Close the Spell Book</span></button></div>`;
     case 'call': case 'goto': return `<div class="gopts"><button data-a="sggoto"><span>Turn to ${esc(String(st.to))}</span></button></div>`;
     case 'num': return `${L(esc(st.q), st.hint ? esc(st.hint) : '')}<div class="acts"><input type="number" inputmode="numeric" id="sgnum" min="${st.min||0}" max="${st.max||999}" style="max-width:9em"><button class="go big" data-a="sgnum">${esc(st.btn || 'OK')}</button></div>`;
@@ -425,7 +427,7 @@ function setupFF(c, key){
   const ready = R && (!needPot || POT[c.ffPot]);
   return `${nm}<p>${esc(bk.setupText || 'Roll your Skill, Stamina and Luck as the book\'s rules say: Skill is one die + 6, Stamina two dice + 12, Luck one die + 6.')}</p>${card0}${pg}
     ${R ? heroEval(c) : ''}<div class="acts"><button class="${R?'':'go big'}" data-a="sgroll">${R?'Roll again':'Roll your Skill, Stamina and Luck'}</button></div>
-    ${kit}${pot}<p class="hint">${esc(bk.kitText || 'You start with a sword, leather armour, a backpack, a lantern and Provisions for ten meals.')}</p>
+    ${kit}${pot}<p class="hint">${esc(bk.kitText || 'You start with a sword, leather armor, a backpack, a lantern and Provisions for ten meals.')}</p>
     ${R ? `<div class="acts"><button class="go big" data-a="sgstart"${ready?'':' disabled'}>${ready ? `Set out on ${esc(bk.title)}` : 'Choose a potion to set out'}</button></div>` : ''}`;
 }
 function setupView(c, key){
@@ -474,7 +476,7 @@ function card(c){
 /* ---------- actions ---------- */
 function rollHero(c){ if(isFF(c)) return rollFF(c); c.skI = d6() + (wiz(c) ? 4 : 6); c.stI = sum(roll(2)) + 12; c.lkI = d6() + 6; c.sk = c.skI; c.st = c.stI; c.lk = c.lkI; c.gold = 20; c.prov = 2; c.inv = []; c.sf = {}; c.libra = {}; c.done = {}; c.maps = c.maps || {}; c.sorRolled = true; c.sorWpn = 'Sword';
   rec(`Rolled ${c.name}: Skill ${c.sk}, Stamina ${c.st}, Luck ${c.lk}`, [], 6, 0); }
-function ffKit(c, bk){ bk = bk || B()[keyFor(c)] || {}; c.gold = num(bk.gold0); c.prov = bk.prov0!=null ? bk.prov0 : 10; c.inv = (bk.kit || ['Leather Armour', 'Backpack', 'Lantern']).slice(); c.sf = {}; c.done = {}; c.maps = c.maps || {}; c.sorW = Object.assign({}, W0); c.sorWs = []; c.ffPot = c.ffPot || ''; c.ffDoses = bk.potDoses || 2; c.sorRolled = true; c.sorKey = keyFor(c); }
+function ffKit(c, bk){ bk = bk || B()[keyFor(c)] || {}; c.gold = num(bk.gold0); c.prov = bk.prov0!=null ? bk.prov0 : 10; c.inv = (bk.kit || ['Leather Armor', 'Backpack', 'Lantern']).slice(); c.sf = {}; c.done = {}; c.maps = c.maps || {}; c.sorW = Object.assign({}, W0); c.sorWs = []; c.ffPot = c.ffPot || ''; c.ffDoses = bk.potDoses || 2; c.sorRolled = true; c.sorKey = keyFor(c); }
 function rollFF(c){ c.skI = d6() + 6; c.stI = sum(roll(2)) + 12; c.lkI = d6() + 6; c.sk = c.skI; c.st = c.stI; c.lk = c.lkI; ffKit(c); c.ffPre = '';
   rec(`Rolled ${c.name}: Skill ${c.sk}, Stamina ${c.st}, Luck ${c.lk}`, [], 6, 0); }
 function potionPanel(c){ const P = POT[c.ffPot]; if(!P) return ''; const n = num(c.ffDoses), busy = !c.g || c.g.over || needsDice(c, c.g.q[0]) || (c.g.fight && c.g.fight.pend);
@@ -503,7 +505,7 @@ const Acts = {
   sgeat(c, v){ const st = c.g.q[0]; if(!st || st.t!=='eat') return; c.g.q.shift(); if((v==='1' || v==='2') && num(c.prov) > 0 && !F(c).noEat){ c.prov = num(c.prov) - 1; if(F(c).rotApple){ delete F(c).rotApple; dropItem(c, 'Rosy-red Apple'); if(num(c.prov) > 0){ c.prov = num(c.prov) - 1; say(c, 'The rotten apple has spoiled a meal of your Provisions.'); } } let n = F(c).ate && st.n2!=null ? st.n2 : st.n; if(v==='2' && has(c, 'Bomba')){ dropItem(c, 'Bomba'); n *= 2; } chg(c, 'st', n, {why:v==='2' ? 'a meal with the Bomba' : 'a meal'}); F(c).ate = true; if(st.flag) F(c)[st.flag] = true; c.g.q.unshift(...(st.y||[])); } else c.g.q.unshift(...(st.no||[])); run(c); },
   sgpeek(c){ const st = c.g.q[0]; if(!st || st.t!=='peek') return; c.g.q.shift(); say(c, 'You close the Spell Book.'); run(c); },
   sgnum(c){ const st = c.g.q[0]; if(!st || st.t!=='num') return; const el = typeof document!=='undefined' && document.getElementById('sgnum'); const raw = el ? el.value : c._num, v = num(raw); if(raw==='' || raw==null || v < num(st.min) || (st.max && v > st.max)) return; c.g.q.shift(); F(c)[st.k] = v; if(st.goto){ return enter(c, String(v + num(st.add))); } run(c); },
-  sglose(c, v){ const st = c.g.q[0]; if(!st || st.t!=='lose') return; if(v==='$gold'){ say(c, `You lose your gold (${num(c.gold)}).`); c.gold = 0; } else if(v==='$prov'){ say(c, `You lose your Provisions.`); c.prov = 0; } else if(v==='$prov1'){ say(c, 'You lose one meal of Provisions.'); c.prov = Math.max(0, num(c.prov) - 1); } else if(!dropItem(c, v)) return;
+  sglose(c, v){ const st = c.g.q[0]; if(!st || st.t!=='lose') return; if(v==='$gold'){ say(c, `You lose your gold (${num(c.gold)}).`); c.gold = 0; } else if(v==='$prov'){ say(c, `You lose your Provisions.`); c.prov = 0; } else if(v==='$prov1'){ say(c, 'You lose one meal of Provisions.'); c.prov = Math.max(0, num(c.prov) - 1); } else if(v==='$gold1'){ c.gold = Math.max(0, num(c.gold) - 1); say(c, `You give up a Gold Piece (${num(c.gold)} left).`); } else if(!dropItem(c, v)) return;
     st.done = num(st.done) + 1; if(st.done >= num(st.n||1) || !loseOpts(c, st).length){ c.g.q.shift(); } run(c); },
   sggoto(c){ const st = c.g && c.g.q[0]; if(!st || (st.t!=='goto' && st.t!=='call')) return; st.go = true; run(c); },
   sgfight(c, v){ fightRound(c, v); },
