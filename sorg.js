@@ -99,7 +99,7 @@ function start(c, key){
   enter(c, bk.start);
 }
 /* every "turn to" the book makes waits for a tap, so the reader can read the section first; a choice the reader taps goes straight there */
-function markWait(a){ if(!Array.isArray(a)) return; for(const x of a){ if(!x || typeof x!=='object') continue; if(x.t==='goto'){ x.w = 1; continue; } if(x.t==='choose') continue;
+function markWait(a){ if(!Array.isArray(a)) return; for(const x of a){ if(!x || typeof x!=='object') continue; if(x.t==='goto'){ x.w = 1; continue; } if(x.t==='choose'){ for(const o of x.o || []) if(Array.isArray(o[1])) markWait(o[1].filter(y => y && y.t!=='goto')); continue; }
   for(const k of ['y','n','win','lose','after','lowTo','winRowTo','loseRowTo']) if(Array.isArray(x[k])) markWait(x[k]);
   if(Array.isArray(x.tbl)) for(const r of x.tbl) markWait(r[2]); } }
 function enter(c, id){
@@ -337,7 +337,7 @@ function seenNote(c, steps){
 const L2pre = (c, f, st) => f.last && !f.last.luck && !st.noLuck ? `<div class="acts">${diceBtn('sgluck', f.last.t==='hit' ? 'Test your Luck on that wound' : 'Test your Luck on that blow', 2, null, `Luck ${num(c.lk)}.`)}</div>` : '';
 function fightView(c, st){
   const f = c.g.fight, live = st.front ? alive(f).slice(0, st.front) : alive(f), ch = champ(f);
-  const rows = f.foes.map(x => `<div class="crow"><span class="ck">${esc(x.n)}</span><span class="cv">Skill <b>${foeSk(c, st, x)}</b> · Stamina <b>${Math.max(0,x.st)}</b>/${x.st0}${x.st<=0?' · beaten':''}</span></div>`).join('')
+  const rows = f.foes.map(x => `<div class="crow"><span class="ck">${esc(x.n)}</span><span class="cv">Skill <b>${num(x.sk)}</b>${foeSk(c, st, x)!==num(x.sk) ? ` <small>(fights at ${foeSk(c, st, x)} here)</small>` : ''} · Stamina <b>${Math.max(0,x.st)}</b>/${x.st0}${x.st<=0?' · beaten':''}</span></div>`).join('')
     + (f.allies||[]).map(x => `<div class="crow"><span class="ck">${esc(x.n)} <small>(on your side)</small></span><span class="cv">Skill <b>${x.sk}</b> · Stamina <b>${Math.max(0,x.st)}</b>/${x.st0}${x.st<=0?' · beaten':''}</span></div>`).join('')
     + (f.champs||[]).map(x => `<div class="crow"><span class="ck">${esc(x.n)} <small>(yours)</small></span><span class="cv">Skill <b>${x.sk}</b> · Stamina <b>${Math.max(0,x.st)}</b>/${x.st0}${x.st<=0?' · beaten':''}</span></div>`).join('');
   const w = wpn(c);
