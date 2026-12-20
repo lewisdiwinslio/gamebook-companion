@@ -495,7 +495,7 @@ function run(c){
       case 'akWizHit': { c.g.q.shift(); const x = c.g.akf && c.g.akf.foes[0]; const n = st.iq ? num(x.at.IQ) * (st.mul||1) : rollExpr(st.n).t + (st.adds ? num(x.fa) - num(st.wadds) : 0); if(st.cost){ x.at.ST = num(x.at.ST) - st.cost; } const h = hurt(c, n, !st.armor && !(st.ench && c.arm && c.arm.magic) ? true : false); c.g.flags.akLastHit = h; if(h) c.g.akHits = true; say(c, `${st.label}: ${n} hits, you take ${h}. CON ${c.at.CON}.`); break; }
       case 'akHeal': { c.g.q.shift(); const miss = Math.max(0, num(c.max.CON) - num(c.at.CON)); let n = Math.min(miss, num(st.free ? c.g.flags[st.free] : c.g.flags[st.k]) * (st.free ? (st.rate || 1) : 1));
         if(!st.free){ n = Math.min(n, Math.floor(num(c.gold) / (st.per||100))); c.gold = num(c.gold) - n * (st.per||100); }
-        c.at.CON = num(c.at.CON) + n; if(n) say(c, `${st.free ? 'Poor Baby' : 'Healing'}: ${n} CON${st.free ? '' : ` for ${n * (st.per||100)} gp`}. CON ${c.at.CON}.`); break; }
+        c.at.CON = num(c.at.CON) + n; if(n) c.g.flags.akHealed = true; if(n) say(c, `${st.free ? (st.label || 'Poor Baby') : 'Healing'}: ${n} CON${st.free ? '' : ` for ${n * (st.per||100)} gp`}. CON ${c.at.CON}.`); break; }
       case 'akPay': { c.g.q.shift(); const n = Math.min(num(c.gold), st.n); c.gold = num(c.gold) - n; say(c, `You pay ${n} gp.`); break; }
       case 'akNext': { c.g.q.shift(); akNext(c, st); break; }
       case 'akPrize': { c.g.q.shift(); akPrize(c, st); break; }
@@ -640,7 +640,7 @@ function test(c, t){
   if(t==='big') return /ogre|troll|giant/i.test(String(c.kin||''));
   if(t==='huge') return /troll|giant/i.test(String(c.kin||''));
   if(t==='human') return /human/i.test(String(c.kin||'Human'));
-  if(t==='enchWpn') return !!(c.wpn && (c.wpn.magic || c.wpn.ench || c.g.mods.zap || num(c.g.mods.wMulTurns) > 0 || /silver/i.test(c.wpn.n||'')));
+  if(t==='enchWpn') return !!(c.wpn && c.wpn.n!=='Bare hands' && (c.wpn.magic || c.wpn.ench || c.g.mods.zap || num(c.g.mods.wMulTurns) > 0 || (c.g.akBuy && c.g.akBuy.za) || (c.g.akMag && c.g.akMag.za) || akWMul(c) > 1));
   if(t==='silverWpn') return !!(c.wpn && (c.wpn.magic || c.wpn.ench || c.g.mods.zap || /silver/i.test(c.wpn.n||'')));
   if(t==='akDown') return akAllDown(c);
   if(t==='akWounded') return !!c.g.akf && c.g.akf.foes.some(x => num(x.mr) < num(x.mr0));
@@ -793,7 +793,7 @@ function startBookFight(c, st){
   }
   c.g.q[0] = {t:'fight', live:true};
   if(st.grow){ const extra = api.shared(st.grow).reduce((a,b)=>a+num(b),0); if(extra){ foes.forEach(x=>{ x.mr += extra; x.mr0 += extra; }); say(c, `It has grown by ${extra} from the heroes it has eaten.`); } }
-  startFight(c, {regen:st.regen, koSay:st.koSay, poisonTick:st.poisonTick, poisonFlag:st.poisonFlag, poisonAdd:st.poisonAdd, name:st.name || (c.g.akf && st.ak ? (c.g.akf.n>1 ? c.g.akf.plural : c.g.akf.name) : st.name), foes, ak:!!st.ak, akMode:st.akMode, pierce:!!st.pierce, after:st.after, rounds:st.rounds, firstMinus:st.firstMinus, spellWin:st.spellWin, forceIfNone:st.forceIfNone, archers:!!st.archers, ambushFlag:st.ambushFlag, freeCasts:st.freeCasts, foeFree1:!!st.foeFree1, foeBerserk:!!st.foeBerserk, half:!!st.half, foeDouble:!!st.foeDouble, foeFixed:st.foeFixed, foeTot2:st.foeTot2, youSR:st.youSR, foeSR:st.foeSR, koAt:st.koAt, lose:st.lose, sonicFoe:!!st.sonicFoe, fnote:st.note, noFlee:!!st.noFlee, asNet:!!st.asNet, poisonHalf:!!st.poisonHalf, noPoison:!!st.noPoison, edged:!!st.edged, magicFoe:!!st.magicFoe, grow:st.grow, fullStr:st.fullStr, dblFirst:st.dblFirst, lessDie:st.lessDie, fleeWin:st.fleeWin, regenYou: hasItem(c,'regen'), preSR:st.preSR, noHarm:st.noHarm, autoHit:st.autoHit, maxRounds:st.maxRounds, overRounds:st.overRounds, rounds:st.rounds, after:st.after, forceWpn:st.forceWpn, tookFlag:st.tookFlag, water:!!st.water, whirl:st.whirl, oneAt:st.oneAt, lowDeath:st.lowDeath, lowTo:st.lowTo, venomDEX:st.venomDEX, freeCasts:st.freeCasts, silent:!!st.silent, addsHalf:!!st.addsHalf, ko2:!!st.ko2, lose:st.lose, noDisease:!!st.noDisease, invisOdd:!!st.invisOdd, reinforce:st.reinforce, bareFirst:!!st.bareFirst, addsOnly:st.addsOnly, web:st.web, venomYou:!!st.venomYou, escape:st.escape, thrw:st.thrw, hitsKill:!!st.hitsKill, foeKO:st.foeKO, armorOnce:!!st.armorOnce, foeAr:st.foeAr, killFlag:st.killFlag, breakFree:st.breakFree, breakAt:st.breakAt, berserk:!!st.berserk, daggerOnly:!!st.daggerOnly, onDeath:st.onDeath, dark: st.dark && !c.g.flags.light, fleeAt: st.fleeAt, spiteEnd: st.spiteEnd, fnote: st.note, special:st.special||'', tr:st.tr||0, trMagic:!!st.trMagic, after2:st.after2, regen:st.regen, wm:false, win:st.win, ap:st.ap, flag:st.flag, noRun: st.noRun || !book(c).rules.runTo, magic: !!st.magic && !c.g.flags.noMagic, free1: !!st.free1, mult: st.mult||1, flag: st.flag || st.conFlag});
+  startFight(c, {regen:st.regen, magicEnd:st.magicEnd, koSay:st.koSay, poisonTick:st.poisonTick, poisonFlag:st.poisonFlag, poisonAdd:st.poisonAdd, name:st.name || (c.g.akf && st.ak ? (c.g.akf.n>1 ? c.g.akf.plural : c.g.akf.name) : st.name), foes, ak:!!st.ak, akMode:st.akMode, pierce:!!st.pierce, after:st.after, rounds:st.rounds, firstMinus:st.firstMinus, spellWin:st.spellWin, forceIfNone:st.forceIfNone, archers:!!st.archers, ambushFlag:st.ambushFlag, freeCasts:st.freeCasts, foeFree1:!!st.foeFree1, foeBerserk:!!st.foeBerserk, half:!!st.half, foeDouble:!!st.foeDouble, foeFixed:st.foeFixed, foeTot2:st.foeTot2, youSR:st.youSR, foeSR:st.foeSR, koAt:st.koAt, lose:st.lose, sonicFoe:!!st.sonicFoe, fnote:st.note, noFlee:!!st.noFlee, asNet:!!st.asNet, poisonHalf:!!st.poisonHalf, noPoison:!!st.noPoison, edged:!!st.edged, magicFoe:!!st.magicFoe, grow:st.grow, fullStr:st.fullStr, dblFirst:st.dblFirst, lessDie:st.lessDie, fleeWin:st.fleeWin, regenYou: hasItem(c,'regen'), preSR:st.preSR, noHarm:st.noHarm, autoHit:st.autoHit, maxRounds:st.maxRounds, overRounds:st.overRounds, rounds:st.rounds, after:st.after, forceWpn:st.forceWpn, tookFlag:st.tookFlag, water:!!st.water, whirl:st.whirl, oneAt:st.oneAt, lowDeath:st.lowDeath, lowTo:st.lowTo, venomDEX:st.venomDEX, freeCasts:st.freeCasts, silent:!!st.silent, addsHalf:!!st.addsHalf, ko2:!!st.ko2, lose:st.lose, noDisease:!!st.noDisease, invisOdd:!!st.invisOdd, reinforce:st.reinforce, bareFirst:!!st.bareFirst, addsOnly:st.addsOnly, web:st.web, venomYou:!!st.venomYou, escape:st.escape, thrw:st.thrw, hitsKill:!!st.hitsKill, foeKO:st.foeKO, armorOnce:!!st.armorOnce, foeAr:st.foeAr, killFlag:st.killFlag, breakFree:st.breakFree, breakAt:st.breakAt, berserk:!!st.berserk, daggerOnly:!!st.daggerOnly, onDeath:st.onDeath, dark: st.dark && !c.g.flags.light, fleeAt: st.fleeAt, spiteEnd: st.spiteEnd, fnote: st.note, special:st.special||'', tr:st.tr||0, trMagic:!!st.trMagic, after2:st.after2, regen:st.regen, wm:false, win:st.win, ap:st.ap, flag:st.flag, noRun: st.noRun || !book(c).rules.runTo, magic: !!st.magic && !c.g.flags.noMagic, free1: !!st.free1, mult: st.mult||1, flag: st.flag || st.conFlag});
 }
 const waitWave = (f, x) => !!x.w && f.foes.some(y => y.mr > 0 && num(y.w) < x.w);
 const alive = f => f.foes.filter(x => x.mr > 0 && !(x.at && f.turn < x.at) && !waitWave(f, x));
@@ -846,7 +846,13 @@ function damageFoes(f, n){
 }
 function round(c, mode){
   const f = c.g.fight; if(!f) return;
-  f.turn++; f.usedWeapon = true; if(f.ak){ c.g.flags.turns = num(c.g.flags.turns) + 1; if(!f.start) f.start = num(c.at.CON); if(akImmune(c)) f.snap = f.foes.map(x => x.mr); }
+  f.turn++; f.usedWeapon = true; if(f.ak){ c.g.flags.turns = num(c.g.flags.turns) + 1; if(!f.start) f.start = num(c.at.CON);
+    if(f.magicEnd && c.wpn && !(c.wpn.magic || c.wpn.ench)){ const tempNow = akWMul(c) > 1 || c.g.mods.zap;
+      if(f.tempOn && !tempNow && f.foes.some(x => x.mr > 0)){ f.tempOn = false;
+        if(f.magicEnd==='break'){ say(c, `The magic wears off your ${c.wpn.n} and it breaks.`); const it = c.g.items.find(i => i.weapon && (i.weapon.magic || i.weapon.ench)); c.wpn = it ? Object.assign({}, it.weapon) : {n:'Bare hands', d:1, a:0}; if(it){ c.g.items = c.g.items.filter(i => i!==it); say(c, `You draw your ${c.wpn.n}.`); } }
+        else { say(c, 'The magic wears off your weapon.'); akSync(c, f); c.g.fight = null; c.g.q.shift(); c.g.q.unshift({t:'goto', to:f.magicEnd}); return run(c); } }
+      f.tempOn = tempNow; }
+    if(akImmune(c)) f.snap = f.foes.map(x => x.mr); }
   if(c.g.slip && f.turn>2){ if(savingRoll(c,1,book(c).rules.slipAttr||'LK')){ c.g.slip=false; say(c,'You grab your weapon back.'); } }
   if(f.special==='spider' && f.turn===1){ if(!savingRoll(c,1,'LK')){ f.half = true; say(c,'Caught in the web: you fight at half strength until the spider dies.'); } }
   if(f.venomOn && !f.noPoison){ damageFoes(f, num(c.g.mods.venom)); }
@@ -1131,7 +1137,7 @@ function akFoeMake(c, st){
 const akDownAt = (c, x) => { const d = c.g.akf ? c.g.akf.down : 5; return d==='tenth' ? Math.floor(num(x.mr0)/10) : num(d); };
 const akAllDown = c => !c.g.akf || c.g.akf.foes.every(x => num(x.mr) <= akDownAt(c, x));
 const akFront = c => c.g.akf ? c.g.akf.foes.find(x => num(x.mr) > akDownAt(c, x)) : null;
-function akImmune(c, w){ const F = c.g.akf; if(!F || !F.enchanted) return false; w = w || c.wpn; const ok = w && (w.magic || w.ench || (F.silverOK && /silver/i.test(w.n||'')) || (w===c.wpn && (c.g.mods.zap || (c.g.akBuy && c.g.akBuy.za) || (c.g.akMag && c.g.akMag.za)))); return !ok; }
+function akImmune(c, w){ const F = c.g.akf; if(!F || !F.enchanted) return false; w = w || c.wpn; const ok = w && (w.magic || w.ench || (F.silverOK && /silver/i.test(w.n||'')) || (w===c.wpn && (c.g.mods.zap || (c.g.akBuy && c.g.akBuy.za) || (c.g.akMag && c.g.akMag.za) || akWMul(c) > 1))); return !ok; }
 function akDamage(c, n, o){ const x = akFront(c); if(!x) return 0; if(o && o.weapon && akImmune(c, o.weapon===true ? null : o.weapon)) return 0; const ar = (o && o.noArmor) ? 0 : num(x.ar); const h = Math.max(0, n - ar); x.mr = num(x.mr) - h; return h; }
 function akOddsCalc(c){ const R = akRec(c), F = c.g.akf || {}, A0 = Math.max(1, num(c.g.flags.ak10)), kin = String(c.kin||''), OC = book(c).akOddsCfg || {}; let A = A0, Y = OC.y0!=null ? OC.y0 : 7;
   A += Math.max(0, num(F.n) - 1);

@@ -67,11 +67,11 @@ S['20A'] = {s:[...odds([ret(2)])]};
 S['1B'] = {s:[note('You lie at the mercy of the crowd.'), {t:'akLose'}, {t:'akMercy', pass:[note('Thumbs up: you are spared.'), to('26B')], fail:[note('Thumbs down.'), to('1A')]}]};
 S['1A'] = {s:[{t:'akLose'}, end('dead')]};
 S['1E'] = {s:[note('This paragraph does not exist in the book.'), to('1A')]};
-S['26B'] = {s:[iff('akHurtYou', [
+S['26B'] = {s:[flag('akHealed', false), iff('akHurtYou', [
     ch('Healing before your next fight: 100 gp per CON point.', ['Buy healing', [{t:'num', q:'How many CON points do you buy (100 gp each)?', k:'akHb', min:0, max:999, btn:'Pay', say:'You buy', then:[{t:'akHeal', k:'akHb', per:100}, to('26Bc')]}], 'gold>=100'],
       ['Poor Baby yourself (1 CON a day)', [{t:'roll', sides:10, q:'Days before your next fight (1 to 10)', set:'akDays'}, {t:'akHeal', free:'akDays'}, to('26Bc')], 'wizard'],
       ['No healing', '26Bc'])], '34C')]};
-S['26Bc'] = {s:[iff('akBadHurt', [iff('gold>=100', '34C', '27B')], '34C')]};
+S['26Bc'] = {s:[iff('flag:akHealed', '34C', [iff('akBadHurt', [iff('gold>=100', '34C', '27B')], '34C')])]};
 S['27B'] = {s:[ch('The Empire of Khazan offers to pay for your healing: you become an Arena slave until you repay ten times the cost, and lose the right to magic prize weapons and to meet the Empress.',
   ['Accept', [{t:'num', q:'What does the healing cost at 100 gp per CON point?', k:'akDebtC', min:0, max:100000, btn:'OK', say:'Healing costs', then:[{t:'akDebt', k:'akDebtC'}, {t:'akSet', v:{slave:'empire', forfeit:true}}, {t:'heal'}, to('34C')]}]],
   ['Refuse', '28A'])]};
@@ -282,7 +282,7 @@ S['28E'] = {s:[melee({rounds:1, after:{won:[to('3Eh')], lost:[to('31C')], even:[
 S['3Eh'] = {s:[iff('enchWpn', [iff('akDown', '34A', '28E')], '33A')]};
 S['31C'] = {s:[...youChk('32B', ['1B'])]};
 S['32B'] = {s:[iff('enchWpn', [ch('Your weapon is magical.', ['Fight on', '28E'], ['Run away', '29D'])], '33A')]};
-S['15E'] = {s:[note('Its flame whip: 51 dice + 250. If the magic wears off your weapon, it breaks.'), melee({}, ['1A'])]};
+S['15E'] = {s:[note('Its flame whip: 51 dice + 250. If the magic wears off your weapon, it breaks.'), melee({magicEnd:'break'}, ['1A'])]};
 S['29D'] = {s:[note('Its whip catches you as you run: a black spot on the sand.'), to('1A')]};
 
 S['10B'] = {s:[foe({base:'10B', type:'manticore', name:'Manticore', cls:'monster', mr:250, down:25, keepOdds:true}), iff('akOddsSet', '10B2', '20A')]};
@@ -317,7 +317,7 @@ S['27E'] = {s:[iff('missEnch', [{t:'akMissile'}, iff('akDown', '34A', '31F')], [
 S['5D'] = {s:[{t:'akHurt', mr:true, label:'It is upon you at its full rating'}, iff('disabled', '1A', '1G')]};
 S['1G'] = {s:[iff('weapon', [iff('silverWpn', '31F', '2E')], [note('Unarmed, your throat is torn out.'), to('1A')])]};
 S['2E'] = {s:[note('Your weapon breaks on it.'), {t:'loseGear', weapon:true}, to('5D')]};
-S['31F'] = {s:[melee({}, ['1A'])]};
+S['31F'] = {s:[note('If your weapon loses its magic, the fight here ends.'), melee({magicEnd:'2E'}, ['1A'])]};
 
 S['16D'] = {s:[foe({base:'16D', type:'shoggoth', name:'Shoggoth', cls:'monster', mr:1000, down:100, enchanted:true, keepOdds:true}), iff('akOddsSet', '16D2', '20A')]};
 S['16D2'] = {s:[magicPart('16D', '16D3')]};

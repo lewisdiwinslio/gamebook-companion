@@ -145,6 +145,7 @@ each('23E', x => x.t==='if', x => { x.test = 'sum:IQ+WIZ+CHR>=100'; });
 each('26B', x => x.t==='roll' && x.sides===10, x => { delete x.sides; x.d = '2d6'; x.q = 'Days before your next fight (two dice)'; });
 each('26B', x => x.t==='akHeal' && x.free, x => { x.rate = 2; });
 each('26B', x => x.t==='choose', x => { x.o.forEach(o => { if(/Poor Baby/.test(o[0])) o[0] = 'Poor Baby yourself (2 CON a day)'; }); });
+each('26B', x => x.t==='choose', x => { x.o.splice(2, 0, ['A healing Talent (only if your character has one): 2 CON a day', [{t:'roll', d:'2d6', q:'Days before your next fight (two dice)', set:'akDays'}, {t:'akHeal', free:'akDays', rate:2, label:'Your healing Talent'}, to('26Bc')]]); });
 /* 26C: LK down to 7, or 3 lower if it is already 7 or less */
 S['26C'] = {s:[{t:'stat', a:'CHR', op:'sub', v:5, perm:true}, iff('LK<=7', [{t:'stat', a:'LK', op:'sub', v:3, perm:true}], [{t:'stat', a:'LK', op:'set', v:7, perm:true}]), note('These stay frozen until you spare or save another unicorn.'), to('34A')]};
 /* 30A: his sax is 2 dice + 4; 31A: three dice for your arm */
