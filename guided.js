@@ -1965,7 +1965,7 @@ function places(M, bk){
 /* the choices the book offers in a section that this hero could take, each with every section it can lead to */
 function choicesAt(c, bk, sec){ const r = []; const tg = st => { const t = []; const v = x => { if(!x || typeof x!=='object') return; if(Array.isArray(x)) return x.forEach(v); if(x.t==='goto') t.push(x.to); if(x.t==='choose' || x.t==='go' || x.t==='cast') return; for(const k in x) v(x[k]); }; v(st); return t; };
     const w = x => { if(!x || typeof x!=='object') return; if(Array.isArray(x)) return x.forEach(w);
-      const can = o => !o[2] || [].concat(o[2]).every(z => { try { return bk.sys==='sor' && window.__sorTest ? window.__sorTest(c, z) : test(c, z); } catch(e){ return true; } });
+      const can = o => !o[2] || [].concat(o[2]).every(z => { try { return (bk.sys==='sor'||bk.sys==='ff') && window.__sorTest ? window.__sorTest(c, z) : test(c, z); } catch(e){ return true; } });
       if(x.t==='choose') for(const o of x.o) if(can(o)) r.push([o[0], tg(o[1])]);
       if(x.t==='go') for(const o of x.o) if(can(o)) r.push([o[0], [o[1]]]);
       if(x.t==='cast') for(const o of (x.opts||[])) r.push([o[0], tg(o[1])]);

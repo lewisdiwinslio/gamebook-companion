@@ -30,7 +30,9 @@ const SPELLS = {
 const BASIC = ['ZAP','FOF','LAW','DUM','HOT','WAL'];
 
 /* ---------- the hero ---------- */
-const wiz = c => !!c.mage && !(c.sf && c.sf.noSpells);
+const wiz = c => !!c.mage && c.sys!=='ff' && !(c.sf && c.sf.noSpells);
+const isFF = c => c.sys==='ff';
+const POT = {skill:['Potion of Skill','Skill'], strength:['Potion of Strength','Stamina'], fortune:['Potion of Fortune','Luck']};
 const F = c => (c.sf = c.sf || {});                       /* flags that last the whole campaign */
 const inv = c => (c.inv = c.inv || []);
 const nk = s => norm(s).replace(/s$/,'');
@@ -90,7 +92,7 @@ function mark(c, txt){ if(!c.g || !c.g.sec || c.g.sec==='start') return; const M
 const H = {say:(...a)=>say(...a), test:(...a)=>test(...a), chg:(...a)=>chg(...a), hurt:(...a)=>hurt(...a), addItem:(...a)=>addItem(...a), dropItem:(...a)=>dropItem(...a), has:(...a)=>has(...a), F:(...a)=>F(...a), finish:(...a)=>finish(...a), enter:(...a)=>enter(...a), rec:(...a)=>rec(...a), roll:(...a)=>roll(...a), d6:()=>d6(), rnd:n=>rnd(n), inv:c=>inv(c)};
 
 /* ---------- sections ---------- */
-function keyFor(c){ const b = B(), n = norm(c.book); if(!n) return null; for(const k in b){ if(b[k].sys!=='sor') continue; const t = norm(b[k].title); if(t && (n===t || n.includes(t) || t.includes(n))) return k; } return null; }
+function keyFor(c){ const b = B(), n = norm(c.book); if(!n) return null; for(const k in b){ if(b[k].sys!==(c.sys||'sor')) continue; const t = norm(b[k].title); if(t && (n===t || n.includes(t) || t.includes(n))) return k; } return null; }
 function start(c, key){
   const bk = B()[key];
   c.g = {book:key, sec:null, q:[], log:[], fight:null, over:null, st0:num(c.st), gold0:num(c.gold), inv0:inv(c).slice()};
@@ -316,6 +318,9 @@ function fightEscape(c){
   const fl = st.flee; if(fl.after && f.rnd < fl.after) return;
   if(!fl.free) chg(c, 'st', -2, {why:'the wound you take as you escape'});
   c.g.fight = null; c.g.q.shift();
+  const fall = {t:'if', c:'st<=0', y:[{t:'end', x:'You fall as you try to get away.'}], n:[]};
+  if(!fl.free && num(c.lk) > 0 && !st.noLuck){ say(c, fl.say || 'You escape, taking a wound as you go.');
+    c.g.q.unshift({t:'choose', q:'You may Test your Luck on the wound you took as you fled', sub:'Lucky: it costs you only 1 Stamina. Unlucky: 1 more.', o:[['Test your Luck', [{t:'luck', q:'Test your Luck on the escape wound', y:[{t:'st', n:1, why:'Lucky: the wound is only a graze'}], n:[{t:'st', n:-1, why:'Unlucky: a serious wound'}]}, fall].concat(fl.to)], ['Leave it', [fall].concat(fl.to)]]}); return run(c); }
   if(dead(c)) return finish(c, 'dead', 'You fall as you try to get away.');
   say(c, fl.say || 'You escape.'); c.g.q.unshift(...fl.to); run(c);
 }
@@ -399,17 +404,32 @@ function heroEval(c){ const W = wiz(c), sk = num(c.skI), st = num(c.stI), lk = n
   const row = (k, v, g, t) => `<tr><th>${k}</th><td class="v">${v}</td><td><b class="gv ${g[1]}">${g[0]}.</b> ${t}</td></tr>`;
   const tbl = `<table class="sut">${row('Skill', sk, gs, `In a fight you would beat an ordinary foe (Skill 7, Stamina 6) ${o1} of the time, a fair fighter (Skill 9, Stamina 10) ${o2}, and a tough monster (Skill 11, Stamina 12) ${o3}.${W?' As a wizard you can often use a spell instead of fighting.':''}`)}${row('Stamina', st, gt, `You can take ${hits} wounds before you die.${W?' Every spell you cast costs Stamina too, so a wizard needs plenty.':''}`)}${row('Luck', lk, gl, `You would pass your first Test your Luck ${l1}. Each test costs 1 Luck, so after two tests you would pass ${l3}.`)}</table>`;
   let cls = '', t, x; const weakSk = rs<=2, weakSt = rt<=5;
+  const who = isFF(c) ? 'hero' : 'warrior', noSp = isFF(c) ? '' : ', and a warrior has no spells to fall back on';
   if(W){ if(weakSt && rs<=2){ cls='bad'; t='A weak wizard'; x=`Low Skill and only ${st} Stamina to pay for spells and soak up wounds. Most players would roll again.`; }
     else if(rt>=9 && rs>=4){ cls='good'; t='A strong wizard'; x=`Plenty of Stamina to spend on spells, and enough Skill to fight when you must. Keep this one.`; }
     else if(weakSt){ cls='bad'; t='A fragile wizard'; x=`With only ${st} Stamina, a few spells and one bad fight will finish you. Most players would roll again.`; }
     else { t='A decent wizard'; x=`Playable. Stamina ${st} pays for a fair number of spells; roll again only if you want better odds.`; } }
-  else { if(weakSk){ cls='bad'; t='A weak warrior'; x=`With Skill ${sk} you lose most fights against anything tough (${o3} against a tough monster), and a warrior has no spells to fall back on. Most players would roll again.`; }
-    else if(rs>=5 && rt>=7){ cls='good'; t='A strong warrior'; x=`Skill ${sk} wins most fights, and ${st} Stamina gives you room for mistakes. Keep this one.`; }
-    else if(weakSt){ t='A risky warrior'; cls='bad'; x=`Good enough Skill, but only ${st} Stamina leaves little room for bad rounds. Many players would roll again.`; }
-    else { t='A decent warrior'; x=`Playable: ${o2} against a fair fighter, ${o3} against a tough monster, and ${hits} wounds to spare. Roll again only if you want better odds.`; } }
+  else { if(weakSk){ cls='bad'; t='A weak '+who; x=`With Skill ${sk} you lose most fights against anything tough (${o3} against a tough monster)${noSp}. Most players would roll again.`; }
+    else if(rs>=5 && rt>=7){ cls='good'; t='A strong '+who; x=`Skill ${sk} wins most fights, and ${st} Stamina gives you room for mistakes. Keep this one.`; }
+    else if(weakSt){ t='A risky '+who; cls='bad'; x=`Good enough Skill, but only ${st} Stamina leaves little room for bad rounds. Many players would roll again.`; }
+    else { t='A decent '+who; x=`Playable: ${o2} against a fair fighter, ${o3} against a tough monster, and ${hits} wounds to spare. Roll again only if you want better odds.`; } }
   if(rl<=1) x += ` Luck ${lk} is low, so avoid testing it when you can.`;
   return `${tbl}<div class="gstep suv ${cls}"><p class="gq">${t}</p><p>${x}</p></div>`; }
+function setupFF(c, key){
+  const bk = B()[key], R = c.sorRolled && c.sorKey===key, pre = bk.pregens || [], needPot = bk.potion!==false;
+  const nm = `<div class="fld"><label for="sgname">Your hero's name</label><input id="sgname" data-f="name" data-t="s" value="${esc(c.name==='New hero'?'':c.name||'')}" placeholder="Name your hero"><button type="button" data-a="suname" style="justify-self:start">Random name</button></div>`;
+  const card0 = !R && num(c.skI) > 0 && ((c.flog||[]).length || (c.foes||[]).length) ? `<div class="acts"><button data-a="sgkeepcard">Use the scores already on this hero's card (Skill ${num(c.skI)}, Stamina ${num(c.stI)}, Luck ${num(c.lkI)})</button></div>` : '';
+  const pg = pre.length ? `<h3>The book's own heroes</h3><p class="hint">${esc(bk.pregenNote || 'The book offers these ready-made heroes. Pick one, or roll your own.')}</p><div class="gopts">${pre.map((h, i) => `<button data-a="sgpregen" data-v="${i}"${R && c.ffPre===h.n ? ' class="on"' : ''}><span>${esc(h.n)}<small class="gknow">Skill ${h.sk} · Stamina ${h.st} · Luck ${h.lk}</small></span></button>`).join('')}</div>` : '';
+  const kit = R ? `<div class="gsum"><div class="crow"><span class="ck">Weapon</span><span class="cv">Sword</span></div><div class="crow"><span class="ck">Carrying</span><span class="cv">${inv(c).map(esc).join(', ')||'nothing'}</span></div><div class="crow"><span class="ck">Provisions</span><span class="cv">${num(c.prov)} meal${num(c.prov)===1?'':'s'}</span></div>${num(c.gold)?`<div class="crow"><span class="ck">Gold</span><span class="cv">${num(c.gold)}</span></div>`:''}</div>` : '';
+  const pot = R && needPot ? `<h3>Choose one potion</h3><p class="hint">The bottle holds two measures. You may drink a measure at any time.</p><div class="gopts">${Object.entries(POT).map(([k, P]) => `<button data-a="sgpotpick" data-v="${k}"${c.ffPot===k?' class="on"':''}><span>${esc(P[0])}<small class="gknow">${k==='fortune'?'Restores Luck and adds 1 to Initial Luck':'Restores '+P[1]+' to its Initial score'}</small></span></button>`).join('')}</div>` : '';
+  const ready = R && (!needPot || POT[c.ffPot]);
+  return `${nm}<p>${esc(bk.setupText || 'Roll your Skill, Stamina and Luck as the book\'s rules say: Skill is one die + 6, Stamina two dice + 12, Luck one die + 6.')}</p>${card0}${pg}
+    ${R ? heroEval(c) : ''}<div class="acts"><button class="${R?'':'go big'}" data-a="sgroll">${R?'Roll again':'Roll your Skill, Stamina and Luck'}</button></div>
+    ${kit}${pot}<p class="hint">${esc(bk.kitText || 'You start with a sword, leather armour, a backpack, a lantern and Provisions for ten meals.')}</p>
+    ${R ? `<div class="acts"><button class="go big" data-a="sgstart"${ready?'':' disabled'}>${ready ? `Set out on ${esc(bk.title)}` : 'Choose a potion to set out'}</button></div>` : ''}`;
+}
 function setupView(c, key){
+  if(isFF(c)) return setupFF(c, key);
   const bk = B()[key], prev = bk.prev && B()[bk.prev], done = c.done || {};
   const carried = prev && done[bk.prev]==='win';
   const fresh = !num(c.stI) || !c.sorRolled;
@@ -443,21 +463,35 @@ function card(c){
   return `<section class="pn guide"><div class="ghd"><h2>${ss}</h2><span class="ghl">${Object.keys(((c.maps||{})[g.book]||{n:{}}).n).length>1?'<button class="link" data-a="gtomap">Map</button>':''}${api.pdfOpen && api.pdfOpen()?'':'<button class="link" data-a="gpage">Show your book</button>'}</span></div>
   <div class="gstep">${stepView(c)}</div>${api.lastRoll?api.lastRoll():''}
   ${g.log.length?`<ol class="grecent">${g.log.slice(0,3).map(l=>`<li>${esc(l)}</li>`).join('')}</ol>`:''}
-  <details class="grename"><summary>Rename ${esc(c.name||'your hero')}</summary><div class="fld"><label for="sgname2">Your hero's name</label><input id="sgname2" data-f="name" data-t="s" value="${esc(c.name==='New hero'?'':c.name||'')}" placeholder="Name your hero"><button type="button" data-a="suname" style="justify-self:start">Random name</button></div></details><div class="gstats"><span>Skill <b>${num(c.sk)}</b>/${num(c.skI)}</span><span>Stamina <b>${num(c.st)}</b>/${num(c.stI)}</span><span>Luck <b>${num(c.lk)}</b>/${num(c.lkI)}</span><span>Gold <b>${num(c.gold)}</b></span><span>Provisions <b>${num(c.prov)}</b></span><span>${wiz(c)?'Wizard':'Warrior'}</span><span>Libra ${libra}</span></div>
-  ${g.over?'':libraPanel(c)}
-  ${carry(c)}${(bk.statusLines?bk.statusLines(c):[]).map(([k,v])=>`<div class="crow"><span class="ck">${esc(k)}</span><span class="cv">${esc(v)}</span></div>`).join('')}</div>
+  <details class="grename"><summary>Rename ${esc(c.name||'your hero')}</summary><div class="fld"><label for="sgname2">Your hero's name</label><input id="sgname2" data-f="name" data-t="s" value="${esc(c.name==='New hero'?'':c.name||'')}" placeholder="Name your hero"><button type="button" data-a="suname" style="justify-self:start">Random name</button></div></details><div class="gstats"><span>Skill <b>${num(c.sk)}</b>/${num(c.skI)}</span><span>Stamina <b>${num(c.st)}</b>/${num(c.stI)}</span><span>Luck <b>${num(c.lk)}</b>/${num(c.lkI)}</span><span>Gold <b>${num(c.gold)}</b></span><span>Provisions <b>${num(c.prov)}</b></span>${isFF(c) ? '' : `<span>${wiz(c)?'Wizard':'Warrior'}</span><span>Libra ${libra}</span>`}</div>
+  ${g.over || isFF(c) ? '' : libraPanel(c)}${isFF(c) ? eatPanel(c) : ''}
+  ${carry(c)}${isFF(c) ? potionPanel(c) : ''}${(bk.statusLines?bk.statusLines(c):[]).map(([k,v])=>`<div class="crow"><span class="ck">${esc(k)}</span><span class="cv">${esc(v)}</span></div>`).join('')}</div>
   ${g.over && wiz(c) ? spellBook(c) : ''}
   ${map}
   <details class="glog"><summary>What happened (${g.log.length})</summary><ol>${g.log.slice().reverse().map(l=>`<li>${esc(l)}</li>`).join('')}</ol></details></section>`;
 }
 
 /* ---------- actions ---------- */
-function rollHero(c){ c.skI = d6() + (wiz(c) ? 4 : 6); c.stI = sum(roll(2)) + 12; c.lkI = d6() + 6; c.sk = c.skI; c.st = c.stI; c.lk = c.lkI; c.gold = 20; c.prov = 2; c.inv = []; c.sf = {}; c.libra = {}; c.done = {}; c.maps = c.maps || {}; c.sorRolled = true; c.sorWpn = 'Sword';
+function rollHero(c){ if(isFF(c)) return rollFF(c); c.skI = d6() + (wiz(c) ? 4 : 6); c.stI = sum(roll(2)) + 12; c.lkI = d6() + 6; c.sk = c.skI; c.st = c.stI; c.lk = c.lkI; c.gold = 20; c.prov = 2; c.inv = []; c.sf = {}; c.libra = {}; c.done = {}; c.maps = c.maps || {}; c.sorRolled = true; c.sorWpn = 'Sword';
   rec(`Rolled ${c.name}: Skill ${c.sk}, Stamina ${c.st}, Luck ${c.lk}`, [], 6, 0); }
+function ffKit(c, bk){ bk = bk || B()[keyFor(c)] || {}; c.gold = num(bk.gold0); c.prov = bk.prov0!=null ? bk.prov0 : 10; c.inv = (bk.kit || ['Leather Armour', 'Backpack', 'Lantern']).slice(); c.sf = {}; c.done = {}; c.maps = c.maps || {}; c.sorW = Object.assign({}, W0); c.sorWs = []; c.ffPot = c.ffPot || ''; c.ffDoses = bk.potDoses || 2; c.sorRolled = true; c.sorKey = keyFor(c); }
+function rollFF(c){ c.skI = d6() + 6; c.stI = sum(roll(2)) + 12; c.lkI = d6() + 6; c.sk = c.skI; c.st = c.stI; c.lk = c.lkI; ffKit(c); c.ffPre = '';
+  rec(`Rolled ${c.name}: Skill ${c.sk}, Stamina ${c.st}, Luck ${c.lk}`, [], 6, 0); }
+function potionPanel(c){ const P = POT[c.ffPot]; if(!P) return ''; const n = num(c.ffDoses), busy = !c.g || c.g.over || needsDice(c, c.g.q[0]) || (c.g.fight && c.g.fight.pend);
+  return `<div class="crow"><span class="ck">Potion</span><span class="cv">${esc(P[0])}: ${n} measure${n===1?'':'s'} left${n>0 && !busy ? ` <button data-a="sgpot">Drink a measure</button>` : ''}<br><small class="hint">${c.ffPot==='fortune' ? 'Adds 1 to your Initial Luck, then restores Luck to it.' : `Restores ${P[1]} to its Initial score.`} You may drink it at any time.</small></span></div>`; }
+function eatPanel(c){ const bk = book(c); if(!bk || !bk.eatAny || !c.g || c.g.over || c.g.fight || needsDice(c, c.g.q[0]) || num(c.prov) <= 0) return '';
+  return `<div class="acts"><button data-a="sgeatany">Eat a meal of Provisions (+${bk.eatAny} Stamina)</button></div>`; }
 const Acts = {
+  sgpot(c){ const P = POT[c.ffPot]; if(!P || num(c.ffDoses) <= 0 || (c.g && (c.g.over || needsDice(c, c.g.q[0])))) return; c.ffDoses = num(c.ffDoses) - 1;
+    if(c.ffPot==='skill'){ c.sk = Math.max(num(c.sk), num(c.skI)); } else if(c.ffPot==='strength'){ c.st = Math.max(num(c.st), num(c.stI)); } else { c.lkI = num(c.lkI) + 1; c.lk = Math.max(num(c.lk), c.lkI); }
+    if(c.g) say(c, `You drink a measure of the ${P[0]}: ${P[1]} ${c.ffPot==='skill'?c.sk:c.ffPot==='strength'?c.st:c.lk}${c.ffPot==='fortune'?` (Initial ${c.lkI})`:''}.`); },
+  sgpotpick(c, v){ if(c.g || !POT[v]) return; c.ffPot = v; },
+  sgpregen(c, i){ const bk = B()[keyFor(c)]; const h = bk && (bk.pregens||[])[num(i)]; if(!h || c.g) return; c.name = h.n; c.skI = c.sk = h.sk; c.stI = c.st = h.st; c.lkI = c.lk = h.lk; ffKit(c, bk); c.ffPre = h.n; },
+  sgkeepcard(c){ if(c.g || !num(c.skI)) return; ffKit(c); c.sk = num(c.sk) || num(c.skI); c.st = num(c.st) || num(c.stI); c.lk = num(c.lk) || num(c.lkI); },
+  sgeatany(c){ const bk = book(c); if(!bk || !bk.eatAny || !c.g || c.g.fight || num(c.prov) <= 0) return; c.prov = num(c.prov) - 1; chg(c, 'st', bk.eatAny, {why:'a meal of Provisions'}); say(c, `You eat a meal. Provisions left: ${c.prov}.`); },
   sgtype(c, v){ c.mage = v==='wiz'; if(c.sorRolled && !c.g){ rollHero(c); } },
   sgroll(c){ rollHero(c); c.sorKey = keyFor(c); },
-  sgstart(c){ const k = keyFor(c); if(!k) return; if(!c.sorRolled) rollHero(c); start(c, k); },
+  sgstart(c){ const k = keyFor(c); if(!k) return; if(!c.sorRolled) rollHero(c); if(isFF(c) && B()[k].potion!==false && !POT[c.ffPot]) return; start(c, k); },
   sgdice(c){ const st = c.g.q[0]; if(!st) return; if(st.t==='fn'){ st.go = true; c.g.q.shift(); const r = book(c).fn[st.f](c, st, H); if(Array.isArray(r)){ markWait(r); c.g.q.unshift(...r); } return run(c); } st.go = true; run(c); },
   sgchoose(c, i){ const st = c.g.q[0]; const o = st && st.t==='choose' && st.o[num(i)]; if(!o || (o[2] && !test(c, o[2]))) return; c.g.q.shift(); c.g.q.unshift(...o[1]); run(c); },
   sgany(c, i){ const st = c.g.q[0]; if(!st || st.t!=='choose' || !book(c).anyOpts) return; const o = book(c).anyOpts(c)[num(i)]; if(!o) return; c.g.q.shift(); c.g.q.unshift(...o[1]); run(c); },
@@ -491,7 +525,7 @@ const Acts = {
     if(v==='cure'){ cure(c); say(c, 'Libra lifts your curses and diseases.'); }
     else { c.sk = Math.max(num(c.sk), num(c.skI)); c.st = Math.max(num(c.st), num(c.stI)); c.lk = Math.max(num(c.lk), num(c.lkI)); say(c, `Libra restores you: Skill ${c.sk}, Stamina ${c.st}, Luck ${c.lk}.`); } },
   sgnext(c){ const bk = book(c); if(!bk || !bk.next || !B()[bk.next]) return; const nb = B()[bk.next]; c.book = nb.title; c.g = null; c.path = []; },
-  sgagain(c){ c.sorRolled = false; c.g = null; c.done = {}; c.libra = {}; c.sf = {}; c.inv = []; },
+  sgagain(c){ c.ffPot = ''; c.sorRolled = false; c.g = null; c.done = {}; c.libra = {}; c.sf = {}; c.inv = []; },
   sgquit(c){ c.g = null; }
 };
 return {card, A:Acts, keyFor, SPELLS, start, enter, run, test, needsDice, diceLabel, fightRound, fightLuck, fightEscape, stepView,
