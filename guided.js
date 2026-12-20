@@ -1321,19 +1321,22 @@ function routeSvg(c, key, R){
   const L = Object.values(at); if(L.length < 2) return '';
   const curK = c.g && c.g.sec ? place(c.g.sec) : null;
   const lab = id => id==='start' ? 'Start' : bk.sectionLabel ? bk.sectionLabel(id) : id;
-  const head = a => { const h = a.secs.find(s => R.n[s]!==undefined) || a.secs.slice().sort((x,y)=>num(M.n[x].o)-num(M.n[y].o))[0]; return h; };
+  /* every place is named after the section that heads it in the book, whichever part of it you reached */
+  const headAt = R._head = R._head || (() => { const m = {}; for(const h in R.n){ const q = R.p[h]; if(q) m[q[0]+','+q[1]] = h; } return m; })();
+  const head = a => headAt[a.k] || a.secs.find(s => R.n[s]!==undefined) || a.secs.slice().sort((x,y)=>num(M.n[x].o)-num(M.n[y].o))[0];
   const ed = {}; for(const k of Object.keys(M.e)){ const [f,t] = k.split('>'), a = place(f), b = place(t); if(a && b && a!==b) ed[a+'|'+b] = 1; }
   /* close up the empty stretches between the places you have reached, keeping their order, so the map stays compact */
   const squeeze = (key, gap) => { const v = [...new Set(L.map(a => a[key]))].sort((p,q)=>p-q), m = {}; let at2 = 0; v.forEach((x, i) => { if(i) at2 += Math.min(x - v[i-1], gap); m[x] = at2; }); for(const a of L) a[key] = m[a[key]]; };
-  squeeze('x', 64); squeeze('y', 46);
+  if(!R.nm || !Object.keys(R.nm).length){ squeeze('x', 64); squeeze('y', 46); }
   const xs = L.map(a=>a.x), ys = L.map(a=>a.y), mx = Math.min(...xs) - 34, my = Math.min(...ys) - 20, w = Math.max(...xs) - mx + 34, h = Math.max(...ys) - my + 20;
   const X = a => a.x - mx, Y = a => a.y - my;
+  for(const a of L){ const h = head(a), t = (R.nm && R.nm[h]) || (h==='start' ? 'Start' : lab(h)); a.hw = Math.max(40, t.length*6.3+16)/2 + 1; }
   const lines = Object.keys(ed).map(k => { const [a,b] = k.split('|').map(z => at[z]); const x1 = X(a), y1 = Y(a), x2 = X(b), y2 = Y(b);
     const dx = x2-x1, dy = y2-y1, len = Math.hypot(dx, dy) || 1;
     /* every link bends a little to its right, so a way there and a way back show as two lines */
     const cx = (x1+x2)/2 - dy/len*10, cy = (y1+y2)/2 + dx/len*10;
     /* stop the line at the edge of the box so the arrowhead shows */
-    const ux = x2-cx, uy = y2-cy, k2 = Math.min(ux ? 21/Math.abs(ux) : 9, uy ? 12/Math.abs(uy) : 9, .9), ex = x2 - ux*k2, ey = y2 - uy*k2;
+    const hw = b.hw || 21, ux = x2-cx, uy = y2-cy, k2 = Math.min(ux ? hw/Math.abs(ux) : 9, uy ? 12/Math.abs(uy) : 9, .9), ex = x2 - ux*k2, ey = y2 - uy*k2;
     return `<path d="M${x1} ${y1} Q${cx} ${cy} ${ex.toFixed(1)} ${ey.toFixed(1)}" marker-end="url(#rarr)"/>`; }).join('');
   /* the choices at each place that you have not tried yet: their own words only, never what is behind them */
   const optsOf = sec => choicesAt(c, bk, sec);
@@ -1346,8 +1349,8 @@ function routeSvg(c, key, R){
   const nodes = L.map(a => { const s = head(a), name = R.n[s] || '', x = X(a), y = Y(a), isCur = a.k===curK; if(isCur) cur = [x,y];
     const state = isCur ? 'cur' : a.notes.includes('died here') ? 'dng' : a.notes.filter(n=>n!=='got out from here').length ? 'evt' : '';
     const tip = `<title>${esc(lab(s))}${name?': '+esc(name):''}${a.notes.length?' ('+a.notes.map(esc).join(', ')+')':''}</title>`;
-    const txt = s==='start' ? 'Start' : lab(s), bw = 40;
-    const info = `<b>${s==='start'?'Start':'Section '+esc(txt)}</b>${name?`: ${esc(name)}`:''}${a.secs.length>1?` <span class="hint">(you were also at ${a.secs.filter(x=>x!==s).map(x=>esc(lab(x))).filter((v,i,arr)=>arr.indexOf(v)===i && v!==txt).join(', ')||'other parts of it'})</span>`:''}${a.notes.length?`<br>Here: ${a.notes.map(esc).join(' · ')}`:''}${a.untried.length?`<br><span class="gnew">Not tried yet:</span> ${a.untried.map(esc).join(' · ')}`:'<br><span class="hint">Every way from here has been tried.</span>'}`;
+    const code = s==='start' ? 'Start' : lab(s), txt = (R.nm && R.nm[s]) || code, bw = Math.max(40, txt.length*6.3+16);
+    const info = `<b>${esc(txt)}</b> <span class="hint">(${s==='start'?'the start':'section '+esc(code)})</span>${name?`<br><i>${esc(name)}</i>`:''}${a.secs.length>1?` <span class="hint">(you were also at ${a.secs.filter(x=>x!==s).map(x=>esc(lab(x))).filter((v,i,arr)=>arr.indexOf(v)===i && v!==code).join(', ')||'other parts of it'})</span>`:''}${a.notes.length?`<br>Here: ${a.notes.map(esc).join(' · ')}`:''}${a.untried.length?`<br><span class="gnew">Not tried yet:</span> ${a.untried.map(esc).join(' · ')}`:'<br><span class="hint">Every way from here has been tried.</span>'}`;
     const badge = a.untried.length ? `<g class="mnew"><circle cx="${x+bw/2-1}" cy="${y-11}" r="7"/><text x="${x+bw/2-1}" y="${y-7.5}">${a.untried.length}</text></g>` : '';
     return `<g class="mn room ${state}" data-info="${esc(info)}" tabindex="0"><circle class="hit" cx="${x}" cy="${y}" r="20"/>${tip}<rect x="${x-bw/2}" y="${y-11}" width="${bw}" height="22" rx="3"/><text x="${x}" y="${y+4.5}">${esc(txt)}</text>${badge}</g>`; }).join('');
   return `<div class="gmapsvg route"${cur?` data-cx="${cur[0]}" data-cy="${cur[1]}"`:''}><svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Route map of the places you have reached"><defs><marker id="rarr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z"/></marker></defs><g class="rl">${lines}</g>${nodes}</svg></div><p class="hint gmapkey">Each box is a section of the book where you chose where to go next. It keeps its spot as the map grows. A green number counts the ways from there you haven't tried. Tap a box to see what happened there. Red is where you are.</p><div class="gmapinfo hint">Tap a box on the map to see what happened there and what you haven't tried.</div>`;
@@ -1406,7 +1409,7 @@ function mapSvg(c, key){
   const nodes = ord.filter(s=>pos[s]).map(s=>{ const q = P[s], x = X(pos[s]), y = Y(pos[s]);
     const state = s===cur ? 'cur' : q.notes.includes('died here') ? 'dng' : q.notes.filter(n=>n!=='got out from here').length ? 'evt' : '';
     const tip = `<title>${esc(q.label)}${q.notes.length?': '+q.notes.map(esc).join(', '):''}</title>`;
-    const info = `<b>${esc(q.label)}</b>${q.notes.length?`<br>Here: ${q.notes.map(esc).join(' · ')}`:''}${jumpTo[s]?`<br>From here you were taken to ${[...new Set(jumpTo[s].map(z=>P[z].label))].map(esc).join(', ')} (shown with a dashed ring).`:''}${stubs.filter(z=>z[0]===s).length?`<br><span class="gnew">Not tried yet:</span> ${stubs.filter(z=>z[0]===s).map(z=>esc(z[2])).join(' · ')}`:''}`;
+    const info = `<b>${q.room ? esc(q.label) : q.first==='start' ? 'The start' : 'Corridor'}</b>${q.room ? '' : q.first==='start' ? '' : ` <span class="hint">(section ${esc(q.label)})</span>`}${q.notes.length?`<br>Here: ${q.notes.map(esc).join(' · ')}`:''}${jumpTo[s]?`<br>From here you were taken to ${[...new Set(jumpTo[s].map(z=>P[z].label))].map(esc).join(', ')} (shown with a dashed ring).`:''}${stubs.filter(z=>z[0]===s).length?`<br><span class="gnew">Not tried yet:</span> ${stubs.filter(z=>z[0]===s).map(z=>esc(z[2])).join(' · ')}`:''}`;
     if(q.room) return `<g class="mn room ${state}" data-info="${esc(info)}"><circle class="hit" cx="${x}" cy="${y}" r="20"/>${tip}<rect x="${x-16}" y="${y-16}" width="32" height="32" rx="2"/><text x="${x}" y="${y+5}">${esc(q.room)}</text></g>`;
     if(q.first==='start') return `<g class="mn start ${state}" data-info="${esc(info)}"><circle class="hit" cx="${x}" cy="${y}" r="20"/>${tip}<circle cx="${x}" cy="${y}" r="9"/><text class="lab" x="${x}" y="${y+24}">Start</text></g>`;
     return `<g class="mn path ${state}" data-info="${esc(info)}"><circle class="hit" cx="${x}" cy="${y}" r="20"/>${tip}<circle cx="${x}" cy="${y}" r="${state==='cur'?8:5}"/></g>`; }).join('');
