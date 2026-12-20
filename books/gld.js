@@ -17,9 +17,10 @@ const fight = o => Object.assign({t:'fight'}, o);
 const cast = (q, o) => Object.assign({t:'cast', q}, o);
 const money = (n, unit) => ({t:'money', n, unit});
 
-const hoard = (gazette) => [money(1,'gp'), item('200-year-old gold piece', 0), item('Half a silver piece on a leather thong', 0), money(9,'cp'), item('Broken mirror', 0),
+const hoard = (gazette) => [item('200-year-old gold piece', 1), item('Half a silver piece on a leather thong', 0), money(9,'cp'), item('Broken mirror', 0),
   item('Glowing dagger (1D6+1)', 0, {weapon:{n:'Glowing dagger', d:1, a:1, k:'dagger', magic:true}}), ...(gazette ? [item('3 issues of the Goblin Gazette', 0)] : [])];
-const lightOpt = back => ['Make a light', [iff('any:flame|flag:torch', [note('You light your torch.'), to('5C')], [cast('Make a light.', {only:['WOW'], map:{WOW:[to('5C')]}, opts:[['Never mind', [to(back)]]]})])], 'any:light|flag:torch'];
+/* minor (first-level) spells do not work in this cavern, so the only light is a torch or a flame */
+const lightOpt = back => ['Make a light', [note('You light your torch.'), to('5C')], 'any:flame|flag:torch'];
 /* the devilfish: MR 80, dice and adds always from its current rating */
 const fish = fight({name:'Devilfish', flag:'fish', ap:0, daggerOnly:true, rounds:1, after:{won:[to('4B')], lost:[to('1D')], even:[to('1D')]}, win:[to('4B')],
   note:'Monster rating 80: 9 dice + 40, falling as it is hurt. Only your natural weapons or a dagger.'});
@@ -41,8 +42,11 @@ const S = {
    fight({name:'Devilfish (berserk)', flag:'fish', ap:0, daggerOnly:true, berserk:true, breakFree:'4B', breakAt:8, maxRounds:5, overRounds:'13D', win:[to('4B')]})]},
  '2A': {s:[ch('Snorkin begs for mercy.', ['Accept his surrender', '8C'], ['Keep fighting', '3D'])]},
  '2B': {s:[ch('A pouch of small diamonds (2000 gp outside).', ['Keep them', [item('Pouch of small diamonds', 2000)]], ['Leave them', []]),
-   note('To climb out: 3 level-1 rolls on ST, 3 on CON, then 1 level-2 roll on LK. A miss drops you back for the amount you missed by.'),
-   {t:'climbSeq', seq:[[1,'ST'],[1,'ST'],[1,'ST'],[1,'CON'],[1,'CON'],[1,'CON'],[2,'LK']], then:[to('14D')], giveUp:[to('25B')]}]},
+   {t:'talAsk', k:'Climbing'}, flag('lvAdd', true),
+   iff('tal:Climbing', [note('You climb on your Climbing talent: seven level-1 rolls. Add your level to any miss before you fall. A miss drops you back for the amount you missed by.'),
+     {t:'climbSeq', seq:[[1,'Climbing~ST'],[1,'Climbing~ST'],[1,'Climbing~ST'],[1,'Climbing~ST'],[1,'Climbing~ST'],[1,'Climbing~ST'],[1,'Climbing~LK']], then:[flag('lvAdd', false), to('14D')], giveUp:[flag('lvAdd', false), to('25B')]}],
+    [note('To climb out: 3 level-1 rolls on ST, 3 on CON, then 1 level-2 roll on LK. Add your level to any miss before you fall. A miss drops you back for the amount you missed by.'),
+     {t:'climbSeq', seq:[[1,'ST'],[1,'ST'],[1,'ST'],[1,'CON'],[1,'CON'],[1,'CON'],[2,'LK']], then:[flag('lvAdd', false), to('14D')], giveUp:[flag('lvAdd', false), to('25B')]}])]},
  '2C': {s:[to('6B')]},
  '3A': {s:[ch('Snorkin, King of the Lake Goblins, offers you a place.', ['Join his band', '11E'], ['Take your leave', '6B'], ['Insult him and challenge him for the kingship', '24A'])]},
  '3B': {s:[ch('A ledge too small for you.', ['Leave Goblin Grot', '6B'], ['Climb down to the caves', '8B'], ['Swim to the small caves', '7A'])]},
@@ -69,9 +73,9 @@ const S = {
  '8C': {s:[{t:'loseGear', weapon:true}, note('Snorkin tricks you: they take your weapons and throw you down the garbage pit.'), to('21C')]},
  '9A': {s:[ch('"No non-goblins allowed!"', ['Obey and leave', [ap(50), to('6B')]], lightOpt('9A'), ['Charge and attack', '13A'])]},
  '9B': {s:[flag('flunky', true), {t:'apDice', d:'1d6', mult:10, label:'Weeks with the band'}, sr(1,'LK','22C','16C')]},
- '9C': {s:[sr(2,'DEX','23B','12D')]},
+ '9C': {s:[{t:'talAsk', k:['Dodging','Evasion']}, sr(2,'Dodging/Evasion~DEX','23B','12D')]},
  '10A': {s:[ch('Snorkin repeats his offer.', ['Join the band', '9B'], ['Decline: they take you to the iron door', '22D'])]},
- '10B': {s:[{t:'spd'}, sr(2,'SPD','16A','16B')]},
+ '10B': {s:[{t:'spd'}, {t:'talAsk', k:['Dodging','Evasion']}, sr(2,'Dodging/Evasion~SPD','16A','16B')]},
  '10C': {s:[ap(4000), to('14D')]},
  '10D': {s:[{t:'apDice', d:'1d6', mult:100, label:'Escape'}, end('out')]},
  '11A': {s:[{t:'stat', a:'CON', op:'sub', v:1}, ch('The goblins wait.', ['Swim across', '16D'], ['Dive to the bottom', '19B'], ['Make a break for the door', '25C'])]},
@@ -98,11 +102,12 @@ const S = {
  '15Bb': {s:[sr(3,'ST','19A',[note('The door will not budge.'), to('25A')])]},
  '16A': {s:[ap(500), end('out')]},
  '16B': {s:[init('frog', 88), fight({name:'Giant war frog', flag:'frog', ap:0, win:[to('13E')], note:'Monster rating 88 (9 dice + 44); its dice and adds fall as it is hurt.'})]},
- '16C': {s:[ap(100), end('out')]},
+ '16C': {s:[ap(100), {t:'talUp', k:['Swimming','Fishing','Boating']}, end('out')]},
  '16D': {s:[ch('A raft with 3 goblins ahead.', ['Come up under it and dump them', '12B'], ['Swim past them', '15B'])]},
  '16E': {s:[item('Enchanted ring', 0, {use:'dbl', k:'ring', note:'Doubles every attribute while you wear it.'}), {t:'wearNow', k:'ring'}, to('17B')]},
  '17A': {s:[ch('A giant guardian frog leaps at you.', ['Flee', '10B'], ['Fight it', '16B'])]},
- '17B': {s:[iff('kin:Goblin', [ch('You reach the surface.', ['Dive again', '23D'], ['Swim to shore', '11B'])], [note('Not a goblin: you swim for the far shore.'), to('16D')])]},
+ '17B': {s:[iff('kin:Goblin', [ch('You reach the surface.', ['Dive again', '23D'], ['Swim to shore', '11B'])],
+   [{t:'talAsk', k:['Swimming','Diving']}, iff('tal:Swimming/Diving', [ch('You reach the surface.', ['Dive again', '23D'], ['Swim to shore', '11B', 'tal:Swimming'], ['Swim for the far shore', '16D'])], [note('You swim for the far shore.'), to('16D')])])]},
  '18A': {s:[ap(10), to('15Bb')]},
  '18B': {s:[{t:'conTo1'}, note('You rest in the alcove: each day one die minus 2 CON, until you are back to half.'),
    {t:'recover', frac:0.5, dead:[to('13D')], then:[to('6B')]}]},
@@ -113,7 +118,7 @@ const S = {
  '20A': {s:[to('3A')]},
  '20B': {s:[ch("A dark room, perhaps Mogul's treasury.", ['Try to rob it', '17A'], ['Take the dropped gold piece and go', [money(1,'gp'), to('16A')]])]},
  '21A': {s:[sr(3,'ST','19A',[note('Something tows the raft away.'), to('25A')])]},
- '21B': {s:[sr(2,'DEX','16D',[iff('bigWeapon', [{t:'loseGear', weapon:true}, note('Your large weapon is lost in the water.')], []), goblins(5, 3)])]},
+ '21B': {s:[{t:'talAsk', k:'Swimming'}, sr(2,'Swimming~DEX','16D',[iff('bigWeapon', [{t:'loseGear', weapon:true}, note('Your large weapon is lost in the water.')], []), goblins(5, 3)])]},
  '21C': {s:[{t:'conTo1', apx:2}, to('25B')]},
  '22A': {s:[ch("The Goblin King's cave. The raft drifts away.", ['Search the garbage', '4C'], ['Swim after the raft', '25A'], ['You do not know what to do', '23C'])]},
  '22B': {s:[note('The saving roll you just made is your adventure points (already added).'), to('14D')]},

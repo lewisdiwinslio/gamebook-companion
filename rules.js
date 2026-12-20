@@ -81,7 +81,7 @@ function oneSR(r, c, L, attr, d6){
   if(fumble){ ok = false; how = 'a roll of 3 always fails'; }
   else if(r.sr.min && s < r.sr.min){ ok = false; how = `the dice must show at least ${r.sr.min}`; }
   else if(r.sr.floor4 && s < 4){ ok = false; how = 'the dice must show at least 4'; }
-  else { ok = s + val >= need; if(!ok && r.sr.levelAdd && s + val + lvl(c) >= need){ ok = true; how = `saved by adding your level (${lvl(c)})`; } }
+  else { ok = s + val >= need; if(!ok && (r.sr.levelAdd || (c.g && c.g.flags && c.g.flags.lvAdd)) && s + val + lvl(c) >= need){ ok = true; how = `saved by adding your level (${lvl(c)})`; } }
   return {dice, s, need, val, tot: s + val, ok, fumble, how};
 }
 function sr(c, L, attr, d6){
