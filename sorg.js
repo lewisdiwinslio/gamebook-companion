@@ -99,7 +99,7 @@ function start(c, key){
   enter(c, bk.start);
 }
 /* every "turn to" the book makes waits for a tap, so the reader can read the section first; a choice the reader taps goes straight there */
-function markWait(a){ if(!Array.isArray(a)) return; for(const x of a){ if(!x || typeof x!=='object') continue; if(x.t==='goto'){ x.w = 1; continue; } if(x.t==='choose'){ for(const o of x.o || []) if(Array.isArray(o[1])) markWait(o[1].filter(y => y && y.t!=='goto')); continue; }
+function markWait(a){ if(!Array.isArray(a)) return; for(const x of a){ if(!x || typeof x!=='object') continue; if(x.t==='goto' || x.t==='call'){ x.w = 1; continue; } if(x.t==='choose'){ for(const o of x.o || []) if(Array.isArray(o[1])) markWait(o[1].filter(y => y && y.t!=='goto')); continue; }
   for(const k of ['y','n','win','lose','after','lowTo','winRowTo','loseRowTo']) if(Array.isArray(x[k])) markWait(x[k]);
   if(Array.isArray(x.tbl)) for(const r of x.tbl) markWait(r[2]); } }
 function enter(c, id){
@@ -184,7 +184,7 @@ function run(c){
       case 'libraUse': c.g.q.shift(); useLibra(c); say(c, 'You call on Libra. She will not answer again in this book.'); break;
       case 'cure': c.g.q.shift(); cure(c, st.only); say(c, st.x || 'Your curses and diseases are lifted.'); break;
       case 'restore': c.g.q.shift(); for(const a of st.a || ['sk','st','lk']){ if(a==='st' && F(c).noHeal){ say(c, 'The trembling disease: your Stamina does not come back.'); continue; } c[a] = Math.max(num(c[a]), num(c[a+'I'])); } say(c, 'Restored to your Initial scores.'); break;
-      case 'fn': { c.g.q.shift(); const r = book(c).fn[st.f](c, st, H); if(r === 'stop') return; if(Array.isArray(r)) c.g.q.unshift(...r); if(c.g.over) return; break; }
+      case 'fn': { c.g.q.shift(); const r = book(c).fn[st.f](c, st, H); if(r === 'stop') return; if(Array.isArray(r)){ markWait(r); c.g.q.unshift(...r); } if(c.g.over) return; break; }
       case 'luck': { c.g.q.shift(); if(st.cake){ F(c).cake = num(F(c).cake) - 1; if(F(c).cake <= 0){ delete F(c).cake; dropItem(c, 'Oatmeal Cake'); } say(c, 'You eat half the oatmeal cake: Lucky.'); delete F(c)._luck12; c.g.q.unshift(...st.y); break; } const r = roll(2); F(c)._luck12 = r[0]===6 && r[1]===6; const t = sum(r) + luckMod(c) + num(st.mod), ok = t <= num(c.lk); rec(st.q || 'Test your Luck', r, 6, luckMod(c) + num(st.mod), ok ? 'Lucky' : 'Unlucky'); if(!st.free && !(F(c).talisman && !ok)) c.lk = Math.max(0, num(c.lk) - 1);
         say(c, `Test your Luck: ${t}. ${ok?'Lucky':'Unlucky'}.${st.free?'':` Luck is now ${c.lk}.`}`); c.g.q.unshift(...(ok ? st.y : st.n)); break; }
       case 'skill': { c.g.q.shift(); const r = roll(2), t = sum(r) + num(st.mod), ok = t <= num(c.sk); rec(st.q || 'Test your Skill', r, 6, num(st.mod), ok ? 'Success' : 'Failure');
@@ -198,7 +198,7 @@ function run(c){
       case 'eat': return;
       case 'lose': if(!loseOpts(c, st).length){ c.g.q.shift(); say(c, 'You have nothing it can take.'); break; } return;
       case 'ate': { c.g.q.shift(); const n = F(c).ate && st.n2!=null ? st.n2 : st.n; F(c).ate = true; chg(c, 'st', n, {why:st.why || 'a meal'}); break; }
-      case 'call': { c.g.q.shift(); c.g.stack = c.g.stack || []; c.g.stack.push({q:c.g.q.slice(), sec:c.g.sec}); c.g.q = []; return enter(c, String(st.to)); }
+      case 'call': { if(st.w && !st.go) return; c.g.q.shift(); c.g.stack = c.g.stack || []; c.g.stack.push({q:c.g.q.slice(), sec:c.g.sec}); c.g.q = []; return enter(c, String(st.to)); }
       case 'ret': { c.g.q.shift(); const r = (c.g.stack||[]).pop(); if(r){ say(c, `Back to ${r.sec}.`); c.g.sec = r.sec; c.g.q = r.q; } else if(c.g.prev && c.g.prev!==c.g.sec){ c.g.q.unshift({t:'again', to:c.g.prev}); } break; }
       case 'num': return;
       case 'peek': return;
@@ -372,7 +372,7 @@ function stepView(c){
     case 'lose': { const o = loseOpts(c, st), left = num(st.n||1) - num(st.done);
       return `${L(esc(st.q || 'Choose what you lose'), `${left} more to cross off.`)}<div class="gopts">${o.map(x => `<button data-a="sglose" data-v="${esc(x)}"><span>${esc(x==='$gold'?`Your gold (${num(c.gold)})`:x==='$prov'?`Your Provisions (${num(c.prov)})`:x==='$prov1'?'One meal of Provisions':x)}</span></button>`).join('')}</div>`; }
     case 'peek': return `${L('You may look through the Spell Book now', 'Five minutes, as the book allows. You may not look at it again on this quest.')}${spellBook(c, true)}<div class="gopts"><button data-a="sgpeek"><span>Close the Spell Book</span></button></div>`;
-    case 'goto': return `<div class="gopts"><button data-a="sggoto"><span>Turn to ${esc(String(st.to))}</span></button></div>`;
+    case 'call': case 'goto': return `<div class="gopts"><button data-a="sggoto"><span>Turn to ${esc(String(st.to))}</span></button></div>`;
     case 'num': return `${L(esc(st.q), st.hint ? esc(st.hint) : '')}<div class="acts"><input type="number" inputmode="numeric" id="sgnum" min="${st.min||0}" max="${st.max||999}" style="max-width:9em"><button class="go big" data-a="sgnum">${esc(st.btn || 'OK')}</button></div>`;
   }
   return '';
@@ -457,7 +457,7 @@ const Acts = {
   sgtype(c, v){ c.mage = v==='wiz'; if(c.sorRolled && !c.g){ rollHero(c); } },
   sgroll(c){ rollHero(c); c.sorKey = keyFor(c); },
   sgstart(c){ const k = keyFor(c); if(!k) return; if(!c.sorRolled) rollHero(c); start(c, k); },
-  sgdice(c){ const st = c.g.q[0]; if(!st) return; if(st.t==='fn'){ st.go = true; c.g.q.shift(); const r = book(c).fn[st.f](c, st, H); if(Array.isArray(r)) c.g.q.unshift(...r); return run(c); } st.go = true; run(c); },
+  sgdice(c){ const st = c.g.q[0]; if(!st) return; if(st.t==='fn'){ st.go = true; c.g.q.shift(); const r = book(c).fn[st.f](c, st, H); if(Array.isArray(r)){ markWait(r); c.g.q.unshift(...r); } return run(c); } st.go = true; run(c); },
   sgchoose(c, i){ const st = c.g.q[0]; const o = st && st.t==='choose' && st.o[num(i)]; if(!o || (o[2] && !test(c, o[2]))) return; c.g.q.shift(); c.g.q.unshift(...o[1]); run(c); },
   sgany(c, i){ const st = c.g.q[0]; if(!st || st.t!=='choose' || !book(c).anyOpts) return; const o = book(c).anyOpts(c)[num(i)]; if(!o) return; c.g.q.shift(); c.g.q.unshift(...o[1]); run(c); },
   sgtremble(c){ const st = c.g.q[0]; if(!st || st.t!=='choose' || !F(c).trembling || st._tr!=null) return; const r = roll(1); st._tr = r[0]; rec('The trembling disease: which spell?', r, 6, 0, r[0]===6 ? 'free choice' : 'spell ' + r[0]); say(c, r[0]===6 ? 'A 6: you may choose any spell.' : `A ${r[0]}: only the spell in place ${r[0]} will come to you.`); },
@@ -470,7 +470,7 @@ const Acts = {
   sgnum(c){ const st = c.g.q[0]; if(!st || st.t!=='num') return; const el = typeof document!=='undefined' && document.getElementById('sgnum'); const raw = el ? el.value : c._num, v = num(raw); if(raw==='' || raw==null || v < num(st.min) || (st.max && v > st.max)) return; c.g.q.shift(); F(c)[st.k] = v; if(st.goto){ return enter(c, String(v + num(st.add))); } run(c); },
   sglose(c, v){ const st = c.g.q[0]; if(!st || st.t!=='lose') return; if(v==='$gold'){ say(c, `You lose your gold (${num(c.gold)}).`); c.gold = 0; } else if(v==='$prov'){ say(c, `You lose your Provisions.`); c.prov = 0; } else if(v==='$prov1'){ say(c, 'You lose one meal of Provisions.'); c.prov = Math.max(0, num(c.prov) - 1); } else if(!dropItem(c, v)) return;
     st.done = num(st.done) + 1; if(st.done >= num(st.n||1) || !loseOpts(c, st).length){ c.g.q.shift(); } run(c); },
-  sggoto(c){ const st = c.g && c.g.q[0]; if(!st || st.t!=='goto') return; st.go = true; run(c); },
+  sggoto(c){ const st = c.g && c.g.q[0]; if(!st || (st.t!=='goto' && st.t!=='call')) return; st.go = true; run(c); },
   sgfight(c, v){ fightRound(c, v); },
   sgluck(c){ fightLuck(c); },
   sgpend(c){ pendRoll(c); },
