@@ -362,7 +362,7 @@ def(313, sk(1), lk(1), ch('Take any two: which do you write down first?', ['The 
 def(314, ch('A door in the east wall.', ['Open it', 223], ['Walk further up the passage', 300]));
 def(315, ch('No secret passages, it seems.', ['Double-check', 306], ['Don\'t', 291]));
 def(316, dice('2d6', 'sw316', 'Roll two dice against your Stamina'), fn('swim316'));
-def(317, ch('A large piece of sweet-smelling Cheese.', ['Take it', [item(N.cheese)]], ['Leave it', []]), to(393));
+def(317, ch('A large piece of sweet-smelling Cheese.', ['Take it', [item(N.cheese)]], ['Leave it', []]), to(303));
 def(318, ch('A dead end.', ['Return to the crossroads', 85], ['Search for secret passageways', 228]));
 def(319, iff('f:done313', [to(81)], [to(221)]));
 def(320, to(363));

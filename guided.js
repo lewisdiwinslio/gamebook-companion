@@ -1992,7 +1992,7 @@ function planSvg(c, key, R){
     const state = isCur ? 'cur' : v.notes.includes('died here') ? 'dng' : v.notes.filter(n=>n!=='got out from here').length ? 'evt' : '';
     const opts = []; const seenL = new Set(); for(const sc of v.secs) for(const [l, tg] of choicesAt(c, bk, sc)){ if(seenL.has(l)) continue; seenL.add(l); const tk = [...new Set(tg.map(z=>R.p[z]).filter(Boolean))].filter(z=>z!==k); if(tk.length && !tk.some(z=>seen[z])) opts.push(l); }
     const info = `<b>${esc(name)}</b> <span class="hint">(section${v.secs.length>1?'s':''} ${[...new Set(v.secs.map(lab))].map(esc).join(', ')})</span>${v.notes.length?`<br>Here: ${v.notes.map(esc).join(' · ')}`:''}${jumped[k]?`<br>Linked by magic or a blackout with: ${jumped[k].filter(z=>seen[z]).map(z=>esc(R.names[z])).join(', ')}`:''}${opts.length?`<br><span class="gnew">Not tried yet:</span> ${opts.map(esc).join(' · ')}`:''}`;
-    const tip = `<title>${esc(name)}</title>`, sl = R.sn && R.sn[k], nm = sl ? `<text class="pn" x="${x}" y="${y+(kind==='hall'?19:31)}">${esc(sl)}</text>` : '';
+    const tip = `<title>${esc(name)}</title>`, sl = R.sn && R.sn[k], nm = sl ? `<text class="plab" x="${x}" y="${y+(kind==='hall'?19:31)}">${esc(sl)}</text>` : '';
     const ring = jumped[k] ? `<circle class="jring" cx="${x}" cy="${y}" r="${kind==='hall'?11:21}"/>` : '';
     if(kind==='hall') return `<g class="mn path ${state}" data-info="${esc(info)}"><circle class="hit" cx="${x}" cy="${y}" r="20"/>${tip}${ring}<circle cx="${x}" cy="${y}" r="${isCur?8:6}"/>${nm}</g>`;
     return `<g class="mn room ${state}${kind==='away'?' away':''}" data-info="${esc(info)}"><circle class="hit" cx="${x}" cy="${y}" r="20"/>${tip}${ring}<rect x="${x-15}" y="${y-15}" width="30" height="30" rx="2"/>${nm}</g>`; }).join('');
