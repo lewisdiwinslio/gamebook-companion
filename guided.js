@@ -84,6 +84,7 @@ function start(c, key){
   const bk = B()[key];
   c.g = {book:key, sec:null, q:[], log:[], rooms:{}, flags:{fighterMult:1}, once:{}, fight:null, items:[], mods:{}, over:null, plus10: c.p10===false ? false : !!bk.rules.plus10, trip:[], ap0:num(c.ap), gold0:num(c.gold), lion: !!(bk.rules.trips && c.tripKind==='lion'), monkey: !!(bk.rules.trips && bk.rules.monkey && c.tripKind==='monkey'), sits:[]};
   c.silver = num(c.silver); c.copper = num(c.copper); c.g.pathN = 0; c.g.st0 = num(c.at.ST);
+  if(c.pregenItems && c.pregenItems.length) for(const it of c.pregenItems) c.g.items.push(Object.assign({id:Math.random().toString(36).slice(2,8), value:0, uses:1}, JSON.parse(JSON.stringify(it))));
   enter(c, bk.start);
 }
 /* saving rolls 'at your own level' (City of Terrors): lvl 'own' or 'own+2' becomes a number on entry */
@@ -511,7 +512,7 @@ function run(c){
       case 'holes': { c.g.q.shift(); const lost = []; for(const it of [...c.g.items]){ if(!savingRoll(c, 1, 'LK')){ if(num(it.value)){ it.value = Math.floor(num(it.value)/2); lost.push(it.name+' (half value)'); } else { c.g.items = c.g.items.filter(i=>i!==it); lost.push(it.name); } } } say(c, lost.length ? `Portable holes take: ${lost.join(', ')}.` : 'All your things survive the holes.'); break; }
       case 'lowest': { c.g.q.shift(); const ks = ATTRS(c); const k = ks.reduce((a,b)=>num(c.at[b])<num(c.at[a])?b:a, ks[0]); if(st.op==='double') st.v = num(c.at[k]); c.at[k] = num(c.at[k]) + st.v; if(k==='CON') c.max.CON = num(c.max.CON) + st.v; say(c, `${k} +${st.v} → ${c.at[k]}.`); break; }
       case 'halfCon': { c.g.q.shift(); const h = Math.floor(num(c.at.CON)/2); c.at.CON = num(c.at.CON) - h; say(c, `You take ${h} hits. CON ${c.at.CON}.`); if(checkDeath(c)) return; break; }
-      case 'talAsk': { c.g.q.shift(); c.tal = c.tal || {}; const need = [].concat(st.k).filter(k => !(k in c.tal)); if(!need.length) break;
+      case 'talAsk': { c.g.q.shift(); c.tal = c.tal || {}; if(c.pregen){ for(const k of [].concat(st.k)) if(!(k in c.tal)) c.tal[k] = 0; } const need = [].concat(st.k).filter(k => !(k in c.tal)); if(!need.length) break;
         const k = need[0]; c.g.q.unshift({t:'num', q:`Does ${c.name||'your hero'} have a ${k} talent? Enter its rating (0 if not).`, hint:'Deluxe Tunnels & Trolls talents: the book lets this one stand in for the roll. You are asked once and it is kept with this hero.', k:'_tal', min:0, max:99, quick:[0], btn:'OK', say:`${k} talent:`, then:[{t:'talSet', k}]}, {t:'talAsk', k:st.k}); break; }
       case 'talSet': { c.g.q.shift(); c.tal = c.tal || {}; c.tal[st.k] = num(c.g.flags._tal); if(st.k && c.tal[st.k]) say(c, `${st.k} talent ${c.tal[st.k]} noted for ${c.name||'this hero'}.`); break; }
       case 'talUp': { c.g.q.shift(); c.tal = c.tal || {}; const up = [].concat(st.k).filter(k => num(c.tal[k]) > 0); for(const k of up) c.tal[k] = num(c.tal[k]) + 1; if(up.length) say(c, `Improved by one: ${up.join(', ')}.`); break; }
@@ -658,6 +659,7 @@ function test(c, t){
   if((m = t.match(/^akwins>=(\d+)$/))) return num(akRec(c).wins) >= +m[1];
   if((m = t.match(/^akfoe:(\w+)$/))) return !!c.g.akf && c.g.akf.type===m[1];
   if((m = t.match(/^akfoe(ST|IQ|LK|CON|DEX|CHR|WIZ|SPD)(<=|>=|<|>)(\d+)$/))){ const x = c.g.akf && c.g.akf.foes[0]; const v = num(x && x.at && x.at[m[1]]), n = +m[3]; return m[2]==='<='?v<=n:m[2]==='>='?v>=n:m[2]==='<'?v<n:v>n; }
+  if((m = t.match(/^pregen:(.+)$/))) return c.pregen===m[1];
   if(t==='akOddsSet') return !!c.g.akOdds;
   if(t==='akSingle') return Math.max(1, num(c.g.flags.nf)) <= 1;
   if(t==='missSure'){ const w = akMissileWpn(c); return !!(w && w.sure && !(w.minST && num(c.at.ST) < w.minST)); }

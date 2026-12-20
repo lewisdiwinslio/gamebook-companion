@@ -168,6 +168,20 @@ P(18, {note:'A warrior who drinks it doubles ST and CON; a rogue or magic user l
 P(19, {w:{d:0, a:0, missile:true, minST:38, stDice:true}, note:'ST 38 to draw; one die of damage for each ST point used. Good to a mile, if you can see it.'});
 P(20, {v:7000, w:{d:10, a:40, missile:true}, note:'A flintlock musket, 100 rounds, accurate to 200 yards: 10 dice + 40. Worth 7000 gp.'});
 P(3, {});
+/* the book's ten pre-rolled characters (pages 52 to 54): offered at the start, never loaded on their own */
+const mi = (n, d, a, note) => ({name:`${n} (${d} dice${a?' + '+a:''})`, weapon:{n, d, a:a||0, missile:true}, note});
+const PREGENS = [
+  {name:'Scrom', kin:'Human', gender:'male', type:'Rogue', lvl:1, at:{ST:9, CON:13, DEX:10, LK:16, IQ:18, WIZ:14, SPD:9, CHR:12}, adds:14, arm:{n:'Plate armor', h:10}, wpn:{n:'8-inch hunting knife', d:2, a:4, k:'dagger'}, items:[mi('10 throwing stars', 1, 0)], spells:[], spellNote:'Unerring Blade'},
+  {name:'Veracticus', kin:'Elf', gender:'male', type:'Warrior', lvl:1, at:{ST:10, CON:11, DEX:17, LK:15, IQ:11, WIZ:12, SPD:12, CHR:13}, adds:8, arm:{n:'Mail hood and breastplate', h:8}, wpn:{n:'Misericord dagger', d:2, a:2, k:'dagger'}, items:[mi('Light bow and 20 arrows', 3, 0)]},
+  {name:'Lealfa the Larcenous', kin:'Gremlin', gender:'male', type:'Warrior', lvl:2, at:{ST:7, CON:7, DEX:14, LK:21, IQ:22, WIZ:21, SPD:15, CHR:7}, adds:14, sh:{n:'Buckler', h:3}, wpn:{n:'Fishing trident', d:3, a:1}, spellNote:'Better Lucky than Good'},
+  {name:'Gillianna', kin:'Elf', gender:'female', type:'Rogue', lvl:2, at:{ST:16, CON:18, DEX:15, LK:22, IQ:20, WIZ:17, SPD:13, CHR:20}, adds:18, arm:{n:'Folded paper full suit', h:12}, wpn:{n:'Medium spear', d:7, a:0}, items:[mi('Chakram', 1, 0)], spells:['TTYF']},
+  {name:'Erva the poisoner', kin:'Gremlin', gender:'female', type:'Warrior', lvl:2, at:{ST:6, CON:4, DEX:9, LK:24, IQ:21, WIZ:15, SPD:12, CHR:6}, adds:12, arm:{n:'Mail coif and hauberk', h:8}, wpn:{n:'Poisoned skinning knife', d:2, a:3, k:'dagger', poison1d6:true}},
+  {name:"Crrrag'rrrarrr", kin:'Jungle Troll', gender:'male', type:'Warrior', lvl:4, at:{ST:39, CON:42, DEX:12, LK:6, IQ:9, WIZ:22, SPD:13, CHR:20}, adds:28, wpn:{n:'Trollish spear', d:10, a:0}, items:[mi('5 large rocks', 3, 0)]},
+  {name:'Yagarth', kin:'Dwarf', gender:'male', type:'Warrior', lvl:3, at:{ST:24, CON:30, DEX:13, LK:7, IQ:11, WIZ:6, SPD:12, CHR:20}, adds:28, arm:{n:'Full suit of banded mail', h:13}, wpn:{n:'Heavy axe', d:6, a:0}},
+  {name:'Belinus', kin:'Giant', gender:'male', type:'Warrior', lvl:8, at:{ST:69, CON:75, DEX:8, LK:7, IQ:8, WIZ:14, SPD:11, CHR:32}, adds:57, wpn:{n:"Giant woodsman's axe", d:10, a:5}},
+  {name:'Margot', kin:'Giant', gender:'female', type:'Warrior', lvl:7, at:{ST:70, CON:70, DEX:8, LK:7, IQ:7, WIZ:17, SPD:11, CHR:25}, adds:58, wpn:{n:'Massive bludgeon', d:10, a:0}},
+  {name:'Earnie & Hurt', kin:'Two-headed Ogre', gender:'male', type:'Warrior', lvl:12, at:{ST:33, CON:120, DEX:16, LK:10, IQ:9, WIZ:11, SPD:24, CHR:7}, adds:37, wpn:{n:'Huge axe', d:8, a:0}, bodyDice:2, bodyNote:'Hobnail boots: 2 more dice'}
+];
 const PAGES = {1:7, 2:9, 3:10, 4:11, 5:12, 6:13, 7:14, 8:15, 9:17, 10:18, 11:19, 12:20, 13:21, 14:22, 15:23, 16:25, 17:26, 18:27, 19:28, 20:29, 21:33, 22:34, 23:35, 24:36, 25:37, 26:38, 27:39, 28:40, 29:41, 30:42, 31:44, 32:45, 33:46, 34:47, 35:48, 36:49};
 
 window.BOOKS.akd = Object.assign({}, base, {
@@ -177,6 +191,7 @@ window.BOOKS.akd = Object.assign({}, base, {
   sectionLabel: base.sectionLabel,
   pdfPage: id => { const n = parseInt(id, 10); return isNaN(n) ? 6 : (PAGES[n] || 6); },
   pdfPages:[58],
+  pregens:PREGENS, pregensEd:'d', pregensNote:'The Deluxe book includes ten pre-rolled characters (pages 52 to 54). Pick one to play it as printed (its weapons, armor and combat adds), or roll your own below.',
   pdfHint:'This guide follows the Deluxe edition (58 pages). The ready-made foes come from the book\'s own Appendix and from the Trollhalla Appendix of Gladiators & Fighters.'
 });
 })();
