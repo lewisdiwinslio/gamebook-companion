@@ -98,6 +98,10 @@ function start(c, key){
   if(bk.begin) bk.begin(c);
   enter(c, bk.start);
 }
+/* every "turn to" the book makes waits for a tap, so the reader can read the section first; a choice the reader taps goes straight there */
+function markWait(a){ if(!Array.isArray(a)) return; for(const x of a){ if(!x || typeof x!=='object') continue; if(x.t==='goto'){ x.w = 1; continue; } if(x.t==='choose') continue;
+  for(const k of ['y','n','win','lose','after','lowTo','winRowTo','loseRowTo']) if(Array.isArray(x[k])) markWait(x[k]);
+  if(Array.isArray(x.tbl)) for(const r of x.tbl) markWait(r[2]); } }
 function enter(c, id){
   const bk = book(c), sec = bk.S[id];
   if(typeof globalThis.__enterHook==='function') globalThis.__enterHook(id);
@@ -106,7 +110,7 @@ function enter(c, id){
   if(id!=='start'){ c.path.push(id); c.path = c.path.slice(-400); }
   { const M = mapOf(c, c.g.book); if(!M.n[id]){ M.k = num(M.k)+1; M.n[id] = {v:0, notes:[], o:M.k}; } M.n[id].v++;
     if(from && from!==id){ const k = from+'>'+id; M.e[k] = (M.e[k]||0)+1; } }
-  let steps = clone(sec.s || []);
+  let steps = clone(sec.s || []); markWait(steps);  /* a plain "turn to" waits for the reader */
   if(bk.onEnter){ const pre = bk.onEnter(c, id); if(pre && pre.length) steps = pre.concat(steps); }
   say(c, id==='start' ? (bk.startLine || `You begin ${bk.title}.`) : `Turn to ${id}.`);
   c.g.q = steps; run(c);
@@ -151,7 +155,7 @@ function run(c){
     if(needsDice(c, st)) return;
     switch(st.t){
       case 'note': c.g.q.shift(); say(c, st.x); break;
-      case 'goto': c.g.q.shift(); return enter(c, String(st.to));
+      case 'goto': if(st.w && !st.go) return; c.g.q.shift(); return enter(c, String(st.to));
       case 'end': c.g.q.shift(); return finish(c, st.k || 'dead', st.x);
       case 'st': c.g.q.shift(); if(st.n < 0){ chg(c, 'st', st.n, {why:st.why, spell:st.spell}); if(dead(c)){ finish(c, 'dead', st.spell ? 'Casting the spell drains the last of your Stamina.' : 'Your Stamina is gone. Your adventure ends here.'); return; } } else chg(c, 'st', st.n, {over:st.over, init:st.init, why:st.why}); break;
       case 'sk': c.g.q.shift(); chg(c, 'sk', st.n, {over:st.over, init:st.init, why:st.why}); break;
@@ -368,6 +372,7 @@ function stepView(c){
     case 'lose': { const o = loseOpts(c, st), left = num(st.n||1) - num(st.done);
       return `${L(esc(st.q || 'Choose what you lose'), `${left} more to cross off.`)}<div class="gopts">${o.map(x => `<button data-a="sglose" data-v="${esc(x)}"><span>${esc(x==='$gold'?`Your gold (${num(c.gold)})`:x==='$prov'?`Your Provisions (${num(c.prov)})`:x==='$prov1'?'One meal of Provisions':x)}</span></button>`).join('')}</div>`; }
     case 'peek': return `${L('You may look through the Spell Book now', 'Five minutes, as the book allows. You may not look at it again on this quest.')}${spellBook(c, true)}<div class="gopts"><button data-a="sgpeek"><span>Close the Spell Book</span></button></div>`;
+    case 'goto': return `<div class="gopts"><button data-a="sggoto"><span>Turn to ${esc(String(st.to))}</span></button></div>`;
     case 'num': return `${L(esc(st.q), st.hint ? esc(st.hint) : '')}<div class="acts"><input type="number" inputmode="numeric" id="sgnum" min="${st.min||0}" max="${st.max||999}" style="max-width:9em"><button class="go big" data-a="sgnum">${esc(st.btn || 'OK')}</button></div>`;
   }
   return '';
@@ -465,6 +470,7 @@ const Acts = {
   sgnum(c){ const st = c.g.q[0]; if(!st || st.t!=='num') return; const el = typeof document!=='undefined' && document.getElementById('sgnum'); const raw = el ? el.value : c._num, v = num(raw); if(raw==='' || raw==null || v < num(st.min) || (st.max && v > st.max)) return; c.g.q.shift(); F(c)[st.k] = v; if(st.goto){ return enter(c, String(v + num(st.add))); } run(c); },
   sglose(c, v){ const st = c.g.q[0]; if(!st || st.t!=='lose') return; if(v==='$gold'){ say(c, `You lose your gold (${num(c.gold)}).`); c.gold = 0; } else if(v==='$prov'){ say(c, `You lose your Provisions.`); c.prov = 0; } else if(v==='$prov1'){ say(c, 'You lose one meal of Provisions.'); c.prov = Math.max(0, num(c.prov) - 1); } else if(!dropItem(c, v)) return;
     st.done = num(st.done) + 1; if(st.done >= num(st.n||1) || !loseOpts(c, st).length){ c.g.q.shift(); } run(c); },
+  sggoto(c){ const st = c.g && c.g.q[0]; if(!st || st.t!=='goto') return; st.go = true; run(c); },
   sgfight(c, v){ fightRound(c, v); },
   sgluck(c){ fightLuck(c); },
   sgpend(c){ pendRoll(c); },
