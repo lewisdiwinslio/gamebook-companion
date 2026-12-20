@@ -2043,9 +2043,32 @@ function routeSvg(c, key, R){
     return `<g class="mn room ${state}" data-info="${esc(info)}" tabindex="0"><circle class="hit" cx="${x}" cy="${y}" r="20"/>${tip}<rect x="${x-bw/2}" y="${y-11}" width="${bw}" height="22" rx="3"/><text x="${x}" y="${y+4.5}">${esc(txt)}</text>${badge}</g>`; }).join('');
   return `<div class="gmapsvg route"${cur?` data-cx="${cur[0]}" data-cy="${cur[1]}"`:''}><svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Route map of the places you have reached"><defs><marker id="rarr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z"/></marker></defs><g class="rl">${lines}</g>${nodes}</svg></div><p class="hint gmapkey">Each box is a section of the book where you chose where to go next. It keeps its spot as the map grows. A green number counts the ways from there you haven't tried. Tap a box to see what happened there. Red is where you are.</p><div class="gmapinfo hint">Tap a box on the map to see what happened there and what you haven't tried.</div>`;
 }
+function landSvg(c, key, R){
+  /* a drawn map of the land: trails, forks and landmarks appear once you have been there */
+  const M = (c.maps||{})[key], been = new Set(Object.keys(M.n)); if(c.g && c.g.sec) been.add(c.g.sec);
+  if(been.size < 1) return '';
+  const any = a => (a||[]).some(s => been.has(s));
+  let body = '';
+  const shown = {};
+  for(const it of R.items) if(it.k === 't') shown[it.id] = (it.s.length ? any(it.s) : (any(it.a) && any(it.b))) || any(it.a) || (it.b.length && any(it.b));
+  for(const it of R.items){
+    if(it.k === 'g'){ if(!shown[it.of]) body += it.m; continue; }
+    if(it.k === 't'){
+      const walked = it.s.length ? any(it.s) : (any(it.a) && any(it.b));
+      if(walked) body += it.m;
+      else if(any(it.a)) body += it.m.replace('class="', 'pathLength="100" style="stroke-dasharray:4 3 4 3 4 200" class="lm-not ');
+      else if(it.b.length && any(it.b)) body += it.r.replace('class="', 'pathLength="100" style="stroke-dasharray:4 3 4 3 4 200" class="lm-not ');
+    } else if(any(it.s)) body += it.m;
+  }
+  const at = c.g && c.g.sec && R.loc[c.g.sec];
+  const ks = Object.keys(M.n).filter(k => R.loc[k]), focus = at || (ks.length ? R.loc[ks[ks.length-1]] : null);
+  const me = at ? `<g class="lm-me"><circle cx="${at[0]}" cy="${at[1]}" r="13"/><circle cx="${at[0]}" cy="${at[1]}" r="4.5" class="dot"/></g>` : '';
+  const B0 = R.base;
+  return `<div class="gmapsvg land"${focus?` data-cx="${focus[0]}" data-cy="${focus[1]}"`:''}><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${R.W} ${R.H}" width="${R.W}" height="${R.H}" role="img" aria-label="Your map of the land, with the trails and places you have reached">${B0.head}${B0.bg}<g class="lm-trees">${B0.trees}</g>${body}${me}${B0.top}</svg></div><p class="hint gmapkey">Your map of the forest. Trails you have walked are drawn in full; a short broken line is a way you saw but did not take. The red ring is where you are now.</p>`;
+}
 function mapSvg(c, key){
   const M = (c.maps||{})[key]; if(!M) return ''; const bk = B()[key]; if(!bk) return '';
-  { const R = (typeof window!=='undefined' && window.BOOKMAPS || {})[key]; if(R && R.route) return routeSvg(c, key, R); if(R && R.plan) return planSvg(c, key, R); }
+  { const R = (typeof window!=='undefined' && window.BOOKMAPS || {})[key]; if(R && R.land) return landSvg(c, key, R); if(R && R.route) return routeSvg(c, key, R); if(R && R.plan) return planSvg(c, key, R); }
   const {P, E, D, pOf} = places(M, bk);
   const skip = q => { const s = bk.S[q.first]; return !!(s && s.exitPage); };
   const ids = Object.keys(P).filter(p => !skip(P[p])); if(ids.length < 2) return '';
