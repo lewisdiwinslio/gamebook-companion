@@ -157,7 +157,7 @@ function run(c){
       case 'note': c.g.q.shift(); say(c, st.x); break;
       case 'goto': if(st.w && !st.go) return; c.g.q.shift(); return enter(c, String(st.to));
       case 'end': c.g.q.shift(); return finish(c, st.k || 'dead', st.x);
-      case 'st': c.g.q.shift(); if(st.n < 0){ chg(c, 'st', st.n, {why:st.why, spell:st.spell}); if(dead(c)){ finish(c, 'dead', st.spell ? 'Casting the spell drains the last of your Stamina.' : 'Your Stamina is gone. Your adventure ends here.'); return; } } else chg(c, 'st', st.n, {over:st.over, init:st.init, why:st.why}); break;
+      case 'st': c.g.q.shift(); if(st.n < 0){ chg(c, 'st', st.n, {why:st.why, spell:st.spell, init:st.init}); if(dead(c)){ finish(c, 'dead', st.spell ? 'Casting the spell drains the last of your Stamina.' : 'Your Stamina is gone. Your adventure ends here.'); return; } } else chg(c, 'st', st.n, {over:st.over, init:st.init, why:st.why}); break;
       case 'sk': c.g.q.shift(); chg(c, 'sk', st.n, {over:st.over, init:st.init, why:st.why}); break;
       case 'lk': c.g.q.shift(); chg(c, 'lk', st.n, {over:st.over, init:st.init, why:st.why}); break;
       case 'stD': { c.g.q.shift(); const x = rollD(st.d); rec(st.q || 'Stamina lost', x.r, 6, x.t - sum(x.r)); const n = x.t * (st.mul||1); if(st.heal){ chg(c, 'st', n, {why:st.why}); break; } if(hurt(c, n, st.why || `rolled ${x.t}`)) return; break; }
