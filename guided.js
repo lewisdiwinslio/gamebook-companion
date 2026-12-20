@@ -2058,9 +2058,10 @@ function landSvg(c, key, R){
     if(it.k === 't'){
       const walked = (it.s.length ? any(it.s) : (any(it.a) && any(it.b))) || took(it);
       if(walked) body += it.m;
+      else if(it.m.startsWith('<text')){ if(any(it.a) || (it.b.length && any(it.b))) body += it.m; }
       else if(it.ma){ if(any(it.a)) body += it.ma; else if(it.b.length && any(it.b)) body += it.mb; }
       else if(any(it.a)) body += it.m.replace('class="', 'pathLength="100" style="stroke-dasharray:4 3 4 3 4 200" class="lm-not ');
-      else if(it.b.length && any(it.b)) body += it.r.replace('class="', 'pathLength="100" style="stroke-dasharray:4 3 4 3 4 200" class="lm-not ');
+      else if(it.b.length && any(it.b)) body += (it.r || it.m).replace('class="', 'pathLength="100" style="stroke-dasharray:4 3 4 3 4 200" class="lm-not ');
     } else if(any(it.s)) body += it.m;
   }
   const at = c.g && (R.loc[c.g.sec] || (c.g.stack||[]).map(x => R.loc[x && (x.sec||x.to||x)]).find(Boolean) || R.loc[c.g.prev]);
