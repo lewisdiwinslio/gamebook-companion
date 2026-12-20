@@ -30,7 +30,7 @@ const SPELLS = {
 const BASIC = ['ZAP','FOF','LAW','DUM','HOT','WAL'];
 
 /* ---------- the hero ---------- */
-const wiz = c => !!c.mage;
+const wiz = c => !!c.mage && !(c.sf && c.sf.noSpells);
 const F = c => (c.sf = c.sf || {});                       /* flags that last the whole campaign */
 const inv = c => (c.inv = c.inv || []);
 const nk = s => norm(s).replace(/s$/,'');
@@ -41,6 +41,7 @@ function dropItem(c, n){ const i = findItem(c, n); if(i < 0) return false; const
 const cap = (v, m) => Math.min(v, m);
 function chg(c, a, n, o){ o = o || {}; const I = a+'I', b = num(c[a]);
   if(o.init){ c[I] = num(c[I]) + n; if(n < 0) c[a] = Math.min(b + (o.both===false?0:n), num(c[I])); else c[a] = b + n; }
+  else if(a==='st' && n > 0 && F(c).noHeal){ if(!o.quiet) say(c, 'The trembling disease: you regain no Stamina.'); return 0; }
   else if(n > 0 && !o.over) c[a] = Math.min(b + n, Math.max(num(c[I]), b));
   else if(a==='st' && n < 0 && !o.spell && num(F(c).xloss)) c[a] = b + n - num(F(c).xloss);
   else if(a==='st' && n < 0 && F(c).venom){ c[a] = b + 2*n; if(!o.quiet) o.why = (o.why ? o.why + ', ' : '') + 'doubled by the venom'; }
@@ -76,7 +77,7 @@ function test(c, t){
 }
 /* curses and diseases: each book lists the flags it uses; lifting one may also undo what it did */
 const CURSE = {xloss:c => {}, skCurse:c => { const n = num(F(c).skCurse); if(n){ c.sk = num(c.sk) + n; } }, plague:c => {}};
-function cure(c, only){ const ks = only || Object.keys(CURSE).concat((book(c)||{}).curses || []); for(const k of ks){ if(F(c)[k]){ if(CURSE[k]) CURSE[k](c); delete F(c)[k]; } } }
+function cure(c, only){ const bk = book(c)||{}, ks = only || Object.keys(CURSE).concat(bk.curses || []); for(const k of ks){ if(F(c)[k]){ if(CURSE[k]) CURSE[k](c); if(bk.curseFx && bk.curseFx[k]) bk.curseFx[k](c); delete F(c)[k]; } } }
 const cursed = c => Object.keys(CURSE).concat((book(c)||{}).curses || []).some(k => F(c)[k]);
 const libraUsed = c => !!F(c).noLibra || !!(c.libra || {})[c.g ? c.g.book : ''];
 function useLibra(c){ c.libra = c.libra || {}; c.libra[c.g.book] = true; }
@@ -168,7 +169,7 @@ function run(c){
       case 'unflag': c.g.q.shift(); delete F(c)[st.k]; break;
       case 'count': c.g.q.shift(); F(c)[st.k] = num(F(c)[st.k]) + (st.n==null ? 1 : st.n); break;
       case 'if': c.g.q.shift(); c.g.q.unshift(...(test(c, st.c) ? (st.y||[]) : (st.n||[]))); break;
-      case 'again': { c.g.q.shift(); const sec = book(c).S[String(st.to)]; if(!sec) return enter(c, String(st.to)); const from = c.g.sec; c.g.prev = from; c.g.sec = String(st.to); c.path.push(c.g.sec);
+      case 'again': { c.g.q.shift(); const sec = book(c).S[String(st.to)]; if(!sec) return enter(c, String(st.to)); const from = c.g.sec; if(from !== String(st.to)) c.g.prev = from; c.g.sec = String(st.to); c.path.push(c.g.sec);
         { const M = mapOf(c, c.g.book); if(M.n[c.g.sec]) M.n[c.g.sec].v++; if(from && from!==c.g.sec){ const k = from+'>'+c.g.sec; M.e[k] = (M.e[k]||0)+1; } }
         let ss = clone(sec.s); const i = sec.again!=null ? sec.again : ss.findIndex(x => x.t==='choose' || x.t==='fight'); ss = ss.slice(Math.max(0, i)); if(st.pre) ss = st.pre.concat(ss);
         say(c, `Back to ${st.to}${st.x?': '+st.x:''}.`); c.g.q = ss; break; }
@@ -178,7 +179,7 @@ function run(c){
       case 'pay': { c.g.q.shift(); const n = st.n; if(num(c.gold) >= n){ c.gold = num(c.gold) - n; say(c, `You pay ${n} Gold Piece${n===1?'':'s'}. Gold ${c.gold}.`); } else { const g = inv(c).find(x => { const m = String(x).match(/worth (\d+) gold/i); return m && +m[1] >= n; }); if(g){ dropItem(c, g); say(c, `You pay with the ${g.replace(/\s*\(.*\)$/,'').replace(/ worth.*$/,'')}, and get no change.`); } else say(c, 'You cannot pay.'); } break; }
       case 'libraUse': c.g.q.shift(); useLibra(c); say(c, 'You call on Libra. She will not answer again in this book.'); break;
       case 'cure': c.g.q.shift(); cure(c, st.only); say(c, st.x || 'Your curses and diseases are lifted.'); break;
-      case 'restore': c.g.q.shift(); for(const a of st.a || ['sk','st','lk']) c[a] = Math.max(num(c[a]), num(c[a+'I'])); say(c, 'Restored to your Initial scores.'); break;
+      case 'restore': c.g.q.shift(); for(const a of st.a || ['sk','st','lk']){ if(a==='st' && F(c).noHeal){ say(c, 'The trembling disease: your Stamina does not come back.'); continue; } c[a] = Math.max(num(c[a]), num(c[a+'I'])); } say(c, 'Restored to your Initial scores.'); break;
       case 'fn': { c.g.q.shift(); const r = book(c).fn[st.f](c, st, H); if(r === 'stop') return; if(Array.isArray(r)) c.g.q.unshift(...r); if(c.g.over) return; break; }
       case 'luck': { c.g.q.shift(); if(st.cake){ F(c).cake = num(F(c).cake) - 1; if(F(c).cake <= 0){ delete F(c).cake; dropItem(c, 'Oatmeal Cake'); } say(c, 'You eat half the oatmeal cake: Lucky.'); delete F(c)._luck12; c.g.q.unshift(...st.y); break; } const r = roll(2); F(c)._luck12 = r[0]===6 && r[1]===6; const t = sum(r) + luckMod(c) + num(st.mod), ok = t <= num(c.lk); rec(st.q || 'Test your Luck', r, 6, luckMod(c) + num(st.mod), ok ? 'Lucky' : 'Unlucky'); if(!st.free && !(F(c).talisman && !ok)) c.lk = Math.max(0, num(c.lk) - 1);
         say(c, `Test your Luck: ${t}. ${ok?'Lucky':'Unlucky'}.${st.free?'':` Luck is now ${c.lk}.`}`); c.g.q.unshift(...(ok ? st.y : st.n)); break; }
@@ -216,7 +217,7 @@ function loseOpts(c, st){ let o = inv(c).slice();
 /* the weapon in your hand: {n, atk (Attack Strength bonus), dmg (wound size), sword, edge}. No weapon at all costs 4 Skill. */
 const W0 = {n:'Sword', atk:0, dmg:2, sword:true, edge:true};
 const wpn = c => c.sorW === undefined ? (c.sorW = Object.assign({}, W0)) : c.sorW;
-function wpnAtk(c){ const w = wpn(c); if(!w) return -4; return num(w.atk) + (F(c).armband && w.sword ? 2 : 0) + num(w.blunt ? -w.blunt : 0); }
+function wpnAtk(c){ const w = wpn(c); if(!w){ const bk = book(c); return bk && bk.noWeapon ? bk.noWeapon(c) : -4; } return num(w.atk) + (F(c).armband && w.sword ? 2 : 0) + num(w.blunt ? -w.blunt : 0); }
 function startFight(c, st){
   const foes = st.foes.map((x, i) => Object.assign({}, x, {st0:x.st, id:i, wins:0, hits:0}));
   const champs = (st.champs||[]).map((x, i) => Object.assign({}, x, {st0:x.st, id:'c'+i}));
@@ -239,7 +240,7 @@ function fightRound(c, pick, forced){
   const st = fSt(c), f = c.g.fight; if(!st || !f || f.pend || (f.held && !forced)) return;
   if(!forced && F(c).gauntlet && num(c.st) < 5 && !champ(f)){ const yr0 = roll(2); f.held = {yr:yr0, pick}; rec('Your Attack Strength dice', yr0, 6, 0); say(c, `You roll ${yr0[0]} and ${yr0[1]}. Your Gauntlet of Weaponry lets you roll one of them again.`); return; }
   if(st.preRoll && f.preAt!==f.rnd+1 && f.rnd+1 >= num(st.preRollFrom||1)) return;
-  const live = alive(f); if(!live.length) return;
+  const live = st.front ? alive(f).slice(0, st.front) : alive(f); if(!live.length) return;
   const tgt = f.mode==='all' ? (live.find(x => String(x.id)===String(pick)) || live[0]) : live[0];
   f.rnd++; if(st.preRound){ const r = book(c).fn[st.preRound](c, st, f, {say, F, d6}); if(Array.isArray(r)) return endFight(c, r); }
   const ch = champ(f), who = ch ? ch.n : 'You';
@@ -250,7 +251,7 @@ function fightRound(c, pick, forced){
   for(const x of (f.mode==='all' ? live.filter(x => !busy.has(x)) : [tgt])){
     const fr = roll(od && od.foe ? 1 : 2), fs = foeSk(c, st, x), fa = sum(fr) + fs;
     if(x===tgt) rec(`Attack round ${f.rnd}${ch?': '+ch.n:''}`, yr, 6, ys, '', {you, name:x.n, dice:fr, adds:fs, tot:fa});
-    if(you > fa){ if(x===tgt) hitTgt = x; else out.push(`you fend off ${x.n} (${fa})`); }
+    if(you > fa || (st.tieWin && you===fa && x===tgt && !ch)){ if(x===tgt) hitTgt = x; else out.push(`you fend off ${x.n} (${fa})`); }
     else if(fa > you || (st.tieHurtAt!=null && fa===you && num(c.st) <= st.tieHurtAt && !ch)) hurtBy.push(x);
     else out.push(x===tgt ? `${ch?ch.n+' and ':'you and '}${x.n} both ${you}: no harm done` : `you fend off ${x.n} (${fa})`);
   }
@@ -264,9 +265,10 @@ function fightRound(c, pick, forced){
     else allyOut.push(`${a.n} and ${x.n} trade no blows`); }
   for(const x of live) delete x._tk;
   f.last = null;
+  if(!ch && F(c).thirdArm && tgt && tgt.st > 0){ const yr2 = roll(2), you2 = sum(yr2) + ys, fr2 = roll(2), fa2 = sum(fr2) + foeSk(c, st, tgt); if(you2 > fa2){ const d2 = myDmg(c, st); tgt.st -= d2; out.push(`your third arm\'s weapon wounds ${tgt.n} (${you2} to ${fa2}): −${d2}`); } }
   if(hitTgt){ const d = ch ? (num(ch.dmg) || 2) : myDmg(c, st); hitTgt.st -= d; if(st.onHit && !ch) f.pend = {fn:st.onHit, who:'foe', d, to:hitTgt.id}; hitTgt.hits++; f.won++; f.wonRow++; f.lostRow = 0; if(!ch) f.last = {t:'hit', id:hitTgt.id, d};
     out.unshift(`${ch?ch.n+' wounds':'You wound'} ${hitTgt.n} (${you}): −${d}, Stamina ${Math.max(0,hitTgt.st)}`); }
-  for(const x of hurtBy){ const d = adj(c, st, 'foeDmg', x, num(x.dmg) || num(st.foeDmg) || 2); if(st.noHurt){ out.push(`${x.n} dodges your blow`); continue; }
+  for(const x of hurtBy){ const d = adj(c, st, 'foeDmg', x, num(x.dmg) || num(st.foeDmg) || 2); if(d <= 0){ out.push(`${x.n} cannot touch you`); continue; } if(st.noHurt){ out.push(`${x.n} dodges your blow`); continue; }
     if(ch){ ch.st -= d; out.push(`${x.n} wounds ${ch.n}: −${d}, Stamina ${Math.max(0,ch.st)}`); if(st.onWound) f.pend = {fn:st.onWound, who:ch.id, d, from:x.id}; continue; }
     const lost = -chg(c, 'st', -d, {quiet:true}); x.wins++; f.lost++; f.lostRow++; f.wonRow = 0;
     f.last = f.last && f.last.t==='hit' ? f.last : {t:'wound', id:x.id, d:lost}; out.push(`${x.n} wounds you: −${lost}, Stamina ${num(c.st)}`);
@@ -330,7 +332,7 @@ function seenNote(c, steps){
 }
 const L2pre = (c, f, st) => f.last && !f.last.luck && !st.noLuck ? `<div class="acts">${diceBtn('sgluck', f.last.t==='hit' ? 'Test your Luck on that wound' : 'Test your Luck on that blow', 2, null, `Luck ${num(c.lk)}.`)}</div>` : '';
 function fightView(c, st){
-  const f = c.g.fight, live = alive(f), ch = champ(f);
+  const f = c.g.fight, live = st.front ? alive(f).slice(0, st.front) : alive(f), ch = champ(f);
   const rows = f.foes.map(x => `<div class="crow"><span class="ck">${esc(x.n)}</span><span class="cv">Skill <b>${foeSk(c, st, x)}</b> · Stamina <b>${Math.max(0,x.st)}</b>/${x.st0}${x.st<=0?' · beaten':''}</span></div>`).join('')
     + (f.allies||[]).map(x => `<div class="crow"><span class="ck">${esc(x.n)} <small>(on your side)</small></span><span class="cv">Skill <b>${x.sk}</b> · Stamina <b>${Math.max(0,x.st)}</b>/${x.st0}${x.st<=0?' · beaten':''}</span></div>`).join('')
     + (f.champs||[]).map(x => `<div class="crow"><span class="ck">${esc(x.n)} <small>(yours)</small></span><span class="cv">Skill <b>${x.sk}</b> · Stamina <b>${Math.max(0,x.st)}</b>/${x.st0}${x.st<=0?' · beaten':''}</span></div>`).join('');
@@ -361,7 +363,7 @@ function stepView(c){
       const sp = (st.sp||[]).map((x, i) => [x, i]).filter(([x]) => wiz(c) || (x[0]==='VIK' && F(c).vik));
       const ex = book(c).anyOpts ? book(c).anyOpts(c) : [];
       return `${L(esc(st.q || 'What do you do?'), st.sub ? esc(st.sub) : '')}<div class="gopts">${ok.map(([o, i]) => `<button data-a="sgchoose" data-v="${i}"><span>${esc(o[0])}${seenNote(c, o[1])}</span>${o[3]?`<b>${esc(o[3])}</b>`:''}</button>`).join('')}${ex.map((o, i) => `<button data-a="sgany" data-v="${i}"><span>${esc(o[0])}</span></button>`).join('')}</div>
-        ${sp.length ? `<p class="hint">${wiz(c) ? `${ok.length?'Or cast a spell. ':'Cast a spell. '}You choose by its three letters, from memory: the Spell Book stays at home. The section you turn to takes the spell's Stamina.` : 'Glandragor\'s friend Vik is one of the choices here.'}</p><div class="gopts spells">${sp.map(([[k], i]) => `<button data-a="sgcast" data-v="${i}"><span><b class="spc">${esc(k)}</b></span></button>`).join('')}</div>` : ''}`; }
+        ${sp.length && wiz(c) && F(c).trembling && st._tr==null ? `<p class="hint">The trembling disease: to cast a spell here you must first roll a die. 1 to 5 picks the spell in that place from the left; a 6 lets you choose freely.</p>${diceBtn('sgtremble', 'Roll for your spell', 1, null, '')}` : sp.length ? `<p class="hint">${wiz(c) ? `${st._tr!=null && st._tr<6 ? 'The die gives you only this spell. ' : ''}${ok.length?'Or cast a spell. ':'Cast a spell. '}You choose by its three letters, from memory: the Spell Book stays at home. The section you turn to takes the spell's Stamina.` : 'Glandragor\'s friend Vik is one of the choices here.'}</p><div class="gopts spells">${sp.filter(([x, i]) => st._tr==null || st._tr>=6 || i===st._tr-1).map(([[k], i]) => `<button data-a="sgcast" data-v="${i}"><span><b class="spc">${esc(k)}</b></span></button>`).join('')}</div>` : ''}`; }
     case 'eat': if(F(c).noEat) return `${L('You cannot eat anything more today.')}<div class="gopts"><button data-a="sgeat" data-v="0"><span>Go on</span></button></div>`; return `${L(esc(st.q || 'You may eat a meal of Provisions'), `You have ${num(c.prov)} meal${num(c.prov)===1?'':'s'}. A meal here restores ${F(c).ate && st.n2!=null ? st.n2 : st.n} Stamina${st.n2!=null && st.n2!==st.n ? ` (${st.n} for your first meal of the day, ${st.n2} if you have eaten already)` : ''}.`)}<div class="gopts">${num(c.prov)>0?`<button data-a="sgeat" data-v="1"><span>Eat a meal</span><b>+${F(c).ate && st.n2!=null ? st.n2 : st.n}</b></button>${has(c,'Bomba')?`<button data-a="sgeat" data-v="2"><span>Eat a meal with the Bomba</span><b>+${2*(F(c).ate && st.n2!=null ? st.n2 : st.n)}</b></button>`:''}`:''}<button data-a="sgeat" data-v="0"><span>${num(c.prov)>0?'Don\'t eat':'You have nothing to eat'}</span></button></div>`;
     case 'lose': { const o = loseOpts(c, st), left = num(st.n||1) - num(st.done);
       return `${L(esc(st.q || 'Choose what you lose'), `${left} more to cross off.`)}<div class="gopts">${o.map(x => `<button data-a="sglose" data-v="${esc(x)}"><span>${esc(x==='$gold'?`Your gold (${num(c.gold)})`:x==='$prov'?`Your Provisions (${num(c.prov)})`:x==='$prov1'?'One meal of Provisions':x)}</span></button>`).join('')}</div>`; }
@@ -430,7 +432,8 @@ const Acts = {
   sgdice(c){ const st = c.g.q[0]; if(!st) return; if(st.t==='fn'){ st.go = true; c.g.q.shift(); const r = book(c).fn[st.f](c, st, H); if(Array.isArray(r)) c.g.q.unshift(...r); return run(c); } st.go = true; run(c); },
   sgchoose(c, i){ const st = c.g.q[0]; const o = st && st.t==='choose' && st.o[num(i)]; if(!o || (o[2] && !test(c, o[2]))) return; c.g.q.shift(); c.g.q.unshift(...o[1]); run(c); },
   sgany(c, i){ const st = c.g.q[0]; if(!st || st.t!=='choose' || !book(c).anyOpts) return; const o = book(c).anyOpts(c)[num(i)]; if(!o) return; c.g.q.shift(); c.g.q.unshift(...o[1]); run(c); },
-  sgcast(c, i){ const st = c.g.q[0]; const o = st && st.t==='choose' && (st.sp||[])[num(i)]; if(!o || !(wiz(c) || (o[0]==='VIK' && F(c).vik))) return; const k = o[0], sp = SPELLS[k];
+  sgtremble(c){ const st = c.g.q[0]; if(!st || st.t!=='choose' || !F(c).trembling || st._tr!=null) return; const r = roll(1); st._tr = r[0]; rec('The trembling disease: which spell?', r, 6, 0, r[0]===6 ? 'free choice' : 'spell ' + r[0]); say(c, r[0]===6 ? 'A 6: you may choose any spell.' : `A ${r[0]}: only the spell in place ${r[0]} will come to you.`); },
+  sgcast(c, i){ const st = c.g.q[0]; const o = st && st.t==='choose' && (st.sp||[])[num(i)]; if(!o || !(wiz(c) || (o[0]==='VIK' && F(c).vik))) return; if(F(c).trembling && wiz(c) && (st._tr==null || (st._tr<6 && num(i)!==st._tr-1))) return; const k = o[0], sp = SPELLS[k];
     c.g.q.shift(); F(c)._lastSpell = k;
     say(c, `You cast ${k}.`);
     c.g.q.unshift({t:'goto', to:String(o[1])}); run(c); },
