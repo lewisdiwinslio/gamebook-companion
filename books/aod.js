@@ -65,7 +65,7 @@ const S = {
  '12': {s:[note('You are enrolled in the Mytholdarr Guard and given suitable weapons.'), to(193)]},
  '13': {s:[ch('Grim invites you to drink with him.', ['Drink with him', 206], ['Go to bed', 280])]},
  '14': {s:[ch('The dragon sleeps; a massy opal ring lies ten paces from the door.', ['Dash for the treasure', 123], ['Wake the dragon and talk', 160], ['Let sleeping dragons lie', 183])]},
- '15': {s:[ch('You lie moaning among the bones.', ['Cast Poor Baby on yourself', 93, 'aoWiz>=20'], ['You cannot heal yourself', '15b'])]},
+ '15': {s:[ch('You lie moaning among the bones.', ['Cast Poor Baby on yourself', 93, 'aoSp:PB:20'], ['You cannot heal yourself', '15b'])]},
  '15b': {s:[iff(kin4, 107, 285)]},
  '16': {s:[sr(50,'DEX', 253, [hits('1d6', {mul:1000}), to(78)])]},
  '17': {s:[sr(1,'LK', [rest, ch('You wake safely; the storm has ended. A few days later you reach Khazan.', ['Continue the adventure', 10], ['Stop here: take 500 adventure points', [ap(500), end('out')]])], 51)]},
@@ -144,7 +144,7 @@ const S = {
  '87': {s:[sr(3,'SPD', 69, 243)]},
  '88': {s:[to(138)]},
  '89': {s:[rest, ch('Three ways out of Mytholdarr.', ['The way you came in', 143], ['The magic room in the Palace', 198], ['The tunnel to the Mines of Delight', 244])]},
- '90': {s:[note('Choose any spell from the first five levels of the Deluxe rules and write it down.'), ch('Which spell?', ['Second Sight', 57], ['Any other spell', 23])]},
+ '90': {s:[note('Choose any spell from the first five levels of the Deluxe rules and write it down.'), ch('Which spell?', ['Second Sight', [flag('ss90'), to(255)]], ['Any other spell', [flag('ss90', false), to(255)]])]},
  '91': {s:[iff('flag:hit18', 127, [iff('CON<=10', 200, [ch('You are only lightly wounded.', ['Fight on', 246])])])]},
  '92': {s:[{t:'aoMark', k:'from92', not:['194','272','216','142','159']}, ch('Which attack spell?', ['Take That You Fiend', 194, 'aoSp:TTYF:60'], ['Blasting Power', 272, 'aoSp:BP:80'], ['Freeze Please', 216, 'aoSp:FP:80'], ['Oh Go Away', 142, 'aoSp:OGA:50'], ['None you can cast: go back and choose another way', [{t:'aoBack', k:'from92', def:'253'}]])]},
  '93': {s:[{t:'aoHeal93'}]},
@@ -218,7 +218,7 @@ const S = {
  '145': {s:[note('You wake as an ice dragon loyal to the Ice Queen. This is the end of your character unless another hero destroys her.'), end('fail')]},
  '146': {s:[item('8 emeralds (80 gp each, for Cyrgon)', 640, {dw:true}), to(117)]},
  '147': {s:[flag('inCavern'), sr(40,'LK', [ch('The dragon\'s breath missed you.', ['Attack', 208], ['Run and try to elude it', 289])], 154)]},
- '148': {s:[note('Delight attacks, whistling for five more dwarves. One round with Delight alone: magic pickaxe of 9 dice and 44 adds. The book gives him no Constitution; the guide uses 40, a dwarf\'s monster rating here.'), fight({name:'Delight, king of the dwarves', con:40, dice:9, adds:44, rounds:1, magic:true, win:[to(254)], after:{won:[to(227)], lost:[to(227)], even:[to(227)]}})]},
+ '148': {s:[note('Delight attacks, whistling for five more dwarves. One round with Delight alone: magic pickaxe of 9 dice and 44 adds. The book gives him no Constitution; the guide uses 40, a dwarf\'s monster rating here.'), fight({name:'Delight, king of the dwarves', con:40, dice:9, adds:44, rounds:1, magic:true, win:[flag('delightDead'), to(186)], after:{won:[to(186)], lost:[to(186)], even:[to(186)]}})]},
  '149': {s:[note('You live in Summer with the Goddess of White Fire. You are no longer the Agent of Death.'), end('out')]},
  '150': {s:[note('The dwarves don\'t mind: that\'s Cyrgon\'s problem. You keep the treasure.'), {t:'aoKeepDw'}, to(173)]},
  '151': {s:[{t:'aoLand'}, to(124)]},
@@ -259,7 +259,7 @@ const S = {
  '183o': {s:[ch('A tunnel runs left and right.', ['Right', 167], ['Left', 7])], pass:true},
  '184': {s:[note('The dragon melts, and the backlash burns you: CON down by 90% for good. With no weapon left against the Ice Queen, you start for Tharothar and the cold takes you.'), {t:'aoAttrMul', a:['CON'], v:0.1, min:1}, to(4)]},
  '185': {s:[ch('"Starlight lies beyond this door."', ['Open the door', 155], ['Search around the edge of the pit', 38])]},
- '186': {s:[to(227)]},
+ '186': {s:[iff('flag:delightDead', 254, 227)]},
  '187': {s:[to(122)]},
  '188': {s:[ch('Out of the tomb.', ['Keep searching for ghasts', 219], ['Leave', 264])]},
  '189': {s:[kr(70, [flag('flying'), note('You drop almost 1000 feet before the spell holds. Fly Me costs 70 kremm at every new paragraph.'), to(220)], [to(72)], 'Fly Me')]},
@@ -345,7 +345,7 @@ const S = {
  '252': {s:[note('A pickaxe through your skull.'), ...dead]},
  '253': {s:[ch('Now you can attack.', ['With a weapon', 29], ['With magic', 92])]},
  '254': {s:[ch('The dwarves scoop up treasure and run for the exit.', ['Crowd out with them', 161], ['Wait and see what happens', 94])]},
- '255': {s:[to(23)]},
+ '255': {s:[iff('flag:ss90', 57, 23)]},
  '256': {s:[{t:'aoWolfAP'}, sr(2,'IQ', 245, [sr(10,'CON', [ap(500), {t:'aoAtLeast', gold:2000}, to(125)], [note('You die of exposure.'), ...dead])])]},
  '257': {s:[note('Overwhelmed and captured, you are taken before Delight.'), sr(3,'CHR', 1, 42)]},
  '258': {s:[note('The true total is 43, or 7. There are only six images of the Ice Queen.'), ch('Kiss one now, or make sure?', ['Kiss one (write down 1 to 6)', '258k'], ['A L1000 saving roll on IQ to be certain', [sr(1000,'IQ', [flag('right'), to(40)], 212)]])]},
@@ -382,7 +382,7 @@ const S = {
  '286': {s:[note('The door locks behind you.'), ch('Try a Knock Knock on it?', ['Cast Knock Knock', [kr(20, 260, '286b', 'Knock Knock')], 'aoSp:KK:20'], ['Hike on through the passage', '286b'])]},
  '286b': {s:[note('The passage ends in a locked door.'), ch('Open it.', ['Cast Knock Knock (20 kremm)', [kr(20, 3, '286c', 'Knock Knock')], 'aoSp:KK:20'], ['Pick the lock (L2 on IQ and on DEX)', '286c'])], pass:true},
  '286c': {s:[sr(2,'IQ', [sr(2,'DEX', 3, '286d')], '286d')], pass:true},
- '286d': {s:[ch('You missed: lose a point and try again.', ['Lose 1 ST', [stat('ST','sub',1), iff('ST<=0', [note('You starve to death.'), ...dead], '286c')]], ['Lose 1 CON', [stat('CON','sub',1, {max:true}), '286c']])], pass:true},
+ '286d': {s:[ch('You missed: lose a point and try again.', ['Lose 1 ST', [stat('ST','sub',1), iff('ST<=0', [note('You starve to death.'), ...dead], '286c')]], ['Lose 1 CON', [stat('CON','sub',1), '286c']])], pass:true},
  '287': {s:[{t:'aoTurnOver', mul:10}, rest, ch('Cyrgon and Delight ask you to be Lerotra\'hh\'s champion.', ['Agree', 10], ['Decline', 259])]},
  '288': {s:[{t:'aoFall', lvl:2, made:'130', hurt:'15'}]},
  '289': {s:[ch('A small niche on the way to the entrance.', ['Slip into it', 205], ['Run all the way to the entrance', 261])]},
@@ -450,7 +450,7 @@ const S = {
  '347': {s:[note('The curse is gone from you.'), to(349)]},
  '348': {s:[note('Look up your spell in the rules: your foe throws the one listed just below it, in the same turn. Its attributes are yours, but its CON is double your IQ.'), ch('How did it go?', ['You slew it with one spell', [ap(1000), to(349)]], ['It killed you', dead], ['You both live', [{t:'num', q:'How much WIZ did you spend in the duel?', k:'w348', min:0, max:100000, btn:'OK', say:'WIZ spent', then:[{t:'aoAPFlag', k:'w348', mul:10}, to(349)]}]])]},
  '349': {s:[note('Hela\'s price: half your life force.'), iff('CON<=1', [note('With a CON of 1 you die here.'), ...dead], [stat('CON','half', 0, {max:true}), iff('flag:iceQueenDead', end('out'), [note('The dragon Karkorum waits to take you to the Death Goddess.'), to(10)])])]},
- '350': {s:[sr(10,'LK', [{t:'money', n:1000, unit:'gp'}, to(349)], [note('You lose the bet and pass out.'), to('305b')])]}
+ '350': {s:[sr(10,'LK', [{t:'money', n:1000, unit:'gp'}, to(349)], [note('You lose the bet: your Luck is gone, and you pass out.'), stat('LK','set',0), to('305b')])]}
 };
 
 /* the Kiss of Death given at last */
