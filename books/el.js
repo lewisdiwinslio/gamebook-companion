@@ -150,7 +150,7 @@ const S = {
  '105': {s:[lib2d6('Roll 2 dice for what you find to read')]},
  '106': {s:[note('Marek fishes you out; Al-Dajjal teleported away.'), gp(1000), item('Demon Death (dirk)', 0, {weapon:{n:'Demon Death', d:2, a:2, k:'dagger', magic:true}, note:'One hit dispels a demon. Well-balanced for throwing.'}), ...done(ap(2000))]},
  '107': {s:[note('"I grant one of my playthings a chance first!"'), roll('1d6', 'Roll a die for your foe', {1:[fight({name:'Puma-squirrel hybrid', mr:30, win:['93A']})], 2:[fight({name:'Armored centauroid', mr:45, win:['93A']})], 3:[fight({name:'Grasshopper-legged dwarf', mr:35, win:['93A']})], 4:[fight({name:'Bug-eyed elven warrior maid', mr:30, win:['93A']})], 5:[fight({name:'Hobb-naga', mr:25, win:['93A']})], 6:[fight({name:'Wolf-headed cockroach', mr:40, win:['93A']})]})]},
- '108': {s:[{t:'jewels', n:5}, item('Silver ring set with an emerald', 0, {note:'You may ignore evil spells cast at a level up to half yours (round down).'}), ...done(ap(1500))]},
+ '108': {s:[{t:'tgems', n:5}, item('Silver ring set with an emerald', 0, {note:'You may ignore evil spells cast at a level up to half yours (round down).'}), ...done(ap(1500))]},
  '109': {s:[note('Five loyal youths (DEX 15; roll their other attributes) go with you forever, or until they die. You have won.'), learn('Five loyal Klorven youths (DEX 15 each) shadow you.'), end('out')]},
  '110': {s:[note('He is the Captain of the City Guard: you\'re fired.'), ...done(ap(250))]},
  '111': {s:[item('Gold-colored toga (takes 3 hits)', 0, {use:'wear', wear:{arm:3}}), item('Electraglide sandals (+2 DEX while worn)', 0, {use:'wear', wear:{DEX:2}}), flag('tok1'), note('Token #1.'), to(51)]},
