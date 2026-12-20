@@ -263,7 +263,7 @@ details.series:not([open]){padding-top:14px;padding-bottom:14px;margin-bottom:10
 </main>
 
 <script src="rules.js"></script><script src="guided.js"></script>
-<script src="books/maps.js"></script><script src="books/bc.js"></script><script src="books/bcd.js"></script><script src="books/ded.js"></script><script src="books/dedd.js"></script><script src="books/nd.js"></script><script src="books/ndd.js"></script><script src="books/ww.js"></script><script src="books/wwd.js"></script><script src="books/gl.js"></script><script src="books/gld.js"></script><script src="books/so.js"></script><script src="books/sod.js"></script><script src="books/cot.js"></script><script src="books/cotd.js"></script><script src="books/ak.js"></script><script src="books/akd.js"></script>
+<script src="books/maps.js"></script><script src="books/bc.js"></script><script src="books/bcd.js"></script><script src="books/ded.js"></script><script src="books/dedd.js"></script><script src="books/nd.js"></script><script src="books/ndd.js"></script><script src="books/ww.js"></script><script src="books/wwd.js"></script><script src="books/gl.js"></script><script src="books/gld.js"></script><script src="books/so.js"></script><script src="books/sod.js"></script><script src="books/cot.js"></script><script src="books/cotd.js"></script><script src="books/ak.js"></script><script src="books/akd.js"></script><script src="books/aod.js"></script>
 <script>
 {
 const KEY='gamebook-companion.v1';
@@ -688,7 +688,7 @@ const A={
   suroll:()=>{const c=C();mut(()=>{resetRoll(c);S.ui.suLast=''})},
   sued:b=>{const c=C(),v=b.dataset.v;mut(()=>{if(String(c.ed)===v)return;c.ed=v;if(!window.TTR.kinList(c).includes(String(c.kin||'Human')))c.kin='Human';resetRoll(c)})},
   sukin:b=>{const c=C(),v=b.dataset.v;mut(()=>{if(String(c.kin||'Human')===v)return;c.kin=v;resetRoll(c)})},
-  buyattr:b=>{const c=C(),k=b.dataset.v;mut(()=>{const cost=window.TTR.buyCost(c,k);if(num(c.ap)<cost)return;c.ap=num(c.ap)-cost;c.at[k]=num(c.at[k])+1;if(c.max&&k in c.max)c.max[k]=num(c.max[k])+1;const L0=num(c.lvl);syncLevel(c);if(isWiz(c))autoSpells(c);S.ui.flash=`${k} is now ${c.at[k]}.${num(c.lvl)>L0?` ${c.name} is now level ${c.lvl}.`:''}`})},
+  buyattr:b=>{const c=C(),k=b.dataset.v;if(c.g&&c.g.flags&&c.g.flags['lock'+k])return;mut(()=>{const cost=window.TTR.buyCost(c,k);if(num(c.ap)<cost)return;c.ap=num(c.ap)-cost;c.at[k]=num(c.at[k])+1;if(c.max&&k in c.max)c.max[k]=num(c.max[k])+1;const L0=num(c.lvl);syncLevel(c);if(isWiz(c))autoSpells(c);S.ui.flash=`${k} is now ${c.at[k]}.${num(c.lvl)>L0?` ${c.name} is now level ${c.lvl}.`:''}`})},
   surollone:()=>{const c=C();mut(()=>suRoll(c))},
   surollall:()=>{const c=C();mut(()=>{const n=ORDER(c).length;while(num(c.ri)<=n)suRoll(c)})},
   suname:()=>{const c=C();mut(()=>{let n;do{n=HNAMES[rnd(HNAMES.length)-1]}while(n===c.name&&HNAMES.length>1);c.name=n})},
