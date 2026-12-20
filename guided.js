@@ -692,7 +692,7 @@ function run(c){
       case 'aoAPFlag': { c.g.q.shift(); const n = num(c.g.flags[st.k]) * (st.mul||1); c.ap = num(c.ap) + n; say(c, `+${n} adventure points.`); break; }
       case 'aoLand': { c.g.q.shift(); if(c.g.flags.flying){ c.g.flags.flying = false; say(c, 'You are on solid ground: the Fly Me spell ends.'); } break; }
       case 'aoDouble': { c.g.q.shift(); const g = num(c.gold); c.gold = g*2; c.g.items.forEach(i => { if(num(i.value) > 0) i.value = num(i.value)*2; }); say(c, `You win: your treasure is doubled (gold ${g} → ${c.gold}).`); break; }
-      case 'aoMark': { c.g.q.shift(); if(c.g.prev && !(st.not||[]).includes(String(c.g.prev))) c.g.flags[st.k] = String(c.g.prev); break; }
+      case 'aoMark': { c.g.q.shift(); if(st.here){ c.g.flags[st.k] = String(c.g.sec); break; } if(c.g.prev && !(st.not||[]).includes(String(c.g.prev))) c.g.flags[st.k] = String(c.g.prev); break; }
       case 'aoBack': { c.g.q.shift(); c.g.q.unshift({t:'goto', to: String(c.g.flags[st.k] || st.def)}); break; }
       /* ---------- Khara Khang's Random Rainbow Maze ---------- */
       case 'aoAddN': { c.g.q.shift(); c.g.flags[st.k] = num(c.g.flags[st.k]) + 1; break; }

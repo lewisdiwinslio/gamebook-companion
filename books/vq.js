@@ -15,7 +15,7 @@ const flag = (k, v) => ({t:'setFlag', k, v: v===undefined ? true : v});
 const ap = n => ({t:'ap', n});
 const fight = o => { const f = Object.assign({t:'fight', noFlee:true}, o); if(f.win) f.win = A(f.win); return f; };
 const d6sr = (attr, pass, fail) => ({t:'vqD6SR', attr, pass: A(pass), fail: A(fail)});
-const pack = ['Open your pack and use a charm (13)', [{t:'aoMark', k:'from13', not:['13']}, to(13)]];
+const pack = ['Open your pack and use a charm (13)', [{t:'aoMark', k:'from13', here:true}, to(13)]];
 const dead = [end('dead')];
 const pit = then => [d6sr('Acrobatics/Agility~DEX', [d6sr('Acrobatics/Agility~SPD', then, [note('A sheet of flame: you fall into the pit.'), ...dead])], [note('You slip off the ledge into the fire.'), ...dead])];
 
@@ -50,7 +50,7 @@ const S = {
  '21': {s:[ch('Why are you flying?', ['To escape', 4], ['To find the dragon\'s cave (L3 on Luck)', [sr(3,'LK', 6, 7)]])]},
  '22': {s:[note('A spot to rest.'), ch('Rest a moment.', pack, ['Carry on', '22b'])]},
  '22b': {s:[iff('flag:from8', [flag('from8', false), note('You rest a bit and keep climbing.'), to(14)], [{t:'vqDots'}])], pass:true},
- '23': {s:[{t:'vqFall'}, ch('After the fall.', ['Open your pack and use a charm (the book prints <6> here; your pack is <13>)', [{t:'aoMark', k:'from13', not:['13']}, to(13)]], ['Make camp and rest', 11], ['Climb again', 14])]},
+ '23': {s:[{t:'vqFall'}, ch('After the fall.', ['Open your pack and use a charm (the book prints <6> here; your pack is <13>)', [{t:'aoMark', k:'from13', here:true}, to(13)]], ['Make camp and rest', 11], ['Climb again', 14])]},
  '24': {s:[note('Waiting on the windy ledge.'), ch('Wait.', pack, ['Wait for the dragon (L7 on Luck)', [{t:'aoAddN', k:'dots24'}, sr(7,'LK', 34, 35)]])]},
  '25': {s:[ch('You sit, the picture of peace.', pack, ['Put on the Torque and talk to them', 16, 'flag:ch_torque>0'], ['Use pictures and signs', 17])]},
  '26': {s:[note('You die hideously.'), ...dead]},
