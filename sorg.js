@@ -99,7 +99,7 @@ function start(c, key){
   enter(c, bk.start);
 }
 /* every "turn to" the book makes waits for a tap, so the reader can read the section first; a choice the reader taps goes straight there */
-function markWait(a){ if(!Array.isArray(a)) return; for(const x of a){ if(!x || typeof x!=='object') continue; if(x.t==='goto' || x.t==='call'){ x.w = 1; continue; } if(x.t==='choose'){ for(const o of x.o || []) if(Array.isArray(o[1])) markWait(o[1].filter(y => y && y.t!=='goto')); continue; }
+function markWait(a){ if(!Array.isArray(a)) return; for(const x of a){ if(!x || typeof x!=='object') continue; if(x.t==='goto' || x.t==='call'){ if(/^\d+$/.test(String(x.to))) x.w = 1; continue; }  /* a lettered id is the guide's own split of one section: no turn */ if(x.t==='choose'){ for(const o of x.o || []) if(Array.isArray(o[1])) markWait(o[1].filter(y => y && y.t!=='goto')); continue; }
   for(const k of ['y','n','win','lose','after','lowTo','winRowTo','loseRowTo']) if(Array.isArray(x[k])) markWait(x[k]);
   if(Array.isArray(x.tbl)) for(const r of x.tbl) markWait(r[2]); } }
 function enter(c, id){
@@ -112,7 +112,7 @@ function enter(c, id){
     if(from && from!==id){ const k = from+'>'+id; M.e[k] = (M.e[k]||0)+1; } }
   let steps = clone(sec.s || []); markWait(steps);  /* a plain "turn to" waits for the reader */
   if(bk.onEnter){ const pre = bk.onEnter(c, id); if(pre && pre.length) steps = pre.concat(steps); }
-  say(c, id==='start' ? (bk.startLine || `You begin ${bk.title}.`) : `Turn to ${id}.`);
+  if(id==='start' || /^\d+$/.test(String(id))) say(c, id==='start' ? (bk.startLine || `You begin ${bk.title}.`) : `Turn to ${id}.`);
   c.g.q = steps; run(c);
 }
 function finish(c, kind, why){
@@ -181,7 +181,7 @@ function run(c){
       case 'wDrop': { c.g.q.shift(); const k = nk(st.n); const w = wpn(c); if(w && nk(w.n).includes(k)){ say(c, `${w.n} is gone.`); c.sorW = (c.sorWs||[]).length ? c.sorWs.shift() : null; if(c.sorW) say(c, `You fight with the ${c.sorW.n} now.`); } else { const i = (c.sorWs||[]).findIndex(x => nk(x.n).includes(k)); if(i >= 0){ say(c, `${c.sorWs[i].n} is gone.`); c.sorWs.splice(i, 1); } } break; }
       case 'wpnAdd': c.g.q.shift(); c.sorWs = c.sorWs || []; c.sorWs.push(Object.assign({}, st.w)); say(c, `You carry a spare weapon: ${st.w.n}.`); if(!wpn(c)){ c.sorW = c.sorWs.pop(); say(c, `You take up the ${c.sorW.n}.`); } break;
       case 'pay': { c.g.q.shift(); const n = st.n; if(num(c.gold) >= n){ c.gold = num(c.gold) - n; say(c, `You pay ${n} Gold Piece${n===1?'':'s'}. Gold ${c.gold}.`); } else { const g = inv(c).find(x => { const m = String(x).match(/worth (\d+) gold/i); return m && +m[1] >= n; }); if(g){ dropItem(c, g); say(c, `You pay with the ${g.replace(/\s*\(.*\)$/,'').replace(/ worth.*$/,'')}, and get no change.`); } else say(c, 'You cannot pay.'); } break; }
-      case 'libraUse': c.g.q.shift(); useLibra(c); say(c, 'You call on Libra. She will not answer again in this book.'); break;
+      case 'libraUse': c.g.q.shift(); if(!libraUsed(c)){ useLibra(c); say(c, 'You call on Libra. She will not answer again in this book.'); } break;
       case 'cure': c.g.q.shift(); cure(c, st.only); say(c, st.x || 'Your curses and diseases are lifted.'); break;
       case 'restore': c.g.q.shift(); for(const a of st.a || ['sk','st','lk']){ if(a==='st' && F(c).noHeal){ say(c, 'The trembling disease: your Stamina does not come back.'); continue; } c[a] = Math.max(num(c[a]), num(c[a+'I'])); } say(c, 'Restored to your Initial scores.'); break;
       case 'fn': { c.g.q.shift(); const r = book(c).fn[st.f](c, st, H); if(r === 'stop') return; if(Array.isArray(r)){ markWait(r); c.g.q.unshift(...r); } if(c.g.over) return; break; }
@@ -303,7 +303,7 @@ function after(c){
 }
 function endFight(c, steps){ const f = c.g.fight, st = fSt(c); c.g.lastFight = f ? {rnd:f.rnd, won:f.won, lost:f.lost} : null; F(c)._fRounds = f ? f.rnd : 0; if(f){ const a = alive(f); F(c)._foeSt = a.length ? a[0].st : 0; F(c)._foeSts = f.foes.map(x => Math.max(0, x.st)); F(c)._allySts = (f.allies||[]).map(x => Math.max(0, x.st)); if(st && st.key && F(c)._mid) delete F(c)._mid[st.key]; } c.g.fight = null; c.g.q.shift(); if(st && st.clear) for(const k of st.clear) delete F(c)[k]; c.g.q.unshift(...steps); run(c); }
 function fightLuck(c){
-  const f = c.g.fight, L = f && f.last; if(!L || L.luck || f.pend) return;
+  const f = c.g.fight, L = f && f.last; if(!L || L.luck || f.pend || !lastOn(f)) return;
   const r = roll(2), t = sum(r) + luckMod(c), ok = t <= num(c.lk); if(!(F(c).talisman && !ok)) c.lk = Math.max(0, num(c.lk) - 1); L.luck = true;
   rec('Test your Luck', r, 6, luckMod(c), ok ? 'Lucky' : 'Unlucky');
   const x = f.foes.find(y => y.id===L.id);
@@ -334,7 +334,8 @@ function seenNote(c, steps){
   const u = [...new Set(t)].filter(x => x!==c.g.sec); if(u.length!==1) return ''; const n = mapOf(c, c.g.book).n[u[0]]; if(!n) return '';
   return `<small class="gknow">${n.v>1?`Been here ${n.v} times`:'Been here'}${n.notes.length?': '+n.notes.map(esc).join(' · '):''}</small>`;
 }
-const L2pre = (c, f, st) => f.last && !f.last.luck && !st.noLuck ? `<div class="acts">${diceBtn('sgluck', f.last.t==='hit' ? 'Test your Luck on that wound' : 'Test your Luck on that blow', 2, null, `Luck ${num(c.lk)}.`)}</div>` : '';
+const lastOn = f => f.last && f.last.t==='hit' ? (f.foes.find(y => y.id===f.last.id) || {st:0}).st > 0 : true;  /* no Luck on a blow that has already killed */
+const L2pre = (c, f, st) => f.last && !f.last.luck && !st.noLuck && lastOn(f) ? `<div class="acts">${diceBtn('sgluck', f.last.t==='hit' ? 'Test your Luck on that wound' : 'Test your Luck on that blow', 2, null, `Luck ${num(c.lk)}.`)}</div>` : '';
 function fightView(c, st){
   const f = c.g.fight, live = st.front ? alive(f).slice(0, st.front) : alive(f), ch = champ(f);
   const rows = f.foes.map(x => `<div class="crow"><span class="ck">${esc(x.n)}</span><span class="cv">Skill <b>${num(x.sk)}</b>${foeSk(c, st, x)!==num(x.sk) ? ` <small>(fights at ${foeSk(c, st, x)} here)</small>` : ''} · Stamina <b>${Math.max(0,x.st)}</b>/${x.st0}${x.st<=0?' · beaten':''}</span></div>`).join('')
@@ -345,7 +346,7 @@ function fightView(c, st){
   if(st.preRoll && f.preAt!==f.rnd+1 && f.rnd+1 >= num(st.preRollFrom||1) && !f.pend){ const lab = book(c).fn[st.preRoll](c, st, f, null, {say, chg, F}) || {}; return `<div class="gfight"><p class="gfoe"><b>Combat</b>${f.rnd?` · round ${f.rnd}`:''}</p><div class="gsum">${rows}</div>${notes.length?`<p class="hint">${notes.map(esc).join(' ')}</p>`:''}${diceBtn('sgpre', lab.label || 'Roll before the round', lab.n || 2, null, lab.hint)}${L2pre(c, f, st)}</div>`; }
   if(f.held) return `<div class="gfight"><p class="gfoe"><b>Combat</b> · round ${f.rnd+1}</p><div class="gsum">${rows}</div><p class="godds">You rolled ${f.held.yr[0]} and ${f.held.yr[1]}. Your Gauntlet of Weaponry lets you roll one die again.</p><div class="gopts"><button data-a="sgkeep" data-v="0"><span>Roll the ${f.held.yr[0]} again</span></button><button data-a="sgkeep" data-v="1"><span>Roll the ${f.held.yr[1]} again</span></button><button data-a="sgkeep" data-v="k"><span>Keep them</span></button></div></div>`;
   if(f.pend && f.pend.label) return `<div class="gfight"><p class="gfoe"><b>Combat</b> · round ${f.rnd}</p><div class="gsum">${rows}</div>${diceBtn('sgpend', f.pend.label, f.pend.n || 1, null, f.pend.hint)}</div>`;
-  const L2 = f.last && !f.last.luck && !st.noLuck ? `<div class="acts">${diceBtn('sgluck', f.last.t==='hit' ? 'Test your Luck on that wound: a severe wound on Lucky, a graze on Unlucky' : 'Test your Luck on that blow: take 1 less on Lucky, 1 more on Unlucky', 2, null, `Luck ${num(c.lk)}. You lose a Luck point either way. Or just fight on.`)}</div>` : '';
+  const L2 = f.last && !f.last.luck && !st.noLuck && lastOn(f) ? `<div class="acts">${diceBtn('sgluck', f.last.t==='hit' ? 'Test your Luck on that wound: a severe wound on Lucky, a graze on Unlucky' : 'Test your Luck on that blow: take 1 less on Lucky, 1 more on Unlucky', 2, null, `Luck ${num(c.lk)}. You lose a Luck point either way. Or just fight on.`)}</div>` : '';
   const pick = f.mode==='all' && live.length > 1 && !ch;
   const sp = st.spare, x0 = live[0], canSpare = sp && x0 && x0.st <= sp.at && num(c.st) >= num(sp.minSt);
   return `<div class="gfight"><p class="gfoe"><b>Combat</b>${f.rnd?` · round ${f.rnd}`:''}</p><div class="gsum">${rows}</div>${notes.length?`<p class="hint">${notes.map(esc).join(' ')}</p>`:''}
@@ -437,7 +438,7 @@ function card(c){
   const key = c.g ? c.g.book : keyFor(c), bk = B()[key]; if(!bk) return '';
   const map = api.mapView ? api.mapView(c, key) : '';
   if(!c.g) return `<section class="pn guide"><h2>Guided play</h2>${setupView(c, key)}${map}</section>`;
-  const g = c.g, ss = g.sec==='start' ? 'Before you begin' : 'Section '+esc(g.sec);
+  const g = c.g, ss = g.sec==='start' ? 'Before you begin' : 'Section '+esc(String(g.sec).replace(/[a-z]+$/, ''));
   const libra = libraUsed(c) ? 'used' : 'ready';
   return `<section class="pn guide"><div class="ghd"><h2>${ss}</h2><span class="ghl">${Object.keys(((c.maps||{})[g.book]||{n:{}}).n).length>1?'<button class="link" data-a="gtomap">Map</button>':''}${api.pdfOpen && api.pdfOpen()?'':'<button class="link" data-a="gpage">Show your book</button>'}</span></div>
   <div class="gstep">${stepView(c)}</div>${api.lastRoll?api.lastRoll():''}
