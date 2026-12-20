@@ -76,13 +76,23 @@ function ndTreasure(c, magic){ const r = d6()+d6(); rec('Treasure', [], 6, r);
 /* ---------- treasure generator (5th edition rules, magic left out) ---------- */
 const GEMS = [['Quartz',1],['Enamel',2],['Topaz',3],['Garnet',4],['Turquoise',5],['Amethyst',6],['Ivory',7],['Carnelian',8],['Opal',9],['Fire-opal',10],['Aquamarine',11],['Jade',12],['Serpentine',13],['Pearl',14],['Ruby',15],['Sapphire',16],['Diamond',17],['Emerald',18]];
 const SIZES = [['small',5],['average',10],['large',20],['larger',50],['huge',100]];
-function gem(){ const a=d6(), b=d6(); const g = GEMS[(a-1)*3 + Math.floor((b-1)/2)]; return g; }
-function jewel(c){
-  let s = d6();
-  if(s<6){ const g=gem(), z=SIZES[s-1]; addItem(c,{name:`${z[0]} ${g[0].toLowerCase()}`, value:g[1]*z[1]}); if(c.g) c.g.lastJewel = 'gem'; return; }
+/* Deluxe T&T (section 17.1, page 219): Obsidian, Jade, Amethyst and Tiger-eye sit where the 5th edition had others */
+const DGEMS = [['Quartz',1],['Obsidian',2],['Topaz',3],['Garnet',4],['Turquoise',5],['Jade',6],['Ivory',7],['Carnelian',8],['Opal',9],['Fire-opal',10],['Aquamarine',11],['Amethyst',12],['Tiger-eye',13],['Pearl',14],['Ruby',15],['Sapphire',16],['Diamond',17],['Emerald',18]];
+const dlx = c => !!(c && c.g && book(c).deluxe);
+function gem(c){ const a=d6(), b=d6(); const g = (dlx(c) ? DGEMS : GEMS)[(a-1)*3 + Math.floor((b-1)/2)]; return g; }
+function jewel(c, size){
+  if(dlx(c)){ /* Deluxe step three: one die for how many gems, one die for their size (6 is a jeweled item) */
+    const n = size ? 1 : d6(); let s = size || d6();
+    if(s<6){ const z = SIZES[s-1]; for(let i=0;i<n;i++){ const g = gem(c); addItem(c,{name:`${z[0]} ${g[0].toLowerCase()}`, value:g[1]*z[1]}); } if(c.g) c.g.lastJewel = 'gem'; return; }
+    let zz; do { zz = d6(); } while(zz===6);
+    const count = [5,4,3,2,1][zz-1]; let v = 0; const names = [];
+    for(let i=0;i<count;i++){ const g = gem(c); v += g[1]*SIZES[zz-1][1]; names.push(g[0].toLowerCase()); }
+    addItem(c,{name:`Jeweled item set with ${count} ${SIZES[zz-1][0]} gem${count>1?'s':''} (${names.join(', ')})`, value:v}); if(c.g) c.g.lastJewel = 'item'; return; }
+  let s = size || d6();
+  if(s<6){ const g=gem(c), z=SIZES[s-1]; addItem(c,{name:`${z[0]} ${g[0].toLowerCase()}`, value:g[1]*z[1]}); if(c.g) c.g.lastJewel = 'gem'; return; }
   let z; do { z = d6(); } while(z===6);
   const count = [5,4,3,2,1][z-1], kinds=['necklace','head-gear','bracelet','ring','belt','weapon'], sets=['leather','copper','bronze','iron','silver','gold'];
-  let v=0, names=[]; for(let i=0;i<count;i++){ const g=gem(); v+=g[1]*SIZES[z-1][1]; names.push(g[0].toLowerCase()); }
+  let v=0, names=[]; for(let i=0;i<count;i++){ const g=gem(c); v+=g[1]*SIZES[z-1][1]; names.push(g[0].toLowerCase()); }
   let set = sets[d6()-1], kind = kinds[d6()-1]; if(kind==='weapon' && set==='leather') set='steel';
   addItem(c,{name:`Jeweled ${set} ${kind} (${count} ${SIZES[z-1][0]} gems)`, value:v, note:'Gem value only; the setting adds whatever your GM rules.'}); if(c.g) c.g.lastJewel = kind;
 }
@@ -463,7 +473,7 @@ function run(c){
       case 'sellAll': { c.g.q.shift(); let v = 0; const keep = []; for(const it of c.g.items){ if(num(it.value) > 0 && !it.weapon && !it.gadget){ v += Math.floor(num(it.value)*(st.rate||0.9)); } else keep.push(it); } c.g.items = keep; c.gold = num(c.gold) + v; say(c, v ? `You sell your treasure for ${v} gp.` : 'You have no treasure to sell.'); break; }
       case 'loseLoot': { c.g.q.shift(); const lost = num(c.gold); c.gold = 0; c.silver = 0; c.copper = 0; c.g.items = c.g.items.filter(it => it.weapon || it.gadget || !(num(it.value) > 0)); if(st.weapons){ c.g.items = c.g.items.filter(it => !it.weapon); c.wpn = {n:'Bare hands', d:1, a:0}; } say(c, `You lose ${st.weapons?'your weapons and ':''}all your treasure${lost?` (${lost} gp in coin)`:''}.`); break; }
       case 'copyTop': { c.g.q.shift(); const r = [d6(), d6()]; rec('Copies', r, 6, 0); const top = [...c.g.items].filter(i => num(i.value) > 0).sort((a,b)=>num(b.value)-num(a.value))[0]; if(!top){ say(c, `${sum(r)} copies of nothing: you have no treasure for him to take.`); break; } c.g.items = c.g.items.filter(i => i!==top); for(let i=0;i<sum(r);i++) c.g.items.push({id:Math.random().toString(36).slice(2,8), name:`Copy of ${top.name}`, value:num(top.value), uses:1}); say(c, `He takes your ${top.name} and gives you ${sum(r)} copies, each worth ${top.value} gp (no magic).`); break; }
-      case 'tgems': { c.g.q.shift(); for(let i=0;i<(st.n||1);i++){ const g = gem(); let s1; do { s1 = d6(); } while(s1===6); const z = SIZES[s1-1]; addItem(c, {name:`${z[0]} ${g[0].toLowerCase()}`, value:g[1]*z[1]}); } break; }
+      case 'tgems': { c.g.q.shift(); for(let i=0;i<(st.n||1);i++){ const g = gem(c); let s1; do { s1 = d6(); } while(s1===6); const z = SIZES[s1-1]; addItem(c, {name:`${z[0]} ${g[0].toLowerCase()}`, value:g[1]*z[1]}); } break; }
       case 'lightning': { c.g.q.shift(); const n = Math.max(0, 10 - Math.floor((num(c.at.ST)+num(c.at.DEX))/10)); if(!n){ say(c, 'You are too strong and quick: the gem never sights in on you.'); break; } const r = roll(n); rec('Lightning bolts', r, 6, 0); c.at.CON = num(c.at.CON) - sum(r); say(c, `The gem hits you ${n} time${n>1?'s':''}: ${sum(r)} hits. CON ${c.at.CON}.`); if(checkDeath(c)) return; break; }
       case 'setCon': { c.g.q.shift(); if(st.min!=null && num(c.at.CON) < st.min){ c.at.CON = st.min; say(c, `Your CON stands at ${st.min}.`); } if(st.full){ c.at.CON = num(c.max.CON); say(c, `CON back to full: ${c.at.CON}.`); } if(st.half){ const lost = Math.max(0, num(c.max.CON) - num(c.at.CON)); const g = Math.floor(lost/2); c.at.CON = num(c.at.CON) + g; say(c, `You get back ${g} CON. CON ${c.at.CON}.`); } if(st.add){ c.at.CON = Math.min(num(c.max.CON), num(c.at.CON) + st.add); say(c, `CON ${c.at.CON}.`); } break; }
       case 'gamble': { c.g.q.shift(); c.g.flags.gamb = num(c.g.flags.gamb) + num(c.g.flags[st.k]) * (st.mul||1); break; }
@@ -584,7 +594,7 @@ function run(c){
         if(st.finds){ c.g.items = []; }
         say(c, `You lose ${bits.join(', ') || 'nothing of note'}.`); break; }
       case 'allAttr': { c.g.q.shift(); for(const k of ATTRS(c)){ const b = num(c.at[k]); c.at[k] = st.op==='set' ? st.v : st.op==='add' ? b + st.v : Math.floor(b/2); if(k==='CON') c.max.CON = st.op==='set' ? st.v : st.op==='add' ? num(c.max.CON) + st.v : Math.max(1, Math.floor(num(c.max.CON)/2)); } say(c, st.op==='set' ? `Every attribute is now ${st.v}.` : st.op==='add' ? `Every attribute goes up by ${st.v}.` : 'Every attribute is halved.'); if(checkDeath(c)) return; break; }
-      case 'jewels': { c.g.q.shift(); const n = st.flag ? num(c.g.flags[st.flag]) : (st.n||1); if(!n) say(c,'You have no stones to show for it.'); for(let i=0;i<n;i++) jewel(c); break; }
+      case 'jewels': { c.g.q.shift(); const n = st.flag ? num(c.g.flags[st.flag]) : (st.n||1); if(!n) say(c,'You have no stones to show for it.'); for(let i=0;i<n;i++) jewel(c, st.size); break; }
       case 'treasures': c.g.q.shift(); for(let i=0;i<(st.nFlag ? num(c.g.flags[st.nFlag]) : (st.n||1));i++) treasure(c, !!st.magic); break;
       case 'srx': { c.g.q.shift(); const x0 = srWith(c, st), r = {ok:x0.ok, miss: x0.ok ? 0 : Math.max(1, x0.need - x0.tot), fumble: !!x0.fumble || (!x0.ok && x0.dice && x0.dice.length===2 && x0.dice[0]+x0.dice[1]===3)}; c.g.flags.margin = r.miss;
         c.g.q.unshift(...(r.ok ? (st.pass||[]) : r.fumble && st.fumble ? st.fumble : r.miss >= (st.big||10) && st.bigMiss ? st.bigMiss : (st.fail||[]))); if(checkDeath(c)) return; break; }
