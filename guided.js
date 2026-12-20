@@ -251,7 +251,7 @@ function diceLabel(c, st){
     case 'srCount': return [`Saving rolls: ${st.rolls.map(([l,a])=>'L'+l+' '+an(a)).join(', ')}`, 2];
     case 'srMargin': return [`Level ${st.lvl} saving roll on ${an(st.attr)}`, 2];
     case 'akFoe': return [st.mr ? `Bring out the ${st.name}` : `Create ${st.single ? 'your foe' : 'your foes'}: roll ${st.name}'s attributes`, st.mr ? 1 : akDiceCount(st)];
-    case 'akMissile': { const w = akMissileWpn(c), dn = w.stDice ? Math.max(1, num(c.at.ST)) : (hasItem(c,'silverArrows') && /bow/i.test(w.n||'') && !/crossbow|arbalest/i.test(w.n||'')) ? 33 : Math.max(1,num(w.d)); return [`Your ${w.n}: ${dn} dice + ${num(w.a)+ttAdds(c)}`, dn]; }
+    case 'akMissile': { const w = akMissileWpn(c), dn = w.stDice ? Math.max(1, num(c.at.ST)) : (hasItem(c,'silverArrows') && /bow/i.test(w.n||'') && !/crossbow|arbalest/i.test(w.n||'')) ? (book(c).arrowDice || 33) : Math.max(1,num(w.d)); return [`Your ${w.n}: ${dn} dice + ${num(w.a)+ttAdds(c)}`, dn]; }
     case 'akWeapon': return [st.label || (st.bare ? 'Strike with your bare hands: one die' : `Strike with your ${c.wpn.n}`), st.bare ? 1 : Math.max(1, num(c.wpn.d))];
     case 'akFoeAll': { const F = c.g.akf || {}; return [`${F.name || 'Your foe'} attacks: roll its dice`, 2]; }
     case 'akExchange': return [`A combat turn: your ${c.wpn.n} against ${(c.g.akf && c.g.akf.name) || 'your foe'}`, Math.max(1, num(c.wpn.d))];
@@ -469,7 +469,7 @@ function run(c){
         if(y.t > t){ const h = akDamage(c, y.t - t, {weapon:true}); say(c, `You ${y.t}, ${F.name} ${t}: it takes ${h}.`); } else if(t > y.t){ const h = hurt(c, t - y.t); if(h) c.g.akHits = true; say(c, `You ${y.t}, ${F.name} ${t}: you take ${h}. CON ${c.at.CON}.`); } else say(c, `You ${y.t}, ${F.name} ${t}: no damage.`); break; }
       case 'akHurtMiss': { c.g.q.shift(); const n = num(c.g.flags.lastMiss); if(n){ const h = hurt(c, n, true); c.g.akHits = true; say(c, `It gets you for ${h}. CON ${c.at.CON}.`); } break; }
       case 'srFlagLv': { c.g.q.shift(); const L = lvOf(c, 'f' + Math.max(1, num(c.g.flags[st.k]))); const x = srDo(c, L, st.attr||'LK'); c.g.q.unshift(...(x.ok ? st.pass : st.fail)); break; }
-      case 'contest': { c.g.q.shift(); const rl = sp => { if(sp==='2dx'){ return daro(); } const m = String(sp).match(/^(\d+)d6$/); return roll(m ? +m[1] : 1); };
+      case 'contest': { c.g.q.shift(); const rl = sp => { if(sp==='2dx'){ return daro(); } if(sp==='3dt'){ let r = roll(3), all = r.slice(); while(r[0]===r[1] && r[1]===r[2]){ r = roll(3); all.push(...r); } return all; } const m = String(sp).match(/^(\d+)d6$/); return roll(m ? +m[1] : 1); };
         const a = rl(st.you), b = rl(st.foe), ta = sum(a), tb = sum(b); rec('Who strikes first', a, 6, 0, '', {name:(c.g.akf && c.g.akf.name) || 'Your foe', dice:b, adds:0, tot:tb, you:ta}); say(c, `You roll ${ta}, your foe ${tb}.`);
         c.g.q.unshift(...(ta > tb ? st.win : ta < tb ? st.lose : (st.tie || st.lose))); break; }
       case 'contestSum': { c.g.q.shift(); const x = c.g.akf && c.g.akf.foes[0]; const fsum = st.foe.reduce((a,k) => a + num(x && x.at && x.at[k]), 0), ysum = st.you.reduce((a,k) => a + num(c.at[k]), 0); say(c, `Your foe's ${st.foe.join('+')} is ${fsum}; your ${st.you.join('+')} is ${ysum}.`); c.g.q.unshift(...(fsum > ysum ? st.foeWins : st.youWin)); break; }
@@ -477,7 +477,7 @@ function run(c){
       case 'akWizNext': { c.g.q.shift(); const L = num(c.g.akf && c.g.akf.lvl); return enter(c, ({1:'3B', 2:'24C', 3:'22A', 4:'17D', 5:'21B', 6:'25A'})[L] || '34A'); }
       case 'armor': { c.g.q.shift(); c.arm = Object.assign({}, st.arm); say(c, `You wear ${st.arm.n}.`); break; }
       case 'akOdds': { c.g.q.shift(); akOddsCalc(c); break; }
-      case 'akMissile': { c.g.q.shift(); const w = akMissileWpn(c); const r = roll(w.stDice ? Math.max(1, num(c.at.ST)) : (hasItem(c,'silverArrows') && /bow/i.test(w.n||'') && !/crossbow|arbalest/i.test(w.n||'')) ? 33 : Math.max(1, num(w.d))), t = sum(r) + num(w.a) + ttAdds(c); rec(`${w.n} hits`, r, 6, num(w.a) + ttAdds(c)); const h = akDamage(c, t, {weapon:w}); const x = c.g.akf.foes.find(z=>z); say(c, `Your ${w.n} hits for ${t}${t>h?`: ${t-h} on its armor or hide`:''}. It takes ${h}.`); if(st.ap) { c.ap = num(c.ap) + st.ap; say(c, `+${st.ap} AP for fantastic shooting.`); } break; }
+      case 'akMissile': { c.g.q.shift(); const w = akMissileWpn(c); const r = roll(w.stDice ? Math.max(1, num(c.at.ST)) : (hasItem(c,'silverArrows') && /bow/i.test(w.n||'') && !/crossbow|arbalest/i.test(w.n||'')) ? (book(c).arrowDice || 33) : Math.max(1, num(w.d))), t = sum(r) + num(w.a) + ttAdds(c); rec(`${w.n} hits`, r, 6, num(w.a) + ttAdds(c)); const h = akDamage(c, t, {weapon:w}); const x = c.g.akf.foes.find(z=>z); say(c, `Your ${w.n} hits for ${t}${t>h?`: ${t-h} on its armor or hide`:''}. It takes ${h}.`); if(st.ap) { c.ap = num(c.ap) + st.ap; say(c, `+${st.ap} AP for fantastic shooting.`); } break; }
       case 'akWeapon': { c.g.q.shift(); const f0 = {turn:1, foes:[]}; let y; if(st.bare){ const r = roll(1); y = {r, t:sum(r), adds:0}; } else y = youRoll(c, f0); let t = y.t; if(st.compare){ c.g.flags.akStop = t >= num(c.g.flags.akFoeT); c.g.flags.akYouT = t; rec(st.label || 'Your blow', y.r, 6, y.adds); say(c, `You roll ${t} against its ${num(c.g.flags.akFoeT)}.`); break; } if(st.div) t = Math.ceil(t / st.div); if(st.excess) t = Math.max(0, t - num(c.g.flags.akFoeT)); rec(st.label || 'Your blow', y.r, 6, y.adds); const h = akDamage(c, t, {noArmor:!!st.noArmor, weapon:true}); say(c, `${st.label || 'You strike'} for ${t}${t>h?`, ${t-h} on its hide`:''}: it takes ${h}.`); c.g.flags.turns = num(c.g.flags.turns) + (st.turn===false?0:1); break; }
       case 'akFoeAll': { c.g.q.shift(); const F = c.g.akf; let t = 0, rr = [], ad = 0; for(const x of F.foes.filter(z => num(z.mr) > akDownAt(c, z))){ if(x.fd!=null){ const r = roll(num(x.fd)); rr.push(...r); t += sum(r) + num(x.fa); ad += num(x.fa); } else { const d = T.monDice(c, x.mr, x.mr0), a = T.monAdds(c, x.mr, 1); const r = roll(d); rr.push(...r); t += sum(r) + a; ad += a; } }
         if(st.mul) t *= st.mul; if(st.store){ c.g.flags.akFoeT = t; rec(`${F.name} attacks`, rr, 6, ad); say(c, `${F.name} rolls ${t}.`); break; }
@@ -490,10 +490,10 @@ function run(c){
       case 'akLose': { c.g.q.shift(); const R = akRec(c); R.fights = num(R.fights) + 1; const b = num(c.g.flags.akBet); if(b){ c.gold = Math.max(0, num(c.gold) - b); say(c, `Your bet of ${b} gp is lost.`); c.g.flags.akBet = 0; } c.g.akOdds = null; break; }
       case 'akMercy': { c.g.q.shift(); const r = d6(), t = num(c.g.flags.turns); rec('The crowd\'s thumbs', [r], 6, 0, r < t ? 'Spared' : 'Thumbs down'); say(c, `You lasted ${t} combat turn${t===1?'':'s'}; the die shows ${r}.`); c.g.q.unshift(...(r < t ? st.pass : st.fail)); break; }
       case 'akSpeed': { c.g.q.shift(); if(c.at.SPD!=null && c.at.SPD!=='') break; let r = roll(3), all = r.slice(); while(r[0]===r[1] && r[1]===r[2]){ r = roll(3); all.push(...r); } c.at.SPD = sum(all); rec('Your Speed', all, 6, 0); say(c, `You have no Speed rating, so you roll one: SPD ${c.at.SPD}.`); break; }
-      case 'akWizSet': { c.g.q.shift(); const x = c.g.akf && c.g.akf.foes[0]; if(x && x.at){ x.at.ST = num(x.at.ST) + num(st.st); if(st.say) say(c, `${st.say} His ST is now ${x.at.ST}.`); } break; }
+      case 'akWizSet': { c.g.q.shift(); const x = c.g.akf && c.g.akf.foes[0]; if(x && x.at){ const k = st.wiz ? 'WIZ' : 'ST'; x.at[k] = num(x.at[k]) + num(st.wiz != null ? st.wiz : st.st); if(st.say) say(c, `${st.say} ${k} now ${x.at[k]}.`); } break; }
       case 'akIfWiz': { c.g.q.shift(); const x = c.g.akf && c.g.akf.foes[0]; const v = x && x.at ? num(x.at[st.a]) : 0; c.g.q.unshift(...(st.op==='<' ? v < st.v : v >= st.v) ? st.pass : st.fail); break; }
       case 'akWizHit': { c.g.q.shift(); const x = c.g.akf && c.g.akf.foes[0]; const n = st.iq ? num(x.at.IQ) * (st.mul||1) : rollExpr(st.n).t + (st.adds ? num(x.fa) - num(st.wadds) : 0); if(st.cost){ x.at.ST = num(x.at.ST) - st.cost; } const h = hurt(c, n, !st.armor && !(st.ench && c.arm && c.arm.magic) ? true : false); c.g.flags.akLastHit = h; if(h) c.g.akHits = true; say(c, `${st.label}: ${n} hits, you take ${h}. CON ${c.at.CON}.`); break; }
-      case 'akHeal': { c.g.q.shift(); const miss = Math.max(0, num(c.max.CON) - num(c.at.CON)); let n = Math.min(miss, num(st.free ? c.g.flags[st.free] : c.g.flags[st.k]));
+      case 'akHeal': { c.g.q.shift(); const miss = Math.max(0, num(c.max.CON) - num(c.at.CON)); let n = Math.min(miss, num(st.free ? c.g.flags[st.free] : c.g.flags[st.k]) * (st.free ? (st.rate || 1) : 1));
         if(!st.free){ n = Math.min(n, Math.floor(num(c.gold) / (st.per||100))); c.gold = num(c.gold) - n * (st.per||100); }
         c.at.CON = num(c.at.CON) + n; if(n) say(c, `${st.free ? 'Poor Baby' : 'Healing'}: ${n} CON${st.free ? '' : ` for ${n * (st.per||100)} gp`}. CON ${c.at.CON}.`); break; }
       case 'akPay': { c.g.q.shift(); const n = Math.min(num(c.gold), st.n); c.gold = num(c.gold) - n; say(c, `You pay ${n} gp.`); break; }
@@ -657,11 +657,11 @@ function test(c, t){
   if((m = t.match(/^akfights>=(\d+)$/))) return num(akRec(c).fights) >= +m[1];
   if((m = t.match(/^akwins>=(\d+)$/))) return num(akRec(c).wins) >= +m[1];
   if((m = t.match(/^akfoe:(\w+)$/))) return !!c.g.akf && c.g.akf.type===m[1];
-  if((m = t.match(/^akfoe(ST|IQ|LK|CON|DEX|CHR)(<=|>=|<|>)(\d+)$/))){ const x = c.g.akf && c.g.akf.foes[0]; const v = num(x && x.at && x.at[m[1]]), n = +m[3]; return m[2]==='<='?v<=n:m[2]==='>='?v>=n:m[2]==='<'?v<n:v>n; }
+  if((m = t.match(/^akfoe(ST|IQ|LK|CON|DEX|CHR|WIZ|SPD)(<=|>=|<|>)(\d+)$/))){ const x = c.g.akf && c.g.akf.foes[0]; const v = num(x && x.at && x.at[m[1]]), n = +m[3]; return m[2]==='<='?v<=n:m[2]==='>='?v>=n:m[2]==='<'?v<n:v>n; }
   if(t==='akOddsSet') return !!c.g.akOdds;
   if(t==='akSingle') return Math.max(1, num(c.g.flags.nf)) <= 1;
   if(t==='missSure'){ const w = akMissileWpn(c); return !!(w && w.sure && !(w.minST && num(c.at.ST) < w.minST)); }
-  if(t==='missWeak'){ const w = akMissileWpn(c); return !!(w && w.minST && num(c.at.ST) < (w.pullST || w.minST)); }
+  if(t==='missWeak'){ const w = akMissileWpn(c); return !!(w && w.minST && num(c.at.ST) < Math.max(num(w.minST), num(w.pullST))); }
   if(t==='akCanPay') return num(c.gold) >= num(akRec(c).debt);
   if(t==='akForfeit') return !!akRec(c).forfeit;
   if((m = t.match(/^akDealt>(\d+)$/))){ const x = c.g.akf && c.g.akf.foes[0]; return !!x && num(x.mr0) - num(x.mr) > +m[1]; }
@@ -671,7 +671,7 @@ function test(c, t){
   if((m = t.match(/^akDebt>(\d+)$/))) return num(akRec(c).debt) > +m[1];
   if((m = t.match(/^akcls:(\w+)$/))) return !!c.g.akf && c.g.akf.cls===m[1];
   if(t==='akbig') return !!c.g.akf && (c.g.akf.cls==='beast' || c.g.akf.cls==='monster');
-  if(t==='akBadHurt') return num(c.at.CON) <= Math.min(num(c.max.CON)/2, 9);
+  if(t==='akBadHurt') return num(c.at.CON) <= Math.min(num(c.max.CON) * (book(c).akBad || 0.5), 9);
   if(t==='virgin') return !!(c.flags && c.flags.virgin) || !!(c.g.flags.virgin);
   if(t==='akHurtYou') return num(c.at.CON) < num(c.max.CON);
   if(t==='akSlave') return !!akRec(c).slave;
@@ -793,7 +793,7 @@ function startBookFight(c, st){
   }
   c.g.q[0] = {t:'fight', live:true};
   if(st.grow){ const extra = api.shared(st.grow).reduce((a,b)=>a+num(b),0); if(extra){ foes.forEach(x=>{ x.mr += extra; x.mr0 += extra; }); say(c, `It has grown by ${extra} from the heroes it has eaten.`); } }
-  startFight(c, {koSay:st.koSay, poisonTick:st.poisonTick, poisonFlag:st.poisonFlag, poisonAdd:st.poisonAdd, name:st.name || (c.g.akf && st.ak ? (c.g.akf.n>1 ? c.g.akf.plural : c.g.akf.name) : st.name), foes, ak:!!st.ak, akMode:st.akMode, pierce:!!st.pierce, after:st.after, rounds:st.rounds, firstMinus:st.firstMinus, spellWin:st.spellWin, forceIfNone:st.forceIfNone, archers:!!st.archers, ambushFlag:st.ambushFlag, freeCasts:st.freeCasts, foeFree1:!!st.foeFree1, foeBerserk:!!st.foeBerserk, half:!!st.half, foeDouble:!!st.foeDouble, foeFixed:st.foeFixed, foeTot2:st.foeTot2, youSR:st.youSR, foeSR:st.foeSR, koAt:st.koAt, lose:st.lose, sonicFoe:!!st.sonicFoe, fnote:st.note, noFlee:!!st.noFlee, asNet:!!st.asNet, poisonHalf:!!st.poisonHalf, noPoison:!!st.noPoison, edged:!!st.edged, magicFoe:!!st.magicFoe, grow:st.grow, fullStr:st.fullStr, dblFirst:st.dblFirst, lessDie:st.lessDie, fleeWin:st.fleeWin, regenYou: hasItem(c,'regen'), preSR:st.preSR, noHarm:st.noHarm, autoHit:st.autoHit, maxRounds:st.maxRounds, overRounds:st.overRounds, rounds:st.rounds, after:st.after, forceWpn:st.forceWpn, tookFlag:st.tookFlag, water:!!st.water, whirl:st.whirl, oneAt:st.oneAt, lowDeath:st.lowDeath, lowTo:st.lowTo, venomDEX:st.venomDEX, freeCasts:st.freeCasts, silent:!!st.silent, addsHalf:!!st.addsHalf, ko2:!!st.ko2, lose:st.lose, noDisease:!!st.noDisease, invisOdd:!!st.invisOdd, reinforce:st.reinforce, bareFirst:!!st.bareFirst, addsOnly:st.addsOnly, web:st.web, venomYou:!!st.venomYou, escape:st.escape, thrw:st.thrw, hitsKill:!!st.hitsKill, foeKO:st.foeKO, armorOnce:!!st.armorOnce, foeAr:st.foeAr, killFlag:st.killFlag, breakFree:st.breakFree, breakAt:st.breakAt, berserk:!!st.berserk, daggerOnly:!!st.daggerOnly, onDeath:st.onDeath, dark: st.dark && !c.g.flags.light, fleeAt: st.fleeAt, spiteEnd: st.spiteEnd, fnote: st.note, special:st.special||'', tr:st.tr||0, trMagic:!!st.trMagic, after2:st.after2, regen:st.regen, wm:false, win:st.win, ap:st.ap, flag:st.flag, noRun: st.noRun || !book(c).rules.runTo, magic: !!st.magic && !c.g.flags.noMagic, free1: !!st.free1, mult: st.mult||1, flag: st.flag || st.conFlag});
+  startFight(c, {regen:st.regen, koSay:st.koSay, poisonTick:st.poisonTick, poisonFlag:st.poisonFlag, poisonAdd:st.poisonAdd, name:st.name || (c.g.akf && st.ak ? (c.g.akf.n>1 ? c.g.akf.plural : c.g.akf.name) : st.name), foes, ak:!!st.ak, akMode:st.akMode, pierce:!!st.pierce, after:st.after, rounds:st.rounds, firstMinus:st.firstMinus, spellWin:st.spellWin, forceIfNone:st.forceIfNone, archers:!!st.archers, ambushFlag:st.ambushFlag, freeCasts:st.freeCasts, foeFree1:!!st.foeFree1, foeBerserk:!!st.foeBerserk, half:!!st.half, foeDouble:!!st.foeDouble, foeFixed:st.foeFixed, foeTot2:st.foeTot2, youSR:st.youSR, foeSR:st.foeSR, koAt:st.koAt, lose:st.lose, sonicFoe:!!st.sonicFoe, fnote:st.note, noFlee:!!st.noFlee, asNet:!!st.asNet, poisonHalf:!!st.poisonHalf, noPoison:!!st.noPoison, edged:!!st.edged, magicFoe:!!st.magicFoe, grow:st.grow, fullStr:st.fullStr, dblFirst:st.dblFirst, lessDie:st.lessDie, fleeWin:st.fleeWin, regenYou: hasItem(c,'regen'), preSR:st.preSR, noHarm:st.noHarm, autoHit:st.autoHit, maxRounds:st.maxRounds, overRounds:st.overRounds, rounds:st.rounds, after:st.after, forceWpn:st.forceWpn, tookFlag:st.tookFlag, water:!!st.water, whirl:st.whirl, oneAt:st.oneAt, lowDeath:st.lowDeath, lowTo:st.lowTo, venomDEX:st.venomDEX, freeCasts:st.freeCasts, silent:!!st.silent, addsHalf:!!st.addsHalf, ko2:!!st.ko2, lose:st.lose, noDisease:!!st.noDisease, invisOdd:!!st.invisOdd, reinforce:st.reinforce, bareFirst:!!st.bareFirst, addsOnly:st.addsOnly, web:st.web, venomYou:!!st.venomYou, escape:st.escape, thrw:st.thrw, hitsKill:!!st.hitsKill, foeKO:st.foeKO, armorOnce:!!st.armorOnce, foeAr:st.foeAr, killFlag:st.killFlag, breakFree:st.breakFree, breakAt:st.breakAt, berserk:!!st.berserk, daggerOnly:!!st.daggerOnly, onDeath:st.onDeath, dark: st.dark && !c.g.flags.light, fleeAt: st.fleeAt, spiteEnd: st.spiteEnd, fnote: st.note, special:st.special||'', tr:st.tr||0, trMagic:!!st.trMagic, after2:st.after2, regen:st.regen, wm:false, win:st.win, ap:st.ap, flag:st.flag, noRun: st.noRun || !book(c).rules.runTo, magic: !!st.magic && !c.g.flags.noMagic, free1: !!st.free1, mult: st.mult||1, flag: st.flag || st.conFlag});
 }
 const waitWave = (f, x) => !!x.w && f.foes.some(y => y.mr > 0 && num(y.w) < x.w);
 const alive = f => f.foes.filter(x => x.mr > 0 && !(x.at && f.turn < x.at) && !waitWave(f, x));
@@ -963,7 +963,7 @@ function akRound(c, f, y, m){ const M = f.akMode, nf = Math.max(1, num(c.g.flags
   if(M==='dwarf'){ const a = num(c.at.LK) >= num(c.at.DEX) ? 'LK' : 'DEX', x = margin(c, lv, a); if(!x.ok){ const h = hurt(c, x.miss, true); c.g.akHits = true; say(c, `Missed by ${x.miss}: you take ${h}. CON ${c.at.CON}.`); if(checkDeath(c)) return null; } return undefined; }
   if(M==='hobbit'){ const x = margin(c, nf, 'LK'); if(!x.ok){ const h = hurt(c, x.miss, true); c.g.akHits = true; say(c, `A lucky slash: ${h} off your CON. CON ${c.at.CON}.`); if(checkDeath(c)) return null; } return undefined; }
   if(M==='ape'){ const x = margin(c, lv, 'LK'); if(!x.ok){ const h = hurt(c, x.miss, true); c.g.akHits = true; if(c.arm && num(c.arm.h)){ c.arm.h = Math.max(0, num(c.arm.h) - x.miss); } say(c, `It gets you anyway: ${h} off CON${c.arm&&c.arm.n!=='None'?' and armor':''}. CON ${c.at.CON}.`); if(checkDeath(c)) return null; } return undefined; }
-  if(M==='orc'){ const x = margin(c, 2*nf, 'DEX'); if(!x.ok){ const h = hurt(c, x.miss, true); c.g.akHits = true; say(c, `You slip: ${h} off your CON. CON ${c.at.CON}.`); if(checkDeath(c)) return null; }
+  if(M==='orc'){ const x = margin(c, 2*nf, book(c).akOrcAttr || 'DEX'); if(!x.ok){ const h = hurt(c, x.miss, true); c.g.akHits = true; say(c, `You slip: ${h} off your CON. CON ${c.at.CON}.`); if(checkDeath(c)) return null; }
     for(const o of alive(f)){ const dx = num(o.at && o.at.DEX), r = daro(), tot = sum(r) + dx, need = 15 + 10*nf; if(tot < need || (r.length===2 && r[0]+r[1]===3)){ const k = Math.max(1, need - tot); o.mr = Math.max(0, o.mr - k); say(c, `An orc slips (${tot} against ${need}): ${k} off its CON.`); } }
     return undefined; }
   if(M==='troll'){ if(savingRoll(c, lv, 'CON')){ damageFoes(f, y.t); const line = `Round ${f.turn}: you keep clear and hit for ${y.t}.`; rec('Combat round', y.r, 6, y.adds); say(c, line); f.log.unshift(line); syncFlag(c, f); return afterRound(c, f, 0); } say(c, 'You tire: the Troll catches you this round.'); return undefined; }
@@ -974,12 +974,13 @@ function akRound(c, f, y, m){ const M = f.akMode, nf = Math.max(1, num(c.g.flags
   if(M==='croc'){ if(num(c.at.CON) < num(f.start)) { y.t = Math.floor(y.t/2); } return undefined; }
   return undefined; }
 function afterRound(c, f, took){
+  if(f.regen){ for(const x of f.foes) if(num(x.mr) > 0 && num(x.mr) < num(x.mr0)){ const g = Math.min(f.regen==='tenth' ? Math.floor(num(x.mr0)/10) : num(f.regen), num(x.mr0) - num(x.mr)); if(g <= 0) continue; x.mr = num(x.mr) + g; say(c, `${x.name || f.name} regenerates ${g}.`); } }
   if(f.snap){ let hit = false; f.foes.forEach((x,i) => { if(x.mr < f.snap[i]) hit = true; x.mr = f.snap[i]; }); f.snap = null; if(hit) say(c, 'Your blows do it no harm: only an enchanted weapon can wound it.'); }
   if(f.ak && c.wpn && c.wpn.stPerTurn==='level'){ const d = Math.max(1, T.lvl(c)); c.at.ST = Math.max(0, num(c.at.ST) - d); say(c, `The Heavy Flail costs you ${d} ST. ST ${c.at.ST}.`); }
   if(f.ak && c.wpn && typeof c.wpn.minST==='number' && num(c.at.ST) < c.wpn.minST){ const d = c.wpn.minST - num(c.at.ST); c.at.ST = Math.max(0, num(c.at.ST) - d); say(c, `Your ${c.wpn.n} is too heavy for you: you tire and lose ${d} ST. ST ${c.at.ST}.`); }
   if(f.poisonFlag && f.foes.some(x => x.mr > 0)){ const n = num(c.g.flags[f.poisonFlag]) + num(f.poisonAdd); c.at.CON = num(c.at.CON) - n; say(c, `The venom costs you ${n} CON. CON ${c.at.CON}.`); }
   if(f.poisonTick && f.foes.some(x => x.mr > 0)){ const x = rollExpr(f.poisonTick); c.at.CON = num(c.at.CON) - x.t; rec('The venom', x.r, 6, x.t - sum(x.r)); say(c, `The venom costs you ${x.t} CON. CON ${c.at.CON}.`); }
-  if(f.ak){ akSync(c, f); if(took) c.g.akHits = true; const B = c.g.akBuy; if(took && B && B.pb && B.pb.left){ B.pb.left = false; const g = Math.min(10, num(c.max.CON) - num(c.at.CON)); if(g > 0){ c.at.CON = num(c.at.CON) + g; say(c, `Your bought Poor Baby heals ${g}. CON ${c.at.CON}.`); } } }
+  if(f.ak){ akSync(c, f); if(took) c.g.akHits = true; const B = c.g.akBuy; if(took && B && B.pb && B.pb.left){ const PB = book(c).akPB || {}; B.pb.n = Math.max(0, num(B.pb.n || 1) - 1); B.pb.left = B.pb.n > 0; const g = Math.min(PB.all ? 9999 : 10, num(c.max.CON) - num(c.at.CON)); if(g > 0){ c.at.CON = num(c.at.CON) + g; say(c, `Your bought Poor Baby heals ${g}. CON ${c.at.CON}.`); } } }
   if(f.silent && num(took) > 0){ f.silentLvl = num(f.silentLvl) + 1; }
   if(f.akMode==='croc' && num(c.at.CON) > 5 && f.foes.some(x=>x.mr>0)){ const r = d6(); c.at.ST = num(c.at.ST) - r; rec('The struggle tires you', [r], 6, 0); say(c, `The struggle costs you ${r} ST. ST ${c.at.ST}.`); if(num(c.at.ST) <= 5){ say(c, 'You pass out.'); return finish(c, 'dead'); } }
   if(f.koAt && num(c.at.CON) <= f.koAt && num(c.at.CON) > 0){ c.at.CON = f.koAt; say(c, f.koSay || `Your CON is down to ${f.koAt}: they take you alive.`); c.g.fight = null; c.g.q.shift(); c.g.q.unshift(...(f.lose||[])); return run(c); }
@@ -1110,20 +1111,21 @@ function akFoeMake(c, st){
   for(let i=0;i<n;i++){
     if(st.mr){ let mr = st.mr; if(st.cls==='monster' && R.beat[st.type]) mr *= 2; foes.push(Object.assign(makeFoe(c, mr), {ar:st.skin||0, name:st.name})); continue; }
     const at = {};
-    for(const k of ['ST','IQ','LK','CON','DEX','CHR']){ const sp = (st.gen||{})[k] != null ? st.gen[k] : 'd3'; at[k] = akGen(sp, rollN).v; }
-    if(st.kin){ const KM = (c.ed==='d' ? {Dwarf:[2,2,1,1,1,0.75,1,1], Elf:[1,0.67,1.33,1,1.5,1,1.5,1.5], Hobb:[0.5,2,1.5,1,1,1.5,1,1]} : {Dwarf:[2,2,1,1,1,0.67,1,1], Elf:[1,0.67,1,1,1.5,1.5,2,2], Hobb:[0.5,2,1.5,1,1,1.5,1,1]})[st.kin];
+    if(st.fixed){ Object.assign(at, st.fixed); } else for(const k of (book(c).akAttrs || ['ST','IQ','LK','CON','DEX','CHR'])){ const sp = (st.gen||{})[k] != null ? st.gen[k] : 'd3'; at[k] = akGen(sp, rollN).v; }
+    if(st.kin && !st.fixed){ const KM = (c.ed==='d' ? {Dwarf:[2,2,1,1,1,0.75,1,1], Elf:[1,0.67,1.33,1,1.5,1,1.5,1.5], Hobb:[0.5,2,1.5,1,1,1.5,1,1]} : {Dwarf:[2,2,1,1,1,0.67,1,1], Elf:[1,0.67,1,1,1.5,1.5,2,2], Hobb:[0.5,2,1.5,1,1,1.5,1,1]})[st.kin];
       if(KM){ const idx = {ST:0, CON:1, DEX:2, IQ:4, LK:5, CHR:7}; for(const k in idx) at[k] = Math.max(1, Math.round(at[k] * KM[idx[k]])); } }
-    if(st.plus) for(const k in at) at[k] += st.plus;
+    if(st.plus && !st.fixed) for(const k in at) at[k] += st.plus;
     if(st.min) for(const k in st.min) at[k] = Math.max(at[k], st.min[k]);
-    if(st.sexDie){ const sx = d6(); dice.push(sx); if(sx % 2 === 0){ for(const k in at) at[k] += 1; at.sex = 'female'; } else at.sex = 'male'; }
-    const pa = st.fixedAdds!=null ? (at.sex==='female' && st.femaleAdds!=null ? st.femaleAdds : st.fixedAdds) : ttAdds({ed:c.ed, at, sys:'tt'});
-    foes.push({name:st.name, at, mr:at.CON, mr0:at.CON, fd:st.dice||1, fa:pa + num(st.wadds), pa, ar:st.ar||0}); }
+    if(st.sexDie && !st.fixed){ const sx = d6(); dice.push(sx); if(sx % 2 === 0){ for(const k in at) at[k] += 1; at.sex = 'female'; } else at.sex = 'male'; }
+    const pa = st.fixed && st.adds!=null ? st.adds + (st.warLvl ? 0 : 0) : st.fixedAdds!=null ? (at.sex==='female' && st.femaleAdds!=null ? st.femaleAdds : st.fixedAdds) : ttAdds({ed:c.ed, at, sys:'tt'});
+    foes.push({name:st.fixedName || st.name, at, mr:at.CON, mr0:at.CON, fd:(st.dice||1) + num(st.warLvl), fa:pa + num(st.wadds), pa, ar:st.ar||0}); }
   R.seen[st.type] = seen + 1; R.fights = num(R.fights);
   c.g.akf = {type:st.type, cls:st.cls||'char', lvl:st.lvl||0, n, foes, base:st.base, down:(st.cls==='monster' && R.beat[st.type]) ? 'tenth' : st.down!=null?st.down:(st.cls==='monster'?'tenth':5), name:st.name, plural:st.plural||st.name+'s', enchanted:!!st.enchanted, silverOK:!!st.silverOK};
   c.g.flags.nf = n; c.g.flags.turns = 0; c.g.flags.hitYou = 0; c.g.akHits = false;
   if(dice.length) rec(`Creating ${n>1?st.plural||st.name+'s':st.name}`, dice, 6, 0);
   say(c, n>1 ? `You must fight ${n} ${st.plural||st.name+'s'}.` : `You fight ${/^[AEIOU]/.test(st.name)?'an':'a'} ${st.name}.`);
-  foes.forEach((x,i) => { if(x.at) say(c, `${n>1?`${st.name} ${i+1}: `:''}ST ${x.at.ST}, IQ ${x.at.IQ}, LK ${x.at.LK}, CON ${x.at.CON}, DEX ${x.at.DEX}, CHR ${x.at.CHR}${x.at.sex?` (${x.at.sex})`:''}; ${x.fd} dice + ${x.fa}${x.ar?`, armor ${x.ar}`:''}.`); else say(c, `${st.name}: MR ${x.mr}${x.ar?`, its hide takes ${x.ar} a round`:''}.`); });
+  foes.forEach((x,i) => { if(x.at) say(c, `${n>1?`${st.name} ${i+1}: `:''}ST ${x.at.ST}, IQ ${x.at.IQ}, LK ${x.at.LK}, CON ${x.at.CON}, DEX ${x.at.DEX}, CHR ${x.at.CHR}${x.at.WIZ!=null?`, WIZ ${x.at.WIZ}`:''}${x.at.SPD!=null?`, SPD ${x.at.SPD}`:''}${x.at.sex?` (${x.at.sex})`:''}; ${x.fd} dice + ${x.fa}${x.ar?`, armor ${x.ar}`:''}.`); else say(c, `${st.name}: MR ${x.mr}${x.ar?`, its hide takes ${x.ar} a round`:''}.`); });
+  if(st.fixedName) say(c, `${st.fixedName}, from the Appendix.`);
   if(st.mr && st.cls==='monster' && R.beat[st.type]) say(c, 'You have beaten this kind of monster before, so the city wizards have doubled it.');
 }
 const akDownAt = (c, x) => { const d = c.g.akf ? c.g.akf.down : 5; return d==='tenth' ? Math.floor(num(x.mr0)/10) : num(d); };
@@ -1131,10 +1133,10 @@ const akAllDown = c => !c.g.akf || c.g.akf.foes.every(x => num(x.mr) <= akDownAt
 const akFront = c => c.g.akf ? c.g.akf.foes.find(x => num(x.mr) > akDownAt(c, x)) : null;
 function akImmune(c, w){ const F = c.g.akf; if(!F || !F.enchanted) return false; w = w || c.wpn; const ok = w && (w.magic || w.ench || (F.silverOK && /silver/i.test(w.n||'')) || (w===c.wpn && (c.g.mods.zap || (c.g.akBuy && c.g.akBuy.za) || (c.g.akMag && c.g.akMag.za)))); return !ok; }
 function akDamage(c, n, o){ const x = akFront(c); if(!x) return 0; if(o && o.weapon && akImmune(c, o.weapon===true ? null : o.weapon)) return 0; const ar = (o && o.noArmor) ? 0 : num(x.ar); const h = Math.max(0, n - ar); x.mr = num(x.mr) - h; return h; }
-function akOddsCalc(c){ const R = akRec(c), F = c.g.akf || {}, A0 = Math.max(1, num(c.g.flags.ak10)), kin = String(c.kin||''); let A = A0, Y = 7;
+function akOddsCalc(c){ const R = akRec(c), F = c.g.akf || {}, A0 = Math.max(1, num(c.g.flags.ak10)), kin = String(c.kin||''), OC = book(c).akOddsCfg || {}; let A = A0, Y = OC.y0!=null ? OC.y0 : 7;
   A += Math.max(0, num(F.n) - 1);
   const bigAnimal = F.cls==='beast' && num(F.foes && F.foes[0] && F.foes[0].mr0) > 100;
-  if(F.type==='troll' || F.type==='giant' || bigAnimal) A *= 2;
+  if(F.type==='troll' || F.type==='giant' || (OC.ogre && F.type==='ogre') || bigAnimal) A *= 2;
   if(F.cls==='wizard') A += num(F.lvl);
   if(F.cls==='monster') A *= 3;
   if(/hobb|gremlin|leprechaun/i.test(kin)) A *= 2;
@@ -1168,7 +1170,7 @@ const CUSTOM = {
   akBuy(c, act, arg){ const st = c.g.q[0]; const cu = c.g.cust = c.g.cust || {fn:'akBuy', b:{}}; const P = {vb:50, dd:100, wh:100};
     const val = id => { const el = typeof document!=='undefined' && document.getElementById(id); return el ? num(el.value) : 0; };
     if(act==='done'){ c.g.akBuy = cu.b; c.g.cust = null; c.g.q.shift(); c.g.q.unshift(...(st.then||[])); return run(c); }
-    if(act==='pb' || act==='za' || act==='zp'){ if(cu.b[act]) return; if(num(c.gold) < 1000){ say(c, 'You cannot afford 1000 gp.'); return; } c.gold = num(c.gold) - 1000; cu.b[act] = act==='pb' ? {left:true} : true; say(c, `${({pb:'Poor Baby',za:'Zappathingum',zp:'Zapparmor'})[act]} bought for 1000 gp.`); return; }
+    if(act==='pb' || act==='za' || act==='zp'){ const PB = book(c).akPB || {}, cost = act==='pb' && PB.cost ? PB.cost : 1000; if(cu.b[act] && !(act==='pb' && PB.multi)) return; if(num(c.gold) < cost){ say(c, `You cannot afford ${cost} gp.`); return; } c.gold = num(c.gold) - cost; cu.b[act] = act==='pb' ? {left:true, n:num(cu.b.pb && cu.b.pb.n) + 1} : true; say(c, `${({pb:'Poor Baby',za:'Zappathingum',zp:'Zapparmor'})[act]} bought for ${cost} gp.`); return; }
     if(P[act]){ const turns = Math.max(1, Math.min(act==='dd'?6:20, num(arg && arg.turns) || val('akb-'+act+'-n') || 1)), from = Math.max(1, num(arg && arg.from) || val('akb-'+act+'-f') || 1), cost = P[act] * turns; if(num(c.gold) < cost){ say(c, `You cannot afford ${cost} gp.`); return; }
       c.gold = num(c.gold) - cost; cu.b[act] = {from, turns}; if(act==='dd'){ const el = typeof document!=='undefined' && document.getElementById('akb-dd-a'); cu.b.dd.a = (arg && arg.a) || (el ? el.value : 'ST'); }
       say(c, `${({vb:'Vorpal Blade',dd:'Double Double',wh:'Whammy'})[act]} bought for turns ${from} to ${from+turns-1}: ${cost} gp.`); } },
