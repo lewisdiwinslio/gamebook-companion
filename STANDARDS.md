@@ -1,0 +1,46 @@
+# Gamebook companion: how every guide and map is made
+
+These are the rules learned building the guides so far. Every new guide and every new map follows all of them.
+Nothing is shown to the user as done until every check below has passed.
+
+## Working with the user
+- The user plays on the GitHub copy (https://lewisdiwinslio.github.io/gamebook-companion/). Push there and keep the Claude copy in step; say "updated", never "published".
+- No shortcuts. Work it to perfection, then report briefly. Expect "is it perfect?" and be able to say yes honestly, or say exactly what is not.
+- American spelling everywhere (armor, defense, center, color).
+- No Apple or iPhone assumptions. Chrome is the browser.
+
+## Guides (play rules)
+- Faithful to the book: every section, every choice, every number checked against the page images, not just OCR.
+  Old-style numerals misread (0/9/3, 1/2/7, 5/3): check every "turn to" target with a cropped image of the page.
+- Follow the reading flow exactly: every "turn to" waits for a tap; nothing jumps ahead; lettered sub-paragraphs flow on.
+- Every roll in play is manual: the player taps the dice. Auto-roll only at character creation.
+- Dice are drawn with the shape of their number of sides.
+- Pre-made heroes from the book are offered as choices; nothing loads by itself.
+- Show the stat evaluation after rolling; offer a name button with random names.
+- Start at the book's real beginning (its introduction / section 1), never mid-book.
+- Run-on sections show the next page; the PDF page for each section is right; warn if the user's PDF is a different copy.
+- Test: simulations of every path (no stuck states, the win reachable), browser walk-throughs on phone and desktop, PDF pages.
+
+## Maps
+- Every guide gets its own map, built the way a reader would draw it: one spot per real place, north stays north,
+  distances make sense, and no two trails or corridors cross unless the book has them meet.
+- Build the geography from the book's own text: directions ("go north", "the path to your left"), street and road
+  names, what each place is (tavern, temple, cave, well, gate, river). Read the book for context clues; do not let a
+  graph-layout program or name-matching rules decide where things are.
+- A section is a place only when the book moves you there. Fights, rolls, rewards and deaths happen where you are.
+  The same fork or room reached from different sides is one place.
+- Draw each kind of place as itself, in the style of its area: dungeons as floor plans on squared paper (rooms with
+  walls, corridors, water as water), sewers as channels, cities as streets between blocks with walls, gates and the sea,
+  forests, hills, plains and mountains as land with trails, an arena as an arena, a pocket universe as separate chambers.
+- Hand-drawn finish: wobbly ink, old-map lettering, border, title cartouche, compass rose, scale bar, and small fitting
+  touches (stains, cobwebs, birds, ships, "here be serpents"). Professional, never childlike.
+- The map fills in as you travel: places when visited, roads when walked, stubs for ways seen but not taken, dotted
+  lines only for jumps actually taken (magic, trapdoors, being carried off). A red ring marks where you are, and the
+  map scrolls to it. Unexplored ground stays covered (trees or blocks over hidden trails).
+- Check every possible move in the book: after each step you are on the map, the place is drawn, and the way you
+  went is shown. Zero failures before it ships. Then look at it full size and in play on phone and desktop.
+- Labels: each name once, readable, clear of lines; long corridor descriptions left off.
+
+## Readability
+- Text on the page background must read in every book's colors (check the Fighting Fantasy dark green and the
+  Sorcery! night theme); put such text on a panel.
