@@ -179,7 +179,7 @@ main{max-width:1240px;margin:0 auto;padding-top:18px;padding-bottom:48px}
 .dice{display:flex;flex-wrap:wrap;gap:12px}
 .die{width:clamp(56px,7vw,72px);height:clamp(56px,7vw,72px);filter:drop-shadow(0 6px 0 rgba(0,0,0,.28));animation:pop .25s ease-out}
 .die .db{fill:var(--die)}.die .ds{fill:var(--ds)}.die .pip{fill:var(--pip)}
-.die.num.poly{font-size:20px}.die.num{display:grid;place-items:center;background:var(--die);color:var(--pip);border-radius:16px;font:32px var(--fn);box-shadow:inset 0 -6px 0 var(--ds)}
+.die .dl{fill:none;stroke:var(--ds);stroke-width:2.5;stroke-linejoin:round}.die .dt{fill:var(--pip);font-family:var(--fn);font-weight:700;text-anchor:middle;dominant-baseline:central}.die.num{display:grid;place-items:center;background:var(--die);color:var(--pip);border-radius:16px;font:32px var(--fn);box-shadow:inset 0 -6px 0 var(--ds)}
 @keyframes pop{from{transform:scale(.8) rotate(-12deg);opacity:.3}}
 .tot{margin:6px 0 0;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.tot b{font:60px/1 var(--fn);color:var(--gold)}.tot span{color:var(--mu)}
 .note{margin:0;font-size:15px}
@@ -335,7 +335,7 @@ const sel=(c,f,label,opts)=>`<div class="fld"><label for="${fid(c,f)}">${label}<
 const chk=(c,f,label)=>`<label class="chk"><input type="checkbox" id="${fid(c,f)}" data-f="${f}" data-t="b"${getP(c,f)?' checked':''}><span>${label}</span></label>`;
 const list=(c,k,t,ph)=>`<h3>${t}</h3><ul class="items">${(c[k]||[]).map((x,i)=>`<li><span>${esc(x)}</span><button class="x" data-a="del" data-k="${k}" data-i="${i}" aria-label="Remove ${esc(x)}">×</button></li>`).join('')||'<li class="empty">Nothing yet</li>'}</ul><div class="acts"><input id="add-${k}-${c.id}" placeholder="${ph}" aria-label="${ph}"><button data-a="add" data-k="${k}">Add</button></div>`;
 const flog=c=>`<ol class="flog">${c.flog.map(l=>`<li>${esc(l)}</li>`).join('')||'<li class="empty">Each round shows up here, newest first.</li>'}</ol>`;
-const die=(v,s)=>s===6&&PIP[v]?`<svg class="die" viewBox="0 0 100 100" role="img" aria-label="${v}"><rect x="4" y="4" width="92" height="92" rx="22" class="ds"/><rect x="4" y="4" width="92" height="84" rx="22" class="db"/>${PIP[v].map(([x,y])=>`<circle cx="${x}" cy="${y-3}" r="8.5" class="pip"/>`).join('')}</svg>`:`<span class="die num">${esc(v)}</span>`;
+const die=(v,s)=>s===6&&PIP[v]?`<svg class="die" viewBox="0 0 100 100" role="img" aria-label="${v}"><rect x="4" y="4" width="92" height="92" rx="22" class="ds"/><rect x="4" y="4" width="92" height="84" rx="22" class="db"/>${PIP[v].map(([x,y])=>`<circle cx="${x}" cy="${y-3}" r="8.5" class="pip"/>`).join('')}</svg>`:(window.polyDie?window.polyDie(esc(v),s):`<span class="die num">${esc(v)}</span>`);
 
 const SHEET={tt:'Character card',ff:'Adventure Sheet',sor:'Adventure Sheet',lw:'Action Chart'};
 const DICE={tt:'Dice',ff:'Dice',sor:'Dice',lw:'Random Number Table'};

@@ -1,5 +1,21 @@
 /* Guided play engine: runs a book's section map (books/*.js) for a hero.
    Exposes window.GUIDED(api) -> {card, A}. */
+/* Dice drawn in the shape of their number of sides: d4 triangle, d6 cube, d8 diamond, d10 and d100 kite, d12 pentagon, d20 icosahedron. */
+window.polyDie = function(v, s, cls){
+  s = +s || 6; const t = String(v==null ? 'd'+s : v), fs = t.length >= 4 ? 22 : t.length === 3 ? 28 : t.length === 2 ? 34 : 40;
+  const P = a => a.map(p => p.join(',')).join(' ');
+  let face, lines = '', ty = 52;
+  if(s <= 4){ face = [[50,6],[96,88],[4,88]]; ty = 64; }
+  else if(s === 6){ return `<svg class="die poly${cls?' '+cls:''}" viewBox="0 0 100 100" role="img" aria-label="${t}"><rect x="4" y="4" width="92" height="92" rx="22" class="ds"/><rect x="4" y="4" width="92" height="84" rx="22" class="db"/><text x="50" y="46" class="dt" style="font-size:${fs}px">${t}</text></svg>`; }
+  else if(s === 8){ face = [[50,4],[95,50],[50,96],[5,50]]; lines = '<path d="M5 50 H95" class="dl"/>'; ty = 33; }
+  else if(s === 10 || s === 100){ face = [[50,4],[94,42],[50,96],[6,42]]; lines = '<path d="M6 42 L50 58 L94 42 M50 58 V96" class="dl"/>'; ty = 44; }
+  else if(s === 12){ face = [[50,4],[95,37],[78,93],[22,93],[5,37]]; lines = '<polygon points="50,24 74,42 65,72 35,72 26,42" class="dl"/>'; ty = 54; }
+  else if(s === 20){ face = [[50,3],[92,27],[92,73],[50,97],[8,73],[8,27]]; lines = '<path d="M50 3 L50 22 M92 27 L74 66 M8 27 L26 66 M50 97 L50 80 M26 66 L74 66 L50 22 Z M8 73 L26 66 M92 73 L74 66 M50 22 L8 27 M50 22 L92 27 M26 66 L50 97 M74 66 L50 97" class="dl"/><polygon points="50,22 74,66 26,66" class="db" style="stroke:var(--ds);stroke-width:2.5;stroke-linejoin:round"/>'; ty = 51; }
+  else { return `<svg class="die poly${cls?' '+cls:''}" viewBox="0 0 100 100" role="img" aria-label="${t}"><circle cx="50" cy="52" r="45" class="ds"/><circle cx="50" cy="48" r="45" class="db"/><text x="50" y="49" class="dt" style="font-size:${fs}px">${t}</text></svg>`; }
+  const fs2 = (s===8||s===20) ? Math.round(fs*0.72) : s===12 ? Math.round(fs*0.8) : fs;
+  const sh = face.map(([x,y]) => [x, y+4]);
+  return `<svg class="die poly${cls?' '+cls:''}" viewBox="0 0 100 104" role="img" aria-label="${t}"><polygon points="${P(sh)}" class="ds"/><polygon points="${P(face)}" class="db"/>${lines}<text x="50" y="${ty}" class="dt" style="font-size:${fs2}px">${t}</text></svg>`;
+};
 window.GUIDED = function(api){
 const {esc, rnd, roll, sum, num, sg, rec, logF, ttAdds, save} = api;
 const B = () => window.BOOKS || {};
@@ -288,7 +304,7 @@ function diceLabel(c, st){
 const IDLE = [[5,2],[3,6],[4,1],[6,3],[2,5],[1,4]];
 const PIPS = {1:[[50,50]],2:[[29,29],[71,71]],3:[[28,28],[50,50],[72,72]],4:[[29,29],[71,29],[29,71],[71,71]],5:[[28,28],[72,28],[50,50],[28,72],[72,72]],6:[[30,26],[70,26],[30,50],[70,50],[30,74],[70,74]]};
 const dieFace = v => `<svg class="die idle" viewBox="0 0 100 100" aria-hidden="true"><rect x="4" y="4" width="92" height="92" rx="22" class="ds"/><rect x="4" y="4" width="92" height="84" rx="22" class="db"/>${PIPS[v].map(([x,y])=>`<circle cx="${x}" cy="${y-3}" r="8.5" class="pip"/>`).join('')}</svg>`;
-function diceBtn(a, label, n, v, extra, sides){ const k = Math.max(1, n||2), show = Math.min(k, 12), seed = (label.length) % 6, faces = []; for(let i=0;i<show;i++) faces.push(sides ? `<span class="die num poly" aria-hidden="true">d${sides}</span>` : dieFace(IDLE[(seed+i)%6][i%2]));
+function diceBtn(a, label, n, v, extra, sides){ const k = Math.max(1, n||2), show = Math.min(k, 12), seed = (label.length) % 6, faces = []; for(let i=0;i<show;i++) faces.push(sides && sides!==6 ? window.polyDie(null, sides, 'idle') : dieFace(IDLE[(seed+i)%6][i%2]));
   const what = sides ? `a ${sides}-sided die${extra?', '+extra:''}` : `${k} six-sided ${k===1?'die':'dice'}${extra?', '+extra:''}`;
   return `<button class="dicebtn" data-a="${a}"${v!=null?` data-v="${v}"`:''} data-n="${show}"${sides?` data-s="${sides}"`:''}><span class="dtray">${faces.join('')}${k>show?`<span class="dmore">+${k-show}</span>`:''}</span><span class="dlab">${label}</span><span class="dhint">Tap to roll ${what}</span></button>`; }
 function yourDice(c){ let d = Math.max(1, num(c.wpn && c.wpn.d)) * (c.g.mods.diceMul||1) + (c.wpn && c.wpn.n!=='Bare hands' ? T.warDice(c) : 0); if(c.g.mods.flying) d += Math.max(1, num(c.wpn.d)); if(c.g.slip) d = 1; return d; }
