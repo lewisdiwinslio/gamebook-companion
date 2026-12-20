@@ -2053,9 +2053,11 @@ function landSvg(c, key, R){
   for(const it of R.items) if(it.k === 't') shown[it.id] = (it.s.length ? any(it.s) : (any(it.a) && any(it.b))) || any(it.a) || (it.b.length && any(it.b));
   for(const it of R.items){
     if(it.k === 'g'){ if(!shown[it.of]) body += it.m; continue; }
+    if(it.k === 'j'){ if((it.e||[]).some(e => M.e && M.e[e])) body += it.m; continue; }
     if(it.k === 't'){
       const walked = it.s.length ? any(it.s) : (any(it.a) && any(it.b));
       if(walked) body += it.m;
+      else if(it.ma){ if(any(it.a)) body += it.ma; else if(it.b.length && any(it.b)) body += it.mb; }
       else if(any(it.a)) body += it.m.replace('class="', 'pathLength="100" style="stroke-dasharray:4 3 4 3 4 200" class="lm-not ');
       else if(it.b.length && any(it.b)) body += it.r.replace('class="', 'pathLength="100" style="stroke-dasharray:4 3 4 3 4 200" class="lm-not ');
     } else if(any(it.s)) body += it.m;
