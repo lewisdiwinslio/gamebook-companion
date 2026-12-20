@@ -103,7 +103,7 @@ function start(c, key){
 /* every "turn to" the book makes waits for a tap, so the reader can read the section first; a choice the reader taps goes straight there */
 function markWait(a){ if(!Array.isArray(a)) return; for(const x of a){ if(!x || typeof x!=='object') continue; if(x.t==='goto' || x.t==='call'){ if(/^\d+$/.test(String(x.to))) x.w = 1; continue; }  /* a lettered id is the guide's own split of one section: no turn */ if(x.t==='choose'){ for(const o of x.o || []) if(Array.isArray(o[1])) markWait(o[1].filter(y => y && y.t!=='goto')); continue; }
   for(const k of ['y','n','win','lose','after','lowTo','winRowTo','loseRowTo']) if(Array.isArray(x[k])) markWait(x[k]);
-  if(x.winBy && Array.isArray(x.winBy.late)) markWait(x.winBy.late);
+  if(x.winBy && Array.isArray(x.winBy.late)) markWait(x.winBy.late); if(x.foeAt && Array.isArray(x.foeAt.to)) markWait(x.foeAt.to);
   if(Array.isArray(x.tbl)) for(const r of x.tbl) markWait(r[2]); } }
 function enter(c, id){
   const bk = book(c), sec = bk.S[id];
@@ -258,7 +258,7 @@ function fightRound(c, pick, forced){
   const out = []; let hitTgt = null; const hurtBy = [];
   const busy = new Set(); { const al = (f.allies||[]).filter(a => a.st > 0).length; let k = 0; for(const x of live){ if(x!==tgt && k < al){ busy.add(x); k++; } } }
   for(const x of (f.mode==='all' ? live.filter(x => !busy.has(x)) : [tgt])){
-    const fr = roll(od && od.foe ? 1 : 2), fs = foeSk(c, st, x), fa = sum(fr) + fs;
+    const fr = roll(od && od.foe ? 1 : 2), fs = foeSk(c, st, x), fa = sum(fr) + fs; if(st.foeAt && fa >= st.foeAt.v) f.foeHit = true;
     if(x===tgt) rec(`Attack round ${f.rnd}${ch?': '+ch.n:''}`, yr, 6, ys, '', {you, name:x.n, dice:fr, adds:fs, tot:fa});
     if(you > fa || (st.tieWin && you===fa && x===tgt && !ch)){ if(x===tgt) hitTgt = x; else out.push(`you fend off ${x.n} (${fa})`); }
     else if(fa > you || (st.tieHurtAt!=null && fa===you && num(c.st) <= st.tieHurtAt && !ch)) hurtBy.push(x);
@@ -294,6 +294,7 @@ function pendRoll(c){ const st = fSt(c), f = c.g.fight; if(!st || !f || !f.pend)
   if(nx && nx.label){ f.pend = Object.assign({}, p, nx); return; } f.pend = null; nextPend(c, st, f); }
 function after(c){
   const st = fSt(c), f = c.g.fight; if(!st || !f) return;
+  if(st.foeAt && f.foeHit){ say(c, `An Attack Strength of ${st.foeAt.v}.`); return endFight(c, st.foeAt.to || []); }
   if(st.onRound){ const r = book(c).fn[st.onRound](c, st, f, {say, chg, F, has}); if(Array.isArray(r)) return endFight(c, r); }
   if(dead(c)){ if(st.lose){ return endFight(c, st.lose); } c.g.fight = null; return finish(c, 'dead', 'You fall in the fight. Your adventure ends here.'); }
   if(st.downAt!=null) for(const x of f.foes) if(x.st > 0 && x.st <= st.downAt) x.st = 0;
@@ -318,7 +319,7 @@ function fightLuck(c){
 }
 function fightEscape(c){
   const st = fSt(c), f = c.g.fight; if(!st || !f || !st.flee || f.pend) return;
-  const fl = st.flee; if(fl.after && f.rnd < fl.after) return;
+  const fl = st.flee; if(fl.after && f.rnd < fl.after) return; if(fl.afterKill && f.foes.filter(x => x.st <= 0).length < fl.afterKill) return;
   if(!fl.free) chg(c, 'st', -2, {why:'the wound you take as you escape'});
   c.g.fight = null; c.g.q.shift();
   const fall = {t:'if', c:'st<=0', y:[{t:'end', x:'You fall as you try to get away.'}], n:[]};
@@ -361,7 +362,7 @@ function fightView(c, st){
     <p class="godds">${ch ? `${esc(ch.n)}: Skill <b>${ch.sk}</b>.` : `Your Attack Strength: two dice + <b>${skillNow(c, st)}</b>. Stamina <b>${num(c.st)}</b>, Luck <b>${num(c.lk)}</b>.`} The higher Attack Strength wounds the other.${f.mode==='all'?' All of them attack each round. You strike at one; against the others your roll only defends.':f.mode==='seq'?' You fight them one at a time.':''}</p>
     ${pick ? live.map(x => diceBtn('sgfight', `Attack ${x.n}`, 2, x.id, 'Tap to roll your two dice; the app rolls theirs')).join('') : diceBtn('sgfight', ch ? `${ch.n} fights a round` : f.rnd ? 'Fight the next round' : 'Fight the first round', 2, x0 && x0.id, ch ? 'Tap to roll its two dice; the app rolls the enemy\'s' : 'Tap to roll your two dice; the app rolls the creature\'s')}
     ${(st.midSp||[]).length && wiz(c) && (!st.midIf || test(c, st.midIf)) ? `<p class="hint">You may cast a spell during the fight:</p><div class="gopts spells">${st.midSp.map((x, i) => `<button data-a="sgmid" data-v="${i}"><span><b class="spc">${esc(x[0])}</b></span></button>`).join('')}</div>` : ''}
-    ${ch ? '' : L2}${!ch && F(c).chain==='ready' && x0 && x0.st <= 3 && !st.noChain ? `<div class="acts"><button data-a="sgchain">Throw the Magical Chain round ${esc(x0.n)}</button></div>` : ''}${!ch && f.rnd===0 && num(F(c).darts) > 0 && !st.noDarts ? diceBtn('sgdart', `Throw an exploding dart at ${x0 ? x0.n : 'it'} (${num(F(c).darts)} left)`, 2, null, `Under your Skill of ${num(c.sk)} hits for 2 Stamina`) : ''}${(book(c).fightActs ? book(c).fightActs(c, st, f) : []).map((a, i) => diceBtn('sgfact', a.label, a.n || 2, i, a.hint)).join('')}${canSpare ? `<div class="acts"><button data-a="sgspare">${esc(sp.label || 'Spare its life')}</button></div>` : ''}${st.flee && (!st.flee.after || f.rnd >= st.flee.after) ? `<div class="acts"><button data-a="sgflee">${esc(st.flee.label || 'Escape')}${st.flee.free ? '' : ' (it wounds you as you go: −2 Stamina)'}</button></div>` : ''}</div>`;
+    ${ch ? '' : L2}${!ch && F(c).chain==='ready' && x0 && x0.st <= 3 && !st.noChain ? `<div class="acts"><button data-a="sgchain">Throw the Magical Chain round ${esc(x0.n)}</button></div>` : ''}${!ch && f.rnd===0 && num(F(c).darts) > 0 && !st.noDarts ? diceBtn('sgdart', `Throw an exploding dart at ${x0 ? x0.n : 'it'} (${num(F(c).darts)} left)`, 2, null, `Under your Skill of ${num(c.sk)} hits for 2 Stamina`) : ''}${(book(c).fightActs ? book(c).fightActs(c, st, f) : []).map((a, i) => diceBtn('sgfact', a.label, a.n || 2, i, a.hint)).join('')}${canSpare ? `<div class="acts"><button data-a="sgspare">${esc(sp.label || 'Spare its life')}</button></div>` : ''}${st.flee && (!st.flee.after || f.rnd >= st.flee.after) && (!st.flee.afterKill || f.foes.filter(x => x.st <= 0).length >= st.flee.afterKill) ? `<div class="acts"><button data-a="sgflee">${esc(st.flee.label || 'Escape')}${st.flee.free ? '' : ' (it wounds you as you go: −2 Stamina)'}</button></div>` : ''}</div>`;
 }
 function stepView(c){
   const g = c.g, st = g.q[0];
