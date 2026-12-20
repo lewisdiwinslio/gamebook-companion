@@ -6,7 +6,13 @@ const B = () => window.BOOKS || {};
 const T = window.TTR;
 const ATTRS = c => (T ? T.R(c).attrs : ['ST','IQ','LK','CON','DEX','CHR']).filter(k => k in (c.at||{}) || ['ST','IQ','LK','CON','DEX','CHR'].includes(k));
 const book = c => c.g && B()[c.g.book];
-const dirOf = l => /\bnorth/i.test(l)?'N':/\bsouth/i.test(l)?'S':/\beast/i.test(l)?'E':/\bwest/i.test(l)?'W':/\bleft\b/i.test(l)?'W':/\bright\b/i.test(l)?'E':/\b(center|ahead|forward)\b/i.test(l)?'N':/\b(up|climb up)\b/i.test(l)?'N':/\bdown\b/i.test(l)?'S':'';
+const dirOf = l => { l = String(l||''); const c = (a, b) => new RegExp(`\\b${a}[- ]?${b}`, 'i');
+  for(const [a,b,d] of [['north','east','NE'],['north','west','NW'],['south','east','SE'],['south','west','SW']]) if(c(a,b).test(l)) return d;
+  if(/\bnorth/i.test(l)) return 'N'; if(/\bsouth/i.test(l)) return 'S'; if(/\beast/i.test(l)) return 'E'; if(/\bwest/i.test(l)) return 'W';
+  if(/\bleft\b/i.test(l) && /(left (door|passage|path|tunnel|fork|branch|corridor|hand)|(turn|go|bear|keep|head)s? left|: left|^left)/i.test(l)) return 'W';
+  if(/\bright\b/i.test(l) && /(right (door|passage|path|tunnel|fork|branch|corridor|hand)|(turn|go|bear|keep|head)s? right|: right|^right)/i.test(l)) return 'E';
+  if(/\b(center|centre|middle) (door|passage|path|tunnel)|straight ahead|\b(walk|go|keep walking|head) (ahead|forward)\b/i.test(l)) return 'N';
+  return ''; };
 const norm = s => String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const keyFor = c => { const b = B(), n = norm(c.book); if(!n) return null; const dlx = c.ed==='d'; let hit = null; for(const k in b){ const t = norm(b[k].title); if(t && (n===t || n.includes(t) || t.includes(n))){ if(!!b[k].deluxe===dlx) return k; if(!hit) hit = k; } } return hit; };
 const bookFor = c => c.g ? book(c) : B()[keyFor(c)];
@@ -1242,10 +1248,15 @@ function carrying(c){
 function places(M, bk){
   /* work out places fresh from every step the hero has taken: a numbered room and what you do inside it is one place;
      a section reached only by a non-directional choice belongs to the place you were in */
-  const S = (bk && bk.S) || {}, secs = Object.keys(M.n), par = {}, D = M.d || {};
+  const S = (bk && bk.S) || {}, secs = Object.keys(M.n), par = {}, D = {};
+  /* directions come from the book's own exit labels, so an old map is read the same way as a new one */
+  const goDir = (a, b) => { let d = null; const w = x => { if(d!==null || !x || typeof x!=='object') return; if(Array.isArray(x)) return x.forEach(w); if(x.t==='go'){ const o = x.o.find(y => y[1]===b); if(o){ d = dirOf(o[0]); return; } } for(const k in x) if(k!=='o') w(x[k]); }; if(S[a]){ w(S[a].s); if(d===null && S[a].rx){ const o = S[a].rx.find(y => y[1]===b); if(o) d = dirOf(o[0]); } } return d; };
+  for(const k of Object.keys(M.e)){ const [a,b] = k.split('>'); const d = goDir(a, b); if(d) D[k] = d; else if(d===null && M.d && M.d[k] && !S[a]) D[k] = M.d[k]; }
   const find = x => { while(par[x] && par[x]!==x){ par[x] = par[par[x]] || par[x]; x = par[x]; } return x; };
   const join = (a, b) => { const ra = find(a), rb = find(b); if(ra!==rb) par[ra] = rb; };
   for(const s of secs){ par[s] = par[s] || s; if(S[s] && S[s].r!=null){ par['r'+S[s].r] = par['r'+S[s].r] || 'r'+S[s].r; join(s, 'r'+S[s].r); } }
+  /* two sections that describe the same spot (reached from different sides) are one place */
+  for(const s of secs){ const sm = S[s] && S[s].same; if(sm && M.n[sm]){ par[sm] = par[sm] || sm; join(s, sm); } }
   const dirIn = {}; for(const k of Object.keys(M.e)){ if(D[k]) dirIn[k.split('>')[1]] = 1; }
   const anchor = s => s==='start' || !S[s] || S[s].r!=null || S[s].exitPage || S[s].sit;
   for(const k of Object.keys(M.e)){ const [f,t] = k.split('>'); if(D[k] || !M.n[f] || !M.n[t] || anchor(t) || dirIn[t] || (S[f] && S[f].exitPage)) continue; join(t, f); }
@@ -1264,7 +1275,7 @@ function mapSvg(c, key){
   const ids = Object.keys(P).filter(p => !skip(P[p])); if(ids.length < 2) return '';
   const cur = c.g && c.g.sec ? pOf[c.g.sec] : null;
   const ord = ids.slice().sort((a,b)=>P[a].o-P[b].o);
-  const V = {N:[0,-1], S:[0,1], E:[1,0], W:[-1,0]}, OPP = {N:'S', S:'N', E:'W', W:'E'};
+  const V = {N:[0,-1], S:[0,1], E:[1,0], W:[-1,0], NE:[1,-1], NW:[-1,-1], SE:[1,1], SW:[-1,1]}, OPP = {N:'S', S:'N', E:'W', W:'E', NE:'SW', SW:'NE', NW:'SE', SE:'NW'};
   /* only walked directions shape the map */
   const nb = {}, links = [];
   for(const k of Object.keys(E)){ const [a,b2] = k.split('>'), d = D[k]; if(!d || !P[a] || !P[b2] || skip(P[a]) || skip(P[b2])) continue;
@@ -1274,7 +1285,10 @@ function mapSvg(c, key){
   const along = (x, y, d) => { const v = V[d]; for(let k=1;k<8;k++){ const nx = x+v[0]*k, ny = y+v[1]*k; if(!used[K(nx,ny)]) return [nx,ny]; } return null; };
   /* places keep the spot they were first drawn at, so the map never reshuffles as you explore */
   const SK = p => P[p].room ? 'r'+P[p].room : P[p].first, saved = M.pp = M.pp || {};
-  for(const s of ord){ const sp = saved[SK(s)]; if(sp && !used[K(sp[0],sp[1])]) put(s, sp[0], sp[1]); }
+  /* the book's full map, worked out from every direction in it: each place sits where it really is */
+  const FULL = (typeof window!=='undefined' && window.BOOKMAPS || {})[key];
+  if(FULL){ for(const s of ord){ const sc = P[s].secs.find(x => FULL[x]); if(sc && !used[K(FULL[sc][0], FULL[sc][1])]) put(s, FULL[sc][0], FULL[sc][1]); } }
+  else for(const s of ord){ const sp = saved[SK(s)]; if(sp && !used[K(sp[0],sp[1])]) put(s, sp[0], sp[1]); }
   let grew = true;
   while(grew){ grew = false;
     for(const s of ord){ if(pos[s]) continue;
@@ -1289,7 +1303,7 @@ function mapSvg(c, key){
     const bb = box(); let ox, oy;
     if(!bb){ ox = -lx; oy = -ly; } else if(bb.hx + 3 + (hx-lx) <= Math.max(9, bb.hx)){ ox = bb.hx + 3 - lx; oy = bb.ly - ly; } else { ox = bb.lx - lx; oy = bb.hy + 3 - ly; }
     for(const [k, p] of Object.entries(local)){ let x = p[0]+ox, y = p[1]+oy; while(used[K(x,y)]) y += 1; put(k, x, y); } }
-  for(const s of ord) if(pos[s]) saved[SK(s)] = pos[s];
+  if(!FULL) for(const s of ord) if(pos[s]) saved[SK(s)] = pos[s];
   /* unexplored exits: doors seen but not taken */
   const stubs = [], taken = {}; for(const [a,b2] of links){ const pa = pos[a], pb = pos[b2]; if(!pa||!pb||(pa[0]!==pb[0]&&pa[1]!==pb[1])) continue; const dx = Math.sign(pb[0]-pa[0]), dy = Math.sign(pb[1]-pa[1]); const d = dx>0?'E':dx<0?'W':dy>0?'S':'N'; (taken[a]=taken[a]||{})[d]=1; (taken[b2]=taken[b2]||{})[OPP[d]]=1; }
   for(const [sec, ex] of Object.entries(M.x||{})){ const p = pOf[sec]; if(!p || !pos[p]) continue;
@@ -1299,7 +1313,7 @@ function mapSvg(c, key){
   const mx = vb.mx, my = vb.my, Mx = Math.max(...xs) + 1, My = Math.max(...ys) + 1;
   const C = 52, TOP = 26, X = p => (p[0]-mx)*C, Y = p => TOP + (p[1]-my)*C;
   const w = Math.max((Mx-mx)*C, 140), h = TOP + (My-my)*C;
-  const seg = links.filter(([a,b2]) => pos[a] && pos[b2] && (pos[a][0]===pos[b2][0] || pos[a][1]===pos[b2][1])).map(([a,b2]) => `<line x1="${X(pos[a])}" y1="${Y(pos[a])}" x2="${X(pos[b2])}" y2="${Y(pos[b2])}"/>`).join('');
+  const seg = links.filter(([a,b2]) => pos[a] && pos[b2] && (FULL || pos[a][0]===pos[b2][0] || pos[a][1]===pos[b2][1] || Math.abs(pos[a][0]-pos[b2][0])===Math.abs(pos[a][1]-pos[b2][1]))).map(([a,b2]) => `<line x1="${X(pos[a])}" y1="${Y(pos[a])}" x2="${X(pos[b2])}" y2="${Y(pos[b2])}"/>`).join('');
   const jumps = Object.keys(E).filter(k => !D[k]).map(k => k.split('>')).filter(([a,b2]) => pos[a] && pos[b2] && a!==b2 && !links.some(([x,y]) => (x===a&&y===b2)||(x===b2&&y===a))).map(([a,b2]) => { const x1 = X(pos[a]), y1 = Y(pos[a]), x2 = X(pos[b2]), y2 = Y(pos[b2]), mxp = (x1+x2)/2, myp = (y1+y2)/2 - Math.max(18, Math.abs(x2-x1)/4); return `<path class="jump" d="M${x1} ${y1} Q${mxp} ${myp} ${x2} ${y2}"><title>${esc(P[a].label)} to ${esc(P[b2].label)}: a jump, not a walked path</title></path>`; }).join('');
   const st = stubs.map(([p, d, l]) => { const v = V[d], x = X(pos[p]), y = Y(pos[p]); return `<g class="stub"><title>${esc(l)}: not explored yet</title><line x1="${x}" y1="${y}" x2="${x+v[0]*22}" y2="${y+v[1]*22}"/><text x="${x+v[0]*30}" y="${y+v[1]*30+4}">?</text></g>`; }).join('');
   const nodes = ord.filter(s=>pos[s]).map(s=>{ const q = P[s], x = X(pos[s]), y = Y(pos[s]);
@@ -1346,5 +1360,5 @@ function card(c){
   
   </section>`;
 }
-return {keyFor, label:(c)=>{const bk=book(c),s=c.g.sec;return {l:bk.sectionLabel?bk.sectionLabel(s):s,n:bk.sectionNote?bk.sectionNote(s):'',wm:!!((c.g.fight&&c.g.fight.wm)||(c.g.q[0]&&c.g.q[0].t==='wmfight'))}}, card, A, SPELLS, pageFor:(c, np)=>{ const bk = bookFor(c); if(!bk) return 1; const s = c.g ? ((c.g.fight&&c.g.fight.wm) || (c.g.q[0]&&c.g.q[0].t==='wmfight'&&!c.g.q[0].r) ? 'wm' : c.g.sec) : 'start'; return bk.pdfPage ? bk.pdfPage(s, np) : 1; }};
+return {dirOf, mapSvg:(c,k)=>mapSvg(c,k), places:(M,bk)=>places(M,bk), keyFor, label:(c)=>{const bk=book(c),s=c.g.sec;return {l:bk.sectionLabel?bk.sectionLabel(s):s,n:bk.sectionNote?bk.sectionNote(s):'',wm:!!((c.g.fight&&c.g.fight.wm)||(c.g.q[0]&&c.g.q[0].t==='wmfight'))}}, card, A, SPELLS, pageFor:(c, np)=>{ const bk = bookFor(c); if(!bk) return 1; const s = c.g ? ((c.g.fight&&c.g.fight.wm) || (c.g.q[0]&&c.g.q[0].t==='wmfight'&&!c.g.q[0].r) ? 'wm' : c.g.sec) : 'start'; return bk.pdfPage ? bk.pdfPage(s, np) : 1; }};
 };
