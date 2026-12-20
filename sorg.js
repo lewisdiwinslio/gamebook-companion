@@ -43,6 +43,7 @@ function chg(c, a, n, o){ o = o || {}; const I = a+'I', b = num(c[a]);
   if(o.init){ c[I] = num(c[I]) + n; if(n < 0) c[a] = Math.min(b + (o.both===false?0:n), num(c[I])); else c[a] = b + n; }
   else if(n > 0 && !o.over) c[a] = Math.min(b + n, Math.max(num(c[I]), b));
   else if(a==='st' && n < 0 && !o.spell && num(F(c).xloss)) c[a] = b + n - num(F(c).xloss);
+  else if(a==='st' && n < 0 && F(c).venom){ c[a] = b + 2*n; if(!o.quiet) o.why = (o.why ? o.why + ', ' : '') + 'doubled by the venom'; }
   else c[a] = b + n;
   if(a!=='st' && num(c[a]) < 0) c[a] = 0;
   const nm = {sk:'Skill', st:'Stamina', lk:'Luck'}[a];
@@ -187,7 +188,7 @@ function run(c){
         let steps = null; if(st.tbl){ for(const [lo, hi, s] of st.tbl) if(x.t >= lo && x.t <= hi){ steps = s; break; } } c.g.q.unshift(...(steps || st.else || [])); break; }
       case 'dice': { c.g.q.shift(); const x = rollD(st.d); rec(st.q || 'Roll', x.r, 6, x.t - sum(x.r)); F(c)[st.k || '_roll'] = x.t; say(c, `${st.q || 'You roll'}: ${x.t}.`); break; }
       case 'choose': { const ok = st.o.filter(o => !o[2] || test(c, o[2])), sp = (st.sp||[]).some(x => wiz(c) || (x[0]==='VIK' && F(c).vik));
-        if(!ok.length && !sp && !st.free){ c.g.q.shift(); if(st.none) c.g.q.unshift(...st.none); else { say(c, 'There is no way on from here.'); } break; }
+        if(!ok.length && !sp && !st.free){ c.g.q.shift(); if(st.none) c.g.q.unshift(...st.none); else if(c.g.prev && c.g.prev!==c.g.sec){ const pv = c.g.prev; say(c, 'None of these choices fits what you have: you must have turned here by mistake.'); c.g.q.unshift({t:'choose', q:'Go back?', o:[['Go back to ' + pv, [{t:'again', to:pv}]]]}); } else { say(c, 'There is no way on from here.'); } break; }
         return; }
       case 'eat': return;
       case 'lose': if(!loseOpts(c, st).length){ c.g.q.shift(); say(c, 'You have nothing it can take.'); break; } return;
@@ -195,6 +196,7 @@ function run(c){
       case 'call': { c.g.q.shift(); c.g.stack = c.g.stack || []; c.g.stack.push({q:c.g.q.slice(), sec:c.g.sec}); c.g.q = []; return enter(c, String(st.to)); }
       case 'ret': { c.g.q.shift(); const r = (c.g.stack||[]).pop(); if(r){ say(c, `Back to ${r.sec}.`); c.g.sec = r.sec; c.g.q = r.q; } else if(c.g.prev && c.g.prev!==c.g.sec){ c.g.q.unshift({t:'again', to:c.g.prev}); } break; }
       case 'num': return;
+      case 'peek': return;
       case 'fight': if(!c.g.fight) startFight(c, st); return;
       default: c.g.q.shift(); say(c, `(Step ${st.t} is not known.)`);
     }
@@ -229,13 +231,14 @@ function startFight(c, st){
 const fSt = c => c.g.q[0];
 const alive = f => f.foes.filter(x => x.st > 0);
 const champ = f => (f.champs||[]).find(x => x.st > 0);
-function skillNow(c, st){ const f = c.g.fight; let k = num(c.sk) * (st.skMul||1) + num(st.skMod) + wpnAtk(c) + num(f && f.skB); if(f && st.youPhase && f.rnd < st.youPhase.rounds) k += num(st.youPhase.mod); return k; }
-function foeSk(c, st, x){ const f = c.g.fight; let k = num(x.sk); if(x.skNow!=null) k = x.skNow; if(st.phase && f.rnd <= st.phase.rounds){ if(st.phase.sk!=null) k = st.phase.sk; if(st.phase.mul) k = Math.floor(num(x.sk) * st.phase.mul); } return k + num(st.foeSkMod); }
-function myDmg(c, st){ if(st.noDmg) return 0; const w = wpn(c); let d = num(st.dmg) || (w ? num(w.dmg) || 2 : 2); if(st.dmgMul) d *= st.dmgMul; return d; }
+const adj = (c, st, kind, x, v) => { const bk = book(c); return bk && bk.fightAdj ? bk.fightAdj(c, st, kind, x, v, c.g.fight) : v; };
+function skillNow(c, st){ const f = c.g.fight; let k = num(c.sk) * (st.skMul||1) + num(st.skMod) + wpnAtk(c) + num(f && f.skB); if(f && st.youPhase && f.rnd < st.youPhase.rounds) k += num(st.youPhase.mod); return adj(c, st, 'sk', f ? alive(f)[0] : null, k); }
+function foeSk(c, st, x){ const f = c.g.fight; let k = num(x.sk); if(x.skNow!=null) k = x.skNow; if(st.phase && f.rnd <= st.phase.rounds){ if(st.phase.sk!=null) k = st.phase.sk; if(st.phase.mul) k = Math.floor(num(x.sk) * st.phase.mul); } return adj(c, st, 'foe', x, k + num(st.foeSkMod)); }
+function myDmg(c, st){ if(st.noDmg) return 0; const w = wpn(c); let d = num(st.dmg) || (w ? num(w.dmg) || 2 : 2); if(st.dmgMul) d *= st.dmgMul; return adj(c, st, 'dmg', null, d); }
 function fightRound(c, pick, forced){
   const st = fSt(c), f = c.g.fight; if(!st || !f || f.pend || (f.held && !forced)) return;
   if(!forced && F(c).gauntlet && num(c.st) < 5 && !champ(f)){ const yr0 = roll(2); f.held = {yr:yr0, pick}; rec('Your Attack Strength dice', yr0, 6, 0); say(c, `You roll ${yr0[0]} and ${yr0[1]}. Your Gauntlet of Weaponry lets you roll one of them again.`); return; }
-  if(st.preRoll && f.preAt!==f.rnd+1) return;
+  if(st.preRoll && f.preAt!==f.rnd+1 && f.rnd+1 >= num(st.preRollFrom||1)) return;
   const live = alive(f); if(!live.length) return;
   const tgt = f.mode==='all' ? (live.find(x => String(x.id)===String(pick)) || live[0]) : live[0];
   f.rnd++; if(st.preRound){ const r = book(c).fn[st.preRound](c, st, f, {say, F, d6}); if(Array.isArray(r)) return endFight(c, r); }
@@ -263,18 +266,18 @@ function fightRound(c, pick, forced){
   f.last = null;
   if(hitTgt){ const d = ch ? (num(ch.dmg) || 2) : myDmg(c, st); hitTgt.st -= d; if(st.onHit && !ch) f.pend = {fn:st.onHit, who:'foe', d, to:hitTgt.id}; hitTgt.hits++; f.won++; f.wonRow++; f.lostRow = 0; if(!ch) f.last = {t:'hit', id:hitTgt.id, d};
     out.unshift(`${ch?ch.n+' wounds':'You wound'} ${hitTgt.n} (${you}): −${d}, Stamina ${Math.max(0,hitTgt.st)}`); }
-  for(const x of hurtBy){ const d = num(x.dmg) || num(st.foeDmg) || 2; if(st.noHurt){ out.push(`${x.n} dodges your blow`); continue; }
+  for(const x of hurtBy){ const d = adj(c, st, 'foeDmg', x, num(x.dmg) || num(st.foeDmg) || 2); if(st.noHurt){ out.push(`${x.n} dodges your blow`); continue; }
     if(ch){ ch.st -= d; out.push(`${x.n} wounds ${ch.n}: −${d}, Stamina ${Math.max(0,ch.st)}`); if(st.onWound) f.pend = {fn:st.onWound, who:ch.id, d, from:x.id}; continue; }
     const lost = -chg(c, 'st', -d, {quiet:true}); x.wins++; f.lost++; f.lostRow++; f.wonRow = 0;
     f.last = f.last && f.last.t==='hit' ? f.last : {t:'wound', id:x.id, d:lost}; out.push(`${x.n} wounds you: −${lost}, Stamina ${num(c.st)}`);
-    if(st.onWound && !f.pend) f.pend = {fn:st.onWound, who:'you', d:lost, from:x.id}; else if(st.onWound) (f.pend2 = f.pend2 || []).push({fn:st.onWound, who:'you', d:lost, from:x.id}); }
+    const ow = st.onWound || (book(c).onWoundAll && book(c).onWoundAll(c, st)); if(ow && !f.pend) f.pend = {fn:ow, who:'you', d:lost, from:x.id}; else if(ow) (f.pend2 = f.pend2 || []).push({fn:ow, who:'you', d:lost, from:x.id}); }
   if(!hitTgt && !hurtBy.length){ f.wonRow = 0; f.lostRow = 0; }
   say(c, `Round ${f.rnd}: ${out.concat(allyOut).join('; ')}.`);
   if(ch && ch.st <= 0) say(c, `${ch.n} is beaten.`);
   nextPend(c, st, f);
 }
 function nextPend(c, st, f){ for(;;){ if(!f.pend && f.pend2 && f.pend2.length) f.pend = f.pend2.shift(); if(!f.pend) break; const p = book(c).fn[f.pend.fn](c, st, f, null, {say, chg, F, hurt}); if(p && p.label){ Object.assign(f.pend, p); return; } f.pend = null; } after(c); }
-function preRoll(c){ const st = fSt(c), f = c.g.fight; if(!st || !f || !st.preRoll || f.preAt===f.rnd+1) return; const P = book(c).fn[st.preRoll]; const lab = P(c, st, f, null, {say, chg, F}); const r = roll((lab && lab.n) || 2); rec(lab && lab.label || 'Before the round', r, 6, 0); f.preAt = f.rnd + 1; const res = P(c, st, f, r, {say, chg, F, hurt}); if(Array.isArray(res)) return endFight(c, res); if(res==='dead'){ c.g.fight = null; return finish(c, 'dead'); } }
+function preRoll(c){ const st = fSt(c), f = c.g.fight; if(!st || !f || !st.preRoll || f.preAt===f.rnd+1 || f.rnd+1 < num(st.preRollFrom||1)) return; const P = book(c).fn[st.preRoll]; const lab = P(c, st, f, null, {say, chg, F}); const r = roll((lab && lab.n) || 2); rec(lab && lab.label || 'Before the round', r, 6, 0); f.preAt = f.rnd + 1; const res = P(c, st, f, r, {say, chg, F, hurt}); if(Array.isArray(res)) return endFight(c, res); if(res==='dead'){ c.g.fight = null; return finish(c, 'dead'); } }
 function pendRoll(c){ const st = fSt(c), f = c.g.fight; if(!st || !f || !f.pend) return; const p = f.pend, r = roll(p.n || 1); rec(p.label, r, 6, 0); const nx = book(c).fn[p.fn](c, st, f, r, {say, chg, F, hurt});
   if(nx && nx.end){ f.pend = null; return endFight(c, nx.end); } if(nx==='dead'){ c.g.fight = null; return finish(c, 'dead'); }
   if(nx && nx.label){ f.pend = Object.assign({}, p, nx); return; } f.pend = null; nextPend(c, st, f); }
@@ -333,7 +336,7 @@ function fightView(c, st){
     + (f.champs||[]).map(x => `<div class="crow"><span class="ck">${esc(x.n)} <small>(yours)</small></span><span class="cv">Skill <b>${x.sk}</b> · Stamina <b>${Math.max(0,x.st)}</b>/${x.st0}${x.st<=0?' · beaten':''}</span></div>`).join('');
   const w = wpn(c);
   const notes = [st.note, ch ? `${ch.n} fights for you: you take no part until it falls.` : '', st.skMul>1 ? `Your Skill counts ${st.skMul} times over.` : '', st.skMod ? `Your Attack Strength is ${st.skMod>0?'+':''}${st.skMod} in this fight.` : '', wpnAtk(c) ? `${w ? w.n : 'Fighting without a weapon'}: ${wpnAtk(c)>0?'+':''}${wpnAtk(c)} to your Attack Strength.` : '', st.foeSkMod ? `The creature's Attack Strength is ${st.foeSkMod>0?'+':''}${st.foeSkMod}.` : '', st.phase ? `For the first ${st.phase.rounds} rounds it fights at ${st.phase.sk!=null ? 'Skill '+st.phase.sk : 'half Skill'}.` : '', myDmg(c, st)!==2 ? `Each wound you give does ${myDmg(c, st)}.` : '', st.foeDmg && st.foeDmg!==2 ? `Each wound you take costs ${st.foeDmg}.` : '', st.rounds ? `The fight lasts ${st.rounds} rounds at most.` : '', st.winWounds ? `Wound it ${st.winWounds} time${st.winWounds>1?'s':''} and you have won.` : '', st.loseWounds ? `If it wounds you ${st.loseWounds} time${st.loseWounds>1?'s':''}, the fight goes against you.` : ''].filter(Boolean);
-  if(st.preRoll && f.preAt!==f.rnd+1 && !f.pend){ const lab = book(c).fn[st.preRoll](c, st, f, null, {say, chg, F}) || {}; return `<div class="gfight"><p class="gfoe"><b>Combat</b>${f.rnd?` · round ${f.rnd}`:''}</p><div class="gsum">${rows}</div>${notes.length?`<p class="hint">${notes.map(esc).join(' ')}</p>`:''}${diceBtn('sgpre', lab.label || 'Roll before the round', lab.n || 2, null, lab.hint)}${L2pre(c, f, st)}</div>`; }
+  if(st.preRoll && f.preAt!==f.rnd+1 && f.rnd+1 >= num(st.preRollFrom||1) && !f.pend){ const lab = book(c).fn[st.preRoll](c, st, f, null, {say, chg, F}) || {}; return `<div class="gfight"><p class="gfoe"><b>Combat</b>${f.rnd?` · round ${f.rnd}`:''}</p><div class="gsum">${rows}</div>${notes.length?`<p class="hint">${notes.map(esc).join(' ')}</p>`:''}${diceBtn('sgpre', lab.label || 'Roll before the round', lab.n || 2, null, lab.hint)}${L2pre(c, f, st)}</div>`; }
   if(f.held) return `<div class="gfight"><p class="gfoe"><b>Combat</b> · round ${f.rnd+1}</p><div class="gsum">${rows}</div><p class="godds">You rolled ${f.held.yr[0]} and ${f.held.yr[1]}. Your Gauntlet of Weaponry lets you roll one die again.</p><div class="gopts"><button data-a="sgkeep" data-v="0"><span>Roll the ${f.held.yr[0]} again</span></button><button data-a="sgkeep" data-v="1"><span>Roll the ${f.held.yr[1]} again</span></button><button data-a="sgkeep" data-v="k"><span>Keep them</span></button></div></div>`;
   if(f.pend && f.pend.label) return `<div class="gfight"><p class="gfoe"><b>Combat</b> · round ${f.rnd}</p><div class="gsum">${rows}</div>${diceBtn('sgpend', f.pend.label, f.pend.n || 1, null, f.pend.hint)}</div>`;
   const L2 = f.last && !f.last.luck && !st.noLuck ? `<div class="acts">${diceBtn('sgluck', f.last.t==='hit' ? 'Test your Luck on that wound: a severe wound on Lucky, a graze on Unlucky' : 'Test your Luck on that blow: take 1 less on Lucky, 1 more on Unlucky', 2, null, `Luck ${num(c.lk)}. You lose a Luck point either way. Or just fight on.`)}</div>` : '';
@@ -343,7 +346,7 @@ function fightView(c, st){
     <p class="godds">${ch ? `${esc(ch.n)}: Skill <b>${ch.sk}</b>.` : `Your Attack Strength: two dice + <b>${skillNow(c, st)}</b>. Stamina <b>${num(c.st)}</b>, Luck <b>${num(c.lk)}</b>.`} The higher Attack Strength wounds the other.${f.mode==='all'?' All of them attack each round. You strike at one; against the others your roll only defends.':f.mode==='seq'?' You fight them one at a time.':''}</p>
     ${pick ? live.map(x => diceBtn('sgfight', `Attack ${x.n}`, 2, x.id, 'Tap to roll your two dice; the app rolls theirs')).join('') : diceBtn('sgfight', ch ? `${ch.n} fights a round` : f.rnd ? 'Fight the next round' : 'Fight the first round', 2, x0 && x0.id, ch ? 'Tap to roll its two dice; the app rolls the enemy\'s' : 'Tap to roll your two dice; the app rolls the creature\'s')}
     ${(st.midSp||[]).length && wiz(c) && (!st.midIf || test(c, st.midIf)) ? `<p class="hint">You may cast a spell during the fight:</p><div class="gopts spells">${st.midSp.map((x, i) => `<button data-a="sgmid" data-v="${i}"><span><b class="spc">${esc(x[0])}</b></span></button>`).join('')}</div>` : ''}
-    ${ch ? '' : L2}${!ch && F(c).chain==='ready' && x0 && x0.st <= 3 && !st.noChain ? `<div class="acts"><button data-a="sgchain">Throw the Magical Chain round ${esc(x0.n)}</button></div>` : ''}${!ch && f.rnd===0 && num(F(c).darts) > 0 && !st.noDarts ? diceBtn('sgdart', `Throw an exploding dart at ${x0 ? x0.n : 'it'} (${num(F(c).darts)} left)`, 2, null, `Under your Skill of ${num(c.sk)} hits for 2 Stamina`) : ''}${canSpare ? `<div class="acts"><button data-a="sgspare">${esc(sp.label || 'Spare its life')}</button></div>` : ''}${st.flee && (!st.flee.after || f.rnd >= st.flee.after) ? `<div class="acts"><button data-a="sgflee">${esc(st.flee.label || 'Escape')}${st.flee.free ? '' : ' (it wounds you as you go: −2 Stamina)'}</button></div>` : ''}</div>`;
+    ${ch ? '' : L2}${!ch && F(c).chain==='ready' && x0 && x0.st <= 3 && !st.noChain ? `<div class="acts"><button data-a="sgchain">Throw the Magical Chain round ${esc(x0.n)}</button></div>` : ''}${!ch && f.rnd===0 && num(F(c).darts) > 0 && !st.noDarts ? diceBtn('sgdart', `Throw an exploding dart at ${x0 ? x0.n : 'it'} (${num(F(c).darts)} left)`, 2, null, `Under your Skill of ${num(c.sk)} hits for 2 Stamina`) : ''}${(book(c).fightActs ? book(c).fightActs(c, st, f) : []).map((a, i) => diceBtn('sgfact', a.label, a.n || 2, i, a.hint)).join('')}${canSpare ? `<div class="acts"><button data-a="sgspare">${esc(sp.label || 'Spare its life')}</button></div>` : ''}${st.flee && (!st.flee.after || f.rnd >= st.flee.after) ? `<div class="acts"><button data-a="sgflee">${esc(st.flee.label || 'Escape')}${st.flee.free ? '' : ' (it wounds you as you go: −2 Stamina)'}</button></div>` : ''}</div>`;
 }
 function stepView(c){
   const g = c.g, st = g.q[0];
@@ -362,6 +365,7 @@ function stepView(c){
     case 'eat': if(F(c).noEat) return `${L('You cannot eat anything more today.')}<div class="gopts"><button data-a="sgeat" data-v="0"><span>Go on</span></button></div>`; return `${L(esc(st.q || 'You may eat a meal of Provisions'), `You have ${num(c.prov)} meal${num(c.prov)===1?'':'s'}. A meal here restores ${F(c).ate && st.n2!=null ? st.n2 : st.n} Stamina${st.n2!=null && st.n2!==st.n ? ` (${st.n} for your first meal of the day, ${st.n2} if you have eaten already)` : ''}.`)}<div class="gopts">${num(c.prov)>0?`<button data-a="sgeat" data-v="1"><span>Eat a meal</span><b>+${F(c).ate && st.n2!=null ? st.n2 : st.n}</b></button>${has(c,'Bomba')?`<button data-a="sgeat" data-v="2"><span>Eat a meal with the Bomba</span><b>+${2*(F(c).ate && st.n2!=null ? st.n2 : st.n)}</b></button>`:''}`:''}<button data-a="sgeat" data-v="0"><span>${num(c.prov)>0?'Don\'t eat':'You have nothing to eat'}</span></button></div>`;
     case 'lose': { const o = loseOpts(c, st), left = num(st.n||1) - num(st.done);
       return `${L(esc(st.q || 'Choose what you lose'), `${left} more to cross off.`)}<div class="gopts">${o.map(x => `<button data-a="sglose" data-v="${esc(x)}"><span>${esc(x==='$gold'?`Your gold (${num(c.gold)})`:x==='$prov'?`Your Provisions (${num(c.prov)})`:x==='$prov1'?'One meal of Provisions':x)}</span></button>`).join('')}</div>`; }
+    case 'peek': return `${L('You may look through the Spell Book now', 'Five minutes, as the book allows. You may not look at it again on this quest.')}${spellBook(c, true)}<div class="gopts"><button data-a="sgpeek"><span>Close the Spell Book</span></button></div>`;
     case 'num': return `${L(esc(st.q), st.hint ? esc(st.hint) : '')}<div class="acts"><input type="number" inputmode="numeric" id="sgnum" min="${st.min||0}" max="${st.max||999}" style="max-width:9em"><button class="go big" data-a="sgnum">${esc(st.btn || 'OK')}</button></div>`;
   }
   return '';
@@ -373,7 +377,7 @@ function libraPanel(c){
   if(c.g.fight || needsDice(c, c.g.q[0])) return '';
   return `<details class="glibra"><summary>Call on Libra (once in this book)</summary><p class="hint">Your goddess will help once in each book: she restores your Skill, Stamina and Luck to their Initial scores, or lifts a curse or disease. When the book offers her help as a way out, that also counts as your one call.</p><div class="acts"><button data-a="sglibra" data-v="rev">Restore Skill, Stamina and Luck</button>${cursed(c) ? '<button data-a="sglibra" data-v="cure">Lift curses and diseases</button>' : ''}</div></details>`;
 }
-function spellBook(c){ return `<details class="gspells"><summary>The Spell Book: all 48 spells</summary><p class="hint">Study them now. Once you set off you choose spells by their three letters from memory, as the book's rules say: the app will not show this list again until you finish or die.</p><ul class="gspl">${Object.entries(SPELLS).map(([k, s]) => `<li><b>${k}</b> ${esc(s[0])} <span class="hint">· ${s[1]} Stamina${s[2]?` · needs ${esc(s[2])}`:''}</span></li>`).join('')}</ul></details>`; }
+function spellBook(c, open){ return `<details class="gspells"${open?' open':''}><summary>The Spell Book: all 48 spells</summary><p class="hint">Study them now. Once you set off you choose spells by their three letters from memory, as the book's rules say: the app will not show this list again until you finish or die.</p><ul class="gspl">${Object.entries(SPELLS).map(([k, s]) => `<li><b>${k}</b> ${esc(s[0])} <span class="hint">· ${s[1]} Stamina${s[2]?` · needs ${esc(s[2])}`:''}</span></li>`).join('')}</ul></details>`; }
 function setupView(c, key){
   const bk = B()[key], prev = bk.prev && B()[bk.prev], done = c.done || {};
   const carried = prev && done[bk.prev]==='win';
@@ -431,6 +435,7 @@ const Acts = {
     say(c, `You cast ${k}.`);
     c.g.q.unshift({t:'goto', to:String(o[1])}); run(c); },
   sgeat(c, v){ const st = c.g.q[0]; if(!st || st.t!=='eat') return; c.g.q.shift(); if((v==='1' || v==='2') && num(c.prov) > 0 && !F(c).noEat){ c.prov = num(c.prov) - 1; if(F(c).rotApple){ delete F(c).rotApple; dropItem(c, 'Rosy-red Apple'); if(num(c.prov) > 0){ c.prov = num(c.prov) - 1; say(c, 'The rotten apple has spoiled a meal of your Provisions.'); } } let n = F(c).ate && st.n2!=null ? st.n2 : st.n; if(v==='2' && has(c, 'Bomba')){ dropItem(c, 'Bomba'); n *= 2; } chg(c, 'st', n, {why:v==='2' ? 'a meal with the Bomba' : 'a meal'}); F(c).ate = true; if(st.flag) F(c)[st.flag] = true; c.g.q.unshift(...(st.y||[])); } else c.g.q.unshift(...(st.no||[])); run(c); },
+  sgpeek(c){ const st = c.g.q[0]; if(!st || st.t!=='peek') return; c.g.q.shift(); say(c, 'You close the Spell Book.'); run(c); },
   sgnum(c){ const st = c.g.q[0]; if(!st || st.t!=='num') return; const el = typeof document!=='undefined' && document.getElementById('sgnum'); const raw = el ? el.value : c._num, v = num(raw); if(raw==='' || raw==null || v < num(st.min) || (st.max && v > st.max)) return; c.g.q.shift(); F(c)[st.k] = v; if(st.goto){ return enter(c, String(v + num(st.add))); } run(c); },
   sglose(c, v){ const st = c.g.q[0]; if(!st || st.t!=='lose') return; if(v==='$gold'){ say(c, `You lose your gold (${num(c.gold)}).`); c.gold = 0; } else if(v==='$prov'){ say(c, `You lose your Provisions.`); c.prov = 0; } else if(v==='$prov1'){ say(c, 'You lose one meal of Provisions.'); c.prov = Math.max(0, num(c.prov) - 1); } else if(!dropItem(c, v)) return;
     st.done = num(st.done) + 1; if(st.done >= num(st.n||1) || !loseOpts(c, st).length){ c.g.q.shift(); } run(c); },
@@ -445,7 +450,8 @@ const Acts = {
   sgdart(c){ const f = c.g.fight; if(!f || f.rnd || !(num(F(c).darts) > 0)) return; const x = alive(f)[0]; if(!x) return; F(c).darts = num(F(c).darts) - 1; const r = roll(2), t = sum(r), ok = t < num(c.sk); rec('Exploding dart', r, 6, 0, ok ? 'hit' : 'miss'); if(ok){ x.st -= 2; say(c, `The dart hits ${x.n} and explodes: −2, Stamina ${Math.max(0,x.st)}.`); } else say(c, 'The dart explodes harmlessly on the floor.'); if(!num(F(c).darts)) dropItem(c, 'Exploding Darts'); after(c); },
   sgchainfree(c){ if(F(c).chain!=='used' || !c.g || c.g.fight || c.g.over) return; const a = roll(2), b = roll(2), m = luckMod(c), ta = sum(a)+m, tb = sum(b)+m, ok1 = ta <= num(c.lk); if(!(F(c).talisman && !ok1)) c.lk = Math.max(0, num(c.lk)-1); const ok2 = tb <= num(c.lk); if(!(F(c).talisman && !ok2)) c.lk = Math.max(0, num(c.lk)-1); rec('Test your Luck twice for the chain\'s catch', a.concat(b), 6, 0, ok1 && ok2 ? 'released' : 'still locked'); if(ok1 && ok2){ F(c).chain = 'ready'; say(c, `Lucky twice (${ta}, ${tb}): you find the catch. The chain is ready again.`); } else say(c, `${ta} and ${tb}: you cannot find the catch. Luck ${c.lk}.`); },
   sgwield(c, i){ const ws = c.sorWs || [], x = ws[num(i)]; if(!x || !c.g || c.g.fight) return; ws.splice(num(i), 1); const w = wpn(c); if(w) ws.push(w); c.sorW = x; say(c, `You take up the ${x.n}.`); },
-  sguse(c, i){ const it = inv(c)[num(i)], u = it && useOf(c, it); if(!u || !c.g || c.g.over || (u.fight===false && c.g.fight)) return; inv(c).splice(num(i), 1); say(c, `${u.x || 'You use the '+it}.`); if(u.st) chg(c, 'st', u.st); if(u.sk) chg(c, 'sk', u.sk); if(u.lk) chg(c, 'lk', u.lk); },
+  sguse(c, i){ const it = inv(c)[num(i)], u = it && useOf(c, it); if(!u || !c.g || c.g.over || (u.fight===false && c.g.fight)) return; inv(c).splice(num(i), 1); say(c, `${u.x || 'You use the '+it}.`); if(u.st) chg(c, 'st', u.st); if(u.sk) chg(c, 'sk', u.sk); if(u.lk) chg(c, 'lk', u.lk); if(u.keep) inv(c).push(u.keep); if(u.fn) u.fn(c, H); },
+  sgfact(c, i){ const st = fSt(c), f = c.g.fight; if(!st || !f || f.pend) return; const a = (book(c).fightActs ? book(c).fightActs(c, st, f) : [])[num(i)]; if(!a) return; const r = roll(a.n || 2); rec(a.label, r, 6, 0); const res = a.run(c, f, r, {say, chg, F, hurt, d6, roll, rec, dropItem, has}); if(Array.isArray(res)) return endFight(c, res); if(res==='dead'){ c.g.fight = null; return finish(c, 'dead'); } after(c); },
   sgspare(c){ fightSpare(c); },
   sgflee(c){ fightEscape(c); },
   sglibra(c, v){ if(!c.g || c.g.over || libraUsed(c)) return; useLibra(c);
