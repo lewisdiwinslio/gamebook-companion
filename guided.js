@@ -2050,19 +2050,20 @@ function landSvg(c, key, R){
   const any = a => (a||[]).some(s => been.has(s));
   let body = '';
   const shown = {};
-  for(const it of R.items) if(it.k === 't') shown[it.id] = (it.s.length ? any(it.s) : (any(it.a) && any(it.b))) || any(it.a) || (it.b.length && any(it.b));
+  const took = it => (it.e||[]).some(e => M.e && M.e[e]);
+  for(const it of R.items) if(it.k === 't') shown[it.id] = (it.s.length ? any(it.s) : (any(it.a) && any(it.b))) || took(it) || any(it.a) || (it.b.length && any(it.b));
   for(const it of R.items){
     if(it.k === 'g'){ if(!shown[it.of]) body += it.m; continue; }
     if(it.k === 'j'){ if((it.e||[]).some(e => M.e && M.e[e])) body += it.m; continue; }
     if(it.k === 't'){
-      const walked = it.s.length ? any(it.s) : (any(it.a) && any(it.b));
+      const walked = (it.s.length ? any(it.s) : (any(it.a) && any(it.b))) || took(it);
       if(walked) body += it.m;
       else if(it.ma){ if(any(it.a)) body += it.ma; else if(it.b.length && any(it.b)) body += it.mb; }
       else if(any(it.a)) body += it.m.replace('class="', 'pathLength="100" style="stroke-dasharray:4 3 4 3 4 200" class="lm-not ');
       else if(it.b.length && any(it.b)) body += it.r.replace('class="', 'pathLength="100" style="stroke-dasharray:4 3 4 3 4 200" class="lm-not ');
     } else if(any(it.s)) body += it.m;
   }
-  const at = c.g && c.g.sec && R.loc[c.g.sec];
+  const at = c.g && (R.loc[c.g.sec] || (c.g.stack||[]).map(x => R.loc[x && (x.sec||x.to||x)]).find(Boolean) || R.loc[c.g.prev]);
   const ks = Object.keys(M.n).filter(k => R.loc[k]), focus = at || (ks.length ? R.loc[ks[ks.length-1]] : null);
   const me = at ? `<g class="lm-me"><circle cx="${at[0]}" cy="${at[1]}" r="13"/><circle cx="${at[0]}" cy="${at[1]}" r="4.5" class="dot"/></g>` : '';
   const B0 = R.base;
