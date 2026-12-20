@@ -1250,7 +1250,8 @@ function places(M, bk){
      a section reached only by a non-directional choice belongs to the place you were in */
   const S = (bk && bk.S) || {}, secs = Object.keys(M.n), par = {}, D = {};
   /* directions come from the book's own exit labels, so an old map is read the same way as a new one */
-  const goDir = (a, b) => { let d = null; const w = x => { if(d!==null || !x || typeof x!=='object') return; if(Array.isArray(x)) return x.forEach(w); if(x.t==='go'){ const o = x.o.find(y => y[1]===b); if(o){ d = dirOf(o[0]); return; } } for(const k in x) if(k!=='o') w(x[k]); }; if(S[a]){ w(S[a].s); if(d===null && S[a].rx){ const o = S[a].rx.find(y => y[1]===b); if(o) d = dirOf(o[0]); } } return d; };
+  const leadsTo = (st, b) => { let f = false; const v = x => { if(f || !x || typeof x!=='object') return; if(Array.isArray(x)) return x.forEach(v); if(x.t==='goto' && x.to===b){ f = true; return; } if(x.t==='choose' || x.t==='go') return; for(const k in x) v(x[k]); }; v(st); return f; };
+  const goDir = (a, b) => { let d = null; const w = x => { if(d!==null || !x || typeof x!=='object') return; if(Array.isArray(x)) return x.forEach(w); if(x.t==='go'){ const o = x.o.find(y => y[1]===b); if(o){ d = dirOf(o[0]); return; } } if(x.t==='choose'){ const o = x.o.find(y => Array.isArray(y[1]) && leadsTo(y[1], b)); if(o){ const dd = dirOf(o[0]); if(dd){ d = dd; return; } } } for(const k in x) if(k!=='o') w(x[k]); }; if(S[a]){ w(S[a].s); if(d===null && S[a].rx){ const o = S[a].rx.find(y => y[1]===b); if(o) d = dirOf(o[0]); } } return d; };
   for(const k of Object.keys(M.e)){ const [a,b] = k.split('>'); const d = goDir(a, b); if(d) D[k] = d; else if(d===null && M.d && M.d[k] && !S[a]) D[k] = M.d[k]; }
   const find = x => { while(par[x] && par[x]!==x){ par[x] = par[par[x]] || par[x]; x = par[x]; } return x; };
   const join = (a, b) => { const ra = find(a), rb = find(b); if(ra!==rb) par[ra] = rb; };
@@ -1258,7 +1259,9 @@ function places(M, bk){
   /* two sections that describe the same spot (reached from different sides) are one place */
   for(const s of secs){ const sm = S[s] && S[s].same; if(sm && M.n[sm]){ par[sm] = par[sm] || sm; join(s, sm); } }
   const dirIn = {}; for(const k of Object.keys(M.e)){ if(D[k]) dirIn[k.split('>')[1]] = 1; }
-  const anchor = s => s==='start' || !S[s] || S[s].r!=null || S[s].exitPage || S[s].sit;
+  /* a section reached from more than one place in the book is a place of its own, never folded into whichever one you came from */
+  const inN = bk && bk.S ? (bk._inN = bk._inN || (() => { const n = {}; const v = (a, x) => { if(!x || typeof x!=='object') return; if(Array.isArray(x)) return x.forEach(y => v(a, y)); if(x.t==='goto' && x.to!==a){ (n[x.to] = n[x.to] || new Set()).add(a); } if(x.t==='go') for(const o of x.o) if(o[1]!==a) (n[o[1]] = n[o[1]] || new Set()).add(a); for(const k in x) v(a, x[k]); }; for(const a in S){ v(a, S[a].s); if(S[a].rx) for(const o of S[a].rx) (n[o[1]] = n[o[1]] || new Set()).add(a); } const r = {}; for(const k in n) r[k] = n[k].size; return r; })()) : {};
+  const anchor = s => s==='start' || !S[s] || S[s].r!=null || S[s].exitPage || S[s].sit || (S[s].r==null && !S[s].pass && num(inN[s]) > 1 && !Object.values(S).some(x => x.r!=null));
   for(const k of Object.keys(M.e)){ const [f,t] = k.split('>'); if(D[k] || !M.n[f] || !M.n[t] || anchor(t) || dirIn[t] || (S[f] && S[f].exitPage)) continue; join(t, f); }
   const P = {}, lab = id => id==='start' ? 'Start' : bk && bk.sectionLabel ? bk.sectionLabel(id) : id;
   const pOf = {}; for(const s of secs){ const p = find(s); pOf[s] = p; const n = M.n[s];
@@ -1268,8 +1271,39 @@ function places(M, bk){
   const E = {}, PD = {}; for(const k of Object.keys(M.e)){ const [f,t] = k.split('>'); if(!pOf[f]||!pOf[t]||pOf[f]===pOf[t]) continue; const pk = pOf[f]+'>'+pOf[t]; E[pk] = 1; if(D[k] && !PD[pk]) PD[pk] = D[k]; }
   return {P, E, D:PD, pOf};
 }
+function routeSvg(c, key, R){
+  /* books that never say which way is north: a route map. Every place in the book has one fixed spot, laid out from the start downward,
+     and you see the places you have reached and the ways you went between them */
+  const M = (c.maps||{})[key], bk = B()[key]; const at = {}, place = s => { const p = R.p[s]; return p ? p[0]+','+p[1] : null; };
+  for(const s of Object.keys(M.n)){ const k = place(s); if(!k) continue; const a = at[k] = at[k] || {k, x:R.p[s][0], y:R.p[s][1], secs:[], notes:[]}; a.secs.push(s); for(const n of M.n[s].notes) if(!a.notes.includes(n)) a.notes.push(n); }
+  const L = Object.values(at); if(L.length < 2) return '';
+  const curK = c.g && c.g.sec ? place(c.g.sec) : null;
+  const lab = id => id==='start' ? 'Start' : bk.sectionLabel ? bk.sectionLabel(id) : id;
+  const head = a => { const h = a.secs.find(s => R.n[s]!==undefined) || a.secs.slice().sort((x,y)=>num(M.n[x].o)-num(M.n[y].o))[0]; return h; };
+  const ed = {}; for(const k of Object.keys(M.e)){ const [f,t] = k.split('>'), a = place(f), b = place(t); if(a && b && a!==b) ed[a+'|'+b] = 1; }
+  /* close up the empty stretches between the places you have reached, keeping their order, so the map stays compact */
+  const squeeze = (key, gap) => { const v = [...new Set(L.map(a => a[key]))].sort((p,q)=>p-q), m = {}; let at2 = 0; v.forEach((x, i) => { if(i) at2 += Math.min(x - v[i-1], gap); m[x] = at2; }); for(const a of L) a[key] = m[a[key]]; };
+  squeeze('x', 64); squeeze('y', 46);
+  const xs = L.map(a=>a.x), ys = L.map(a=>a.y), mx = Math.min(...xs) - 34, my = Math.min(...ys) - 20, w = Math.max(...xs) - mx + 34, h = Math.max(...ys) - my + 20;
+  const X = a => a.x - mx, Y = a => a.y - my;
+  const lines = Object.keys(ed).map(k => { const [a,b] = k.split('|').map(z => at[z]); const x1 = X(a), y1 = Y(a), x2 = X(b), y2 = Y(b);
+    const dx = x2-x1, dy = y2-y1, len = Math.hypot(dx, dy) || 1;
+    /* every link bends a little to its right, so a way there and a way back show as two lines */
+    const cx = (x1+x2)/2 - dy/len*10, cy = (y1+y2)/2 + dx/len*10;
+    /* stop the line at the edge of the box so the arrowhead shows */
+    const ux = x2-cx, uy = y2-cy, k2 = Math.min(ux ? 21/Math.abs(ux) : 9, uy ? 12/Math.abs(uy) : 9, .9), ex = x2 - ux*k2, ey = y2 - uy*k2;
+    return `<path d="M${x1} ${y1} Q${cx} ${cy} ${ex.toFixed(1)} ${ey.toFixed(1)}" marker-end="url(#rarr)"/>`; }).join('');
+  let cur = null;
+  const nodes = L.map(a => { const s = head(a), name = R.n[s] || '', x = X(a), y = Y(a), isCur = a.k===curK; if(isCur) cur = [x,y];
+    const state = isCur ? 'cur' : a.notes.includes('died here') ? 'dng' : a.notes.filter(n=>n!=='got out from here').length ? 'evt' : '';
+    const tip = `<title>${esc(lab(s))}${name?': '+esc(name):''}${a.notes.length?' ('+a.notes.map(esc).join(', ')+')':''}</title>`;
+    const txt = s==='start' ? 'Start' : lab(s);
+    return `<g class="mn room ${state}">${tip}<rect x="${x-20}" y="${y-11}" width="40" height="22" rx="3"/><text x="${x}" y="${y+4.5}">${esc(txt)}</text></g>`; }).join('');
+  return `<div class="gmapsvg route"${cur?` data-cx="${cur[0]}" data-cy="${cur[1]}"`:''}><svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Route map of the places you have reached"><defs><marker id="rarr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z"/></marker></defs><g class="rl">${lines}</g>${nodes}</svg></div><p class="hint gmapkey">This is a route map of the book: each box is a section where you chose where to go next. Every place has its own spot, worked out from the whole book, so finding more never shuffles the map. Arrows show the ways you went. Tap or hover a box to see what is there. Red is where you are.</p>`;
+}
 function mapSvg(c, key){
   const M = (c.maps||{})[key]; if(!M) return ''; const bk = B()[key]; if(!bk) return '';
+  { const R = (typeof window!=='undefined' && window.BOOKMAPS || {})[key]; if(R && R.route) return routeSvg(c, key, R); }
   const {P, E, D, pOf} = places(M, bk);
   const skip = q => { const s = bk.S[q.first]; return !!(s && s.exitPage); };
   const ids = Object.keys(P).filter(p => !skip(P[p])); if(ids.length < 2) return '';
