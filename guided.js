@@ -277,16 +277,16 @@ function diceLabel(c, st){
     case 'aoSRLv': return [`L${Math.max(1, num(st.base) - T.lvl(c))} saving roll on ${an(st.attr)}`, 2];
     case 'aoBribe': return [`L${Math.max(1, 10 - Math.floor(num(c.g.flags[st.k])/100))} saving roll on Luck for the bribe`, 2];
     case 'aoSRvs': return [`Saving roll on ${an(st.attr)}`, 2];
-    case 'aoBolts': return ['Roll the crossbow bolts\' damage', 3];
+    case 'aoBolts': return [`Crossbow bolt ${num(st.i)+1} of ${num(c.g.flags[st.k])}: ${st.dice||3} dice`, st.dice||3];
     case 'aoKitCost': return ['Roll for the starter kit\'s cost', Math.max(1, num(c.g.flags.miss217))];
     case 'elSRby': return [`L${st.lvl} saving roll on ${an(st.attr)}`, 2];
-    case 'elSRseq': return [`${st.n} saving rolls on ${an(st.attr)} from level ${st.lvl}`, 2];
-    case 'elTorture': return ['Saving rolls on Constitution through the torture, one level higher each time', 2];
-    case 'elRats': return [`L${Math.max(1,num(c.g.flags.ratLv))} saving rolls on Dexterity to escape your bonds`, 2];
-    case 'el47': return ['Four L2 saving rolls on Luck', 2];
+    case 'elSRseq': return [`Saving roll ${num(st.i)+1} of ${st.n} on ${an(st.attr)}, level ${st.L||st.lvl}`, 2];
+    case 'elTorture': return [`Torture: level ${st.L||Math.max(1,T.lvl(c))} saving roll on Constitution (missed ${num(st.miss)} of 3)`, 2];
+    case 'elRats': return [`L${Math.max(1,num(c.g.flags.ratLv))} saving roll on Dexterity to escape your bonds`, 2];
+    case 'el47': return [`L2 saving roll on Luck for thousand ${st.i||1} of 4`, 2];
     case 'el56': return ['Roll 2 dice on the table in paragraph 105', 2];
-    case 'elTreb': return ['Roll 2 dice for the turns you have, then the fireballs', 2];
-    case 'el196': return ['L3 saving roll on Luck', 2];
+    case 'elTreb': return st.shots==null ? ['Roll 2 dice for the turns you have', 2] : [`Fireball ${num(st.i)+1} of ${st.shots}: 6 dice`, 6];
+    case 'el196': return [st.left==null ? 'L3 saving roll on Luck' : `L3 saving roll on Luck (${st.left} left)`, 2];
     case 'aoVolley': return st.pend ? [`The arrow hits: roll its damage (${st.dice})`, num(String(st.dice).split('d')[0])||1] : [`Arrow ${num(st.i)+1} of ${st.n}: level ${st.lvl} saving roll on ${an(st.attr)} to dodge it`, 2];
     case 'aoCon3': if(st.i==null && num(c.at.CON) >= num(c.max && c.max.CON)) return ['You are unhurt: set off back to Mytholdarr', 0]; return [`Wounded on the way back: level 3 saving roll ${num(st.i)+1} of 3 on Constitution`, 2];
     case 'aoStew': return ['Roll 2 dice for Strength and 3 for Constitution', 5];
@@ -380,7 +380,7 @@ function run(c){
       case 'money': {
         c.g.q.shift(); let n = st.n;
         if(st.taro){ let r = roll(3), all = r.slice(); while(r[0]===r[1] && r[1]===r[2]){ r = roll(3); all.push(...r); } rec(st.label||'Money', all, 6, 0); n = sum(all) * (st.mult||1); }
-        else if(st.d){ n = rollExpr(st.d).t * (st.mult||1); }
+        else if(st.d){ const x = rollExpr(st.d); rec(st.label||'Money', x.r, 6, x.t - sum(x.r)); n = x.t * (st.mult||1); }
         c.g.flags._lastMoney = n;
         addMoney(c, n, st.unit); mark(c, `${n} ${st.unit==='sp'?'sp':st.unit==='cp'?'cp':'gp'}`); say(c, `${st.label?st.label+': ':''}+${n} ${st.unit==='sp'?'silver':st.unit==='cp'?'copper':'gold'}.`); break; }
       case 'lose': { c.g.q.shift(); const n = Math.min(num(c.gold), st.k ? num(c.g.flags[st.k]) : st.n); c.gold = num(c.gold)-n; say(c, `You lose ${n} gp.`); break; }
@@ -789,6 +789,7 @@ function run(c){
       case 'vqDots': { c.g.q.shift(); const n = num(c.g.flags.dots14); const to = n % 3 === 0 ? '11' : n > 5 ? '8' : '14'; say(c, n % 3 === 0 ? `${n} dots: it is getting dark, time to rest.` : n > 5 ? `${n} dots: you look for the cave.` : `${n} dots: you keep climbing.`); c.g.q.unshift({t:'goto', to}); break; }
       case 'vqD6SR': { c.g.q.shift(); const L = d6(); rec('The level of the saving roll', [L], 6, 0); c.g.q.unshift(...(savingRoll(c, L, st.attr) ? st.pass : st.fail)); break; }
       /* ---------- Elven Lords ---------- */
+      case 'mrAdjFlag': { c.g.q.shift(); const a = num(c.g.flags.mrAdj); if(a){ const v = Math.max(1, num(c.g.flags[st.k]) + a); say(c, `The fortune stones: its rating is ${a>0?'+':''}${a}, so ${v}.`); c.g.flags[st.k] = v; } break; }
       case 'aoSub': { c.g.q.shift(); c.g.flags[st.k] = Math.max(1, num(st.from) - num(c.g.flags[st.minus])); say(c, `It has ${c.g.flags[st.k]} left.`); break; }
       case 'aoSubHalf': { c.g.q.shift(); const d = Math.floor(num(c.g.flags[st.k]) * (st.frac||0.5)), b = num(c.at[st.a]); c.at[st.a] = Math.max(1, b - d); say(c, `${st.a} ${b} → ${c.at[st.a]} (permanent).`); break; }
       case 'aoCopyMinus': { c.g.q.shift(); c.g.flags[st.k] = num(c.g.flags[st.from]) - num(st.minus); break; }
@@ -797,8 +798,9 @@ function run(c){
       case 'aoItemFlag': { c.g.q.shift(); addItem(c, {name:st.name, value:num(c.g.flags[st.k])}); break; }
       case 'elNoteFlag': { c.g.q.shift(); c.g.q.unshift({t:'elNote', x:st.x.replace('%', String(c.g.flags[st.k]||''))}); break; }
       case 'aoGoldFlag': { c.g.q.shift(); const n = num(c.g.flags[st.k]) * (st.mul||1); if(n){ addMoney(c, n, 'gp'); say(c, `+${n} gp.`); } break; }
+      case 'aoHalfDown': { c.g.q.shift(); c.g.flags[st.k] = Math.floor(num(c.g.flags[st.k])/2); say(c, `Half of it: ${c.g.flags[st.k]}.`); break; }
       case 'aoHalfUp': { c.g.q.shift(); c.g.flags[st.k] = Math.ceil(num(c.g.flags[st.k])/2); say(c, `That is ${c.g.flags[st.k]}.`); break; }
-      case 'aoBolts': { c.g.q.shift(); const n = num(c.g.flags[st.k]); for(let i=0;i<n;i++){ const r = roll(st.dice||3), h = hurt(c, sum(r)); rec('A crossbow bolt', r, 6, 0); say(c, `A bolt hits: ${sum(r)}, you take ${h}. CON ${c.at.CON}.`); if(checkDeath(c)) return; } break; }
+      case 'aoBolts': { const n = num(c.g.flags[st.k]); st.i = num(st.i); if(st.i >= n){ c.g.q.shift(); break; } const r = roll(st.dice||3), h = hurt(c, sum(r)); rec(`Crossbow bolt ${st.i+1} of ${n}`, r, 6, 0); say(c, `Bolt ${st.i+1} hits: ${sum(r)}, you take ${h}. CON ${c.at.CON}.`); if(checkDeath(c)) return; st.i++; if(st.i < n){ st.go = false; return; } c.g.q.shift(); break; }
       case 'aoMarginSR': { c.g.q.shift(); const m = margin(c, st.lvl, st.attr); if(m.ok){ c.g.q.unshift(...(st.pass||[])); break; } c.at.CON = num(c.at.CON) - m.miss; say(c, `You take ${m.miss} hits. CON ${c.at.CON}.`); if(checkDeath(c)) return; c.g.q.unshift(...(st.fail||[])); break; }
       case 'aoSRLv': { c.g.q.shift(); const L = Math.max(1, num(st.base) - T.lvl(c)); c.g.q.unshift(...(savingRoll(c, L, st.attr) ? st.pass : st.fail)); break; }
       case 'aoMulLast': { c.g.q.shift(); const n = num(c.g.flags._lastMoney); if(n){ const extra = n * (st.mul - 1); addMoney(c, extra, 'gp'); say(c, `× ${st.mul}: ${n*st.mul} gp in all.`); } break; }
@@ -813,14 +815,14 @@ function run(c){
       case 'aoBow': { c.g.q.shift(); addItem(c, {name:`Black bow chased with gold (${Math.max(1,num(c.g.flags.bow252))} dice)`, value:0, weapon:{n:'Black bow', d:Math.max(1,num(c.g.flags.bow252)), a:0, magic:true}, note:'For any shot, roll 2 dice: add them to your damage or to your DEX for the targeting roll.'}); break; }
       case 'elWinInit': { c.g.q.shift(); const n = Math.max(1, num(c.g.flags.winO)); c.g.cust = {fn:'elWindlass', w:100, orcs:Array.from({length:n}, () => 16), turn:0, max:Math.max(1, num(c.g.flags.winR))}; say(c, `${n} orc troopers (MR 16) come down the stairs; you have ${c.g.cust.max} round${c.g.cust.max>1?'s':''}.`); break; }
       case 'elSRby': { c.g.q.shift(); const x = srDo(c, st.lvl, st.attr), by = num(x.tot) - num(x.need); let to = st.fail; if(x.ok){ for(const [min, t] of st.by){ if(by >= min){ to = t; break; } } } c.g.flags.elBy = x.ok ? by : -(num(x.need) - num(x.tot)); c.g.q.unshift({t:'goto', to:String(to)}); break; }
-      case 'elSRseq': { c.g.q.shift(); let L = st.lvl, miss = 0; for(let i=0;i<st.n;i++){ const m = margin(c, L, st.attr); if(!m.ok){ miss++; c.at.CON = num(c.at.CON) - m.miss; say(c, `You take ${m.miss}. CON ${c.at.CON}.`); if(checkDeath(c)) return; if(st.incOnMiss) L++; } else if(st.incAlways) L++; } break; }
-      case 'elTorture': { c.g.q.shift(); let L = Math.max(1, T.lvl(c)), miss = 0, took = 0, guard = 0; while(miss < 3 && guard++ < 60){ const m = margin(c, L, 'CON'); if(!m.ok){ miss++; took += m.miss; c.at.CON = num(c.at.CON) - m.miss; say(c, `Torture: you take ${m.miss}. CON ${c.at.CON}.`); if(checkDeath(c)) return; } L++; } c.g.flags.tortureHits = took; say(c, `You missed 3 rolls: they believe you. You took ${took} hits in all.`); break; }
-      case 'elRats': { c.g.q.shift(); const L = Math.max(1, num(c.g.flags.ratLv)); let took = 0, guard = 0; while(guard++ < 80){ if(savingRoll(c, L, 'DEX')){ say(c, 'You wriggle free of your bonds.'); break; } took += 10; c.at.CON = num(c.at.CON) - 10; say(c, `The rats bite: 10 off your CON. CON ${c.at.CON}.`); if(checkDeath(c)) return; } c.g.flags.ratHits = took; break; }
+      case 'elSRseq': { if(st.i==null){ st.i = 0; st.L = st.lvl; } const m = margin(c, st.L, st.attr); if(!m.ok){ c.at.CON = num(c.at.CON) - m.miss; say(c, `You take ${m.miss}. CON ${c.at.CON}.`); if(checkDeath(c)) return; if(st.incOnMiss) st.L++; } else if(st.incAlways) st.L++; if(c.g.over) return; st.i++; if(st.i < st.n){ st.go = false; return; } c.g.q.shift(); break; }
+      case 'elTorture': { if(st.L==null){ st.L = Math.max(1, T.lvl(c)); st.miss = 0; st.took = 0; } const m = margin(c, st.L, 'CON'); if(!m.ok){ st.miss++; st.took += m.miss; c.at.CON = num(c.at.CON) - m.miss; say(c, `Torture: you take ${m.miss}. CON ${c.at.CON}.`); if(checkDeath(c)) return; } else say(c, `You hold out at level ${st.L}.`); if(c.g.over) return; st.L++; if(st.miss < 3 && st.L < 60){ st.go = false; return; } c.g.q.shift(); c.g.flags.tortureHits = st.took; say(c, `You missed 3 rolls: they believe you. You took ${st.took} hits in all.`); break; }
+      case 'elRats': { const L = Math.max(1, num(c.g.flags.ratLv)); st.took = num(st.took); st.n = num(st.n) + 1; if(savingRoll(c, L, 'DEX')){ say(c, 'You wriggle free of your bonds.'); c.g.q.shift(); c.g.flags.ratHits = st.took; break; } if(c.g.over) return; st.took += 10; c.at.CON = num(c.at.CON) - 10; say(c, `The rats bite: 10 off your CON. CON ${c.at.CON}.`); if(checkDeath(c)) return; c.g.flags.ratHits = st.took; if(st.n < 80){ st.go = false; return; } c.g.q.shift(); break; }
       case 'elAPflag': { c.g.q.shift(); break; }
-      case 'el47': { c.g.q.shift(); let g = 4000; for(let i=1;i<=4;i++){ if(!savingRoll(c, 2, 'LK')){ g = Math.max(0, g - i*1000); say(c, `Marek's people take ${i*1000} gp.`); } } addMoney(c, g, 'gp'); say(c, `You keep ${g} gp.`); break; }
+      case 'el47': { if(st.g==null){ st.g = 4000; st.i = 1; } const i = st.i; if(!savingRoll(c, 2, 'LK')){ st.g = Math.max(0, st.g - i*1000); say(c, `Roll ${i}: Marek's people take ${i*1000} gp.`); } else say(c, `Roll ${i}: the thousand is safe.`); if(c.g.over) return; st.i++; if(st.i <= 4){ st.go = false; return; } c.g.q.shift(); addMoney(c, st.g, 'gp'); say(c, `You keep ${st.g} gp.`); break; }
       case 'el56': { c.g.q.shift(); const r = d6() + d6(), T105 = {2:194,3:157,4:91,5:184,6:197,7:210,8:223,9:236,10:249,11:165,12:240}, n = T105[r]*10; rec('Your reward (the table in 105)', [], 6, r); addMoney(c, Math.floor(n/100), 'gp'); addMoney(c, n % 100, 'sp'); say(c, `Paragraph ${T105[r]} with a zero added: ${Math.floor(n/100)} gold and ${n%100} silver.`); break; }
-      case 'elTreb': { c.g.q.shift(); const turns = d6() + d6(), shots = Math.floor(turns/2), lk = Math.max(0, num(c.at.LK) - 12); let tot = 0; rec('Turns before the ship reaches the fleet', [], 6, turns); for(let i=0;i<shots;i++){ const r = roll(6); tot += sum(r) + lk; } say(c, `${turns} turns: ${shots} fireball${shots===1?'':'s'} (6 dice + your ${lk} Luck adds each) for ${tot} damage against the warship's CON of 200.`); c.g.q.unshift({t:'goto', to: tot >= 200 ? '215' : '191'}); break; }
-      case 'el196': { c.g.q.shift(); const m = margin(c, 3, 'LK'); if(m.ok){ c.g.flags.half196 = false; break; } c.at.CON = num(c.at.CON) - m.miss; say(c, `You take ${m.miss}. CON ${c.at.CON}.`); if(checkDeath(c)) return; for(let i=0;i<m.miss;i++){ const k = margin(c, 3, 'LK'); if(!k.ok){ c.at.CON = num(c.at.CON) - k.miss; say(c, `You take ${k.miss}. CON ${c.at.CON}.`); if(checkDeath(c)) return; } } c.g.flags.half196 = true; break; }
+      case 'elTreb': { const lk = Math.max(0, num(c.at.LK) - 12); if(st.shots==null){ const a = d6(), b2 = d6(), turns = a + b2; rec('Turns before the ship reaches the fleet', [a, b2], 6, 0); st.shots = Math.floor(turns/2); st.i = 0; st.tot = 0; say(c, `${turns} turns: ${st.shots} fireball${st.shots===1?'':'s'} before it reaches the fleet.`); if(st.shots > 0){ st.go = false; return; } } else { const r = roll(6); rec(`Fireball ${st.i+1}`, r, 6, lk); st.tot += sum(r) + lk; st.i++; say(c, `Fireball ${st.i}: ${sum(r)} + ${lk} Luck adds. ${st.tot} of the warship's 200.`); if(st.i < st.shots && st.tot < 200){ st.go = false; return; } } c.g.q.shift(); c.g.q.unshift({t:'goto', to: st.tot >= 200 ? '215' : '191'}); break; }
+      case 'el196': { if(st.left==null){ const m = margin(c, 3, 'LK'); if(m.ok){ c.g.flags.half196 = false; c.g.q.shift(); break; } c.at.CON = num(c.at.CON) - m.miss; say(c, `You take ${m.miss}. CON ${c.at.CON}. ${m.miss} more Luck rolls.`); if(checkDeath(c)) return; st.left = m.miss; if(st.left > 0){ st.go = false; return; } } else { const k = margin(c, 3, 'LK'); if(!k.ok){ c.at.CON = num(c.at.CON) - k.miss; say(c, `You take ${k.miss}. CON ${c.at.CON}.`); if(checkDeath(c)) return; } st.left--; if(st.left > 0){ st.go = false; return; } } c.g.q.shift(); c.g.flags.half196 = true; break; }
       case 'elWrestle': { c.g.q.shift(); c.g.cust = {fn:'elWrestle', you:num(c.at.ST), him:20, turn:0}; break; }
       case 'aoPerSR': { const n = num(c.g.flags[st.k]); if(!n){ c.g.q.shift(); say(c, 'None to search.'); break; } st.i = num(st.i); st.got = num(st.got);
         if(savingRoll(c, st.lvl, st.attr)){ st.got++; if(st.each==='jewel') jewel(c); else treasure(c); } if(c.g.over) return; st.i++; if(st.i < n){ st.go = false; return; }
@@ -901,6 +903,7 @@ function test(c, t){
   if((m = t.match(/^gold>=(\d+)$/))) return num(c.gold) >= +m[1];
   if(t[0]==='!') return !test(c, t.slice(1));
   if(t.startsWith('any:')) return t.slice(4).split('|').some(x => test(c, x));
+  if(t.startsWith('note:')) return String(c.notes||'').includes(t.slice(5));
   if(t.startsWith('all:')) return t.slice(4).split('|').every(x => test(c, x));
   if((m = t.match(/^prev:(\w+)$/))) return c.g.prev===m[1];
   if((m = t.match(/^rul:(\w+):([ab])$/))) return rulOf(c, m[1])===m[2];
@@ -929,6 +932,7 @@ function test(c, t){
   if(t==='armorMail') return /^(mail|lamellar|scale|ring-joined)/i.test(c.arm && c.arm.n || '');
   if(t==='armorOn') return !!(c.arm && num(c.arm.h) > 0);
   if(t==='weapon') return !!(c.wpn && c.wpn.n!=='Bare hands');
+  if(t==='kris') return /kris/i.test(c.wpn && c.wpn.n || '') || c.g.items.some(i => /kris/i.test((i.weapon && i.weapon.n) || i.name || ''));
   if((m = t.match(/^akMR<=(\d+)$/))) return !!c.g.akf && c.g.akf.foes.every(x => num(x.mr) <= +m[1]);
   if((m = t.match(/^akCON<=(\d+)$/))) return !!c.g.akf && c.g.akf.foes.every(x => num(x.mr) <= +m[1]);
   if((m = t.match(/^akfight:(\d+)$/))) return num(akRec(c).fights) + 1 === +m[1];
@@ -1099,11 +1103,12 @@ function startBookFight(c, st){
   else if(st.fixedMR || st.fixedFlag){ const MR = st.fixedFlag ? num(c.g.flags[st.fixedFlag]) * (st.fixedMul||1) : st.fixedMR; const n0 = st.n || 1; for(let i=0;i<n0;i++) foes.push({mr: st.con, mr0: st.con, fd: T.monDice(c, MR, MR), fa: T.monAdds(c, MR, 1), ar: st.ar||0, ess: Math.floor(MR/2)}); st.ap = st.ap != null ? st.ap : MR * n0; }
   else if(st.con || st.conFlag){ const t2 = c.g.flags.tav2 && st.special==='tav', k = t2 && !st.tav2 ? 2 : 1, con = (st.conFlag ? num(c.g.flags[st.conFlag]) : st.con) + (t2 && st.tav2 ? st.tav2.con : 0); const nn = st.nFlag ? (num(c.g.flags[st.nFlag]) || st.n || 1) : (st.n || 1); for(let i=0;i<nn;i++) foes.push({mr: con*k, mr0: con, fd: st.dice*k, fa: (st.addsFlag ? num(c.g.flags[st.addsFlag])*(st.addsMul||1) : 0) + st.adds*k + (t2 && st.tav2 ? st.tav2.adds : 0), ar: st.ar||0}); }
   else {
-    let mr = st.flag ? num(c.g.flags[st.flag]) : st.mrFlag ? num(c.g.flags[st.mrFlag]) * (st.mrMul||1) : st.mr;
-    if(!st.flag && typeof mr==='number' && c.g.flags.mrAdj){ const a = num(c.g.flags.mrAdj); mr = Math.max(1, mr + a); say(c, `The fortune stones: its rating is ${a>0?'+':''}${a}, so ${mr}.`); }
+    const fresh = !st.flag || (c.g.flags[st.flag]==null && st.mr!=null);
+    let mr = st.flag ? (fresh ? st.mr : num(c.g.flags[st.flag])) : st.mrFlag ? num(c.g.flags[st.mrFlag]) * (st.mrMul||1) : st.mr;
+    if(fresh && typeof mr==='number' && c.g.flags.mrAdj){ const a = num(c.g.flags.mrAdj); mr = Math.max(1, mr + a); say(c, `The fortune stones: its rating is ${a>0?'+':''}${a}, so ${mr}.`); }
     if(st.nFlag) st.n = num(c.g.flags[st.nFlag]) || st.n;
     if(mr==='fighter') mr = (20 + (c.g.plus10?10:0)) * num(c.g.flags.fighterMult||1);
-    else if(!st.flag) mr = boost(c, mr);
+    else if(fresh) mr = boost(c, mr);
     const n = st.n || 1; for(let i=0;i<n;i++) foes.push(Object.assign(makeFoe(c, mr), {ar: st.ar||0}));
   }
   c.g.q[0] = {t:'fight', live:true};
@@ -1561,13 +1566,18 @@ const CUSTOM = {
   /* Elven Lords: the creature in the City of Peace (93A) reshapes you instead of wounding you */
   el93(c, act){ const st = c.g.q[0]; const cu = c.g.cust = c.g.cust || {fn:'el93', con:45, misses:0, turn:0, half: !!c.g.flags.el93half, free: !!c.g.flags.el93free};
     const done = to => { c.g.cust = null; c.g.flags.el93half = false; c.g.flags.el93free = false; c.g.q.shift(); c.g.q.unshift({t:'goto', to}); run(c); };
-    if(act!=='go') return; cu.turn++;
+    if(act!=='go') return;
+    if(cu.lk){ const L = cu.lk; cu.lk = 0; if(!savingRoll(c, L, 'LK')){ cu.misses++; cu.iq = cu.misses; say(c, `${cu.misses} Luck roll${cu.misses>1?'s':''} missed: now a L${cu.misses} saving roll on IQ.`); } return; }
+    if(cu.iq){ const L = cu.iq; cu.iq = 0; if(!savingRoll(c, L, 'IQ')){ say(c, 'Your mind snaps.'); return done('9'); } say(c, 'Your mind holds.'); return; }
+    if(cu.mr==null){ cu.mr = Math.max(1, 115 + num(c.g.flags.mrAdj)); if(cu.mr !== 115) say(c, `The fortune stones: its rating is ${cu.mr} this time.`); }
+    const MD = T.monDice(c, cu.mr, cu.mr), MA = T.monAdds(c, cu.mr, 1);
+    cu.turn++;
     if(cu.free){ cu.free = false; const y = youRoll(c, {turn:1}); rec('Your attack from ambush', y.r, 6, y.adds); cu.con -= y.t; say(c, `You attack from ambush for ${y.t}. Its CON ${Math.max(0,cu.con)}.`); if(cu.con <= 0) return done('108'); return; }
     const y = youRoll(c, {turn:cu.turn}); let yt = y.t; if(cu.half && cu.turn===1){ yt = Math.floor(yt/2); }
-    const r = roll(12), mt = sum(r) + 58, extra = Math.ceil(yt/10); rec('Combat round', y.r, 6, y.adds, '', {name:'The creature', dice:r, adds:58, tot:mt, you:yt});
+    const r = roll(MD), mt = sum(r) + MA, extra = Math.ceil(yt/10); rec('Combat round', y.r, 6, y.adds, '', {name:'The creature', dice:r, adds:MA, tot:mt, you:yt});
     if(yt > mt){ const n = yt - mt + extra; cu.con -= n; say(c, `Round ${cu.turn}: you ${yt} vs its ${mt}${cu.half&&cu.turn===1?' (your total halved by surprise)':''}. You deal ${n}, with the extra 10%. Its CON ${Math.max(0,cu.con)}.`); }
-    else { cu.con -= extra; const L = Math.max(1, Math.ceil((mt - yt)/10)); say(c, `Round ${cu.turn}: you ${yt} vs its ${mt}. You still deal ${extra} (10% of your roll); its CON ${Math.max(0,cu.con)}. It reshapes you: a L${L} saving roll on Luck.`);
-      if(cu.con > 0 && !savingRoll(c, L, 'LK')){ cu.misses++; say(c, `${cu.misses} Luck roll${cu.misses>1?'s':''} missed: a L${cu.misses} saving roll on IQ.`); if(!savingRoll(c, cu.misses, 'IQ')){ say(c, 'Your mind snaps.'); return done('9'); } } }
+    else { cu.con -= extra; const L = Math.max(1, Math.ceil((mt - yt)/10)); say(c, `Round ${cu.turn}: you ${yt} vs its ${mt}. You still deal ${extra} (10% of your roll); its CON ${Math.max(0,cu.con)}.${cu.con > 0 ? ` It reshapes you: a L${L} saving roll on Luck.` : ''}`);
+      if(cu.con > 0) cu.lk = L; }
     if(cu.con <= 0) return done('108'); },
   /* Elven Lords 224: the windlass (CON 100) against the clock, with orcs coming down the stairs */
   elWindlass(c, act){ const st = c.g.q[0]; const cu = c.g.cust;
@@ -2010,7 +2020,7 @@ function customView(c, st){
     case 'flip': if(c.g.flipK) return `<p class="gq">You bet your ${c.g.flipK==='gold'?'gold':esc(c.g.flipK)}. A 1, 2 or 3 wins.</p>${diceBtn('gcust','Flip the coin (one die)',1,'go')}`; return `<p class="gq">Pick what to flip for: win doubles it, losing drops it to 1.</p><div class="gopts">${['ST','IQ','LK','CON','DEX','CHR'].map(k=>`<button data-a="gcust" data-v="pickflip" data-w="${k}"><span>${k}</span><b>${num(c.at[k])}</b></button>`).join('')}<button data-a="gcust" data-v="pickflip" data-w="gold"><span>All your gold</span><b>${num(c.gold)}</b></button></div>`;
     case 'slot': return `<p class="gq">Put your ${esc(c.wpn.n||'weapon')} in the slot? Two dice decide what happens to a sword or dagger.</p>${diceBtn('gcust','Insert it: two dice decide',2,'go')}`;
     case 'vault': { const used = api.shared('bcVault'); return `<p class="gq">Pick one box, then you must leave.</p><div class="gbox">${Array.from({length:25},(_,i)=>`<button data-a="gcust" data-v="go" data-w="${i+1}"${used.includes(i+1)?' class="used" title="Opened by another hero"':''}>${i+1}</button>`).join('')}</div>`; }
-    case 'el93': return `<div class="gfight"><p class="gfoe"><b>The creature</b> · CON ${cu?Math.max(0,cu.con):45} of 45 · ${cu?cu.misses:0} Luck roll${cu&&cu.misses===1?'':'s'} missed</p><p class="hint">It always attacks with monster rating 115 (12 dice + 58) and does you no hits: when you lose a round, you make a Luck roll at a tenth of its margin, and every miss means an IQ roll at the number of misses. You always add 10% of your roll as extra damage.</p>${diceBtn('gcust', cu&&cu.free || (!cu && c.g.flags.el93free) ? 'Attack from ambush: full damage' : 'Fight a round', yourDice(c), 'go', 'the app rolls its dice')}</div>`;
+    case 'el93': return `<div class="gfight"><p class="gfoe"><b>The creature</b> · CON ${cu?Math.max(0,cu.con):45} of 45 · ${cu?cu.misses:0} Luck roll${cu&&cu.misses===1?'':'s'} missed</p><p class="hint">It always attacks with monster rating ${cu&&cu.mr||115} and does you no hits: when you lose a round, you make a Luck roll at a tenth of its margin, and every miss means an IQ roll at the number of misses. You always add 10% of your roll as extra damage.</p>${cu&&cu.lk ? diceBtn('gcust', `L${cu.lk} saving roll on Luck`, 2, 'go') : cu&&cu.iq ? diceBtn('gcust', `L${cu.iq} saving roll on IQ`, 2, 'go') : diceBtn('gcust', cu&&cu.free || (!cu && c.g.flags.el93free) ? 'Attack from ambush: full damage' : 'Fight a round', yourDice(c), 'go', 'the app rolls its dice')}</div>`;
     case 'elWindlass': return `<div class="gfight"><p class="gfoe"><b>The windlass</b> · ${cu?cu.w:100} of 100 to go · round ${cu?cu.turn:0} of ${cu?cu.max:'?'} · orcs: ${cu?cu.orcs.filter(x=>x>0).join(', ')||'none':''}</p><p class="hint">Split your combat roll between the windlass and the orcs: only the part against the orcs defends you. A worker orc (MR 10) joins each round after the first.</p><div class="acts"><label>Percent of your roll into the windlass <input id="elw-pct" type="number" min="0" max="100" value="${cu&&cu.pct!=null?cu.pct:50}" style="max-width:5em"></label></div>${diceBtn('gcust','Fight a round',yourDice(c),'go','the rest of your roll goes against the orcs')}</div>`;
     case 'elStones': { const r = cu && cu.r; if(!r) return `<p class="gq">The demon-ape casts its fortune stones: three dice.</p>${diceBtn('gcust','Cast the stones (3 dice)',3,'go')}`; return `<p class="gq">The stones show ${r.join(', ')}.</p>${st.reroll && !cu.used ? `<div class="acts">${r.map((v,i)=>`<button data-a="gcust" data-v="re" data-w="${i}">Reroll the ${v}</button>`).join('')}</div>` : ''}<div class="acts">${b('read','Read the stones','go')}</div>`; }
     case 'aoKindred': { const pos = cu ? cu.pos : 0, left = cu ? cu.left : Math.max(1, String(c.name||'').replace(/[^A-Za-z]/g,'').length); return `<p class="gq">One die for each letter of your name (${left} left), counting down the kindred table on pages 183 and 184 of the Deluxe rules. Stop whenever you land on a kindred you would like to be.</p>${pos?`<p class="hint">You are on: <b>${esc(PMCHART[pos-1][0])}</b> (${PMK.map((k,i)=>`${k} ×${PMCHART[pos-1][1][i]}`).join(', ')}).</p>`:''}${left>0?diceBtn('gcust','Roll a die and count down',1,'go'):''}<div class="acts">${pos?b('stop',`Stop here: become ${esc(PMCHART[pos-1][0])}`,'go'):''}</div>`; }
