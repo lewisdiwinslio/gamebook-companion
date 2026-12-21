@@ -224,12 +224,12 @@ function needsDice(c, st){
   normLv(c, st);
   if(!st || st.go) return false;
   switch(st.t){
+    case 'vqFall': return !!c.g.flags.vqFum;
     case 'cabbages': return !!st.d;
     case 'trChance': return st.tr < 6;
     case 'jewels': case 'treasures': case 'spellDmg': case 'foeHits': return true;
     case 'rmTr': case 'rmTrap': case 'rmSnakes': case 'rmShards': case 'rmShard1':
-    case 'vqFall': return !!c.g.flags.vqFum;
-    case 'vqCharms': if(c.g.flags.chRolled && st.n==null) return false;
+    case 'vqCharms': if(st.t==='vqCharms' && c.g.flags.chRolled && st.n==null) return false;
     case 'vqPotion': case 'vqGem': case 'vqWM': case 'vqClimb': case 'vqVotes': case 'vqD6SR':
     case 'aoMarginSR': case 'aoSRLv': case 'aoBribe': case 'aoSRvs': case 'aoBolts': case 'aoKitCost':
     case 'elSRby': case 'elSRseq': case 'elTorture': case 'elRats': case 'el47': case 'el56': case 'elTreb': case 'el196':
