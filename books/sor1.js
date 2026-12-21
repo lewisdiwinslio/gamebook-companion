@@ -166,7 +166,7 @@ def(119, ch('A young woman in a cage.', ['Help her', 4], ['Ask what is in it for
 def(120, ch('Back at the junction.', ['Take the other passage', 149], ['Go back to the cave entrance', 144]));
 def(121, to(224));
 def(122, item('Ragnar\'s Armband of Swordmastery'), flag('armband'), note('While you fight with a sword, add 2 to your Attack Strength.'), to(87));
-def(123, fn('night'));
+def(123, ch('Do night creatures find you?', ['Roll one die', [fn('night')]]));
 S['123f'] = {s:[fn('nightFoe')]};
 def(124, flag('xloss', 1), note('The Curse of Mananka: every time you lose Stamina, except by casting spells, you lose 1 more, until the curse is lifted.'), to(196));
 def(125, ch('A signpost: straight on to Dhumpus, west to Alianna.', ['Straight on', 54], ['Westwards', 154]));
@@ -187,7 +187,7 @@ def(139, chs('Bound hand and foot by Head Hunters.', 'RIS 357 DUD 406 HOT 333 KI
 def(140, st(-2, 'a night without sleep'), fn('hungry'), to(222));
 def(141, fn('merch', {k:'axe'}), ch('Seven Gold Pieces for the axe, or bargain.', ['Pay 7 Gold Pieces', [{t:'pay', n:7}, item('Carved Axe'), flag('bought_axe'), flag('boughtAny'), to(280)], 'afford:7'],
   ['Bargain: roll two dice for the price', [dice('2d6', 'p141', 'Roll two dice to bargain'), fn('buyRoll', {k:'p141', item:'Carved Axe', flag:'bought_axe', back:280})]], ['Leave it', 280]));
-def(142, fn('smash'));
+def(142, ch('Smash the lock.', ['Roll two dice', [fn('smash')]]));
 def(143, ch('The three villages, first, second and last?', ['Cantopani, Kristatanti and Dhumpus', 262], ['Kristatanti, Birritanti and Dhumpus', 253], ['Cantopani, Gorretanti and Dhumpus', 59]));
 def(144, luck(259, 217));
 def(145, ch('Two wooden boxes.', ['Open the left one', 251], ['Open the right one', 258]));
@@ -319,14 +319,14 @@ def(266, ch('Ale is 1 Gold Piece.', ['Pay and sit by the old wrinkled man', [gol
 def(267, fn('inn', {meal:3, n:2, n2:1, bed:5, bedTo:8, out:[['Leave the village and sleep rough', 35]]}));
 def(268, chs('The door is locked.', 'DOM 351 PAP 311 HUF 374 HOW 449 DOP 291', ['Charge the door', 93]));
 def(269, luck(276, [DEAD], 'A tree is falling on you: Test your Luck'));
-def(270, fn('bees'), ch('The hive is down: wax and honey.', ['Take the wax and the honey', [item('Beeswax'), flag('wax', 2), {t:'prov', n:1}, note('The honey will make one meal.')]], ['Take only the wax', [item('Beeswax'), flag('wax', 2)]], ['Take only the honey', [{t:'prov', n:1}]], ['Leave them', []]), to(9));
+def(270, ch('The bees swarm round you.', ['Roll one die', [fn('bees')]]), ch('The hive is down: wax and honey.', ['Take the wax and the honey', [item('Beeswax'), flag('wax', 2), {t:'prov', n:1}, note('The honey will make one meal.')]], ['Take only the wax', [item('Beeswax'), flag('wax', 2)]], ['Take only the honey', [{t:'prov', n:1}]], ['Leave them', []]), to(9));
 def(271, to(158));
 def(272, DEAD);
 def(273, libra, ch('A ladder of snakes!', ['The right-hand passage', 3], ['The left-hand passage', 16]));
 def(274, drop('Herbalist\'s Potion'), item('Blimberry Juice'), note('Drink it any time but in battle to restore 3 Stamina, or use it in sorcery.'), to(126));
 def(275, chs('A two-tailed Serpent grips your arm.', 'KIL 314 SUN 404 GOP 334 LAW 355 HOW 426', ['Arm yourself', 2]));
 def(276, iff('war', [note('A warrior has no escape from the blast.'), DEAD], [chs('Gaza Moon\'s lightning flies at you!', 'ZIP 322 GUM 434 LAM 418 FIL 304 SUS 392', ['You know none of these', [DEAD]])]));
-def(277, fn('fall277'));
+def(277, ch('The fall: will you be hurt?', ['Roll two dice', [fn('fall277')]]));
 def(278, to(54));
 def(279, ch('Captured by Elvins.', ['Perform magic tricks for them', 132], ['Don\'t', 218]));
 def(280, fn('merchHub'));
@@ -420,7 +420,7 @@ def(362, cost(1), {t:'again', to:201});
 def(363, cost(1), st(-2, 'the Troll'), fight(foe('Troll', 8, 7), {win:177}));
 def(364, chs('Cast an attacking spell.', 'YOB 388 KIN 301 HOT 346 GOB 369 KIL 395', ['Draw your weapon', 227]));
 def(365, cost(4), ch('The water drains away.', ['Back to the junction: take the other fork', 151], ['Back to the main chamber: take the other passage', 3]));
-def(366, cost(1), fn('bites366'), {t:'again', to:63});
+def(366, cost(1), ch('The snakes bite.', ['Roll one die', [fn('bites366')]]), {t:'again', to:63});
 def(367, cost(1), iff('has:Vial of Glue', [drop('Vial of Glue'), ch('The boulder sticks fast.', ['Back to the junction: take the other fork', 63], ['Back to the main chamber: take the other passage', 16])], [to(83)]));
 def(368, cost(5), {t:'again', to:117});
 def(369, fn('gobArmy', {foe:foe('Manticore', 12, 18), sting:true, win:456, lose:[ch('The Manticore has beaten your Goblins.', ['Finish it with your sword', 227], ['Cast another spell', 420])], none:[{t:'again', to:364}]}));
@@ -471,7 +471,7 @@ def(413, cost(5), {t:'again', to:158});
 def(414, cost(5), {t:'again', to:99});
 def(415, cost(4), ch('Its sting hits your force-field.', ['Cast an attacking spell', 364], ['Fight it with your weapon', 227]));
 def(416, cost(5), to(64));
-def(417, cost(5), fn('bites417'), {t:'again', to:63});
+def(417, cost(5), ch('The snakes bite.', ['Roll one die', [fn('bites417')]]), {t:'again', to:63});
 def(418, cost(5), DEAD);
 def(419, cost(1), ch('Nothing happens.', ['Go on through the field', 73], ['Go back and take the other path', 51]));
 def(420, chs('Choose your spell, if you have the Stamina for it.', 'ZIP 347 NIT 326 FIF 436 WAL 447 SUD 370', ['Fight the creature with your weapon', 227]));
@@ -550,7 +550,7 @@ const fnx = {
   loseSpares(c){ c.sorWs = []; return []; },
   skCurse(c, st, h){ const F = h.F(c); F.skCurse = (+F.skCurse||0) + st.n; h.chg(c, 'sk', -st.n, {why:'the curse'}); return []; },
   ransack(c, st, h){ const F = h.F(c); if(!c.g._rq){ c.g._rq = (c.inv||[]).slice().concat(+c.gold>0 ? ['$gold'] : []).concat(+c.prov>0 ? ['$prov'] : []); }
-    if(!c.g._rq.length){ delete c.g._rq; return []; } return [fn('ransack1')]; },
+    if(!c.g._rq.length){ delete c.g._rq; return []; } return [ch('The next item.', ['Test your Luck for it', [fn('ransack1')]])]; },
   ransack1(c, st, h){ const x = c.g._rq.shift(), r = h.roll(2), m = F0(c).luckyCharm ? -1 : 0, t = r[0]+r[1]+m, ok = t <= +c.lk, nm = x==='$gold' ? 'your gold' : x==='$prov' ? 'your Provisions' : x; h.rec('Test your Luck: ' + nm, r, 6, m, ok ? 'Lucky' : 'Unlucky');
     if(ok) h.say(c, 'Lucky (' + t + '): they leave ' + nm + '.'); else { h.say(c, 'Unlucky (' + t + '): they take ' + nm + '.'); if(x==='$gold') c.gold = 0; else if(x==='$prov') c.prov = 0; else h.dropItem(c, x); }
     return [fn('ransack')]; },
@@ -590,7 +590,7 @@ const fnx = {
     const champs = []; for(let i=0;i<n;i++) champs.push(foe('Goblin ' + (i+1), 5, 5));
     return [fight(st.foe, Object.assign({champs, mode:'one', win:A(st.win), note:n + ' Goblins attack one after the other.'}, st.sting ? {onWound:'sting', stingKill:true} : {}, st.mine ? {} : {champLose:st.lose}))]; },
   gob407(c, st, h){ const F = h.F(c); c.g._g407 = c.g._g407 || []; const G = [['Second Goblin', 6, 4], ['Third Goblin', 5, 5]]; const i = c.g._g407.length;
-    if(i < 2) return [fn('gob407r', {i})];
+    if(i < 2) return [ch('Will this Goblin flee?', ['Roll two dice', [fn('gob407r', {i})]])];
     const stay = G.filter((g, j) => !c.g._g407[j]); delete c.g._g407; if(!stay.length) return [to(202)]; return [fight(stay.map(g => foe(g[0], g[1], g[2])), {mode:'seq', win:155})]; },
   gob407r(c, st, h){ const G = [['Second Goblin', 6], ['Third Goblin', 5]], g = G[st.i], r = h.roll(2), t = r[0]+r[1], fl = t >= g[1]; h.rec(g[0] + ': does it flee?', r, 6, 0, fl ? 'flees' : 'stays'); h.say(c, g[0] + ': ' + t + (fl ? ', it flees.' : ', it fights on.')); c.g._g407.push(fl); return [fn('gob407')]; },
   lkInit(c, st, h){ c.lkI = +c.lkI + 1; c.lk = Math.max(+c.lk, +c.lkI); h.say(c, 'Initial Luck is now ' + c.lkI + '.'); return []; }

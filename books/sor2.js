@@ -41,7 +41,7 @@ def(1, chs('The South Gate is locked.', 'BAM 337 BIG 496 HUF 408 DOP 381 HOT 474
 def(2, KISS([['The forehead', 314], ['The left eye', 163], ['The right cheek', 334], ['The left cheek', 88], ['The nose', 296], ['The lips', 231]]));
 def(3, ch('Two artisans.', ['The artist\'s works', 18], ['The firemaster\'s fires', 96]));
 def(4, DEAD);
-def(5, item('Pouch'), flag('fleas'), note('The pouch was not empty: fleas have moved in on you.'), to(160));
+def(5, flag('fleas'), note('Opening the pouch, a family of fleas has moved in on you.'), ch('The empty pouch.', ['Take it', [item('Pouch')]], ['Leave it', []]), to(160));
 def(6, st(-2, 'a bad landing'), to(237));
 def(7, ch('What will you carry into the crypt?', ['The black mask', [flag('crypt', 'mask'), to(249)], 'has:Black Facemask'], ['The bow and arrows', [flag('crypt', 'bow'), to(249)], 'has:Bow and Silver Arrows'], ['The magical chain', [flag('crypt', 'chain'), to(249)], 'has:Magical Chain'], ['None of these', 249]));
 def(8, DEAD);
@@ -57,15 +57,15 @@ def(17, st(1), fn('dance17'), to(201));
 def(18, ch('A magical paintbrush.', ['Go into the hut to see his painting', 176], ['Look at the firemaster\'s fires', 96]));
 def(19, to(119));
 def(20, item('Talisman'), flag('talisman'), note('While you wear it, an Unlucky Test of your Luck costs you no Luck point.'), to(264));
-def(21, st(2, 'your rest'), fn('hungry'), lose(1, {q:'The old man stole something: choose it', money:true, prov1:true}), to(81));
+def(21, st(2, 'your rest'), fn('hungry'), iff('items', [lose(1, {q:'The old man stole an artefact: choose it'})], [iff('prov>=1', [{t:'prov', n:-1}, note('You had no artefacts: he took one meal of your Provisions.')], [])]), to(81));
 def(22, chs('Which spell?', 'MUD 358 SIX 384 RAN 454 LAW 491 YOB 411', ['You know none of these: fight the Statue', 299]));
 def(23, ch('Three Black Elves with a hookah.', ['Sit down and draw on the hookah', 150], ['Apologize and leave', 213], ['Try to learn something from them', 242], ['Draw your weapon and challenge them', 58]));
 def(24, chs('Lose them in the side streets.', 'JIG 489 ROK 458 YOB 354 NIF 407 YAZ 510', ['First right, first left, first right', 232], ['First right, next right, first left', 41], ['First left, first right, next right', 184]));
 def(25, fn('wheel'));
 def(26, chs('Which spell?', 'RAP 483 ZIP 439 YAG 428 DUD 475 HUF 465', ['You know none of these: offer a bribe', 157, 'gold>=3'], ['You can neither bribe them nor cast a spell', [end('dead', 'The guards move you on: you cannot reach the North Gate, and your quest stops here.')]]));
-def(27, gold(15), ch('A bracelet of knuckle bones.', ['Take it', [item('Bracelet of Bone'), to(37)]], ['Leave it', 37]));
+def(27, ch('15 Gold Pieces and a bracelet of knuckle bones.', ['Take both', [gold(15), item('Bracelet of Bone'), to(37)]], ['Take the Gold Pieces only', [gold(15), to(37)]], ['Take the bracelet only', [item('Bracelet of Bone'), to(37)]], ['Leave them', 37]));
 def(28, ch('A fork, a hut and a stallion.', ['Take the track up to the left', 300], ['Go on ahead', 233], ['Walk over to the horse', 183]));
-def(29, item('Gold-Backed Mirror', 'Parchment Scroll'), gold(2), to(294));
+def(29, item('Gold-Backed Mirror'), gold(2), ch('A parchment scroll in a language you do not understand.', ['Take it anyway', [item('Parchment Scroll')]], ['Leave it', []]), to(294));
 def(30, libra, to(206));
 def(31, to(109));
 def(32, to(297));
@@ -116,19 +116,19 @@ def(76, fight(foe('Mantis Man', 6, 5), {preRoll:'mantis', note:'Before each roun
 def(77, chs('A Slime Eater rises from the sewage!', 'GOB 471 JIG 427 TEL 488 YAP 479 DOZ 393', ['Fight it', [fight(foe('Slime Eater', 7, 11), {win:196})]]));
 def(78, KISS([['The forehead', 52], ['The left eye', 163], ['The right cheek', 334], ['The left cheek', 88], ['The nose', 296], ['The lips', 231]]));
 def(79, note('Flanker is in Kharé. If you come to either of two references he gave you, turn to the one that goes with it.'), ret);
-def(80, ch('They want 5 more Gold Pieces each.', ['Pay 15 more', [gold(-15), to(113)], 'gold>=15'], ['Trick them with magic', 26, 'wiz'], ['You cannot pay', 26]));
+def(80, ch('They want 5 more Gold Pieces each.', ['Pay 15 more', [gold(-15), to(113)], 'gold>=15'], ['Trick them with magic', 26, 'wiz'], ['You cannot pay', 26, 'gold<15']));
 def(81, ch('A junction on the outskirts.', ['Turn left', 23], ['Straight ahead', 138], ['Turn right', 292]));
 def(82, chs('The ruffian heals his champion!', 'DOC 405 VIK 362 GAK 497 YOB 451 GOD 425', ['Call on Libra', [to(70)], 'libra'], ['Just fight', 323]));
 def(83, ch('The crypt of Lord Shinva.', ['Enter the crypt', 47], ['Head out of the cityport', 127]));
 def(84, ch('Another crossroads.', ['Turn left', 57], ['Straight on', 322]));
 def(85, ch('Grab the silverfish\'s coin?', ['Test your Luck', [luck([st(-1, 'a bite'), gold(1), to(28)], [st(-1, 'a bite'), again(85)])]], ['Leave the pond', 28]));
 /* sections 86 to 135 */
-def(86, ch('A room is 4 Gold Pieces.', ['Pay for a room', [pay(4), to(282)], 'afford:4'], ['Spend the night on the streets', 68]));
+def(86, ch('A room is 4 Gold Pieces.', ['Pay for a room', [pay(4), to(282)], 'afford:4'], ['Spend the night on the streets', 68, '!afford:4']));
 def(87, libra, to(209));
 def(88, KISS([['The forehead', 314], ['The right eye', 2], ['The left eye', 163], ['The right cheek', 334], ['The nose', 296], ['The lips', 231]]));
 def(89, ch('A Bronze Statue at the fork, with a pot of offerings.', ['The left fork out of the city', 104], ['The right fork to the Gambling Halls of Vlada', 56], ['Grab a handful of coins from the pot', 221]));
 def(90, to(43));
-def(91, ch('Ask them:', ['Where they have come from', 180], ['How to reach the centre of the city', 289], ['Whether they have heard of Vik', 246]));
+def(91, ch('Ask them:', ['Where they have come from', 180], ['How to reach the center of the city', 289], ['Whether they have heard of Vik', 246]));
 def(92, item('Exploding Darts'), flag('darts', 2), note('Two exploding darts: before a fight comes to grips, throw one with two dice under your Skill to hit for 2 Stamina.'), to(160));
 def(93, ch('Which spot?', ['Its belt', 155], ['Its left knee', 182], ['Its right ankle', 212]));
 def(94, to(312));
@@ -136,7 +136,7 @@ def(95, chs('The Bristle Beast springs at you.', 'YAZ 459 KIL 437 GUM 378 GAK 50
 def(96, ch('The firemaster\'s special fires.', ['Go into his hut', 108], ['Look at the artist\'s paintings', 18]));
 def(97, ch('Winged beasts!', ['Use your magic', 310, 'wiz'], ['Fight them', 118]));
 def(98, ch('A Sprite and a Pixie fighting.', ['Try to break it up', 302], ['Help one of them', 321], ['Ignore it and go on', 153]));
-def(99, ch('What are you fighting with?', ['A sword', 151, 'sword'], ['An axe', 125, 'w:Axe'], ['A bow and arrows', 147, 'has:Bow and Silver Arrows']));
+def(99, ch('What are you fighting with?', ['A sword', 151, 'sword'], ['An axe', 125, 'w:Axe'], ['A bow and arrows', 147, 'has:Bow and Silver Arrows'], ['Any other weapon (the book gives no choice for this): treat it as a blade that cannot harm it', 151, ['!sword', '!w:Axe', '!has:Bow and Silver Arrows']]));
 def(100, to(29));
 def(101, flag('fourga'), note('The God of Pride is Fourga.'), to(109));
 def(102, st(-2, 'a night without rest'), fn('hungry'), to(81));
@@ -147,7 +147,7 @@ def(106, to(268));
 def(107, item('Enchanted Compass'), note('Whenever you choose, it will take you to the last person in Kharé who knows a line of the spell: turn to 319.'), to(264));
 def(108, chs('A wooden chest in a fire that gives no heat.', 'ZIP 467 TEL 420 NIP 346 GOP 478 MAG 453', ['Leave the hut', 137], ['Step into the flames', 130]));
 def(109, to(175));
-def(110, fn('flanker', {at:110}), ch('The Wayfarer\'s Rest: 4 Gold Pieces a room, 4 more to eat.', ['Eat before you rest', 331, 'afford:8'], ['Just take a bed', 282, 'afford:4'], ['You cannot afford it', 68]));
+def(110, fn('flanker', {at:110}), ch('The Wayfarer\'s Rest: 4 Gold Pieces a room, 4 more to eat.', ['Eat before you rest', 331, 'afford:8'], ['Just take a bed', 282, 'afford:4'], ['You cannot afford it', 68, '!afford:4']));
 def(111, ch('Flanker\'s friend Lortag the Elder is a sage.', ['You already have a line of the spell: go back to the fair', [again(244)], 'n:lines>0'], ['Let Flanker take you to him', 140, 'n:lines<1']));
 def(112, to(270));
 def(113, to(271));
@@ -171,7 +171,7 @@ def(130, st(-5, 'burns'), to(137));
 def(131, to(165));
 def(132, ch('Young males with closed eyes.', ['Go on as normal and bid them good day', 286], ['Go on, ready to defend yourself', 121], ['Take a side street to avoid them', 24]));
 def(133, ch('A tradesmen\'s area.', ['Stop and look', 3], ['Go on', 137]));
-def(134, item('Blimberry Juice', 'Vial of Glue'), ch('Keep searching?', ['Test your Luck and keep looking', [luck(235, 19)]], ['Leave the hut', 9]));
+def(134, ch('Blimberry Juice and a vial of glue.', ['Take both', [item('Blimberry Juice', 'Vial of Glue')]], ['Take the Blimberry Juice', [item('Blimberry Juice')]], ['Take the glue', [item('Vial of Glue')]], ['Leave them', []]), ch('Keep searching?', ['Test your Luck and keep looking', [luck(235, 19)]], ['Leave the hut', 9]));
 def(135, ch('A market is being set up.', ['Wait to see what is offered', 226], ['Go on up the street', 83], ['Go into the Gambling Halls of Vlada', 56]));
 /* sections 136 to 185 */
 def(136, ch('Take up the next challenge for 15 Gold Pieces?', ['Yes', 82], ['No: leave the festival', 263]));
@@ -194,13 +194,13 @@ def(150, flag('smoked'), roll('1d6', 'Roll a die for the Smoking Weed',
 def(151, fight(foe('Deathwraith', 9, 8), {winWounds:1, win:189}));
 def(152, ch('One more coin for health?', ['Throw in another coin', [gold(-1), to(295)], 'gold>=1'], ['Go on your way', 319]));
 def(153, chs('A statue with a gold locket round its neck.', 'MAG 482 FAR 413 GOB 359 FOF 429 SUS 472', ['Take a closer look at the statue', 8], ['Enter the hut behind it', 27], ['Ignore it and go on', 137]));
-def(154, gold(-3), drop('Blimberry Juice', 'Vial of Glue'), to(9));
+def(154, iff('f:g181', [{t:'pay', n:3, upTo:true}, unflag('g181')], []), drop('Blimberry Juice', 'Vial of Glue'), to(9));
 def(155, iff('st>=10', [fn('setSt', {n:5}), note('Throw all your gold into the pot!'), {t:'goldAll'}, to(146)], [end('dead', 'The blow knocks you senseless and the Statue finishes you off.')]));
 def(156, to(301));
 def(157, ch('How much will you offer?', ['1 Gold Piece each', [gold(-3), to(80)], 'gold>=3'], ['3 Gold Pieces each', [gold(-9), to(287)], 'gold>=9'], ['5 Gold Pieces each', [gold(-15), to(113)], 'gold>=15'], ['You cannot give each of them a Gold Piece: cast a spell', 26, 'gold<3']));
 def(158, to(89));
 def(159, st(-2, 'a night awake'), fn('wake'), to(267));
-def(160, ch('A fork near the centre of Kharé.', ['Turn left', 202], ['Go on towards the port', 165]));
+def(160, ch('A fork near the center of Kharé.', ['Turn left', 202], ['Go on towards the port', 165]));
 def(161, ch('He is angry at being disturbed.', ['Leave', 9], ['Attack him and search his room', 119]));
 def(162, fn('market162'), to(83));
 def(163, KISS([['The forehead', 314], ['The right eye', 2], ['The right cheek', 334], ['The left cheek', 88], ['The nose', 296], ['The lips', 231]]));
@@ -221,7 +221,7 @@ def(177, {t:'goldAll'}, ch('The pickpocket has your money.', ['Over to the dance
 def(178, ch('The guard goes to check with his officer.', ['Wait', 225], ['Offer him 2 Gold Pieces to let you in', 59, 'gold>=2']));
 def(179, end('dead', 'You are taken as a galley slave: your quest is over.'));
 def(180, to(329));
-def(181, gold(3), ch('Keep searching?', ['Test your Luck and keep looking', [luck(134, 19)]], ['Leave the room', 9]));
+def(181, ch('3 Gold Pieces in a small box.', ['Take them', [gold(3), flag('g181', 1)]], ['Leave them', []]), ch('Keep searching?', ['Test your Luck and keep looking', [luck(134, 19)]], ['Leave the room', 9]));
 def(182, gold(18), lk(2), ch('The Statue topples.', ['The left fork out of the city', 104], ['The right fork to the Gambling Halls', 56]));
 def(183, ch('The horse is nervous.', ['Talk to it', 128], ['Climb on its back', 49], ['Leave it and go on', 237]));
 def(184, to(103));
@@ -289,7 +289,7 @@ def(243, fn('fight243'));
 def(244, fn('flanker', {at:244}), ch('A festival.', ['Watch the dancers', 261], ['Watch the dancing bear', 269], ['Try your luck against the champion', 33], ['Leave the festival', 263]));
 def(245, st(-1, 'a burnt stomach'), flag('noEat'), note('You cannot eat anything else today.'), to(62));
 def(246, to(329));
-def(247, drop('Vial of Dust'), item('Sand'), to(259));
+def(247, drop('Vial of Dust'), ch('The vial holds grains of sand.', ['Keep it', [item('Sand')]], ['Throw it away', []]), to(259));
 def(248, flag('noLibra'), note('You have renounced Libra: she will never help you again.'), lk(-2), to(165));
 def(249, ch('A stone staircase leads down.', ['Follow it down', 164], ['You have had enough of this place', 16]));
 def(250, st(-3, 'the filth'), ch('Find a way out.', ['Ahead, first right, first right again', 298], ['Ahead, first left, left again', 42], ['Ahead, first left, then straight on', 174]));
@@ -301,7 +301,7 @@ def(255, item('Oatmeal Cake'), flag('cake', 2), note('When you must Test your Lu
 def(256, fight(foe('Living Corpse', 6, 6), {winWounds:1, win:11}));
 def(257, chs('Which spell?', 'DIM 417 BAM 347 BAG 398 DUD 445 WOK 342', ['You know none of these: attack with your weapon', 243]));
 def(258, luck(317, 288));
-def(259, ch('The Potion of Mystery.', ['Swallow it', 281, 'has:Potion of Mystery'], ['Go on', 170]));
+def(259, ch('The Potion of Mystery.', ['Swallow it', 281, 'has:Potion of Mystery'], ['You did not buy it: go on', 170, '!has:Potion of Mystery']));
 def(260, ch('Night falls.', ['Eat from your Provisions', 308, 'prov>0'], ['Don\'t, or you cannot', 333]));
 def(261, st(1), ch('A dancer pulls you into the circle.', ['Join in', 17], ['Pull away', 40]));
 def(262, fn('steal262'));
@@ -464,7 +464,7 @@ def(414, cost(2), to(46));
 def(415, cost(5), to(154));
 def(416, cost(1), iff('has:Sun Jewel', [flag('sun234'), note('For the first three rounds, each wound your fighter takes costs only 1.')]), again(234));
 def(417, cost(2), to(29));
-def(418, cost(1), ch('No living creatures near by.', ['Walk up to the door', 288], ['Jump over the circle', 258]));
+def(418, cost(1), iff('has:Cloth Skullcap', [note('No telepathic messages: there are no living creatures near by.')], [note('Without a skullcap the spell does not work.')]), ch('What now?', ['Walk up to the door', 288], ['Jump over the circle', 258]));
 def(419, cost(1), iff('has:Medicinal Potion|has:Blimberry Juice', [fn('dropOne', {of:['Medicinal Potion','Blimberry Juice']}), {t:'restore', a:['st']}]), fn('gnome'));
 def(420, cost(1), iff('has:Cloth Skullcap', [ch('He expects you to step into the fire.', ['Step into the flames', 130], ['Leave', 137])], [again(108)]));
 def(421, DEAD);
@@ -593,10 +593,10 @@ const fnx = {
   spin(c, st, h){ const p = 13 + h.rnd(93), w = WINS[p]; h.rec('The Wheel of Fortune: you open the book at random', [], 6, 0, w ? 'win ' + w : 'no win'); if(w){ h.say(c, 'You open the book at a page that says WIN ' + w + ' GOLD PIECES!'); c.gold = +c.gold + w; return [note('You must leave the Halls.'), to(39)]; } h.say(c, 'No winning message on that page.'); return [fn('wheel')]; },
   me67(c, st, h){ h.F(c)._me67 = {sk:+c.sk, st:+c.st}; return []; },
   double67(c, st, h){ const m = h.F(c)._me67 || {sk:+c.sk, st:+c.st}; return [fight(foe('Your painted double', m.sk, m.st), {dmgMul:st.dmgMul, foeSkMod:st.foeSkMod, win:137})]; },
-  dance17(c, st, h){ const F = h.F(c); F._d17 = 0; return [fn('dance17r')]; },
+  dance17(c, st, h){ const F = h.F(c); F._d17 = 0; return [ch('Can you last the dance?', ['Roll two dice', [fn('dance17r')]])]; },
   dance17r(c, st, h){ const F = h.F(c), n = (c.inv||[]).length + 3, r = h.roll(2), t = r[0]+r[1]; h.rec('Do you last the dance?', r, 6, 0); if(t > n){ h.say(c, t + ' beats your ' + n + ' things: you last to the end of the tune.'); delete F._d17; return []; }
-    F._d17 = (+F._d17||0) + 1; h.chg(c, 'st', -1, {why:'the dance'}); if(+c.st <= 0){ h.finish(c, 'dead'); return 'stop'; } if(F._d17 >= 5){ h.say(c, 'Five times: you collapse and are pulled out of the dance.'); delete F._d17; return []; } return [fn('dance17r')]; },
-  corpse(c, st, h){ if(!c.g._cp) c.g._cp = {out:[0,0,0,0,0,0], wok:!!h.F(c).wok11, six:!!h.F(c).six11}; return [fn('corpseR')]; },
+    F._d17 = (+F._d17||0) + 1; h.chg(c, 'st', -1, {why:'the dance'}); if(+c.st <= 0){ h.finish(c, 'dead'); return 'stop'; } if(F._d17 >= 5){ h.say(c, 'Five times: you collapse and are pulled out of the dance.'); delete F._d17; return []; } return [ch('The dance goes on.', ['Roll two dice again', [fn('dance17r')]])]; },
+  corpse(c, st, h){ if(!c.g._cp) c.g._cp = {out:[0,0,0,0,0,0], wok:!!h.F(c).wok11, six:!!h.F(c).six11}; return [ch('The pieces of the Living Corpse surround you.', ['Roll for this Attack Round', [fn('corpseR')]])]; },
   corpseR(c, st, h){ const C = c.g._cp, yr = h.roll(2), you = yr[0]+yr[1]+(+c.sk), aim = h.d6() - 1, hits = [];
     h.rec('The Living Corpse: your Attack Strength', yr, 6, +c.sk, 'aimed at the ' + PARTS[aim][0]);
     PARTS.forEach((p, i) => { if(C.out[i]) return; const fr = h.roll(2), fa = fr[0]+fr[1]+p[1] - (C.wok ? 2 : 0); if(fa > you){ if(i===0 && C.six){ const d = h.d6(); if(d <= 5){ hits.push('the Head strikes one of your images'); return; } } hits.push('the ' + p[0] + ' (' + fa + ')'); } });
@@ -605,7 +605,7 @@ const fnx = {
     if(tgtFa===null) msg += 'it is already out of action, a wasted blow.'; else if(you > tgtFa){ C.out[aim] = 1; msg += 'you put it out of action.'; } else msg += 'it avoids you.';
     const n = hits.filter(x => !/images/.test(x)).length; h.say(c, msg + (hits.length ? ' Hit by ' + hits.join(', ') + '.' : ''));
     if(n){ h.chg(c, 'st', -2*n, {why:n + ' hit' + (n>1?'s':'')}); if(+c.st <= 0){ delete c.g._cp; h.finish(c, 'dead', 'The pieces of the Living Corpse finish you.'); return 'stop'; } }
-    if(C.out.every(Boolean)){ delete c.g._cp; delete h.F(c).wok11; delete h.F(c).six11; return [to(276)]; } return [fn('corpseR')]; },
+    if(C.out.every(Boolean)){ delete c.g._cp; delete h.F(c).wok11; delete h.F(c).six11; return [to(276)]; } return [ch('The Living Corpse fights on.', ['Roll for the next Attack Round', [fn('corpseR')]])]; },
   pebbles11(c, st, h){ const F = h.F(c); if(F.nPeb==null) F.nPeb = 3; return [{t:'num', q:'How many pebbles will you charge and throw? You have ' + F.nPeb + '.', min:0, max:F.nPeb, k:'_np', btn:'Throw them'}, fn('peb11')]; },
   peb11(c, st, h){ const F = h.F(c), n = Math.min(+F.nPeb||0, +F._np||0); delete F._np; F.nPeb = (+F.nPeb||0) - n; if(F.nPeb <= 0){ h.dropItem(c, 'Pebbles'); delete F.nPeb; } if(!c.g._cp) c.g._cp = {out:[0,0,0,0,0,0], wok:!!F.wok11, six:!!F.six11}; c.g._pb = n; return n ? [fn('pebAim')] : []; },
   pebAim(c, st, h){ if(!(c.g._pb > 0)) return []; const C = c.g._cp; return [ch('Which part will you throw a pebble at? (' + c.g._pb + ' left)', ...PARTS.map((p, i) => C.out[i] ? null : [p[0], [fn('pebThrow', {i})]]).filter(Boolean))]; },
@@ -653,8 +653,8 @@ const fnx = {
   predict(c, st, h){ const F = h.F(c), n = +F._p188 || 0; if(n >= 5){ delete F._p188; h.say(c, 'Five plays: you must not lose sight of your mission.'); return [to(39)]; }
     return [ch('Prediction: 1 Gold Piece a throw, 10 if your number comes up. (' + (5 - n) + ' plays left)', ['Pay and choose your number', [gold(-1), {t:'num', q:'Your number, 1 to 6', min:1, max:6, k:'_pn', btn:'Bet on it'}, fn('predictLuck')], 'gold>=1'], ['Leave the table', [unflag('_p188'), to(39)]])]; },
   predictLuck(c, st, h){ return [ch('Test your Luck first?', ['Test your Luck: if Lucky, name a second number that is rolled again', [luck([{t:'num', q:'A second number: if it comes up, the die is thrown again', min:1, max:6, k:'_pn2', btn:'Name it'}, fn('predictThrow')], [fn('predictThrow')])]], ['Just throw', [fn('predictThrow')]])]; },
-  predictThrow(c, st, h){ return [fn('predictRoll')]; },
-  predictRoll(c, st, h){ const F = h.F(c); let v = h.d6(); const r = [v]; if(F._pn2 && v === +F._pn2 && v !== +F._pn){ v = h.d6(); r.push(v); } h.rec('Prediction', r, 6, 0); F._p188 = (+F._p188||0) + 1;
+  predictThrow(c, st, h){ return [ch('The gambling die.', ['Throw it', [fn('predictRoll')]])]; },
+  predictRoll(c, st, h){ const F = h.F(c); let v = st.again ? null : h.d6(); if(v!=null && F._pn2 && v === +F._pn2 && v !== +F._pn){ h.rec('Prediction', [v], 6, 0); h.say(c, 'The die shows ' + v + ', your second number: it is thrown again.'); delete F._pn2; return [ch('Throw again.', ['Throw the die again', [fn('predictRoll', {again:1})]])]; } if(v==null) v = h.d6(); h.rec('Prediction', [v], 6, 0); F._p188 = (+F._p188||0) + 1;
     const won = v === +F._pn; delete F._pn2; if(won){ c.gold = +c.gold + 10; h.say(c, 'The die shows ' + v + ': your number! You win 10 Gold Pieces.'); } else h.say(c, 'The die shows ' + v + '. You lose.'); return [fn('predict')]; },
   bet190(c, st, h){ return [ch('Place a bet?', ['On the Barbarian, at 3 to 1', [{t:'num', q:'Gold Pieces on the Barbarian', min:1, max:Math.max(1, +c.gold), k:'_bet', btn:'Bet'}, fn('betSet', {on:'barb'})], 'gold>=1'], ['On the Ogre, at 1 to 3', [{t:'num', q:'Gold Pieces on the Ogre (each 3 wins 1)', min:1, max:Math.max(1, +c.gold), k:'_bet', btn:'Bet'}, fn('betSet', {on:'ogre'})], 'gold>=1'], ['No bet after all', []])]; },
   betSet(c, st, h){ const F = h.F(c), n = Math.min(+c.gold, +F._bet || 0); delete F._bet; c.gold = +c.gold - n; F.bet234 = {on:st.on, n}; h.say(c, 'You bet ' + n + ' on the ' + (st.on==='barb' ? 'Barbarian' : 'Ogre') + '.'); return []; },
@@ -674,8 +674,8 @@ const fnx = {
     return [fight(C, {win})]; },
   chain332(c, st, h){ const p = +c.sk >= 8 ? 5 : 2, F = h.F(c), q = p - (F._c332 ? 1 : 0); return [ch('He wants ' + q + ' Gold Pieces for the chain.', ['Pay', [unflag('_c332'), pay(q), item('Magical Chain'), flag('chain', 'ready'), to(203)], 'afford:' + q], F._c332!=null ? null : ['Look humble: Test your Luck to bargain him down 1', [luck([flag('_c332', 1), fn('chain332')], [flag('_c332', 0), fn('chain332')])]], ['Leave', [unflag('_c332'), to(9)]], ['Attack him and steal it later', [unflag('_c332'), to(119)]])]; },
   share308(c, st, h){ if(+c.prov >= 2){ c.prov = +c.prov - 2; h.say(c, 'You share your Provisions with the old man.'); h.F(c).ate = true; h.chg(c, 'st', 2, {why:'the meal'}); } else if(+c.prov === 1){ c.prov = 0; h.say(c, 'You share your last meal with the old man.'); h.F(c).ate = true; h.chg(c, 'st', 1, {why:'half a meal'}); } return []; },
-  spill286(c, st, h){ const F = h.F(c); if(+c.gold <= 0){ h.chg(c, 'st', -2, {why:'a bruised knee'}); return [to(89)]; } F._g286 = +c.gold; return [fn('grab286')]; },
-  grab286(c, st, h){ const F = h.F(c), v = h.d6(); h.rec('Grab your gold', [v], 6, 0); F._got286 = Math.min(F._g286, v); h.say(c, 'You grab ' + F._got286 + ' Gold Pieces.'); return [ch('Test your Luck to grab more?', ['Test your Luck', [luck([fn('grab286b')], [fn('grab286c')])]], ['No', [fn('grab286c')]])]; },
+  spill286(c, st, h){ const F = h.F(c); if(+c.gold <= 0){ h.chg(c, 'st', -2, {why:'a bruised knee'}); return [to(89)]; } F._g286 = +c.gold; return [ch('Grab back your gold.', ['Roll one die', [fn('grab286')]])]; },
+  grab286(c, st, h){ const F = h.F(c), v = h.d6(); h.rec('Grab your gold', [v], 6, 0); F._got286 = Math.min(F._g286, v); h.say(c, 'You grab ' + F._got286 + ' Gold Pieces.'); return [ch('Test your Luck to grab more?', ['Test your Luck', [luck([ch('Lucky: grab again.', ['Roll one die', [fn('grab286b')]])], [fn('grab286c')])]], ['No', [fn('grab286c')]])]; },
   grab286b(c, st, h){ const F = h.F(c), v = h.d6(); h.rec('Grab again', [v], 6, 0); F._got286 = Math.min(F._g286, F._got286 + v); h.say(c, 'You grab more: ' + F._got286 + ' in all.'); return [fn('grab286c')]; },
   grab286c(c, st, h){ const F = h.F(c); F._stolen286 = F._g286 - F._got286; c.gold = F._got286; delete F._g286; delete F._got286; h.say(c, 'They pocket ' + F._stolen286 + '. You have ' + c.gold + '.'); return [ch('They have your gold.', ['Challenge them to give it back', [to(277)]], ['Leave them and go on', [to(89)]])]; },
   regain286(c, st, h){ const F = h.F(c); if(F._stolen286){ c.gold = +c.gold + F._stolen286; h.say(c, 'You get back the ' + F._stolen286 + ' Gold Pieces they stole.'); delete F._stolen286; } return []; },
@@ -690,7 +690,7 @@ const fnx = {
   st262i(c, st, h){ c.g._st262.items.push(st.x); h.dropItem(c, st.x); return [fn('after262')]; },
   after262(c, st, h){ const S = c.g._st262 || {}; const lost = S.gold || S.prov || (S.items||[]).length; if(!lost) return [to(61)]; return [chs('You have lost something of value.', 'TEL 448 RAN 396 KID 404 SIX 506 GOB 426', ['Go on', [to(61)]])]; },
   regain262(c, st, h){ const S = c.g._st262; if(!S) return []; c.gold = +c.gold + (S.gold||0); c.prov = +c.prov + (S.prov||0); for(const x of (S.items||[]).slice(0, 6)) c.inv.push(x); h.say(c, 'You get back what they stole.'); delete c.g._st262; return []; },
-  side321(c, st, h){ const A = st.side==='sprite' ? foe('Sprite', 5, 6) : foe('Pixie', 5, 5), O = st.side==='sprite' ? foe('Pixie', 5, 5) : foe('Sprite', 5, 6); c.g._f321 = {side:st.side, ally:A, opp:O, dwarf:null, rnd:0}; return [fn('r321')]; },
+  side321(c, st, h){ const A = st.side==='sprite' ? foe('Sprite', 5, 6) : foe('Pixie', 5, 5), O = st.side==='sprite' ? foe('Pixie', 5, 5) : foe('Sprite', 5, 6); c.g._f321 = {side:st.side, ally:A, opp:O, dwarf:null, rnd:0}; return [ch('The fight begins.', ['Roll for this Attack Round', [fn('r321')]])]; },
   r321(c, st, h){ const S = c.g._f321, A = S.ally, O = S.opp, D = S.dwarf; S.rnd++; const yr = h.roll(2), you = yr[0]+yr[1]+(+c.sk), ar = h.roll(2), aa = ar[0]+ar[1]+A.sk, or = h.roll(2), oa = or[0]+or[1]+O.sk, out = [];
     h.rec('Round ' + S.rnd + ': your Attack Strength', yr, 6, +c.sk);
     if(D && D.st > 0){ const dr = h.roll(2), da = dr[0]+dr[1]+6; if(you > da){ D.st -= 2; out.push('you wound the Dwarf (' + you + ' to ' + da + '), Stamina ' + Math.max(0,D.st)); } else if(da > you){ h.chg(c, 'st', -2, {quiet:true}); out.push('the Dwarf wounds you (' + da + ' to ' + you + '), Stamina ' + c.st); }
@@ -702,7 +702,7 @@ const fnx = {
     if(+c.st <= 0){ delete c.g._f321; h.finish(c, 'dead'); return 'stop'; }
     if(O.st <= 0){ const to2 = S.side==='sprite' ? 293 : 335; delete c.g._f321; return [to(to2)]; }
     if(S.rnd === 2 && !S.dwarf){ S.dwarf = foe('Dwarf', 6, 6); h.say(c, 'A Dwarf joins the fight against you! Kill him before you can help your ally again.'); }
-    return [fn('r321')]; },
+    return [ch('The fight goes on.', ['Roll for the next Attack Round', [fn('r321')]])]; },
   vikLines(c, st, h){ const n = lines(c); return [to(n === 0 ? 380 : n === 1 ? 409 : 372)]; },
   gnome(c, st, h){ const G = c.g._gn = c.g._gn || {got:[], list:null};
     if(G.got.length >= 2 || (G.list && G.done)){ delete c.g._gn; return [to(158)]; }
@@ -714,10 +714,10 @@ const fnx = {
     return [ch(G.got.length ? 'Choose a second article, or stop.' : 'Choose an article.', ...GNOME.filter(([n]) => !G.got.includes(n)).map(([n, s]) => [n, [fn('gnPick', {n, s})]]), G.got.length ? ['That is enough', [fn('gnEnd')]] : null)]; },
   gnList(c, st, h){ const G = c.g._gn; G.list = G.list || []; G.list.push(st.x); return [fn('gnome')]; },
   gnEnd(c, st, h){ delete c.g._gn; delete h.F(c).gnomeDud; return [to(158)]; },
-  gnPick(c, st, h){ const G = c.g._gn; G.cur = {n:st.n, s:st.s}; return [fn('gnRoll')]; },
+  gnPick(c, st, h){ const G = c.g._gn; G.cur = {n:st.n, s:st.s}; return [ch('What will the Gnome take?', ['Roll one die', [fn('gnRoll')]])]; },
   gnRoll(c, st, h){ const G = c.g._gn, v = h.d6(); h.rec('What will the Gnome take for ' + G.cur.n + '?', [v], 6, 0); G.given = G.given || [];
     if(v === 1){ const un = owned(c, h).filter(x => !G.list.includes(x)); h.say(c, '1: he wants none of your offers, but anything else on your list.'); if(!un.length) return [note('You have nothing else he will take.'), fn('gnome')]; return [ch('He will take anything not on your list: choose it.', ...un.map(x => [x, [fn('gnPay', {x})]]))]; }
-    if(v === 6){ h.say(c, '6: he wants two things for his one.'); return [fn('gnTwo')]; }
+    if(v === 6){ h.say(c, '6: he wants two things for his one.'); return [ch('Which two things?', ['Roll for them', [fn('gnTwo')]])]; }
     const x = G.list[v - 2]; if(G.given.includes(x)){ h.say(c, v + ': you have already given him the ' + x + ': he throws this one in free!'); return [fn('gnGet', {n:G.cur.n, s:G.cur.s})]; }
     h.say(c, v + ': he takes the ' + x + '.'); return [fn('gnPay', {x})]; },
   gnTwo(c, st, h){ const G = c.g._gn; let a, b; do { a = h.d6(); } while(a===1 || a===6); do { b = h.d6(); } while(b===1 || b===6); h.rec('Two more rolls (1s and 6s rolled again)', [a, b], 6, 0); const xs = [...new Set([G.list[a-2], G.list[b-2]])]; h.say(c, 'He takes ' + xs.join(' and ') + '.'); for(const x of xs){ if(!G.given.includes(x)){ G.given.push(x); h.dropItem(c, x === 'Goblin Teeth' ? 'Goblin Teeth' : x); } } return [fn('gnGet', {n:G.cur.n, s:G.cur.s})]; },
