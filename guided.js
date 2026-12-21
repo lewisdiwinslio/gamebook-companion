@@ -346,8 +346,8 @@ function diceLabel(c, st){
     case 'leechesOn': return ['One die for the leeches', 1];
     case 'apDice': return [`Roll ${st.d} for ${st.label||'adventure points'}`, diceCount(st.d)];
     case 'missHits': return [`One die for each arrow that hits (${num(c.g.flags[st.k])})`, Math.max(1, num(c.g.flags[st.k]))];
-    case 'climbSeq': return [`Climb: ${st.seq.map(([l,a])=>'L'+l+' '+an(a)).join(', ')}`, 2];
-    case 'recover': return ['Roll a die for each day you rest (minus 2 CON back each day)', 1];
+    case 'climbSeq': { const i = num(st.i), x = st.seq[i]; return [`Climb, roll ${i+1} of ${st.seq.length}: level ${x[0]} saving roll on ${an(x[1])}`, 2]; }
+    case 'recover': return [`Day ${num(st.day)+1} of rest: one die, minus 2, is the CON you get back (aiming for ${Math.floor(num(c.max.CON)*(st.frac||0.5))})`, 1];
     case 'marginDice': return [`Roll ${num(c.g.flags.margin)} dice for the teeth`, num(c.g.flags.margin)];
     case 'srTot': return [`Level ${st.lvl||1} saving roll on ${an(st.attr)}: your total decides`, 2];
     case 'srUntil': return [`Saving roll ${num(st.n)+1} on ${an(st.attr)}: keep rolling until you make one`, 2];
@@ -483,6 +483,7 @@ function run(c){
       case 'share': { c.g.q.shift(); const n = num(c.g.flags[st.flag]) + (st.you && !test(c, st.you) ? 1 : 2), b = num(c.gold); c.gold = Math.floor(b / n); say(c, `You split your ${b} gp among ${n} of you: you keep ${c.gold}.`); break; }
       case 'setArmor': c.g.q.shift(); { const mm = st.raw ? 1 : T.armMul(c); c.arm = {n:st.n, h:st.h*mm}; if(st.sh) c.sh = {n:st.sh.n, h:st.sh.h*mm}; say(c, `You put on ${st.n} (takes ${c.arm.h} hits)${st.sh?` and a ${st.sh.n} (${c.sh.h})`:''}.`); } break;
       case 'hayFever': { c.g.q.shift(); const keys = ATTRS(c).filter(k => k!=='CON' && c.at[k]!=null); const k = keys.reduce((a,b)=>num(c.at[b])>num(c.at[a])?b:a, keys[0]); c.at[k] = num(c.at[k]) - 1; c.g.trip.push({a:k, d:-1}); c.g.hay = num(c.g.hay) + 1; say(c, `Hay fever: ${k} −1 for the rest of this adventure (taken from your highest attribute).`); break; }
+      case 'restoreAll': { c.g.q.shift(); for(const t of c.g.trip){ c.at[t.a] = num(c.at[t.a]) - t.d; } c.g.trip = []; if(c.max) c.at.CON = num(c.max.CON); say(c, st.say || 'All your attributes are back to normal.'); break; }
       case 'cure': { c.g.q.shift(); c.g.flags.hayCured = true; for(const t of c.g.trip){ c.at[t.a] = num(c.at[t.a]) - t.d; } c.g.trip = []; if(c.max) c.at.CON = num(c.max.CON); say(c, 'You are fully restored.'); break; }
       case 'useItem': { c.g.q.shift(); const it = c.g.items.find(i=>i.k===st.k && i.uses>0); if(it){ it.uses--; if(it.uses<=0) c.g.items = c.g.items.filter(i=>i!==it); say(c, `You use the ${it.name}.`); } break; }
       case 'eatOr': { c.g.q.shift(); const it = c.g.items.find(i=>i.k===st.k && i.uses>0); if(it){ it.uses--; if(it.uses<=0) c.g.items = c.g.items.filter(i=>i!==it); say(c, `You eat a ${st.k}.`); } else { c.g.q.unshift({t:'hits', n:st.n||'1d6'}); } break; }
@@ -630,11 +631,15 @@ function run(c){
         if(st.missFlag) c.g.flags[st.missFlag] = miss; if(st.apIfAll && !ok && num(c.ap) !== ap0){ say(c, 'You missed one, so those rolls earn no adventure points.'); c.ap = ap0; }
         c.g.q.unshift(...(ok ? st.pass : st.fail)); break; }
       case 'missHits': { c.g.q.shift(); const n = num(c.g.flags[st.k]); const r = roll(n), raw = sum(r), h = Math.max(0, raw - armor(c)); c.at.CON = num(c.at.CON) - h; rec('Arrows', r, 6, 0); say(c, `${n} ${n===1?'arrow':'arrows'} hit for ${raw}${armor(c)?`; your armor takes ${Math.min(raw, armor(c))}`:''}: you take ${h}. CON ${c.at.CON}.`); if(checkDeath(c)) return; if(st.apx && h){ c.ap = num(c.ap) + st.apx*h; say(c, `+${st.apx*h} adventure points.`); } break; }
-      case 'climbSeq': { c.g.q.shift(); let fell = 0; for(const [lvl, attr] of st.seq){ const m = margin(c, lvl, attr); if(!m.ok){ fell = m.miss; break; } }
+      case 'climbSeq': { st.i = num(st.i); let fell = 0; { const [lvl, attr] = st.seq[st.i]; const m = margin(c, lvl, attr); if(c.g.over) return; if(m.ok){ st.i++; if(st.i < st.seq.length){ say(c, `Hold ${st.i} of ${st.seq.length}: you climb on.`); st.go = false; return; } } else fell = Math.max(1, m.miss); }
+        c.g.q.shift(); const again = Object.assign({}, st, {i:0, go:false});
         if(!fell){ say(c, 'You make it to the top.'); c.g.q.unshift(...st.then); break; }
-        c.at.CON = num(c.at.CON) - fell; say(c, `You fall back and take ${fell}. CON ${c.at.CON}.`); if(checkDeath(c)) return; if(st.giveUp) c.g.q.unshift({t:'choose', q:'You fell back. Try the climb again?', o:[['Climb again', [st]], ['Give up on the climb', st.giveUp]]}); else c.g.q.unshift(st); break; }
-      case 'recover': { c.g.q.shift(); const goal = Math.floor(num(c.max.CON) * (st.frac||0.5)); let day = 0, log = []; while(num(c.at.CON) < goal && num(c.at.CON) > 0 && day < 400){ day++; const r = d6(); rec(`Day ${day} of recovery`, [r], 6, -2); const g = r - 2; c.at.CON = Math.min(goal, num(c.at.CON) + g); log.push(g); }
-        say(c, `${day} days: ${log.map(g=>(g>=0?'+':'')+g).join(', ')}. CON ${c.at.CON}.`); if(num(c.at.CON) <= 0){ say(c, 'You weaken and die.'); c.g.q.unshift(...st.dead); break; } c.g.q.unshift(...st.then); break; }
+        c.at.CON = num(c.at.CON) - fell; say(c, `You fall back and take ${fell}. CON ${c.at.CON}.`); if(checkDeath(c)) return; if(st.giveUp) c.g.q.unshift({t:'choose', q:'You fell back. Try the climb again?', o:[['Climb again', [again]], ['Give up on the climb', st.giveUp]]}); else c.g.q.unshift(again); break; }
+      case 'recover': { const goal = Math.floor(num(c.max.CON) * (st.frac||0.5)); if(num(c.at.CON) >= goal){ c.g.q.shift(); say(c, `You are back to ${c.at.CON} CON.`); c.g.q.unshift(...st.then); break; }
+        st.day = num(st.day) + 1; { const r = d6(); rec(`Day ${st.day} of recovery`, [r], 6, -2); const g = r - 2; c.at.CON = Math.min(goal, num(c.at.CON) + g); say(c, `Day ${st.day}: ${g>=0?'+':''}${g} CON. CON ${c.at.CON}.`); }
+        if(num(c.at.CON) <= 0){ c.g.q.shift(); say(c, 'You weaken and die.'); c.g.q.unshift(...st.dead); break; }
+        if(num(c.at.CON) >= goal || st.day >= 400){ c.g.q.shift(); say(c, `After ${st.day} days you have half your CON back (${c.at.CON}).`); c.g.q.unshift(...st.then); break; }
+        st.go = false; return; }
       case 'swapST': { c.g.q.shift(); const t = c.at.ST; c.at.ST = c.at.IQ; c.at.IQ = t; c.type = 'Warrior'; say(c, `You are now a fighter: ST ${c.at.ST}, IQ ${c.at.IQ}.`); break; }
       case 'trChance': { c.g.q.shift(); const r = d6(); rec('Treasure chance', [r], 6, 0); if(r <= st.tr){ say(c, `Treasure roll: ${r}. It has treasure.`); treasure(c, st.magic); } else say(c, `Treasure roll: ${r}. No treasure.`); break; }
       case 'wmCount': { c.g.q.shift(); break; }
