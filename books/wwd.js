@@ -90,7 +90,7 @@ const S = {
    ch('"Leave her to me," says a tiny voice in the teapot.', ['Smash the teapot with a blunt weapon', 52], ['Flee the party', 62], ['Say you meant no harm', 72])]},
  '43': {s:[{t:'loseGear', weapon:true}, ch('The wizard wants you to fetch a lamp from a cave.', ['Do as he says', 191], ['Say you are busy', 196])]},
  '44': {s:[ch('An iron fence; toves paint roses.', ['Left', 54], ['Right', 64], ['Back the way you came', 74])]},
- '45': {s:[item('Singing talent (+3)', 0, {k:'sing'}), to('55d')]},
+ '45': {s:[flag('taught'), item('Singing talent (+3)', 0, {k:'sing'}), to('55d')]},
  '46': {s:[item('History talent (+3)', 0), ch('The path splits.', ['Left', 44], ['Straight ahead', 34])]},
  '47': {s:[ch('The flower choir. Ask the rose where the Queen is.', ['Sing your question', [Object.assign(sr(1,'DEX', [Object.assign(sr(1,'CHR', 97, 4), {tal:'sing', voice:true})], 4), {tal:'sing', voice:true})]], ['Pull the rose up', 87])]},
  '48': {s:[ch('"What you doin\' \'ere?"', ['Offer them 20 gold', [{t:'lose', n:20}, to(184)], 'gold>=20'], ['Say you are the Duchess (show the invitation)', 192, 'item:invite'], ['Threaten them', 194])]},
