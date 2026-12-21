@@ -83,7 +83,7 @@ def(40, sk(-1, 'the agony of the noise'), ch('Grope for a wall.', ['The west wal
 def(41, fight(foe('Wight', 9, 6), {winWounds:1, noDmg:true, onWound:'wightW', note:'You fight with your sword. After your first wound on him, the page turns.', win:310}));
 def(42, ch('A three-way junction.', ['West', 257], ['East', 113]));
 def(43, ch('A north-south passageway.', ['North', 354], ['South', 52]));
-def(44, to(399));
+def(44, iff('f:meal143', [st(4, 'finishing the meal you started'), unflag('meal143')], []), to(399));
 def(45, drop('Cheese'), to(90));
 def(46, ch('A short east-west passage.', ['West, round the bend south', 4], ['Through the door', 206]));
 def(47, roll('1d6', 'Roll one die as the handrail gives way', [6, 6, 158], [1, 5, 298]));
@@ -144,7 +144,7 @@ def(101, flag('vampDead'), to(327));
 def(102, ch('Two hunchbacks and a dying Dwarf.', ['Close the door quickly and continue up the corridor', 303], ['Draw your sword and fight the creatures', 19], ['Jab the Dwarf and put on an evil laugh', 68]));
 def(103, ch('A lever behind a loose stone.', ['Pull the lever', 252], ['Leave it and return to the crossroads', 359]));
 def(104, to(49));
-def(105, ch('What will you try from your haversack?', ['Potion of Invisibility', [drop(N.invis), to(39)], 'has:'+N.invis], ['The Eye of the Cyclops', 382, 'has:'+N.eye], ['A piece of Cheese', 368, 'has:'+N.cheese], ['Bow with Silver Arrow', 194, 'has:'+N.bow], ['A Y-shaped Stick', 215, 'has:'+N.stick], ['None of these: draw your sword and advance', 142, '!has:'+N.invis+'|has:'+N.eye+'|has:'+N.cheese+'|has:'+N.bow+'|has:'+N.stick]));
+def(105, ch('What will you try from your haversack?', ['Potion of Invisibility', [drop(N.invis), to(39)], 'has:'+N.invis], ['The Eye of the Cyclops', 382, 'has:'+N.eye], ['A piece of Cheese', 368, 'has:'+N.cheese], ['Bow with Silver Arrow', 194, 'has:'+N.bow], ['A Y-shaped Stick', 215, 'has:'+N.stick], ['You have none of these (the book gives no choice for this): draw your sword and advance', 142, '!has:'+N.invis+'|has:'+N.eye+'|has:'+N.cheese+'|has:'+N.bow+'|has:'+N.stick]));
 def(106, meal('You may rest along the passage and eat Provisions'), ch('A Dragon stalks towards you.', ['Draw your sword and prepare to attack', 152], ['Search your memory for another means of attack', 126]));
 def(107, ch('At the top of the stairs.', ['Go back and search the bodies, starting with the third', 148], ['Press on', 197]));
 def(108, fight(foe('Hand', 6, 4), {win:185}));
@@ -166,7 +166,7 @@ def(123, roll('1d6', 'Roll one die: do the Skeletons believe you?', [1, 3, [lk(2
 def(124, ch('A junction.', ['North', 138], ['East', 76]));
 def(125, to('125b'));
 def('125b', luck([note('You cut the rope and it drops to the ground.'), to(73)], [st(-1, 'the rope tightens'), to('125b')], 'Test your Luck to cut the rope'));
-def(126, ch('Does the name "Farrigo Di Maggio" mean anything to you?', ['Yes', 26, 'f:farrigo'], ['No: you must fight the Dragon', 152]));
+def(126, ch('Does the name "Farrigo Di Maggio" mean anything to you?', ['Yes', 26, 'farrigoKnown'], ['No: you must fight the Dragon', 152]));
 def(127, ch('He is turning into something.', ['Offer him 5 Gold Pieces to calm him', [{t:'pay', n:5}, to(272)], 'gold>=5'], ['Prepare to attack him', 188]));
 def(128, ch('The portcullis rises.', ['West', 210], ['East', 58]));
 def(129, to(104));
@@ -272,7 +272,7 @@ def(226, to(267));
 def(227, iff('f:r227', [note('You have been here before: the room is empty.'), to(291)], [flag('r227'), ch('Four tiny men at their card game.', ['Chat and try to befriend them', 131], ['Apologize, bow and leave', 291], ['Offer to join their card game', 100], ['Draw your sword and go for the leader', 20])]));
 def(228, to(85));
 def(229, to(69));
-def(230, fight(foe('Ghoul', 8, 7), {loseWounds:4, lose:64, note:'Four separate wounds from him and you are paralysed.', win:390}));
+def(230, fight(foe('Ghoul', 8, 7), {loseWounds:4, lose:64, note:'Four separate wounds from him and you are paralyzed.', win:390}));
 def(231, to(182));
 def(232, drop(N.boots), to(375));
 def(233, to(198));
@@ -303,7 +303,7 @@ def(254, ch('The Vampire beckons you.', ['Approach him as he wishes', 352], ['Dr
 def(255, ch('A sturdy wooden door.', ['Open it', 193], ['Back to the junction', 93]));
 def(256, ch('A junction.', ['North (a short dead end)', 398], ['West', 297], ['South', 114]));
 def(257, ch('Angry shouting behind a door.', ['Investigate', 168], ['Turn back', 293]));
-def(258, gold(8), ch('A red key numbered 111.', ['Take it', [item(KEY(111))]], ['Leave it', []]), meal('You may rest and eat Provisions'), lk(2, 'defeating the Minotaur'), to(54));
+def(258, ch('Eight genuine Gold Pieces on top of the pile.', ['Take them', [gold(8)]], ['Leave them', []]), ch('A red key numbered 111.', ['Take it', [item(KEY(111))]], ['Leave it', []]), meal('You may rest and eat Provisions'), lk(2, 'defeating the Minotaur'), to(54));
 def(259, sk(1), lk(2), to(7));
 def(260, ch('No secret passages. Which way were you going?', ['North', 359], ['South', 329]));
 def(261, to(345));
@@ -358,7 +358,7 @@ def(309, fight([foe('First Rat', 5, 4), foe('Second Rat', 6, 3), foe('Third Rat'
 def(310, ch('Normal weapons do not hurt it. Choose your weapon.', ['Your own weapon', [unflag('silverW')]], ['The Silver Chisel', [flag('silverW', 'Silver Chisel')], 'has:'+N.chisel], ['The Silver Crucifix', [flag('silverW', 'Silver Crucifix')], 'has:'+N.crucifix]), to(211));
 def(311, ch('Star tiles and hand tiles.', ['Walk across to the door', 305], ['Step only on the stars', 178], ['Step only on the hands', 108]));
 def(312, to(308));
-def(313, sk(1), lk(1), ch('Take any two: which do you write down first?', ['The leather armor', [flag('first313', 1), item('Spare Leather Armor')]], ['The wooden shield', [flag('first313', 2), item('Wooden Shield')]], ['The steel-bladed sword', [flag('first313', 3), item(N.sword313)]], ['The 8 Gold Pieces', [flag('first313', 4), gold(8)]], ['The silver crucifix', [flag('first313', 5), item(N.crucifix)]]), fn('second313'), to(221));
+def(313, unflag('a221'), unflag('done313'), sk(1), lk(1), ch('Take any two: which do you write down first?', ['The leather armor', [flag('first313', 1), item('Spare Leather Armor')]], ['The wooden shield', [flag('first313', 2), item('Wooden Shield')]], ['The steel-bladed sword', [flag('first313', 3), item(N.sword313)]], ['The 8 Gold Pieces', [flag('first313', 4), gold(8)]], ['The silver crucifix', [flag('first313', 5), item(N.crucifix)]]), fn('second313'), to(221));
 def(314, ch('A door in the east wall.', ['Open it', 223], ['Walk further up the passage', 300]));
 def(315, ch('No secret passages, it seems.', ['Double-check', 306], ['Don\'t', 291]));
 def(316, dice('2d6', 'sw316', 'Roll two dice against your Stamina'), fn('swim316'));
@@ -426,19 +426,19 @@ def(374, meal('You may eat some Provisions'), lk(2, 'evading the Skeletons'), to
 def(375, to(5));
 def(376, gold(4, 'the copper pieces'), meal('You may pause to eat Provisions'), lk(3), to(291));
 def(377, fight(foe('Winged Gremlin', 5, 7), {win:196}));
-def(378, flag('farrigo'), ch('A box marked "Farrigo Di Maggio".', ['Open the box', 296], ['Leave it and leave the room', 42]));
+def(378, flag('farrigoName'), ch('A box marked "Farrigo Di Maggio".', ['Open the box', 296], ['Leave it and leave the room', 42]));
 def(379, luck([note('Your sword shatters, but you let go in time.'), {t:'wpn', w:null}, unflag('magicSword'), to(139)], [end('dead', 'The lightning leaves only a black outline on the floor.')], 'Test your Luck as the lightning strikes'));
 def(380, to(37));
 def(381, ch('An iron-trimmed door with inscriptions.', ['Open the door', 84], ['Return to the junction', 280]));
 def(382, to(396));
-def(383, ch('The Boat House door is locked.', ['Use the key labelled "Boat House"', 80, 'has:'+N.boat], ['Try to break the door down', 264], ['Return to the riverbank', 129]));
+def(383, ch('The Boat House door is locked.', ['Use the key labeled "Boat House"', 80, 'has:'+N.boat], ['Try to break the door down', 264], ['Return to the riverbank', 129]));
 def(384, ch('A junction.', ['North', 262], ['East', 307]));
 def(385, ch('A junction.', ['South', 114], ['West', 297], ['North, to a dead end', 398]));
 def(386, ch('The raft tries to capsize you.', ['Hold on and keep punting', 55], ['Jump in and swim back to the south bank', 166]));
 def(387, end('dead', 'The poisoned darts: remember not to use that combination of keys.'));
 def(388, st(-1, 'your falling sword'), sk(-1, 'fear of the Warlock\'s power'), to(90));
 def(389, luck(289, 112, 'Test your Luck as you look around the room'));
-def(390, ch('Earrings worth 1 Gold Piece.', ['Take them', [gold(1, 'the earrings')]], ['Leave them', []]), iff('f:body294', [], [note('You search the first body as well.'), flag('body294'), gold(5, 'the first body')]), meal('You may rest and eat Provisions'), lk(2, 'killing the Ghoul'), ch('Then:', ['Press on northwards', 120], ['Search the second body', 393]));
+def(390, ch('Earrings worth 1 Gold Piece.', ['Take them', [gold(1, 'the earrings')]], ['Leave them', []]), iff('f:body294', [], [flag('body294'), ch('You search the first body as well: 5 Gold Pieces.', ['Take them', [gold(5, 'the first body')]], ['Leave them', []])]), meal('You may rest and eat Provisions'), lk(2, 'killing the Ghoul'), ch('Then:', ['Press on northwards', 120], ['Search the second body', 393]));
 def(391, ch('The south end of a corridor.', ['Up to the passage off the east wall', 52], ['North, checking for secret passages', 362], ['South, round the bend west', 48]));
 def(392, ch('A north-south corridor.', ['North, through the large wooden door', 206], ['South', 329]));
 def(393, ch('8 Gold Pieces, a bottle of liquid and an old parchment.', ['Take them', [gold(8)]], ['Leave the gold', []]), ch('Then:', ['Read the parchment', 212], ['Test the liquid', 369]));
@@ -461,7 +461,7 @@ const fnx = {
     if(+c.st < s2) h.chg(c, 'st', s2 - c.st, {why:'Holy Water: to 2 below your Initial Stamina'}); else h.say(c, 'Your Stamina is already at least 2 below its Initial level: it stays as it is.');
     if(+c.sk < k2) h.chg(c, 'sk', k2 - c.sk, {why:'Holy Water: to 1 below your Initial Skill'}); return []; },
   second313(c, st, h){ const a = +h.F(c).first313; return [ch('And the second?', ...[1,2,3,4,5].filter(i => i!==a).map(i => [L313[i], [flag('second313', i), ...G313[i]]]))]; },
-  route221(c, st, h){ const F = h.F(c); if(!F.a221){ F.a221 = true; const i = +F.first313; h.say(c, 'The first item on your list: ' + L313[i].toLowerCase() + '.'); return [to(R313[i])]; }
+  route221(c, st, h){ const F = h.F(c); if(!L313[+F.first313] || (F.a221 && !L313[+F.second313])){ h.say(c, 'You have no items from the dead body written down.'); F.done313 = true; return [to(81)]; } if(!F.a221){ F.a221 = true; const i = +F.first313; h.say(c, 'The first item on your list: ' + L313[i].toLowerCase() + '.'); return [to(R313[i])]; }
     F.done313 = true; const i = +F.second313; h.say(c, 'The second item on your list: ' + L313[i].toLowerCase() + '.'); return [to(R313[i])]; },
   bet130a(c, st, h){ const F = h.F(c); F.stake = Math.max(1, Math.min(+F.stake||1, 20, +c.gold||0)); h.say(c, 'You stake ' + F.stake + ' Gold Piece' + (F.stake===1?'':'s') + '.'); return []; },
   bet130(c, st, h){ const F = h.F(c), a = +F.me130, b = +F.him130, s = +F.stake;
@@ -516,7 +516,11 @@ const fnx = {
   dogFire(c, st, f, r, h){ const F = h.F(c); if(!r) return {label:'Before the round, a die for the dog\'s fiery breath: 1 or 2 scorches you', n:1};
     F._scorch = false; if(r[0] <= 2){ h.chg(c, 'st', -1, {why:'the fiery breath'}); F._scorch = true; if(+c.st <= 0) return 'dead'; } else h.say(c, r[0] + ': you avoid the blast.'); return null; }
 };
-const book = {id:'ff:1', sys:'ff', title:'The Warlock of Firetop Mountain', series:'Fighting Fantasy', start:'start', S, fn:fnx,
+const RULINGS = [
+  {k:'farrigo', q:'"Does the name Farrigo Di Maggio mean anything to you?" (section 126) when you only saw his name on the box (section 378)', a:'Yes: you saw the name, so you may answer yes', b:'Only if you opened the box and read his book (section 296)', why:'Section 126 only asks whether the name means anything; section 26, where yes leads, has you remember the book and the spell inside it.'},
+];
+const book = {id:'ff:1', sys:'ff', title:'The Warlock of Firetop Mountain', series:'Fighting Fantasy', start:'start', S, fn:fnx, rulings:RULINGS,
+  test(c, t){ if(t === 'farrigoKnown'){ const F = c.sf || {}; return !!F.farrigo || (!!F.farrigoName && ((F.rul||{}).farrigo || 'a') === 'a'); } },
   gold0:0, prov0:10, kit:['Leather Armor', 'Backpack', 'Lantern'],
   kitText:'You start with a sword, leather armor, a backpack, a lantern and Provisions for ten meals, and a potion of your choice. You may eat only where a page says you may.',
   startLine:'At last your two-day hike is over: the cave entrance of Firetop Mountain.',

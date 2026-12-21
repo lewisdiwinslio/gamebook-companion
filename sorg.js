@@ -205,7 +205,7 @@ function run(c){
       case 'lose': if(!loseOpts(c, st).length){ c.g.q.shift(); say(c, 'You have nothing it can take.'); break; } return;
       case 'ate': { c.g.q.shift(); const n = F(c).ate && st.n2!=null ? st.n2 : st.n; F(c).ate = true; chg(c, 'st', n, {why:st.why || 'a meal'}); break; }
       case 'call': { if(st.w && !st.go) return; c.g.q.shift(); c.g.stack = c.g.stack || []; c.g.stack.push({q:c.g.q.slice(), sec:c.g.sec}); c.g.q = []; return enter(c, String(st.to)); }
-      case 'ret': { c.g.q.shift(); const r = (c.g.stack||[]).pop(); if(r){ say(c, `Back to ${r.sec}.`); c.g.sec = r.sec; c.g.q = r.q; } else if(c.g.prev && c.g.prev!==c.g.sec){ c.g.q.unshift({t:'again', to:c.g.prev}); } break; }
+      case 'ret': { c.g.q.shift(); const r = (c.g.stack||[]).pop(); if(r){ say(c, `Back to ${r.sec}.`); c.g.sec = r.sec; c.g.q = r.q; } else { const bk = book(c); c.g.q.unshift({t:'num', q:'Turn to the reference you noted before this fight', min:1, max:num(bk && bk.last) || 400, k:'_ret', goto:true, btn:'Turn to it'}); } break; }
       case 'num': return;
       case 'peek': return;
       case 'fight': if(!c.g.fight) startFight(c, st); return;
