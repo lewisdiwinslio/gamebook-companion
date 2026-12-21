@@ -51,7 +51,7 @@ def(11, st(3), lk(1), to(196));
 def(12, ch('One of them flies over to look at you.', ['Speak to him', 113], ['Hold your ground and get ready to defend yourself', 203]));
 def(13, ch('A large black-and-white beast bars the way.', ['Get ready to attack it', 252], ['Try to edge round it peacefully', 236]));
 def(14, ch('A sheltered spot near another path.', ['Camp for the night', 108], ['Go on through the night', 49]));
-def(15, item('Gem worth 10 Gold Pieces', 'Gem worth 10 Gold Pieces'), note('Each gem is worth 10 Gold Pieces, but nobody gives change for one.'), to(144));
+def(15, ch('Two gems on the table, each worth 10 Gold Pieces.', ['Take them', [item('Gem worth 10 Gold Pieces', 'Gem worth 10 Gold Pieces')]], ['Leave them', []]), note('Each gem is worth 10 Gold Pieces, but nobody gives change for one.'), to(144));
 def(16, ch('A fork.', ['Go right', 174], ['Go left', 151]));
 def(17, ch('She offers three useful items if you free her.', ['Try to free her', 4], ['Search for the items anyway', 213]));
 def(18, eat(2, 1), to(168));
@@ -66,7 +66,7 @@ def(26, chs('A boulder is rolling down the passage at you!', 'GUM 367 BAM 446 WA
   ['Try some other way of escape', 83], ['Call on Libra', [libra, to(53)], 'libra']));
 def(27, ch('The guardian of the bridge wants two answers.', ['Try to answer his questions', 41], ['Go back and take the path down into the valley', 38]));
 def(28, ch('Kristatanti.', ['Look for an inn for the night', 211], ['Find an ale-house', 266]));
-def(29, ch('He takes artefacts.', ['Offer him an artefact you found', [lose(1, {q:'Choose the artefact you give him'}), to(191)], 'items'], ['Head for the inn', 92], ['Leave the village', 21]));
+def(29, ch('He takes artefacts.', ['Offer him an artefact you found', [lose(1, {q:'Choose the artefact you give him'}), to(191)], 'items'], ['You have no artefact: head for the inn', 92, '!items'], ['You have no artefact: leave the village', 21, '!items']));
 def(30, fn('wake'), to(208));
 def(31, fn('hungry'), to(246));
 def(32, lose(2, {q:'The Pilfer Grass takes two things: choose them', money:true}), to(231));
@@ -153,7 +153,7 @@ def(106, ch('Merchants\' huts. Buy one thing if you can afford it.', ['A finely 
 def(107, fn('merch', {k:'potion'}), ch('Four Gold Pieces for the potion.', ['Buy it', [{t:'pay', n:4}, item('Herbalist\'s Potion'), flag('bought_potion'), flag('boughtAny'), to(280)], 'afford:4'], ['Refuse', 280]));
 def(108, eat(2, 1, 'You may eat before you sleep'), flag('n123', 2), call(123), fn('nightRest'), to(36));
 def(109, st(2, 'your rest'), fn('hungry'), to(222));
-def(110, item('Fur Boots of Borrinskin'), to(202));
+def(110, ch('A pair of fur-skinned boots.', ['Take them', [item('Fur Boots of Borrinskin')]], ['Leave them', []]), to(202));
 def(111, ch('The festival of the young.', ['Make for the inn', 92], ['Visit the tavern', 230], ['Head for the Crystal Waterfall', 102], ['Leave town straight away', 21]));
 def(112, ch('In a bamboo cage, while the pot heats.', ['Pray to Libra', [libra, to(25)], 'libra'], ['Don\'t', 242]));
 def(113, ch('He invites you to join them.', ['Join them', 216], ['Stay where you are and rest', 52]));
@@ -244,7 +244,7 @@ def(195, chs('A Manticore!', 'PEP 302 BAG 389 HOP 345 FOF 415 DOZ 325', ['Fight 
 def(196, to(231));
 def(197, item('Torch', 'Tinderbox'), ch('Two passageways.', ['The right one', 3], ['The left one', 16]));
 def(198, note('Each day you need one meal; a day without food costs Stamina, and so does a night without sleep.'), to(257));
-def(199, ch('A rusty key numbered 54.', ['Take it and leave the village', [item('Key (54)'), to(196)]], ['Take it and try the other box', [item('Key (54)'), to(251)]]));
+def(199, ch('A rusty key numbered 54.', ['Take it and leave the village', [item('Key (54)'), to(196)]], ['Take it and try the other box', [item('Key (54)'), to(251)]], ['Leave it and leave the village', 196], ['Leave it and try the other box', 251]));
 def(200, ch('A beehive.', ['Climb up to it', 270], ['Ignore it and go on', 9]));
 /* sections 201 to 300 */
 const cost = n => ({t:'st', n:-n, spell:true, why:'the spell'});
@@ -260,7 +260,7 @@ def(209, ch('A silent village of branch-and-twig huts.', ['Go on into the villag
 def(210, ch('Night falls; the moon is full.', ['March on through the night', 84], ['Make camp and sleep', 283]));
 def(211, ch('Three Gold Pieces a bed, two for food.', ['Buy one or both', 161], ['Too dear', 62]));
 def(212, ch('An old woman calls you over.', ['See what she wants', 243], ['Ignore her and go on', 235]));
-def(213, fn('skCurse', {n:2}), note('The Curse of Alianna: 2 off your Skill until the curse is lifted.'), item('Sand'), gold(2), to(278));
+def(213, fn('skCurse', {n:2}), note('The Curse of Alianna: 2 off your Skill until the curse is lifted.'), ch('A pouch of soft brown sand, and 2 Gold Pieces.', ['Take them', [item('Sand'), gold(2)]], ['Leave them', []]), to(278));
 def(214, fn('merch', {k:'sword'}), dice('2d6', 'p214', 'Roll two dice for the price of the sword'), fn('buyRoll', {k:'p214', item:'Fine-edged Broadsword', flag:'bought_sword', back:280}));
 def(215, st(-2, 'the struggle'), to(100));
 def(216, to(148));
@@ -268,7 +268,7 @@ def(217, chs('Three Goblins with picks.', 'HOP 428 ZAP 407 RAP 358 RAW 381 RAZ 4
 def(218, fn('ransack'), to(196));
 def(219, to(232));
 def(220, chs('A tiny green creature lands on your shoulder.', 'SIX 387 WIK 336 HOP 451 GAK 300 WAL 306', ['Talk to it', 171]));
-def(221, ch('The Giants\' cave: take what you like.', ['Take some small pebbles', [item('Pebbles'), {t:'again', to:221}], '!has:Pebbles'], ['Take the wide-meshed net', [item('Giant\'s Net'), {t:'again', to:221}], '!has:Giant\'s Net'], ['Take a tooth from the huge skull', [item('Giant\'s Tooth'), {t:'again', to:221}], '!has:Giant\'s Tooth'],
+def(221, ch('The Giants\' cave: take what you like.', ['Take some small pebbles', [item('Pebbles'), {t:'again', to:221}], ['!has:Pebbles', '!has:Giant\'s Stool']], ['Take the wide-meshed net', [item('Giant\'s Net'), {t:'again', to:221}], ['!has:Giant\'s Net', '!has:Giant\'s Stool']], ['Take a tooth from the huge skull', [item('Giant\'s Tooth'), {t:'again', to:221}], ['!has:Giant\'s Tooth', '!has:Giant\'s Stool']],
   ['Take the huge stool (you must leave everything else but your weapon)', [{t:'dropAll'}, {t:'goldAll'}, {t:'prov', n:-99}, item('Giant\'s Stool'), {t:'again', to:221}], '!has:Giant\'s Stool'], ['Go into the other cave', 207], ['Leave the caves and go on', 250]));
 def(222, ch('Proseus the Svinn chief brings bread and milk.', ['Eat it', [ate(2, 2), to('222b')]], ['Don\'t', '222b']));
 S['222b'] = {s:[ch('You are to be their champion.', ['Make a last try at escaping', 215], ['Think of the rich rewards', 100])]};
@@ -279,7 +279,7 @@ def(226, ch('A blind beggar, and an ox cart.', ['Accept the lift', 129], ['Refus
 def(227, fn('manticore'));
 def(228, dice('3d6', 'd228', 'Throw one die three times'), fn('door228'));
 def(229, ch('Digging a cesspit all night for food and pay.', ['Take the job', 201], ['Look for the inn', 134]));
-def(230, ch('A mug of ale is 2 Gold Pieces.', ['Pay, drink and talk', [gold(-2), to(191)], 'gold>=2'], ['You have something for him', 182], ['You cannot afford a drink', 92]));
+def(230, ch('A mug of ale is 2 Gold Pieces.', ['Pay, drink and talk', [gold(-2), to(191)], 'gold>=2'], ['You have something for him', 182], ['You cannot afford a drink', 92, 'gold<2']));
 def(231, chs('Elvins are pelting you with acorns!', 'ZIP 359 FOF 408 WOK 296 HOP 382 YAG 340', ['Use no spell', 85]));
 def(232, ch('Torrepani, a village of depressed Svinns.', ['Head for the inn', 267], ['Try to make contact', 282]));
 def(233, {t:'wDrop', n:'Axe'}, st(2, 'a free mug of ale'), item('Waterfall Pass'), flag('vik'), note('In Kharé, VIK will be given as a spell option: choose it to use Glandragor\'s friend.'), fn('glandSword'), lk(3), ch('Where now?', ['The Crystal Waterfall', 102], ['The inn', 92]));
@@ -315,11 +315,11 @@ def(262, lk(2), to(220));
 def(263, gold(3), fn('wake'), to(208));
 def(264, ch('The quartermaster\'s goods.', ['A herbalist\'s potion', 107], ['A fine-edged broadsword', 214], ['A musical pipe', 22], ['An axe with strange carvings', 141], ['A bag of teeth', 5], ['A fine, glittering jewel', 60], ['None of these', 163]));
 def(265, gold(8), ch('The Giant\'s pouch held 8 Gold Pieces.', ['Take a tooth from the Giant', [item('Giant\'s Tooth'), {t:'again', to:265}], '!has:Giant\'s Tooth'], ['Eat from the huge loaf', 284], ['Go on', 250]));
-def(266, ch('Ale is 1 Gold Piece.', ['Pay and sit by the old wrinkled man', [gold(-1), to(192)], 'gold>=1'], ['Pay and sit by the younger man', [gold(-1), to(96)], 'gold>=1'], ['You cannot afford it: leave', 62]));
+def(266, ch('Ale is 1 Gold Piece.', ['Pay and sit by the old wrinkled man', [gold(-1), to(192)], 'gold>=1'], ['Pay and sit by the younger man', [gold(-1), to(96)], 'gold>=1'], ['You cannot afford it: leave', 62, 'gold<1']));
 def(267, fn('inn', {meal:3, n:2, n2:1, bed:5, bedTo:8, out:[['Leave the village and sleep rough', 35]]}));
 def(268, chs('The door is locked.', 'DOM 351 PAP 311 HUF 374 HOW 449 DOP 291', ['Charge the door', 93]));
 def(269, luck(276, [DEAD], 'A tree is falling on you: Test your Luck'));
-def(270, fn('bees'), item('Beeswax'), flag('wax', 2), {t:'prov', n:1}, note('The honey will make one meal.'), to(9));
+def(270, fn('bees'), ch('The hive is down: wax and honey.', ['Take the wax and the honey', [item('Beeswax'), flag('wax', 2), {t:'prov', n:1}, note('The honey will make one meal.')]], ['Take only the wax', [item('Beeswax'), flag('wax', 2)]], ['Take only the honey', [{t:'prov', n:1}]], ['Leave them', []]), to(9));
 def(271, to(158));
 def(272, DEAD);
 def(273, libra, ch('A ladder of snakes!', ['The right-hand passage', 3], ['The left-hand passage', 16]));
@@ -357,7 +357,7 @@ const GOBS = o => fight([foe('First Goblin', 5, 4), foe('Second Goblin', 6, 4), 
 const MANT = [['Fight it with your weapon', 227], ['Cast an attacking spell', 364]];
 def(301, cost(1), to(227));
 def(302, cost(1), st(-6, 'the Manticore\'s sting'), ch('The Manticore.', ...MANT));
-def(303, cost(1), iff('has:Pebbles', [ch('The snakes fall back, but you cannot climb out.', ['Call on Libra', [libra, to(273)], 'libra'], ['There is nothing else you can do', [DEAD]])], [{t:'again', to:63}]));
+def(303, cost(1), iff('has:Pebbles', [drop('Pebbles'), ch('The snakes fall back, but you cannot climb out.', ['Call on Libra', [libra, to(273)], 'libra'], ['There is nothing else you can do', [DEAD]])], [{t:'again', to:63}]));
 def(304, cost(5), DEAD);
 def(305, cost(4), note('Jann\'s aura: you cannot cast spells while the Minimite is with you.'), ASSN());
 def(306, cost(4), to(171));
@@ -406,7 +406,7 @@ def(348, cost(4), st(-2, 'a Bandit\'s sword'), {t:'again', to:104});
 def(349, cost(1), st(-2), {t:'again', to:239});
 def(350, cost(5), {t:'again', to:66});
 def(351, cost(5), {t:'again', to:268});
-def(352, cost(4), item('Gem worth 10 Gold Pieces'), to(144));
+def(352, cost(4), ch('A gem on the table, worth 10 Gold Pieces.', ['Grab it', [item('Gem worth 10 Gold Pieces')]], ['Leave it', []]), to(144));
 def(353, cost(1), st(-1, 'tighter bonds'), to(218));
 def(354, cost(1), to(124));
 def(355, cost(4), to(137));
