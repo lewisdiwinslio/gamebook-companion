@@ -70,7 +70,7 @@ def(18, st(2, 'the Pygmies\' nuts and berries'), to(7));
 def(19, hasq('A vertical shaft with no ladder. Are you wearing red leather boots?', I.boots, 392, 246));
 def(20, to(178));
 def(21, ch('By the pool.', ['Drink the water', 92], ['Head off west again', 222]));
-def(22, note('The Lizard King drops his fire sword and you take it up.'), fn('wpn', {w:'fire', why:'the Lizard King\'s own fire sword'}), fight(foe('Lizard King', 10, 15), {win:153}));
+def(22, note('The Lizard King drops his fire sword and you take it up.'), fn('wpn', {w:'fire', d:2, why:'the Lizard King\'s own fire sword'}), fight(foe('Lizard King', 10, 15), {win:153}));
 def(23, to(223));
 def(24, ch('A small beach of golden sand, with a ruined stone hut at the far end.', ['Walk across the beach to the hut', 211], ['Climb back to the inlet and over to the beach in the other cove', 33]));
 def(25, fight(foe('Grannit', 4, 3), {win:85}));
@@ -116,7 +116,7 @@ def(64, pass('Revulsion'));
 def(65, iff('f:chalk', [note('You have read the Shaman\'s chalk marks.'), to(89)], [to(365)]));
 def(66, item(I.spear), to(113));
 def(67, failT());
-def(68, ch('Another junction.', ['Turn left', 298], ['Turn right', 70], ['Turn back', 172]));
+def(68, ch('Another junction.', ['Turn left', 278], ['Turn right', 70], ['Turn back', 172]));
 def(69, to(375));
 def(70, st(-5, 'the falling ceiling'), luck([to(345)], [to(175)], 'Test your Luck: under the rubble'));
 def(71, ch('Six Pygmies surround you, blowpipes aimed.', ['Communicate with them', 276], ['Fight them', 359]));
@@ -238,7 +238,7 @@ def(186, {t:'prov', n:-1, why:'your supper'}, st(4, 'a meal of Provisions'), nig
 def(187, ch('Leaf bundles of bright green paste.', ['Rub some of the paste into your wounds', 377], ['Eat some of the paste', 174], ['Leave the paste and head off west again', 113]));
 def(188, end('dead', 'The Gonchong skewers your brain. The battle is lost.'));
 def(189, item(I.keys), to(147));
-def(190, fight(foe('Sabre-Toothed Tiger', 11, 8), {win:343, first:'lose', firstWhy:'The Tiger is on you in one leap.'}));
+def(190, fight(foe('Sabre-Toothed Tiger', 11, 8), {win:343, first:'lose', firstIf:'rul:helm:a|!has:' + I.helm, firstWhy:'The Tiger is on you in one leap.'}));
 def(191, drop(I.spear), fight(foe('Slime Sucker', 10, 9), {win:122}));
 def(192, to(57));
 def(193, to(139));
@@ -253,7 +253,7 @@ def(201, note('You are to find the Shaman alone; your band will make for the for
 def(202, drop(I.spear), fight(foe('Slime Sucker', 8, 5), {win:122}));
 def(203, hasq('The Lizard King steps towards you with his fire sword. Are you carrying a monkey on your shoulder?', I.monkey, 314, 36));
 def(204, fight(foe('Crocodile', 6, 7), {win:31}));
-def(205, fight(foe('Sabre-Toothed Tiger', 11, 8), {win:343, first:'lose', firstWhy:'The Tiger is on you in one leap.'}));
+def(205, fight(foe('Sabre-Toothed Tiger', 11, 8), {win:343, first:'lose', firstIf:'rul:helm:a|!has:' + I.helm, firstWhy:'The Tiger is on you in one leap.'}));
 def(206, drop(I.axe), ch('The Pygmies chant over the hand-axe.', ['Leave them and disappear west into the undergrowth', 7], ['Ask them for something in return', 86], ['Attack them with your sword', 359]));
 def(207, hasq('The other Grannits retreat. Do you have a Pouch of Unlimited Contents?', I.pouch, 371, 192));
 def(208, lose(1, {q:'Choose what you give the Shaman for his feather'}), flag('feather', 1), to(199));
@@ -323,7 +323,7 @@ def(271, luck([to(22)], [to(123)], 'Test your Luck: the Lizard King trembles at 
 def(272, drop(I.spear), roll('1d6', 'Roll one die: you hurl the spear at a head', [1, 4, [to(209)]], [5, 6, [to(344)]]));
 def(273, to(395));
 def(274, ch('A vertical shaft with a wooden ladder.', ['Climb down the ladder', 315], ['Return to the junction and walk past it', 28]));
-def(275, fn('wpn', {w:'fire', why:'one of the Lizard King\'s fire swords'}), lk(2, 'the fire sword'), to(312));
+def(275, fn('wpn', {w:'fire', d:2, why:'one of the Lizard King\'s fire swords'}), lk(2, 'the fire sword'), to(312));
 def(276, ch('The Pygmies want something from you.', ['A hand-axe', 243, 'has:' + I.axe], ['An iron bar', 327, 'has:' + I.bar], ['Provisions', 126, 'prov>=1'], ['None of these', 137]));
 def(277, sk(-3, 'your crippled sword arm'), lose(1, {q:'Choose the item you toss into the stone circle'}), to(233));
 def(278, lk(-1, 'a dead end'), ch('Back at the previous junction.', ['Continue straight on', 70], ['Turn right', 172]));
@@ -418,7 +418,7 @@ def(366, unflag('mungo'), note('You bury Mungo on the beach.'), to(198));
 def(367, item(I.breast), sk(1, 'the iron breastplate'), to(8));
 def(368, item(I.keys), to(147));
 def(369, failT());
-def(370, flag('chipped', 1), fn('wpn', {w:'broken', why:'your sword snaps in two'}), ch('Your sword is much shortened.', ['Touch the crystal', 232, '!f:crystal'], ['Leave the clearing and continue west', 71]));
+def(370, flag('chipped', 1), fn('wpn', {w:'broken', d:-2, why:'your sword snaps in two'}), ch('Your sword is much shortened.', ['Touch the crystal', 232, '!f:crystal'], ['Leave the clearing and continue west', 71]));
 def(371, note('A Grannit goes into your pouch as a decoy.'), to(57));
 def(372, to(227));
 def(373, {t:'prov', n:-99, why:'the Pygmies took them'}, fn('loseAll'), lk(-2, 'robbed by the Pygmies'), to(7));
@@ -440,7 +440,7 @@ def(388, to(212));
 def(389, fight(foe('Giant Water-Snake', 6, 5), {skMod:-2, win:49, note:'Reduce your Attack Strength by 2: you are tired and cannot move freely.'}));
 def(390, ch('A man in tattered clothing waves from the right bank.', ['Steer your raft over to him', 87], ['Keep pushing up-river', 14]));
 def(391, ch('Dense jungle; you must cut your way through.', ['Sit down and rest at the base of a great tree', 53], ['Continue hacking your way west', 81]));
-def(392, lk(1, 'the Boots of Climbing'), fn('wpn', {w:'fine', why:'a superbly crafted sword'}), to(135));
+def(392, lk(1, 'the Boots of Climbing'), fn('wpn', {w:'fine', d:2, why:'a superbly crafted sword'}), to(135));
 def(393, lk(1, 'freeing the Dwarf'), to(180));
 def(394, drop(I.spear), roll('1d6', 'Roll one die: you throw the spear', [1, 2, [to(191)]], [3, 6, [to(202)]]));
 def(395, ch('A torture chamber; rusty knives on a table.', ['Pick up a whip', 136], ['Pick up a rusty knife', 275], ['Head for the door in the far wall', 312]));
@@ -453,9 +453,11 @@ const inv = c => c.inv || [];
 /* the sword you fight with, and what it adds to your Skill: a magic weapon may take Skill above its Initial level, but only one weapon counts at a time */
 const WPN = {sword:['Sword', 0], broken:['Broken Sword', -2], fine:['Superb Sword', 2], fire:['Fire Sword', 2]};
 const fnx = {
-  wpn(c, s, h){ const F = h.F(c), cur = F.wpn || 'sword';
-    if(cur === 'fire' && s.w !== 'fire'){ h.say(c, 'You keep the fire sword as your weapon.'); return []; }
-    const d = WPN[s.w][1] - WPN[cur][1]; F.wpn = s.w; if(s.w === 'fire') F.wFire = 1;
+  /* each weapon change is applied as the section says (370 −2, 392 +2, 275 and 22 +2); the other ruling counts only the weapon in hand */
+  wpn(c, s, h){ const F = h.F(c), cur = F.wpn || 'sword'; const lit = h.rul(c, 'wpn') === 'a';
+    if(s.w === 'fire') F.wFire = 1;
+    if(!lit && cur === 'fire' && s.w !== 'fire'){ h.say(c, 'You keep the fire sword as your weapon.'); return []; }
+    const d = lit ? s.d : WPN[s.w][1] - WPN[cur][1]; F.wpn = s.w;
     if(d) h.chg(c, 'sk', d, {over:d > 0, why:s.why});
     else h.say(c, 'You now fight with the ' + WPN[s.w][0] + ': it adds nothing more to your Skill than the sword you had.');
     return []; },
@@ -465,7 +467,7 @@ const fnx = {
   setStats(c, s, h){ c.sk = s.sk; c.st = s.st; h.say(c, 'Your Skill is now ' + s.sk + ' and your Stamina ' + s.st + '.'); return []; },
   loseAll(c, s, h){ const n = inv(c).length; c.inv = []; h.say(c, n ? 'All your possessions are gone.' : 'You had no possessions to lose.'); return []; },
   cmpSt(c, s, h){ const v = +h.F(c)[s.k]; if(v <= +c.st){ h.say(c, v + ': no more than your Stamina of ' + c.st + '.'); return [to(s.y)]; } h.say(c, v + ': more than your Stamina of ' + c.st + '.'); return [to(s.n)]; },
-  charm(c, s, h){ const F = h.F(c); F.lkFloor = 7; if(+c.lk < 7){ h.say(c, 'Luck ' + c.lk + ' → 7 · the bone charm: your Luck can never fall below 7.'); c.lk = 7; } else h.say(c, 'The bone charm: your Luck can never fall below 7.'); return []; },
+  charm(c, s, h){ const F = h.F(c); F.lkFloor = 7; if(+c.lk < 7 && h.rul(c, 'charm') === 'a'){ h.say(c, 'Luck ' + c.lk + ' → 7 · the bone charm: your Luck can never fall below 7.'); c.lk = 7; } else h.say(c, 'The bone charm: your Luck can never fall below 7.'); return []; },
   shaman(c, s, h){ const F = h.F(c); /* the tests: to(2) to(75) to(151) to(183) to(220) to(335) */ if(s.pass) F['sp' + s.pass] = 1;
     const done = TESTS.filter(([k]) => F['sp' + k]);
     if(done.length >= 3) return [note('You have passed three tests: ' + done.map(x => x[0]).join(', ') + '.'), to(214)];
@@ -476,7 +478,14 @@ const fnx = {
   clumsy(c, st, f, r, h){ if(!r) return {label:'Roll one die: do you drop your sword as you draw it?', n:1, hint:'On a 1 you drop it and lose the first Attack Round.'};
     if(r[0] === 1){ h.F(c)._drop = 1; h.say(c, 'A 1: you drop your sword as you draw it.'); } else h.say(c, r[0] + ': you draw your sword cleanly.'); }
 };
-const book = {id:'ff:7', sys:'ff', title:'Island of the Lizard King', series:'Fighting Fantasy', start:'start', S, fn:fnx,
+const RULINGS = [
+  {k:'wpn', q:'Weapons and Skill', a:'As the book says: each weapon\'s Skill change is applied when you get it (the bonuses can add up)', b:'Only the weapon in your hand counts: a new sword replaces the old one\'s bonus', why:'Sections 22, 275, 370 and 392 each add or take Skill; the book does not say whether bonuses from different swords add up.'},
+  {k:'charm', q:'Sama\'s bone charm when your Luck is already below 7', a:'Raise your Luck to 7 at once', b:'Leave it where it is; it just cannot fall any further', why:'Section 323 says your Luck will now never fall below 7.'},
+  {k:'helm', q:'Sog\'s helmet in a fight that says you lose the first Attack Round', a:'The fight\'s own rule wins: you lose the first round', b:'The helmet wins: you win the first round', why:'Section 292 says the helmet wins the first round of any battle; sections 190 and 205 say you lose it (section 30 itself lets the helmet win).'},
+  {k:'sack', q:'The sack of food you saved for later (section 282)', a:'Eat it whenever you like for 2 Stamina, as when eaten at once', b:'It is only an item; it cannot be eaten', why:'The book lets you save the food but does not say what eating it later gives; eaten at once it gives 2 Stamina (section 116).'}
+];
+const book = {id:'ff:7', sys:'ff', title:'Island of the Lizard King', series:'Fighting Fantasy', start:'start', S, fn:fnx, rulings:RULINGS,
+  use:{[I.sack]:{fight:false, x:'You eat the food from the sack', st:2, if:c => (((c.sf||{}).rul||{}).sack || 'a') === 'a'}},
   gold0:0, prov0:10, kit:['Leather Armor', 'Backpack'], potDoses:1, eatAny:4,
   weapon:c => WPN[(c.sf || {}).wpn || 'sword'][0],
   kitText:'You start with a sword, leather armor, a backpack with Provisions for ten meals, and one measure of a potion of your choice. You may eat at any time except in a battle.',

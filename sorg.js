@@ -64,6 +64,7 @@ function test(c, t){
   if(t.includes('|')) return t.split('|').some(x => test(c, x));
   const bk = book(c) || {};
   let m;
+  if((m = t.match(/^rul:(\w+):([ab])$/))) return rulOf(c, m[1])===m[2];
   if((m = t.match(/^has:(.+)$/))) return has(c, m[1]);
   if((m = t.match(/^f:(.+)$/))) return !!F(c)[m[1]];
   if((m = t.match(/^(gold|st|sk|lk|prov|stI|skI|lkI|n:\w+)(>=|<=|>|<|=)(-?\d+)$/))){ const v = m[1].startsWith('n:') ? num(F(c)[m[1].slice(2)]) : num(c[m[1]]); const n = +m[3]; return m[2]==='>=' ? v>=n : m[2]==='<=' ? v<=n : m[2]==='>' ? v>n : m[2]==='<' ? v<n : v===n; }
@@ -91,7 +92,7 @@ const mapOf = (c, key) => { c.maps = c.maps || {}; return c.maps[key] = c.maps[k
 function mark(c, txt){ if(!c.g || !c.g.sec || c.g.sec==='start') return; const M = mapOf(c, c.g.book), n = M.n[c.g.sec] = M.n[c.g.sec] || {v:0, notes:[]}; if(!n.notes.includes(txt)){ n.notes.push(txt); n.notes = n.notes.slice(-5); } }
 
 /* helpers a book's own rules may call */
-const H = {say:(...a)=>say(...a), test:(...a)=>test(...a), chg:(...a)=>chg(...a), hurt:(...a)=>hurt(...a), addItem:(...a)=>addItem(...a), dropItem:(...a)=>dropItem(...a), has:(...a)=>has(...a), F:(...a)=>F(...a), finish:(...a)=>finish(...a), enter:(...a)=>enter(...a), rec:(...a)=>rec(...a), roll:(...a)=>roll(...a), d6:()=>d6(), rnd:n=>rnd(n), inv:c=>inv(c)};
+const H = {rul:(...a)=>rulOf(...a), say:(...a)=>say(...a), test:(...a)=>test(...a), chg:(...a)=>chg(...a), hurt:(...a)=>hurt(...a), addItem:(...a)=>addItem(...a), dropItem:(...a)=>dropItem(...a), has:(...a)=>has(...a), F:(...a)=>F(...a), finish:(...a)=>finish(...a), enter:(...a)=>enter(...a), rec:(...a)=>rec(...a), roll:(...a)=>roll(...a), d6:()=>d6(), rnd:n=>rnd(n), inv:c=>inv(c)};
 
 /* ---------- sections ---------- */
 function keyFor(c){ const b = B(), n = norm(c.book); if(!n) return null; for(const k in b){ if(b[k].sys!==(c.sys||'sor')) continue; const t = norm(b[k].title); if(t && (n===t || n.includes(t) || t.includes(n))) return k; } return null; }
@@ -301,6 +302,11 @@ function fightRound(c, pick, forced){
   nextPend(c, st, f);
 }
 function nextPend(c, st, f){ for(;;){ if(!f.pend && f.pend2 && f.pend2.length) f.pend = f.pend2.shift(); if(!f.pend) break; const p = book(c).fn[f.pend.fn](c, st, f, null, {say, chg, F, hurt}); if(p && p.label){ Object.assign(f.pend, p); return; } f.pend = null; } after(c); }
+/* Rulings: where the book's text can be read two ways, the book file lists them; the player may switch any one */
+const rulOf = (c, k) => { const r = ((book(c)||{}).rulings||[]).find(x => x.k===k); if(!r) return 'a'; return ((c.sf||{}).rul||{})[k] || 'a'; };
+function rulingsPanel(c){ const R = (book(c)||{}).rulings || []; if(!R.length) return '';
+  return `<details class="grul"><summary>Rulings (${R.length}): where the book can be read two ways</summary>${R.map(r => { const v = rulOf(c, r.k);
+    return `<div class="grrow"><p class="grq"><b>${esc(r.q)}</b></p>${r.why?`<p class="hint">${esc(r.why)}</p>`:''}<div class="grch">${[['a', r.a], ['b', r.b]].map(([w, t]) => `<button class="${v===w?'on':''}" data-a="sgrule" data-v="${esc(r.k)}" data-w="${w}" aria-pressed="${v===w}"><span>${v===w?'<b class="grpick">In use</b> ':''}${esc(t)}</span></button>`).join('')}</div></div>`; }).join('')}</details>`; }
 function preRoll(c){ const st = fSt(c), f = c.g.fight; if(!st || !f || !needPre(c, st, f)) return; const P = book(c).fn[preName(c, st, f)]; const lab = P(c, st, f, null, {say, chg, F}); const r = roll((lab && lab.n) || 2); rec(lab && lab.label || 'Before the round', r, 6, 0); f.preAt = f.rnd + 1; const res = P(c, st, f, r, {say, chg, F, hurt}); if(Array.isArray(res)) return endFight(c, res); if(res==='dead'){ c.g.fight = null; return finish(c, 'dead'); } }
 function pendRoll(c){ const st = fSt(c), f = c.g.fight; if(!st || !f || !f.pend) return; const p = f.pend, r = roll(p.n || 1); rec(p.label, r, 6, 0); const nx = book(c).fn[p.fn](c, st, f, r, {say, chg, F, hurt});
   if(nx && nx.end){ f.pend = null; return endFight(c, nx.end); } if(nx==='dead'){ c.g.fight = null; return finish(c, 'dead'); }
@@ -464,7 +470,7 @@ function setupView(c, key){
 }
 /* things you may use whenever the book allows: a potion of Blimberry juice, and any the book adds */
 const USE = {'Blimberry Juice':{st:3, fight:false, x:'You drink the Blimberry juice'}};
-const useOf = (c, it) => { const bk = book(c) || {}; const U = Object.assign({}, USE, bk.use||{}); for(const k in U) if(nk(k)===nk(it)) return U[k]; return null; };
+const useOf = (c, it) => { const bk = book(c) || {}; const U = Object.assign({}, USE, bk.use||{}); for(const k in U) if(nk(k)===nk(it)) return U[k].if && !U[k].if(c) ? null : U[k]; return null; };
 function carry(c){
   const w = wpn(c), ws = c.sorWs || [], busy = !c.g || c.g.over || needsDice(c, c.g.q[0]);
   const wl = w => `${esc(w.n)}${w.atk?` <small>${w.atk>0?'+':''}${w.atk} Attack Strength</small>`:''}${w.dmg&&w.dmg!==2?` <small>wounds for ${w.dmg}</small>`:''}${w.blunt?` <small>blunted −${w.blunt}</small>`:''}`;
@@ -487,6 +493,7 @@ function card(c){
   ${carry(c)}${isFF(c) ? potionPanel(c) : ''}${(bk.statusLines?bk.statusLines(c):[]).map(([k,v])=>`<div class="crow"><span class="ck">${esc(k)}</span><span class="cv">${esc(v)}</span></div>`).join('')}</div>
   ${g.over && wiz(c) ? spellBook(c) : ''}
   ${map}
+  ${rulingsPanel(c)}
   <details class="glog"><summary>What happened (${g.log.length})</summary><ol>${g.log.slice().reverse().map(l=>`<li>${esc(l)}</li>`).join('')}</ol></details></section>`;
 }
 
@@ -520,6 +527,7 @@ const Acts = {
     say(c, `You cast ${k}.`);
     c.g.q.unshift({t:'goto', to:String(o[1])}); run(c); },
   sgeat(c, v){ const st = c.g.q[0]; if(!st || st.t!=='eat') return; c.g.q.shift(); if((v==='1' || v==='2') && num(c.prov) > 0 && !F(c).noEat){ c.prov = num(c.prov) - 1; if(F(c).rotApple){ delete F(c).rotApple; dropItem(c, 'Rosy-red Apple'); if(num(c.prov) > 0){ c.prov = num(c.prov) - 1; say(c, 'The rotten apple has spoiled a meal of your Provisions.'); } } let n = F(c).ate && st.n2!=null ? st.n2 : st.n; if(v==='2' && has(c, 'Bomba')){ dropItem(c, 'Bomba'); n *= 2; } chg(c, 'st', n, {why:v==='2' ? 'a meal with the Bomba' : 'a meal'}); F(c).ate = true; if(st.flag) F(c)[st.flag] = true; c.g.q.unshift(...(st.y||[])); } else c.g.q.unshift(...(st.no||[])); run(c); },
+  sgrule(c, k, w){ const r = ((book(c)||{}).rulings||[]).find(x => x.k===k); if(!r || !['a','b'].includes(w)) return; c.sf = c.sf || {}; c.sf.rul = c.sf.rul || {}; if(rulOf(c, k)===w) return; c.sf.rul[k] = w; say(c, 'Ruling changed: ' + (w==='a' ? r.a : r.b) + '.'); },
   sgpeek(c){ const st = c.g.q[0]; if(!st || st.t!=='peek') return; c.g.q.shift(); say(c, 'You close the Spell Book.'); run(c); },
   sgnum(c){ const st = c.g.q[0]; if(!st || st.t!=='num') return; const el = typeof document!=='undefined' && document.getElementById('sgnum'); const raw = el ? el.value : c._num, v = num(raw); if(raw==='' || raw==null || v < num(st.min) || (st.max && v > st.max)) return; c.g.q.shift(); F(c)[st.k] = v; if(st.goto){ return enter(c, String(v + num(st.add))); } run(c); },
   sglose(c, v){ const st = c.g.q[0]; if(!st || st.t!=='lose') return; if(v==='$gold'){ say(c, `You lose your gold (${num(c.gold)}).`); c.gold = 0; } else if(v==='$prov'){ say(c, `You lose your Provisions.`); c.prov = 0; } else if(v==='$prov1'){ say(c, 'You lose one meal of Provisions.'); c.prov = Math.max(0, num(c.prov) - 1); } else if(v==='$gold1'){ c.gold = Math.max(0, num(c.gold) - 1); say(c, `You give up a Gold Piece (${num(c.gold)} left).`); } else if(!dropItem(c, v)) return;
