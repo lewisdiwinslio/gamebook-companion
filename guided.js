@@ -228,7 +228,9 @@ function needsDice(c, st){
     case 'trChance': return st.tr < 6;
     case 'jewels': case 'treasures': case 'spellDmg': case 'foeHits': return true;
     case 'rmTr': case 'rmTrap': case 'rmSnakes': case 'rmShards': case 'rmShard1':
-    case 'vqCharms': case 'vqPotion': case 'vqGem': case 'vqWM': case 'vqClimb': case 'vqVotes': case 'vqD6SR':
+    case 'vqFall': return !!c.g.flags.vqFum;
+    case 'vqCharms': if(c.g.flags.chRolled && st.n==null) return false;
+    case 'vqPotion': case 'vqGem': case 'vqWM': case 'vqClimb': case 'vqVotes': case 'vqD6SR':
     case 'aoMarginSR': case 'aoSRLv': case 'aoBribe': case 'aoSRvs': case 'aoBolts': case 'aoKitCost':
     case 'elSRby': case 'elSRseq': case 'elTorture': case 'elRats': case 'el47': case 'el56': case 'elTreb': case 'el196':
     case 'aoStrike': case 'aoLvlDice': case 'aoPct': case 'aoVolley': case 'aoCon3': case 'aoStew': case 'aoSRFlag': case 'aoFall': case 'aoSRs': case 'aoCakes': case 'aoLimit': case 'aoPerSR': case 'aoTr10': return true;
@@ -266,13 +268,14 @@ function diceLabel(c, st){
     case 'rmTr': return rmNeedLabel(st);
     case 'rmTrap': return [`L${st.lvl} saving roll on Luck for the trap`, 2];
     case 'rmSnakes': return [`Through the grass: L${st.lvl} saving roll on Luck (${num(st.i)+1} of 3)`, 2];
-    case 'vqCharms': return ['Roll to see which magical items are left in your pack', 2];
+    case 'vqCharms': return st.n==null ? ['Roll a die: how many magical items are left in your pack', 1] : st.pend ? [st.pend==='pouch' ? 'Roll 2 dice for the Pouch of Gems\' charges' : 'Roll a die for its charges', st.pend==='pouch' ? 2 : 1] : [`Roll a die: which charm (${num(st.i)+1} of ${st.n})`, 1];
     case 'vqPotion': return ['Drink: 2 dice (doubles add and roll again) onto your CON', 2];
-    case 'vqGem': return ['Say "gimmeejool": roll for the gem', 1];
+    case 'vqGem': return st.g==null ? ['Say "gimmeejool": roll a die for the gem', 1] : [`Roll ${[3,3,2,2,4,10][st.g-1]} dice for its value`, [3,3,2,2,4,10][st.g-1]];
     case 'vqWM': return ['Roll on the Wandering Monster Table', 1];
-    case 'vqClimb': return [`L${num(c.g.flags.dots14)} saving rolls on Strength and on Dexterity`, 2];
-    case 'vqVotes': return ['Seven saving rolls on Charisma, levels 1 to 7: one for each yeti', 2];
-    case 'vqD6SR': return [`A die for the level, then a saving roll on ${an(st.attr)}`, 2];
+    case 'vqFall': return ['A fumble: roll a die for the concussion (IQ lost)', 1];
+    case 'vqClimb': return [`L${num(c.g.flags.dots14)} saving roll on ${st.second ? 'Dexterity' : 'Strength'}`, 2];
+    case 'vqVotes': return [`Yeti ${num(st.L)||1} of 7: L${num(st.L)||1} saving roll on ${an(st.attr||'CHR')}`, 2];
+    case 'vqD6SR': return st.L==null ? ['Roll a die for the level of the saving roll', 1] : [`L${st.L} saving roll on ${an(st.attr)}`, 2];
     case 'aoMarginSR': return [`L${st.lvl} saving roll on ${an(st.attr)}`, 2];
     case 'aoSRLv': return [`L${Math.max(1, num(st.base) - T.lvl(c))} saving roll on ${an(st.attr)}`, 2];
     case 'aoBribe': return [`L${Math.max(1, 10 - Math.floor(num(c.g.flags[st.k])/100))} saving roll on Luck for the bribe`, 2];
@@ -770,24 +773,24 @@ function run(c){
       case 'rmTrap': { c.g.q.shift(); const m = margin(c, st.lvl, 'LK'); if(m.ok){ say(c, 'Nothing happens.'); break; } let h = m.fumble ? 10 : m.miss; h *= (st.mul||1); c.at.CON = num(c.at.CON) - h; say(c, `A chunk of the wall flies out and hits you: ${h} hits${m.fumble?' (a fumble: a bloody head wound and a concussion)':''}. CON ${c.at.CON}.`); if(checkDeath(c)) return; break; }
       case 'rmSnakes': { st.i = num(st.i); if(savingRoll(c, st.lvl, 'LK')) say(c, 'You step on a serpent and kill it.'); else if(st.metal) say(c, 'A serpent strikes, but the bite bounces off your metal leg armor.'); else { const r = d6() * (st.mul||1); rec('Snakebite', [r], 6, 0); c.at.CON = num(c.at.CON) - r; say(c, `A serpent bites you: ${r} off your CON. CON ${c.at.CON}.`); if(checkDeath(c)) return; } if(c.g.over) return; st.i++; if(st.i < 3){ st.go = false; return; } c.g.q.shift(); break; }
       /* ---------- Vvvarrr's Qiip ---------- */
-      case 'vqCharms': { c.g.q.shift(); if(c.g.flags.chRolled) break; c.g.flags.chRolled = true; const n = d6(); rec('How many magical items are left', [n], 6, 0); const names = [];
-        for(let i=0;i<n;i++){ const r = d6(); rec('Which charm', [r], 6, 0);
-          if(r===1){ c.g.flags.ch_potion = num(c.g.flags.ch_potion) + 1; names.push('a Deluxe Healing Potion'); }
-          if(r===2){ const k = d6(); c.g.flags.ch_torque = num(c.g.flags.ch_torque) + k; names.push(`the Torque of Wizard Speech (${k} charge${k>1?'s':''})`); }
-          if(r===3){ c.g.flags.ch_ring = num(c.g.flags.ch_ring) + 2; names.push('the Ring of Flight (2 charges)'); }
-          if(r===4){ const k = d6(); c.g.flags.ch_arm = num(c.g.flags.ch_arm) + k; c.g.flags.ch_armHave = true; names.push(`the Armband of Power (${k} charge${k>1?'s':''}; worth 600 gp even empty)`); }
-          if(r===5){ const k = d6(); c.g.flags.ch_cap = num(c.g.flags.ch_cap) + k; c.g.flags.ch_capHave = true; names.push(`the Cap of Phantoms (${k} charge${k>1?'s':''}; worth 10 gp even empty)`); }
-          if(r===6){ const k = d6() + d6(); c.g.flags.ch_pouch = num(c.g.flags.ch_pouch) + k; names.push(`the Pouch of Gems (${k} charges)`); } }
-        say(c, `Left in your pack: ${names.join(', ')}.`); break; }
+      case 'vqCharms': { if(c.g.flags.chRolled && st.n==null){ c.g.q.shift(); break; } st.names = st.names || [];
+        if(st.n==null){ c.g.flags.chRolled = true; const n = d6(); rec('How many magical items are left', [n], 6, 0); st.n = n; st.i = 0; say(c, `${n} magical item${n>1?'s are':' is'} left.`); st.go = false; return; }
+        if(st.pend){ const pd = st.pend; st.pend = null; if(pd==='pouch'){ const a = d6(), b = d6(), k = a + b; rec('Charges left in the Pouch of Gems', [a, b], 6, 0); c.g.flags.ch_pouch = num(c.g.flags.ch_pouch) + k; st.names.push(`the Pouch of Gems (${k} charges)`); } else { const k = d6(); rec('Charges left', [k], 6, 0); c.g.flags['ch_'+pd] = num(c.g.flags['ch_'+pd]) + k; if(pd==='arm') c.g.flags.ch_armHave = true; if(pd==='cap') c.g.flags.ch_capHave = true; st.names.push(pd==='torque' ? `the Torque of Wizard Speech (${k} charge${k>1?'s':''})` : pd==='arm' ? `the Armband of Power (${k} charge${k>1?'s':''}; worth 600 gp even empty)` : `the Cap of Phantoms (${k} charge${k>1?'s':''}; worth 10 gp even empty)`); } st.i++; }
+        else { const r = d6(); rec(`Which charm (${st.i+1} of ${st.n})`, [r], 6, 0);
+          if(r===1){ c.g.flags.ch_potion = num(c.g.flags.ch_potion) + 1; st.names.push('a Deluxe Healing Potion'); st.i++; }
+          else if(r===3){ c.g.flags.ch_ring = num(c.g.flags.ch_ring) + 2; st.names.push('the Ring of Flight (2 charges)'); st.i++; }
+          else { st.pend = {2:'torque', 4:'arm', 5:'cap', 6:'pouch'}[r]; say(c, `${{torque:'The Torque of Wizard Speech', arm:'The Armband of Power', cap:'The Cap of Phantoms', pouch:'The Pouch of Gems'}[st.pend]}: roll for its charges.`); st.go = false; return; } }
+        if(st.i < st.n){ st.go = false; return; } c.g.q.shift();
+        say(c, `Left in your pack: ${st.names.join(', ')}.`); break; }
       case 'vqPotion': { c.g.q.shift(); if(num(c.g.flags.ch_potion) <= 0) break; c.g.flags.ch_potion--; const r = daro(), n = sum(r); rec('Deluxe Healing Potion', r, 6, 0); c.at.CON = num(c.at.CON) + n; if(num(c.at.CON) > num(c.max.CON)) c.max.CON = num(c.at.CON); say(c, `Liquid fire tasting of emerald: CON +${n} → ${c.at.CON}.`); break; }
-      case 'vqGem': { c.g.q.shift(); if(num(c.g.flags.ch_pouch) <= 0) break; c.g.flags.ch_pouch--; const r = d6(), G = [['Opal',3,10],['Jet',3,20],['Sapphire',2,50],['Emerald',2,100],['Ruby',4,100],['Diamond',10,100]][r-1], v = sum(roll(G[1])) * G[2]; rec('Gimmeejool', [r], 6, 0); addItem(c, {name:`${G[0]} from the Pouch of Gems (pebble after a day)`, value:v, note:'It turns back into a pebble after a single day: anyone you pay with it will want revenge.'}); break; }
+      case 'vqGem': { const GT = [['Opal',3,10],['Jet',3,20],['Sapphire',2,50],['Emerald',2,100],['Ruby',4,100],['Diamond',10,100]]; if(st.g==null){ if(num(c.g.flags.ch_pouch) <= 0){ c.g.q.shift(); break; } c.g.flags.ch_pouch--; const r = d6(); rec('Gimmeejool: which gem', [r], 6, 0); st.g = r; say(c, `The pouch gives you ${GT[r-1][0]==='Opal'||GT[r-1][0]==='Emerald'?'an':'a'} ${GT[r-1][0].toLowerCase()}.`); st.go = false; return; } c.g.q.shift(); const G = GT[st.g-1], rr = roll(G[1]), v = sum(rr) * G[2]; rec(`Its value: ${G[1]} dice × ${G[2]}`, rr, 6, 0); addItem(c, {name:`${G[0]} from the Pouch of Gems (pebble after a day)`, value:v, note:'It turns back into a pebble after a single day: anyone you pay with it will want revenge.'}); break; }
       case 'vqUse': { c.g.q.shift(); const k = 'ch_'+st.k; c.g.flags[k] = Math.max(0, num(c.g.flags[k]) - 1); say(c, `${st.name}: ${c.g.flags[k]} charge${c.g.flags[k]===1?'':'s'} left.`); break; }
       case 'vqWM': { c.g.q.shift(); const r = d6(), M = [['Starving wolf',40],['Snow leopard',50],['Mountain bear',60],["G'narrff",80],['Throggle',100],['Shnyrkk',120]][r-1], seen = num(c.g.flags['wm'+r]); c.g.flags['wm'+r] = seen + 1; const mr = M[1] + 4*seen; rec('Wandering monster', [r], 6, 0); say(c, `Wandering monster: ${M[0]}, monster rating ${mr}${seen?` (${4*seen} more than the last one)`:''}.`); c.g.q.unshift({t:'fight', name:M[0], mr, win:st.win||[], noFlee:true}); break; }
       case 'vqFall': { c.g.q.shift(); const m = num(c.g.flags.vqMiss), fum = !!c.g.flags.vqFum; if(fum){ c.at.CON = num(c.at.CON) - 3; const r = d6(); c.at.IQ = num(c.at.IQ) - r; c.g.trip.push({a:'IQ', d:-r}); rec('Concussion', [r], 6, 0); say(c, `A fumble: 3 hits and a concussion, IQ -${r} for the rest of the adventure. CON ${c.at.CON}, IQ ${c.at.IQ}.`); if(num(c.at.IQ) <= 3){ say(c, 'With your IQ at 3 or less, you cannot survive in this harsh country.'); return finish(c, 'dead'); } } else { c.at.CON = num(c.at.CON) - m; say(c, `You fall: ${m} hits. CON ${c.at.CON}.`); } if(checkDeath(c)) return; break; }
-      case 'vqClimb': { c.g.q.shift(); const L = num(c.g.flags.dots14); const a = srDo(c, L, 'ST'); let miss = 0, fum = false; if(!a.ok){ miss = Math.max(1, a.need - a.tot); fum = !!a.fumble || (a.dice && a.dice.length===2 && a.dice[0]+a.dice[1]===3); } const b = srDo(c, L, 'DEX'); if(!b.ok){ const m2 = Math.max(1, b.need - b.tot); if(!miss){ miss = m2; fum = !!b.fumble || (b.dice && b.dice.length===2 && b.dice[0]+b.dice[1]===3); } else miss = Math.max(miss, m2); } c.g.flags.vqMiss = miss; c.g.flags.vqFum = fum; c.g.q.unshift({t:'goto', to: miss ? '23' : '22'}); break; }
-      case 'vqVotes': { c.g.q.shift(); let yes = 0; for(let L=1; L<=7; L++){ if(srDo(c, L, st.attr || 'CHR').ok) yes++; } say(c, `${yes} of the 7 yetis vote for you.`); c.g.q.unshift({t:'goto', to: yes===0 ? '46' : yes >= 4 ? '48' : '47'}); break; }
+      case 'vqClimb': { const L = num(c.g.flags.dots14); st.miss = num(st.miss); const at = st.second ? 'DEX' : 'ST'; const a = srDo(c, L, at); if(!a.ok){ const m = Math.max(1, a.need - a.tot), fu = !!a.fumble || (a.dice && a.dice.length===2 && a.dice[0]+a.dice[1]===3); if(!st.miss){ st.miss = m; st.fum = fu; } else st.miss = Math.max(st.miss, m); } if(c.g.over) return; if(!st.second){ st.second = true; st.go = false; return; } c.g.q.shift(); c.g.flags.vqMiss = st.miss; c.g.flags.vqFum = !!st.fum; c.g.q.unshift({t:'goto', to: st.miss ? '23' : '22'}); break; }
+      case 'vqVotes': { st.L = num(st.L) || 1; st.yes = num(st.yes); if(srDo(c, st.L, st.attr || 'CHR').ok){ st.yes++; say(c, `Yeti ${st.L} votes for you.`); } else say(c, `Yeti ${st.L} votes against you.`); if(c.g.over) return; st.L++; if(st.L <= 7){ st.go = false; return; } c.g.q.shift(); const yes = st.yes; say(c, `${yes} of the 7 yetis vote for you.`); c.g.q.unshift({t:'goto', to: yes===0 ? '46' : yes >= 4 ? '48' : '47'}); break; }
       case 'vqDots': { c.g.q.shift(); const n = num(c.g.flags.dots14); const to = n % 3 === 0 ? '11' : n > 5 ? '8' : '14'; say(c, n % 3 === 0 ? `${n} dots: it is getting dark, time to rest.` : n > 5 ? `${n} dots: you look for the cave.` : `${n} dots: you keep climbing.`); c.g.q.unshift({t:'goto', to}); break; }
-      case 'vqD6SR': { c.g.q.shift(); const L = d6(); rec('The level of the saving roll', [L], 6, 0); c.g.q.unshift(...(savingRoll(c, L, st.attr) ? st.pass : st.fail)); break; }
+      case 'vqD6SR': { if(st.L==null){ const L = d6(); rec('The level of the saving roll', [L], 6, 0); st.L = L; say(c, `A level ${L} saving roll on ${st.attr}.`); st.go = false; return; } c.g.q.shift(); c.g.q.unshift(...(savingRoll(c, st.L, st.attr) ? st.pass : st.fail)); break; }
       /* ---------- Elven Lords ---------- */
       case 'mrAdjFlag': { c.g.q.shift(); const a = num(c.g.flags.mrAdj); if(a){ const v = Math.max(1, num(c.g.flags[st.k]) + a); say(c, `The fortune stones: its rating is ${a>0?'+':''}${a}, so ${v}.`); c.g.flags[st.k] = v; } break; }
       case 'aoSub': { c.g.q.shift(); c.g.flags[st.k] = Math.max(1, num(st.from) - num(c.g.flags[st.minus])); say(c, `It has ${c.g.flags[st.k]} left.`); break; }

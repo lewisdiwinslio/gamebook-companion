@@ -4,6 +4,7 @@
    Where a paragraph number looks misprinted, the guide says what the book prints. Step types are run by guided.js. */
 window.BOOKS = window.BOOKS || {};
 (function(){
+const PGV = {"start":14,"0":14,"1":14,"2":15,"3":16,"4":16,"5":17,"6":18,"7":18,"8":20,"9":20,"10":21,"11":22,"12":23,"13":23,"14":27,"15":28,"16":28,"17":29,"18":30,"19":30,"20":30,"21":31,"22":31,"23":32,"24":32,"25":33,"26":34,"27":34,"28":36,"29":37,"30":38,"31":38,"32":39,"33":39,"34":40,"35":42,"36":42,"37":42,"38":44,"39":45,"40":46,"41":47,"42":48,"43":48,"44":49,"45":50,"46":52,"47":52,"48":53,"49":53,"50":54,"51":54,"52":55,"53":56,"54":56,"55":56,"56":57,"57":57,"58":57,"59":57};
 const to = id => ({t:'goto', to:String(id)});
 const note = x => ({t:'note', x});
 const end = kind => ({t:'end', kind});
@@ -25,7 +26,7 @@ const S = {
  '1': {s:[note('Look for a sheltered place to camp: a L2 roll on a wilderness-survival talent, or L3 on Luck.'), ch('Which roll?', ['A wilderness-survival talent (L2)', [sr(2,'Wilderness Survival/Survival/Tracking~LK', 11, 12)], 'tal:Wilderness Survival/Survival/Tracking'], ['Luck (L3)', [sr(3,'LK', 11, 12)]])]},
  '2': {s:[note('You sleep through the night: 1 CON back if you were hurt (all of it, if you are a troll).'), iff('kin:troll', {t:'heal'}, {t:'aoHeal', n:1}), ch('Morning.', pack, ['Pick up your gear and climb', 14])]},
  '3': {s:[note('Something hungry has found you.'), {t:'vqWM', win:[to(11)]}]},
- '4': {s:[ch('Flying away.', ['Back to the start of the adventure', 0], ['A safe place to rest', 11], ['Leave the adventure: fly back to the hermit\'s house and home to Khazan', [ap(100), end('out')]])]},
+ '4': {s:[ch('Flying away.', ['Back to the starting point (1)', 1], ['A safe place to rest', 11], ['Leave the adventure: fly back to the hermit\'s house and home to Khazan', [ap(100), end('out')]])]},
  '5': {s:[note('You wake among the yetis; your pack has been rummaged through.'), {t:'vqCharms'}, iff('flag:ch_torque>0', 16, 17)]},
  '6': {s:[to(8)]},
  '7': {s:[ch('A griffin dives at you out of the clouds.', ['Fight it in the air', 27], ['Dodge, flee and get back on the ground', 18])]},
@@ -50,7 +51,7 @@ const S = {
  '21': {s:[ch('Why are you flying?', ['To escape', 4], ['To find the dragon\'s cave (L3 on Luck)', [sr(3,'LK', 6, 7)]])]},
  '22': {s:[note('A spot to rest.'), ch('Rest a moment.', pack, ['Carry on', '22b'])]},
  '22b': {s:[iff('flag:from8', [flag('from8', false), note('You rest a bit and keep climbing.'), to(14)], [{t:'vqDots'}])], pass:true},
- '23': {s:[{t:'vqFall'}, ch('After the fall.', ['Open your pack and use a charm (the book prints <6> here; your pack is <13>)', [{t:'aoMark', k:'from13', here:true}, to(13)]], ['Make camp and rest', 11], ['Climb again', 14])]},
+ '23': {s:[{t:'vqFall'}, ch('After the fall.', ['Open your pack and use a magic item', [iff('rul:m23:b', [note('You follow the printed <6>.'), to(6)], [{t:'aoMark', k:'from13', here:true}, to(13)])]], ['Make camp and rest', 11], ['Climb again', 14])]},
  '24': {s:[note('Waiting on the windy ledge.'), ch('Wait.', pack, ['Wait for the dragon (L7 on Luck)', [{t:'aoAddN', k:'dots24'}, sr(7,'LK', 34, 35)]])]},
  '25': {s:[ch('You sit, the picture of peace.', pack, ['Put on the Torque and talk to them', 16, 'flag:ch_torque>0'], ['Use pictures and signs', 17])]},
  '26': {s:[note('You die hideously.'), ...dead]},
@@ -92,7 +93,8 @@ const S = {
 window.BOOKS.vq = {
   id:"ttm:Vvvarrr's Qiip", deluxe:true, title:"Vvvarrr's Qiip", sys:'tt', S, start:'start',
   sectionLabel: id => id==='start' ? 'Introduction' : `<${String(id).replace(/[bm]$/,'')}>`,
-  pdfPage: () => 15, pdfPages:[72],
+  pdfPage: id => id==='start' ? 5 : (PGV[id] || PGV[String(id).replace(/[a-z]+$/,'')] || 14), pdfPages:[72],
+  rulings:[{k:'m23', q:'After a fall at <23>, "open your pack and use a magic item" says go to <6>, which is flying round the mountain top', a:'Go to <13>, your pack, as every other paragraph does', b:'Follow the printed <6>', why:'<13> is where you open your pack everywhere else; <6> only follows a flight.'}],
   pdfHint:'This guide follows the Deadly Combat Deluxe T&T version of Vvvarrr\'s Qiip (72 pages).',
   test: (c, t) => undefined,
   rules:{ ed:'d', plus10:false, oneVisit:false },
