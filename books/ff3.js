@@ -54,9 +54,9 @@ def(8, ch('Footsteps and arguing voices ahead.', ['Meet their owners', 317], ['H
 def(9, fight(foe('Goblin', 5, 4), {win:176}));
 def(10, to(290));
 def(11, to(353));
-def(12, ch('He wants 10 Gold Pieces or two items of treasure for your sword.', ['Pay 10 Gold Pieces', [{t:'pay', n:10}], 'gold>=10'], ['Give two items from your backpack', [lose(2, {q:'Choose the two items you give the Gnome'})], 'items']), ch('Your sword is returned.', ['Continue the conversation', 271], ['Head west along the path', 67]));
+def(12, ch('He wants 10 Gold Pieces or two items of treasure for your sword.', ['Pay 10 Gold Pieces', [{t:'pay', n:10}], 'gold>=10'], ['Give two items from your backpack', [lose(2, {q:'Choose the two items you give the Gnome'})], 'items2'], ['You have neither 10 Gold Pieces nor two items (the book gives no choice for this): give him all you have', [{t:'pay', n:10, upTo:true}, lose(1, {q:'Choose the item you give the Gnome'})], ['gold<10', '!items2']]), ch('Your sword is returned.', ['Continue the conversation', 271], ['Head west along the path', 67]));
 def(13, lk(-3, 'releasing an Earth Elemental'), to(149));
-def(14, ch('The fur trapper wants 3 Gold Pieces, or a magical item, to throw you a rope.', ['Pay 3 Gold Pieces', [{t:'pay', n:3}], 'gold>=3'], ['Give him a magical item', [fn('payMagic', {n:1})], 'magic']), to(255));
+def(14, ch('The fur trapper wants 3 Gold Pieces, or a magical item, to throw you a rope.', ['Pay 3 Gold Pieces', [{t:'pay', n:3}], 'gold>=3'], ['Give him a magical item', [fn('payMagic', {n:1})], 'magic'], ['You have neither (the book gives no choice for this): he takes what Gold you have', [{t:'pay', n:3, upTo:true}], ['gold<3', '!magic']]), to(255));
 def(15, fight(foe('Sting Worm', 8, 7), {win:217}));
 def(16, hasq('A terrible pain grips your stomach. Do you have a Potion of Anti-Poison?', Y.anti, 211, 345));
 def(17, ch('A ladder down the well, and a tunnel just above the water.', ['Toss a Gold Piece into the well to make a wish', 89, 'gold>=1'], ['Descend the ladder to look down the tunnel', 256], ['Return to the path and head west', 238]));
@@ -74,7 +74,7 @@ def(28, hasq('Do you possess an Armband of Strength?', Y.arm, 52, 266));
 def(29, fight([foe('First Orc', 5, 5), foe('Second Orc', 5, 6)], {mode:'seq', win:383, flee:{to:254, label:'Escape back to the path and head north'}}));
 def(30, st(-2, 'the deep cut on your forehead'), to(225));
 def(31, to(362));
-def(32, {t:'pay', n:10}, lose(2, {q:'Choose the two objects you give Arragon'}), lk(-1), to(150));
+def(32, {t:'pay', n:10, upTo:true}, lose(2, {q:'Choose the two objects you give Arragon'}), lk(-1), to(150));
 def(33, to(390));
 def(34, drop('Brass Lantern'), ch('The genie offers you well-being: restore one score to its Initial level.', ['Skill', [{t:'restore', a:['sk']}]], ['Stamina', [{t:'restore', a:['st']}]], ['Luck', [{t:'restore', a:['lk']}]]), to(231));
 def(35, st(-4, 'the terrible burn'), to(132));
@@ -112,7 +112,7 @@ def(66, to(325));
 def(67, to(113));
 def(68, st(3, 'a health potion'), to(59));
 def(69, ch('Pale humanoids tending fungi.', ['Attack one of the small humanoids', 264], ['Chop down one of the fungi', 143], ['Demand to eat a green-topped fungus', 269], ['Demand to eat a red-topped fungus', 16]));
-def(70, {t:'wpn', w:{n:'Enchanted Sword', atk:2, sword:true, edge:true}}, note('Your enchanted sword adds 2 to your Skill in battle.'), to(334));
+def(70, iff('rul:esword:a', [{t:'wpn', w:{n:'Enchanted Sword', sword:true, edge:true}}, sk(2, 'your enchanted sword')], [{t:'wpn', w:{n:'Enchanted Sword', atk:2, sword:true, edge:true}}, note('Your enchanted sword adds 2 to your Attack Strength while you use it.')]), to(334));
 def(71, fight(foe('Gremlin chief', 5, 5), {skMod:-3, note:'Cramped: −3 to your Attack Strength.', win:273}));
 def(72, to(138));
 def(73, dice('2d6', 'd73', 'Roll two dice: no more than both your Luck and your Skill and the door flies open'), fn('door73'));
@@ -175,7 +175,7 @@ def(129, lk(-2), to(349));
 def(130, ch('A Catwoman on a branch above you.', ['Draw your sword and fight her', 153], ['Run quickly ahead', [lk(-1), to(355)]]));
 def(131, to(325));
 def(132, hasq('A Wyvern. Do you possess a flute?', 'Flute', 258, 167));
-def(133, item('Cursed Ring of Slowness (−2 Attack Strength)'), ch('The ring will not come off.', ['Try on the gauntlet', 374, '!f:g374'], ['Walk north again along the path', 360]));
+def(133, flag('r133', 1), item('Cursed Ring of Slowness (−2 Attack Strength)'), ch('The ring will not come off.', ['Try on the gauntlet', 374, '!f:g374'], ['Walk north again along the path', 360]));
 def(134, lk(-1), ch('Nothing happens.', ['Rub hot mud on your wounds', 283], ['Set off north along the path', 303]));
 def(135, ch('A junction in the tunnel.', ['Crawl west', 284], ['Crawl east', 151]));
 def(136, to(69));
@@ -196,7 +196,7 @@ def(150, ch('A junction in the forest.', ['West', 357], ['East', 171]));
 def(151, ch('A curtain over a cave entrance.', ['Throw back the curtain and enter', 71], ['Return to the junction in the tunnel', 296]));
 def(152, item('Fire Demon\'s Crown'), ch('Two Clone Warriors bow before you.', ['Place the crown on your head', 333], ['Sit on the throne', 5], ['Climb up to the roof', 249]));
 def(153, fight(foe('Catwoman', 8, 5), {win:202, flee:{to:355, label:'Escape east along the path'}}));
-def(154, to(231));
+def(154, drop('Brass Lantern'), to(231));
 def(155, hasq('You shake and tremble with fever. Do you possess any belladonna?', 'Belladonna', 83, 259));
 def(156, st(-3, 'the fall'), to(109));
 def(157, ch('A large hole slopes into the earth.', ['Walk down into the hole', 125], ['Continue north up the path', 337]));
@@ -215,7 +215,7 @@ def(169, sk(-2, 'the toxic gas'), stD('1d6', 'the toxic gas', {q:'Roll one die f
 def(170, hasq('Arragon threatens you. Are you wearing the Eye of Amber?', 'Eye of Amber', 223, 346));
 def(171, to(190));
 def(172, ch('A ladder down the well, and a tunnel just above the water.', ['Toss a Gold Piece into the well to make a wish', 89, 'gold>=1'], ['Descend the ladder to look down the tunnel', 256], ['Return to the path and head east', 281]));
-def(173, hasq('An undead creature rises from the coffin. Do you possess any Holy Water?', Y.holy, 58, 227));
+def(173, drop('Dust of Levitation'), hasq('An undead creature rises from the coffin. Do you possess any Holy Water?', Y.holy, 58, 227));
 def(174, item('Large Gold Ring (worth 10 Gold Pieces)'), lk(1), to(323));
 def(175, ch('The chest\'s lock is rusted shut.', ['Lift the chest and smash it on the floor', 372], ['Rummage through the fireplace instead', 106]));
 def(176, item(HANDLE), to(358));
@@ -247,7 +247,7 @@ def(201, ch('The alcove.', ['Try to open the wooden chest', 389, '!f:c389'], ['C
 def(202, item('Two Gold Studs (worth 5 Gold Pieces each)'), to(355));
 def(203, fight(foe('Shape Changer', 10, 10), {win:373}));
 def(204, ch('Stonebridge. Do you have both the hammer head and the handle?', ['Yes, both', 400, 'hammer'], ['Neither, or only one', 381, '!hammer']));
-def(205, gold(8, '4 Gold Pieces from each Pygmy'), to(92));
+def(205, gold(6, '3 Gold Pieces from each Pygmy'), to(92));
 def(206, ch('Cries for help off the path.', ['Go to their aid', 253], ['Ignore them and continue north', 187]));
 def(207, ch('A copper bracelet on the Ape Man\'s wrist.', ['Put it on', 302], ['Climb down and walk on north', 109]));
 def(208, ch('A crossroads.', ['West', 99], ['North', 291]));
@@ -257,10 +257,10 @@ def(211, drop(Y.anti), to(293));
 def(212, fight([foe('First Clone Warrior', 5, 5), foe('Second Clone Warrior', 6, 4), foe('Third Clone Warrior', 5, 6), foe('Fourth Clone Warrior', 6, 5)], {mode:'seq', win:321, flee:{to:107, label:'Escape out of the alcove and up the steps'}}));
 def(213, to(306));
 def(214, drop(Y.heal), to(69));
-def(215, ch('A heavy iron shield in the barrel.', ['Take it', 248], ['Leave it', 201]));
+def(215, flag('b215'), ch('A heavy iron shield in the barrel.', ['Take it', 248], ['Leave it', 201]));
 def(216, to(278));
 def(217, gold(4), ch('A small corked bottle of colorless liquid.', ['Drink it', 262], ['Leave it and scramble back up to the path', 337]));
-def(218, ch('The boy wants 5 Gold Pieces or a magical item for your sword.', ['Pay 5 Gold Pieces', [{t:'pay', n:5}], 'gold>=5'], ['Give him a magical item', [fn('payMagic', {n:1})], 'magic']), to(274));
+def(218, ch('The boy wants 5 Gold Pieces or a magical item for your sword.', ['Pay 5 Gold Pieces', [{t:'pay', n:5}], 'gold>=5'], ['Give him a magical item', [fn('payMagic', {n:1})], 'magic'], ['You have neither (the book gives no choice for this): he takes what Gold you have', [{t:'pay', n:5, upTo:true}], ['gold<5', '!magic']]), to(274));
 def(219, ch('The dart is silver, worth 5 Gold Pieces.', ['Take it', [item('Silver Dart (worth 5 Gold Pieces)')]], ['Leave it', []]), lk(1, 'your discovery'), to(300));
 def(220, ch('A hole in an old tree, above head height.', ['Reach into the hole', 275], ['Continue north', 115]));
 def(221, ch('A junction on the valley floor.', ['West', 378], ['North', 199]));
@@ -269,7 +269,7 @@ def(223, gold(5), to(150));
 def(224, to(332));
 def(225, ch('A torch-lit tunnel.', ['Crawl along the tunnel', 135], ['Climb back up and return to the path', 362]));
 def(226, ch('Voices arguing in the trees.', ['Investigate', 29], ['Press on north', 254]));
-def(227, fight(foe('Ghoul', 9, 7), {loseWounds:4, lose:2, note:'Four separate wounds from it and you are paralysed.', win:312}));
+def(227, fight(foe('Ghoul', 9, 7), {loseWounds:4, lose:2, note:'Four separate wounds from it and you are paralyzed.', win:312}));
 def(228, drop(Y.boots), to(255));
 def(229, luck(165, 45, 'Test your Luck as the Gremlin stabs'));
 def(230, ch('An Ogre and a wicker cage.', ['Throw a rock at the Ogre', 137], ['Rush in and attack him with your sword', 290], ['Leave the cave and continue up the path', 358]));
@@ -284,7 +284,7 @@ def(238, to(221));
 def(239, ch('A tree bearing strange fruit.', ['Stop to eat some of the fruit', 37], ['Proceed north without stopping', 226]));
 def(240, hv('A yellow gas escapes. Do you possess Nose Filters?', Y.nose, 338, 169));
 def(241, fight(foe('Bear', 7, 8), {win:219}));
-def(242, ch('A gold ingot worth 28 Gold Pieces, very heavy.', ['Take it, discarding one other object', [lose(1, {q:'Choose the object you discard for the ingot'}), item('Gold Ingot (worth 28 Gold Pieces)')], 'items'], ['Leave it', []]), to(121));
+def(242, ch('A gold ingot worth 28 Gold Pieces, very heavy.', ['Take it, discarding one other object', [lose(1, {q:'Choose the object you discard for the ingot'}), item('Gold Ingot (worth 28 Gold Pieces)')], 'items'], ['Take it (your backpack is empty, so nothing need be discarded)', [item('Gold Ingot (worth 28 Gold Pieces)')], '!items'], ['Leave it', []]), to(121));
 def(243, ch('"1 Gold Piece for a good cause?"', ['Give him 1 Gold Piece', [{t:'pay', n:1}, to(166)], 'gold>=1'], ['Don\'t', 33]));
 def(244, to(198));
 def(245, ch('The path splits on the valley floor.', ['North', 163], ['West', 233], ['East', 393]));
@@ -336,7 +336,7 @@ def(289, ch('Another junction.', ['Continue west', 76], ['Turn north', 147]));
 def(290, fight(foe('Ogre', 8, 12), {win:385, flee:{to:358, label:'Escape back to the path and head north'}}));
 def(291, ch('A wide river and a great waterfall.', ['Walk down the steps to the base of the waterfall', 335], ['Row the wooden boat across the river', 145]));
 def(292, ch('A stone box with a carved face, and a small skeleton.', ['Try to lift the stone slab', 95], ['Ignore it, return to the path and head north', 112]));
-def(293, ch('Stone steps up the cavern wall; the first alcove holds a barrel and a chest.', ['Look inside the barrel', 215], ['Try to open the wooden chest', 389, '!f:c389'], ['Continue climbing up the steps', 88]));
+def(293, ch('Stone steps up the cavern wall; the first alcove holds a barrel and a chest.', ['Look inside the barrel', 215, '!f:b215'], ['Try to open the wooden chest', 389, '!f:c389'], ['Continue climbing up the steps', 88]));
 def(294, ch('A deserted hut.', ['Rummage through the fireplace', 106], ['Open the wooden chest', 175], ['Leave and carry on northwards', 288]));
 def(295, ch('You smash your head on the well. Are you wearing a helmet?', ['Yes', 225, 'helm'], ['No', 30, '!helm']));
 def(296, ch('Back at the junction.', ['Crawl south back to the well', 398], ['Continue west', 284]));
@@ -344,7 +344,7 @@ def(297, ch('Pay the Gnome.', ['5 Gold Pieces', [{t:'pay', n:5}], 'gold>=5'], ['
 def(298, fight(foe('Giant Spider', 7, 8), {win:140}));
 def(299, {t:'prov', n:-99}, note('All your Provisions have dissolved in the water.'), ch('A rickety bridge over the river.', ['Cross by the bridge', 65], ['Swim across', 75]));
 def(300, ch('The forest thins onto a plain.', ['Continue north', 138], ['Go west', 331]));
-def(301, ch('3 Gold Pieces, a tiny brass flute, two biscuits and a necklace of mouse skulls.', ['Take everything', [gold(3), item('Flute'), item('Two Maggot-ridden Biscuits'), item('Mouse-skull Necklace')]], ['Take the gold and the flute', [gold(3), item('Flute')]], ['Take only the gold', [gold(3)]], ['Take nothing', []]), to(157));
+def(301, fn('take301'));
 def(302, item('Bracelet of Skill (+1 Attack Strength)'), to(109));
 def(303, fight(foe('Pterodactyl', 7, 8), {win:247}));
 def(304, fn('rest304'));
@@ -413,7 +413,7 @@ def(366, ch('The Centaur will carry you across for 3 Gold Pieces.', ['Accept his
 def(367, hasq('A cloud of poisonous gas. Do you possess Nose Filters?', Y.nose, 60, 222));
 def(368, to(112));
 def(369, ch('A friar on the path.', ['Start a conversation with him', 191], ['Walk past him with a nod', 390]));
-def(370, iff('items', [lose(1, {q:'Choose the item that fell out of your backpack'})], []), to(231));
+def(370, iff('items', [iff('rul:lost:b', [fn('loseRand')], [lose(1, {q:'Choose the item that fell out of your backpack'})])], []), to(231));
 def(371, gold(3), ch('Clay hands everywhere.', ['Take a clay hand', [item('Clay Hand')]], ['Leave them', []]), to(93));
 def(372, fn('lift372'));
 def(373, ch('Violet mushrooms behind the log.', ['Eat some of the mushrooms', 308], ['Continue north', 148]));
@@ -432,7 +432,7 @@ def(385, ch('The creature in the cage jumps about.', ['Take a closer look at it'
 def(386, to(119));
 def(387, gold(1), lk(1), to(340));
 def(388, fn('ww388'));
-def(389, flag('c389'), gold(8), lk(1), ch('The alcove.', ['Look in the barrel', 215], ['Leave and climb further up the steps', 88]));
+def(389, flag('c389'), gold(8), lk(1), ch('The alcove.', ['Look in the barrel', 215, '!f:b215'], ['Leave and climb further up the steps', 88]));
 def(390, ch('The path splits in the forest.', ['North', 190], ['West', 280]));
 def(391, hasq('A tiny keyhole in the stone door. Do you possess a silver key?', 'Small Silver Key', 200, 379));
 def(392, to(157));
@@ -452,6 +452,13 @@ const inv = c => c.inv || [];
 const magicOf = c => inv(c).filter(x => MAGIC.has(String(x)));
 const ATK = [['Magic Helmet', 1], ['Bracelet of Skill', 1], ['Gauntlet of Weapon Skill', 1], ['Cursed Ring of Slowness', -2]];
 const fnx = {
+  loseRand(c, s, h){ const v = inv(c); if(!v.length){ h.say(c, 'You had no items to lose.'); return []; } const x = v[h.rnd(v.length) - 1]; h.dropItem(c, x); return []; },
+  take301(c, s, h){ const F = h.F(c), o = [];
+    if(!F.t301g) o.push(['Take the 3 Gold Pieces', [flag('t301g', 1), gold(3), fn('take301')]]);
+    if(!F.t301f) o.push(['Take the tiny brass flute', [flag('t301f', 1), item('Flute'), fn('take301')]]);
+    if(!F.t301b) o.push(['Take the two maggot-ridden biscuits', [flag('t301b', 1), item('Two Maggot-ridden Biscuits'), fn('take301')]]);
+    if(!F.t301n) o.push(['Take the necklace of mouse skulls', [flag('t301n', 1), item('Mouse-skull Necklace'), fn('take301')]]);
+    return [ch('The Hobgoblins\' pockets: 3 Gold Pieces, a tiny brass flute, two biscuits and a necklace of mouse skulls. Take what you require.', ...o, ['Move on', [to(157)]])]; },
   shop261(c, st, h){ const can = SHOP.filter(([n]) => !inv(c).includes(n));
     return [ch('Yaztromo\'s slate. You have ' + (+c.gold||0) + ' Gold Piece' + ((+c.gold||0)===1?'':'s') + '. Each item\'s magic works once.', ...can.map(([n, p]) => [n + ': ' + p + ' Gold Piece' + (p===1?'':'s'), [{t:'pay', n:p}, item(n), fn('shop261')], 'gold>=' + p]), ['I have bought all I want', [to('261b')]])]; },
   payMagic(c, st, h){ const n = st.n || 1, m = magicOf(c); if(!m.length) return [note('You have no magic items.')];
@@ -459,7 +466,7 @@ const fnx = {
     return [{t:'lose', n, q: st.q || ('Choose the magic item' + (n>1?'s':'') + ' you give'), only: m}]; },
   loseGold(c, st, h){ const g = +c.gold||0; c.gold = 0; h.say(c, g ? 'All ' + g + ' of your Gold Pieces are gone.' : 'You had no gold to lose.'); return []; },
   door73(c, st, h){ const v = +h.F(c).d73; if(v <= +c.lk && v <= +c.sk){ h.say(c, v + ': within your Luck and your Skill. The door flies open.'); return [to(327)]; } h.say(c, v + ': you bounce off the door.'); return [to(112)]; },
-  arm266(c, st, h){ return [ch('Quin\'s stake: Dust of Levitation against 10 Gold Pieces or an item worth as much.', ['Stake 10 Gold Pieces', [flag('stake266', 'gold'), fn('arm266b')], 'gold>=10'], ['Stake an item', [flag('stake266', 'item'), fn('arm266b')], 'items'])]; },
+  arm266(c, st, h){ return [ch('Quin\'s stake: Dust of Levitation against 10 Gold Pieces or an item worth as much.', ['Stake 10 Gold Pieces', [flag('stake266', 'gold'), fn('arm266b')], 'gold>=10'], ['Stake an item', [flag('stake266', 'item'), fn('arm266b')], 'items'], ['You have nothing to stake (the book gives no choice for this): decline and walk back to the junction', [to(349)], ['gold<10', '!items']])]; },
   arm266b(c, st, h){ return [skill([skill([skill([to(354)], [fn('arm266lose')], 'Third roll against your Skill')], [fn('arm266lose')], 'Second roll against your Skill')], [fn('arm266lose')], 'Roll two dice against your Skill: push his arm down')]; },
   arm266lose(c, st, h){ const F = h.F(c); if(F.stake266 === 'gold') return [{t:'pay', n:10}, to(129)]; return [lose(1, {q:'Choose the item Quin wins from you'}), to(129)]; },
   toll279(c, st, h){ const n = inv(c).length + (+c.gold||0); if(n <= 5){ h.say(c, 'They take everything you have: ' + n + ' object' + (n===1?'':'s') + '.'); c.inv = []; c.gold = 0; return [to(246)]; }
@@ -475,12 +482,16 @@ const fnx = {
   shield(c, st, f, r, h){ if(!r) return {label:'The Emperor\'s Shield: roll one die. 4, 5 or 6 and the wound costs 1 less', n:1};
     if(r[0] >= 4) h.chg(c, 'st', 1, {why:'your shield takes part of the blow'}); else h.say(c, r[0] + ': the shield does not help this time.'); }
 };
-const book = {id:'ff:3', sys:'ff', title:'The Forest of Doom', series:'Fighting Fantasy', start:'start', S, fn:fnx,
+const RULINGS = [
+  {k:'lost', q:'Which item falls out of your backpack (section 370)', a:'You choose it', b:'Picked at random', why:'The book says an item fell out while you were on the ground, but not which; in Fighting Fantasy you usually cross it off yourself.'},
+  {k:'esword', q:'The enchanted sword (section 70): "add 2 points to your current Skill"', a:'As written: add 2 to your current Skill (it cannot go above your Initial Skill)', b:'The sword gives +2 to your Attack Strength while you use it, even above your Initial Skill', why:'The rules say Skill may not exceed its Initial level unless a page says so; this page says to add 2 to your current Skill.'},
+];
+const book = {id:'ff:3', sys:'ff', title:'The Forest of Doom', series:'Fighting Fantasy', start:'start', S, fn:fnx, rulings:RULINGS,
   gold0:30, prov0:10, kit:['Leather Armor', 'Backpack'], potDoses:1, eatAny:4,
   kitText:'You start with a sword, leather armor, a backpack with Provisions for ten meals, Bigleg\'s 30 Gold Pieces and his map, and one measure of a potion of your choice. You may eat at any time except in a battle.',
   startLine:'Bigleg is buried. With his map and his gold you head south for Yaztromo\'s tower.',
-  use:{'Elven Bread':{st:4, fight:false, x:'You eat the elven bread'}, 'Potion of Strength':{st:5, fight:false, x:'You drink the Potion of Strength'}},
-  test(c, t){ if(t==='hammer') return inv(c).includes(HEAD) && inv(c).includes(HANDLE); if(t==='magic') return magicOf(c).length > 0; if(t==='magic2') return magicOf(c).length > 0; if(t==='helm') return inv(c).some(x => /helmet/i.test(x)); },
+  use:{'Elven Bread (restores 4 Stamina)':{st:4, fight:false, x:'You eat the elven bread'}, 'Potion of Strength (restores 5 Stamina)':{st:5, fight:false, x:'You drink the Potion of Strength'}},
+  test(c, t){ if(t==='items2') return inv(c).length >= 2; if(t==='hammer') return inv(c).includes(HEAD) && inv(c).includes(HANDLE); if(t==='magic') return magicOf(c).length > 0; if(t==='magic2') return magicOf(c).length >= 2; if(t==='helm') return inv(c).some(x => /helmet/i.test(x)); },
   fightStart(c, st, f, h){ const F = h.F(c); if(+F.wskill > 0){ f.skB = (+f.skB||0) + 1; F.wskill = +F.wskill - 1; h.say(c, 'The Potion of Weapon Skill: +1 to your Attack Strength this fight' + (F.wskill ? ' (one more fight after this).' : ' (its last fight).')); if(!F.wskill) delete F.wskill; } },
   onWoundAll(c, st){ return inv(c).some(x => String(x).indexOf('Emperor\'s Shield')===0) && !st.onWound ? 'shield' : null; },
   fightAdj(c, st, kind, x, v){ if(kind!=='sk') return v; let k = v; for(const [n, a] of ATK) if(inv(c).some(y => String(y).indexOf(n)===0)) k += a; return k; },
