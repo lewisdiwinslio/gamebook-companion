@@ -263,9 +263,9 @@ function diceLabel(c, st){
     case 'down': return [`Roll ${st.d} to see how far below zero your Constitution falls`, diceCount(st.d)];
     case 'rmShards': return ['Roll 2 dice for the shards, and 100 dice of gold for each', 2];
     case 'rmShard1': return ['Roll 100 dice for what your diamond shard is worth', 6];
-    case 'rmTr': return [st.n>1 ? `Roll on the maze's Random Treasure Generator (${st.n} times)` : 'Roll on the maze\'s Random Treasure Generator', 2];
+    case 'rmTr': return rmNeedLabel(st);
     case 'rmTrap': return [`L${st.lvl} saving roll on Luck for the trap`, 2];
-    case 'rmSnakes': return [`Three L${st.lvl} saving rolls on Luck through the grass`, 2];
+    case 'rmSnakes': return [`Through the grass: L${st.lvl} saving roll on Luck (${num(st.i)+1} of 3)`, 2];
     case 'vqCharms': return ['Roll to see which magical items are left in your pack', 2];
     case 'vqPotion': return ['Drink: 2 dice (doubles add and roll again) onto your CON', 2];
     case 'vqGem': return ['Say "gimmeejool": roll for the gem', 1];
@@ -763,12 +763,12 @@ function run(c){
       case 'aoAddN': { c.g.q.shift(); c.g.flags[st.k] = num(c.g.flags[st.k]) + 1; break; }
       case 'rmTrapFlag': { c.g.q.shift(); c.g.q.unshift({t:'rmTrap', lvl: Math.max(1, num(c.g.flags[st.k])) * (st.mul ? Math.max(1, Math.round(st.mul)) : 1) / 1, mul: st.mul||1}); break; }
       case 'rmTroll': { c.g.q.shift(); const b = num(c.g.flags.rmTrollMR); c.g.flags.rmTrollMR = b ? b + 10 : 60; if(b) say(c, `The troll has regenerated and is 10 higher than last time: monster rating ${c.g.flags.rmTrollMR}.`); break; }
-      case 'rmShards': { c.g.q.shift(); const n = d6() + d6(); let tot = 0; for(let i=0;i<n;i++){ tot += sum(roll(100)) * (st.mul||1); } rec('Diamond shards', [], 6, n); addItem(c, {name:`${n} diamond shards`, value:tot}); break; }
+      case 'rmShards': { c.g.q.shift(); const a1 = d6(), a2 = d6(), n = a1 + a2; let tot = 0; for(let i=0;i<n;i++){ tot += sum(roll(100)) * (st.mul||1); } rec('How many diamond shards', [a1, a2], 6, 0); say(c, `${n} shards of diamond, worth ${tot} gp in all (100 dice each).`); addItem(c, {name:`${n} diamond shards`, value:tot}); break; }
       case 'rmShard1': { c.g.q.shift(); const v = sum(roll(100)) * (st.mul||1); c.g.items = c.g.items.filter(i => i.k!=='rmShard'); addItem(c, {name:'Diamond shard from the Jewel-Ogre', value:v}); c.g.flags.rmShard = false; break; }
       case 'rmAgain': { c.g.q.shift(); c.rmRuns = num(c.rmRuns) + 1; say(c, `Next time through, everything in the maze is ${Math.pow(2, c.rmRuns)} times as tough and as rich.`); break; }
-      case 'rmTr': { c.g.q.shift(); for(let i=0;i<(st.n||1);i++) rmTreasure(c, st.ed); break; }
+      case 'rmTr': { rmTrStep(c, st); if(c.g.over) return; if((st.need && st.need.length) || num(st.left) > 0){ st.go = false; return; } c.g.q.shift(); break; }
       case 'rmTrap': { c.g.q.shift(); const m = margin(c, st.lvl, 'LK'); if(m.ok){ say(c, 'Nothing happens.'); break; } let h = m.fumble ? 10 : m.miss; h *= (st.mul||1); c.at.CON = num(c.at.CON) - h; say(c, `A chunk of the wall flies out and hits you: ${h} hits${m.fumble?' (a fumble: a bloody head wound and a concussion)':''}. CON ${c.at.CON}.`); if(checkDeath(c)) return; break; }
-      case 'rmSnakes': { c.g.q.shift(); let bit = 0; for(let i=0;i<3;i++){ if(savingRoll(c, st.lvl, 'LK')){ say(c, 'You step on a serpent and kill it.'); continue; } if(st.metal){ say(c, 'A serpent strikes, but the bite bounces off your metal leg armor.'); continue; } const r = d6() * (st.mul||1); rec('Snakebite', [r], 6, 0); c.at.CON = num(c.at.CON) - r; bit++; say(c, `A serpent bites you: ${r} off your CON. CON ${c.at.CON}.`); if(checkDeath(c)) return; } break; }
+      case 'rmSnakes': { st.i = num(st.i); if(savingRoll(c, st.lvl, 'LK')) say(c, 'You step on a serpent and kill it.'); else if(st.metal) say(c, 'A serpent strikes, but the bite bounces off your metal leg armor.'); else { const r = d6() * (st.mul||1); rec('Snakebite', [r], 6, 0); c.at.CON = num(c.at.CON) - r; say(c, `A serpent bites you: ${r} off your CON. CON ${c.at.CON}.`); if(checkDeath(c)) return; } if(c.g.over) return; st.i++; if(st.i < 3){ st.go = false; return; } c.g.q.shift(); break; }
       /* ---------- Vvvarrr's Qiip ---------- */
       case 'vqCharms': { c.g.q.shift(); if(c.g.flags.chRolled) break; c.g.flags.chRolled = true; const n = d6(); rec('How many magical items are left', [n], 6, 0); const names = [];
         for(let i=0;i<n;i++){ const r = d6(); rec('Which charm', [r], 6, 0);
@@ -1109,7 +1109,7 @@ function startBookFight(c, st){
     if(st.nFlag) st.n = num(c.g.flags[st.nFlag]) || st.n;
     if(mr==='fighter') mr = (20 + (c.g.plus10?10:0)) * num(c.g.flags.fighterMult||1);
     else if(fresh) mr = boost(c, mr);
-    const n = st.n || 1; for(let i=0;i<n;i++) foes.push(Object.assign(makeFoe(c, mr), {ar: st.ar||0}));
+    const n = st.n || 1; for(let i=0;i<n;i++) foes.push(Object.assign(makeFoe(c, mr), {ar: st.ar||0}, st.fdFix ? {fdFix: st.fdFix} : {}));
   }
   c.g.q[0] = {t:'fight', live:true};
   if(st.grow){ const extra = api.shared(st.grow).reduce((a,b)=>a+num(b),0); if(extra){ foes.forEach(x=>{ x.mr += extra; x.mr0 += extra; }); say(c, `It has grown by ${extra} from the heroes it has eaten.`); } }
@@ -1119,7 +1119,7 @@ const waitWave = (f, x) => !!x.w && f.foes.some(y => y.mr > 0 && num(y.w) < x.w)
 const alive = f => f.foes.filter(x => x.mr > 0 && !(x.at && f.turn < x.at) && !waitWave(f, x));
 function foeRoll(c, f){
   let dice = 0, adds = 0;
-  for(const x of (f.oneNow ? alive(f).slice(0,1) : f.skipNow ? alive(f).slice(Math.min(f.skipNow, alive(f).length-1)) : alive(f))){ if(x.fd!=null){ dice += (x.drop && x.mr <= x.drop.at) ? x.drop.dice : x.fd; adds += x.fa; } else { dice += T.monDice(c, x.mr, x.mr0); adds += T.monAdds(c, f.fullStr ? x.mr0 : x.mr, f.turn); } }
+  for(const x of (f.oneNow ? alive(f).slice(0,1) : f.skipNow ? alive(f).slice(Math.min(f.skipNow, alive(f).length-1)) : alive(f))){ if(x.fd!=null){ dice += (x.drop && x.mr <= x.drop.at) ? x.drop.dice : x.fd; adds += x.fa; } else { dice += x.fdFix || T.monDice(c, x.mr, x.mr0); adds += T.monAdds(c, f.fullStr ? x.mr0 : x.mr, f.turn); } }
   if(f.bonusDie){ dice += f.bonusDie; f.bonusDie = 0; }
   if(f.dblFirst && f.turn===1) adds *= 2;
   dice = Math.max(dice ? 1 : 0, dice + num(c.g.mods.foeDice));
@@ -1538,23 +1538,35 @@ const cmpV = (a, b) => { for(let i=0;i<Math.max(a.length,b.length);i++){ const d
 const betOf = (c, arg) => { let v = arg; if(v==null || v===''){ const el = typeof document!=='undefined' && document.getElementById('gbet'); v = el ? el.value : 10; } return Math.max(1, Math.min(num(c.gold), Math.round(num(v)))); };
 function gambleEnd(c){ const st = c.g.q[0]; c.g.cust = null; c.g.q.shift(); c.g.q.unshift(...(st.then||[])); run(c); }
 /* the Random Rainbow Maze's own treasure generator (last page); ed 'd' is the Deluxe version's table */
-function rmTreasure(c, ed){
-  const D = n => sum(roll(n)), r = d6() + d6(); rec('Random Treasure Generator', [], 6, r);
-  const ITEMS = ['Ring','Armband','Weapon','Mask','Goblet',null], JEWELS = ['turquoise','opal','jade','garnet','onyx','glowstone'], AT = ['ST','CON','IQ','LK','DEX','CHR'];
-  const magic = () => { const k = AT[d6()-1], n = ed==='d' ? sum(daro()) : d6(); return {k, n}; };
-  const value = () => { let extra = null; for(;;){ const v = d6(); if(v===6){ extra = extra || magic(); continue; } const n = ed==='d' ? [1,3,5,10,20][v-1] : [1,3,10,100,1000][v-1]; return {gp: D(n), m: extra}; } };
-  const wearItem = (name, val, m, note) => addItem(c, {name: m ? `${name} (+${m.n} ${m.k} while worn)` : name, value: val, use: m ? 'wear' : '', wear: m ? {[m.k]: m.n} : undefined, note: m ? `Wear or use it for +${m.n} ${m.k}.` : (note||'')});
-  if(r===2){ const it = ITEMS[d6()-1], j = JEWELS[d6()-1], v = value(); wearItem(it ? `${it} set with ${j==='onyx'||j==='opal'?'an':'a'} ${j}` : `A ${j}`, v.gp, v.m); return; }
-  if(r===3){ const n = d6()*100; addMoney(c, n, 'gp'); say(c, `A pouch with ${n} gold coins.`); return; }
-  if(r===4){ const n = d6()*10; addMoney(c, n, 'gp'); say(c, `A pouch with ${n} gold coins.`); return; }
-  if(r===5){ const n = d6(); addMoney(c, n, 'gp'); say(c, `A pouch with ${n} gold coins.`); return; }
-  if(r===6){ addItem(c, {name:'Vial of healing potion', value:0, use:'healD', note:'Drink it to heal 1 die of CON.'}); return; }
-  if(r===7){ addItem(c, {name:'Mystery-meat sandwich', value:0, use:'sandwich', note:'Eat it if you dare: a L1 saving roll on Luck.'}); return; }
-  if(r===8){ addItem(c, {name:'Vial of weapon poison', value:0, use:'wpoison', note:'One dose: spread it on a bladed weapon for 1 die more in your next fight.'}); return; }
-  if(r===9){ const n = D(10); addMoney(c, n, 'sp'); say(c, `A pouch with ${n} silver coins.`); return; }
-  if(r===10){ const n = D(100); addMoney(c, n, 'sp'); say(c, `A ${ed==='d'?'purse':'pouch'} with ${n} silver coins.`); return; }
-  if(r===11){ const g = d6(), sv = D(10), cp = D(100); addMoney(c, g, 'gp'); addMoney(c, sv, 'sp'); addMoney(c, cp, 'cp'); say(c, `A ${ed==='d'?'large bag':'pouch'} with ${g} gold, ${sv} silver and ${cp} copper.`); return; }
-  const it = ITEMS[d6()-1], m = magic(), j = it ? '' : JEWELS[d6()-1]; wearItem(it ? `Magical ${it.toLowerCase()}` : `Magical ${j}`, 0, m);
+/* the Rainbow Maze's Random Treasure Generator, one tap per roll: st.need holds the rolls still to make for the current find */
+const RM_ITEMS = ['Ring','Armband','Weapon','Mask','Goblet',null], RM_JEWELS = ['turquoise','opal','jade','garnet','onyx','glowstone'], RM_AT = ['ST','CON','IQ','LK','DEX','CHR'];
+function rmNeedLabel(st){ const n = st.need && st.need[0]; if(!n) return [st.n>1 ? `Roll on the maze's Random Treasure Generator (${(st.n||1) - num(st.left==null ? st.n||1 : st.left) + 1} of ${st.n})` : 'Roll on the maze\'s Random Treasure Generator', 2];
+  return [{item:'Roll a die on the item table', jewel:'Roll a die on the jewels table', val:'Roll a die on the value table', magA:'Roll a die: which attribute it adds to', magN: n.daro ? 'Roll two dice (doubles add and roll over): how much it adds' : 'Roll a die: how much it adds', gold:`Roll ${n.d} dice for its value in gold`, money:`Roll ${n.d} ${n.d>1?'dice':'die'} for the ${n.u==='sp'?'silver':n.u==='cp'?'copper':'gold'}`}[n.k] || 'Roll', n.k==='magN' && n.daro ? 2 : n.k==='gold' || n.k==='money' ? Math.min(n.d, 10) : 1]; }
+function rmTrStep(c, st){
+  const ed = st.ed, mul = st.mul || 1, A = st.acc = st.acc || {};
+  const wearItem = () => { const m = A.m; const name = A.name; addItem(c, {name: m ? `${name} (+${m.n} ${m.k} while worn)` : name, value: num(A.gp), use: m ? 'wear' : '', wear: m ? {[m.k]: m.n} : undefined, note: m ? `Wear or use it for +${m.n} ${m.k}.` : ''}); st.acc = {}; };
+  if(!st.need || !st.need.length){
+    const a = d6(), b = d6(), r = a + b; rec('Random Treasure Generator', [a, b], 6, 0); st.left = num(st.left==null ? (st.n||1) : st.left) - 1; st.need = []; st.acc = {};
+    if(r===2){ st.need = [{k:'item'}, {k:'jewel'}, {k:'val'}]; A.kind = 'jeweled'; say(c, 'A jeweled item.'); }
+    else if(r===3) st.need = [{k:'money', d:1, x:100, u:'gp'}];
+    else if(r===4) st.need = [{k:'money', d:1, x:10, u:'gp'}];
+    else if(r===5) st.need = [{k:'money', d:1, x:1, u:'gp'}];
+    else if(r===6){ addItem(c, {name:'Vial of healing potion', value:0, use:'healD', note:'Drink it to heal 1 die of CON.'}); }
+    else if(r===7){ addItem(c, {name:'Mystery-meat sandwich', value:0, use:'sandwich', note:'Eat it if you dare: a L1 saving roll on Luck.'}); }
+    else if(r===8){ addItem(c, {name:'Vial of weapon poison', value:0, use:'wpoison', note:'One dose: spread it on a bladed weapon for 1 die more in your next fight.'}); }
+    else if(r===9) st.need = [{k:'money', d:10, x:1, u:'sp'}];
+    else if(r===10) st.need = [{k:'money', d:100, x:1, u:'sp'}];
+    else if(r===11) st.need = [{k:'money', d:1, x:1, u:'gp'}, {k:'money', d:10, x:1, u:'sp'}, {k:'money', d:100, x:1, u:'cp'}];
+    else { st.need = [{k:'item', magic:true}, {k:'magA'}, {k:'magN', daro: ed==='d'}]; A.kind = 'magic'; say(c, 'A magical item.'); }
+    return; }
+  const n = st.need.shift();
+  if(n.k==='money'){ const rr = roll(n.d), v = sum(rr) * n.x * mul; rec(`Treasure: ${n.d} ${n.d>1?'dice':'die'}`, rr.length > 12 ? [] : rr, 6, rr.length > 12 ? sum(rr) : 0); addMoney(c, v, n.u); say(c, `${v} ${n.u==='sp'?'silver':n.u==='cp'?'copper':'gold'} coins.`); return; }
+  if(n.k==='item'){ const v = d6(); rec('The item table', [v], 6, 0); const it = RM_ITEMS[v-1]; A.it = it; if(n.magic){ if(!it) st.need.unshift({k:'jewel', magic:true}); else A.name = `Magical ${it.toLowerCase()}`; } say(c, it ? `The item: ${it.toLowerCase()}.` : 'The item: a loose jewel.'); return; }
+  if(n.k==='jewel'){ const v = d6(); rec('The jewels table', [v], 6, 0); const j = RM_JEWELS[v-1]; A.name = n.magic ? `Magical ${j}` : (A.it ? `${A.it} set with ${j==='onyx'||j==='opal'?'an':'a'} ${j}` : `A ${j}`); say(c, `The jewel: ${j}.`); return; }
+  if(n.k==='val'){ const v = d6(); rec('The value table', [v], 6, 0); if(v===6){ if(!A.m){ st.need.unshift({k:'magA', thenVal:true}, {k:'magN', daro: ed==='d', thenVal:true}); say(c, 'A 6: it is magical as well. Roll for its magic, then roll the value again.'); } else { st.need.unshift({k:'val'}); say(c, 'Another 6: roll the value again.'); } return; } const dn = ed==='d' ? [1,3,5,10,20][v-1] : [1,3,10,100,1000][v-1]; st.need.unshift({k:'gold', d:dn}); return; }
+  if(n.k==='gold'){ const rr = roll(n.d), g = sum(rr) * mul; rec(`Its value: ${n.d} ${n.d>1?'dice':'die'}`, rr.length > 12 ? [] : rr, 6, rr.length > 12 ? sum(rr) : 0); A.gp = g; say(c, `It is worth ${g} gp.`); if(!st.need.length) wearItem(); return; }
+  if(n.k==='magA'){ const v = d6(); rec('Which attribute', [v], 6, 0); A.m = {k: RM_AT[v-1], n:0}; say(c, `It adds to ${RM_AT[v-1]}.`); return; }
+  if(n.k==='magN'){ const rr = n.daro ? daro() : [d6()]; rec('How much it adds', rr, 6, 0); A.m.n = sum(rr); say(c, `+${A.m.n} ${A.m.k}.`); if(n.thenVal){ st.need.unshift({k:'val'}); return; } if(!st.need.length) wearItem(); return; }
 }
 /* Deluxe T&T, section 13.2: the Peters-McAllister chart 2.0, in its printed order (ST, CON, DEX, LK, IQ, WIZ, CHR; SPD is x1 for all) */
 const PMCHART = [['Human',[1,1,1,1,1,1,1]],['Elf',[1,.67,1.33,1,1.5,1.5,1.5]],['Dwarf (common)',[2,2,1,1,1,1,.75]],['Dwarf (Gristlegrim)',[2,2,1,.75,1,1,1]],['Fairy',[.25,.25,1.75,1.5,1,2,1.5]],['Hobb',[.5,2,1.5,1.5,1,1,1]],['Leprechaun',[.33,.67,1.5,1.5,1.25,1.5,1]],
