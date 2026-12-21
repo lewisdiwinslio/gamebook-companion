@@ -1011,7 +1011,7 @@ const fnx = {
     if(F.knowFarren) add('Expose Farren Whyde: the reference less 111', s - 111);
     if(F.colletusCall) add('Whistle for Colletus: the reference less 30', s - 30);
     if(h.has(c, 'Key (17)')) add('Use key 17 at the Throben Doors: the reference less 17', s - 17);
-    o.push(['Never mind', [again(s)]]);
+    o.push(['Never mind', []]);
     return [ch('Which of the book\'s rules will you use here?', ...o)]; }
 };
 const wAtk = c => { const w = c.sorW === undefined ? {atk:0} : c.sorW; return w ? (+w.atk||0) : -4; };

@@ -407,7 +407,8 @@ function stepView(c){
       if(!o.length) return `${L(esc(st.q || 'Choose what you lose'), 'You have nothing left to cross off.')}<div class="gopts"><button data-a="sgloseskip"><span>Go on</span></button></div>`;
       return `${L(esc(st.q || 'Choose what you lose'), `${left} more to cross off.`)}<div class="gopts">${o.map(x => `<button data-a="sglose" data-v="${esc(x)}"><span>${esc(x==='$gold'?`Your gold (${num(c.gold)})`:x==='$prov'?`Your Provisions (${num(c.prov)})`:x==='$prov1'?'One meal of Provisions':x==='$gold1'?`One Gold Piece (you have ${num(c.gold)})`:x)}</span></button>`).join('')}</div>`; }
     case 'peek': return `${L('You may look through the Spell Book now', 'Five minutes, as the book allows. You may not look at it again on this quest.')}${spellBook(c, true)}<div class="gopts"><button data-a="sgpeek"><span>Close the Spell Book</span></button></div>`;
-    case 'call': case 'goto': return `<div class="gopts"><button data-a="sggoto"><span>Turn to ${esc(String(st.to))}</span></button></div>`;
+    case 'call': return `<div class="gopts"><button data-a="sggoto"><span>Turn to ${esc(String(st.to))}</span></button></div>`;
+    case 'goto': { const ex = book(c).anyOpts ? book(c).anyOpts(c) : []; return `<div class="gopts"><button data-a="sggoto"><span>Turn to ${esc(String(st.to))}</span></button>${ex.map((o, i) => `<button data-a="sgany" data-v="${i}"><span>${esc(o[0])}</span></button>`).join('')}</div>`; }
     case 'num': return `${L(esc(st.q), st.hint ? esc(st.hint) : '')}<div class="acts"><input type="number" inputmode="numeric" id="sgnum" min="${st.min||0}" max="${st.max||999}" style="max-width:9em"><button class="go big" data-a="sgnum">${esc(st.btn || 'OK')}</button></div>`;
   }
   return '';
@@ -524,7 +525,7 @@ const Acts = {
   sgstart(c){ const k = keyFor(c); if(!k) return; if(!c.sorRolled) rollHero(c); if(isFF(c) && B()[k].potion!==false && !POT[c.ffPot]) return; start(c, k); },
   sgdice(c){ const st = c.g.q[0]; if(!st) return; if(st.t==='fn'){ st.go = true; c.g.q.shift(); const r = book(c).fn[st.f](c, st, H); if(Array.isArray(r)){ markWait(r); c.g.q.unshift(...r); } return run(c); } st.go = true; run(c); },
   sgchoose(c, i){ const st = c.g.q[0]; const o = st && st.t==='choose' && st.o[num(i)]; if(!o || (o[2] && !test(c, o[2]))) return; c.g.q.shift(); c.g.q.unshift(...o[1]); run(c); },
-  sgany(c, i){ const st = c.g.q[0]; if(!st || st.t!=='choose' || !book(c).anyOpts) return; const o = book(c).anyOpts(c)[num(i)]; if(!o) return; c.g.q.shift(); c.g.q.unshift(...o[1]); run(c); },
+  sgany(c, i){ const st = c.g.q[0]; if(!st || (st.t!=='choose' && st.t!=='goto') || !book(c).anyOpts) return; const o = book(c).anyOpts(c)[num(i)]; if(!o) return; c.g.q.unshift(...o[1]); run(c); },  /* the step stays under it: "Never mind" comes back to it */
   sgtremble(c){ const st = c.g.q[0]; if(!st || st.t!=='choose' || !F(c).trembling || st._tr!=null) return; const r = roll(1); st._tr = r[0]; rec('The trembling disease: which spell?', r, 6, 0, r[0]===6 ? 'free choice' : 'spell ' + r[0]); say(c, r[0]===6 ? 'A 6: you may choose any spell.' : `A ${r[0]}: only the spell in place ${r[0]} will come to you.`); },
   sgcast(c, i){ const st = c.g.q[0]; const o = st && st.t==='choose' && (st.sp||[])[num(i)]; if(!o || !(wiz(c) || (o[0]==='VIK' && F(c).vik))) return; if(F(c).trembling && wiz(c) && (st._tr==null || (st._tr<6 && num(i)!==st._tr-1))) return; const k = o[0], sp = SPELLS[k];
     c.g.q.shift(); F(c)._lastSpell = k;
