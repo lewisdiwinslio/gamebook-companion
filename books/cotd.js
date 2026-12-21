@@ -4,7 +4,7 @@
    Deluxe notes: spells cost WIZ; a roll of 3 always fails; NPCs without SPD have 11, without WIZ 12.
    In any fight to the death you may flee with a saving roll on Luck or Speed at a level equal to the number of foes: 57C.
    56B sends a successful jump to "12B", which does not exist; this map uses 25A, as the original does.
-   Talents are not used in guided play, so the Talent options in 14C, 56B and 57D are left out. */
+   Talent options: 56B offers Acrobatics for the jump (the app asks for your Talent). */
 window.BOOKS = window.BOOKS || {};
 (function(){
 const base = window.BOOKS.cot;
@@ -85,10 +85,10 @@ set('49A', [{t:'srLv', lvl:1, attr:'LK', fail:[to('13C')], tbl:[[0,[to('48A')]],
 /* 50A: a prudent retreat */
 set('50A', [ch('They run when you draw.', ['Chase them and fight', '49E'], ['Follow them', '56A'], ['Make a prudent retreat', '33C'])]);
 /* 56B: a level 4 ST jump, or Fly Me back to the square */
-set('56B', [note('The wall pushes you to the edge.'), ch('Jump for the far ledge, or fly?', ['Jump: a level 4 saving roll on ST', [srD(4, 'ST', '25A', 'You fall onto the stakes.')]], ['Cast Fly Me and float back to the city square', [{t:'cast', q:'Cast Fly Me.', only:['FLY'], map:{FLY:[to('33C')]}, else:[to('56B')]}], 'wizard'])]);
+set('56B', [note('The wall pushes you to the edge.'), ch('Jump for the far ledge, or fly?', ['Jump: a level 4 saving roll on ST (or an Acrobatics Talent)', [srD(4, 'Acrobatics~ST', [note('The book sends a good jump to "12B", which does not exist; you go to 25A, as in the original.'), to('25A')], 'You fall onto the stakes.')]], ['Cast Fly Me and float back to the city square', [{t:'cast', q:'Cast Fly Me.', only:['FLY'], map:{FLY:[to('33C')]}, else:[to('56B')]}], 'wizard'])]);
 /* the new sections */
 set('57C', [note('You got away. It takes a while to find your way back, and you spend a quarter of your money on food and supplies.'), {t:'spendQ'}, to('33C')]);
-set('57D', [fight({name:'The Sheik\'s guards', foes:[{con:15, dice:4, adds:15, nFlag:'gd'}], noFlee:true, note:'One die + 1 guards, each a 4-dice scimitar and 15 adds, CON 15.', win:[note('You escape, find a horse and sell it in Gull.'), {t:'money', d:'5d6', mult:5, unit:'gp', label:'The horse'}, to('33C')]})]);
+set('57D', [fight({name:'The Sheik\'s guards', foes:[{con:15, dice:4, adds:15, nFlag:'gd'}], noFlee:true, dodgeTal:'Acrobatics/Dodge/Evade/Agility/Tumbling', note:'One die + 1 guards, each a 4-dice scimitar and 15 adds, CON 15.', win:[note('You escape, find a horse and sell it in Gull.'), {t:'money', d:'5d6', mult:5, unit:'gp', label:'The horse'}, to('33C')]})]);
 set('57E', [note('You throw down your weapon and shout for Justice.'), srD(3, 'CHR', '57F', 'They cut you to pieces.')]);
 set('57F', [note('The Sheik questions you and the girl.'), sr(3, 'IQ', [note('He believes his brother got what he deserved. He keeps all your weapons and armor.'), {t:'loseGear', weapon:true, armor:true}, to('33C')], [note('You must die to atone for his brother.'), ...dead])]);
 
