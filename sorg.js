@@ -248,6 +248,8 @@ function firstOf(c, st, f){ const bf = book(c).firstRound ? book(c).firstRound(c
 const preName = (c, st, f) => st.preRoll || (f && f.rnd===0 && book(c) && book(c).fightPre ? book(c).fightPre(c, st, f) : null) || null;
 const needPre = (c, st, f) => { const p = preName(c, st, f); return !!p && f.preAt!==f.rnd+1 && f.rnd+1 >= num(st.preRoll ? st.preRollFrom||1 : 1); };
 const alive = f => f.foes.filter(x => x.st > 0);
+/* foes that are parts of one creature (a Scorpion's two pincers) share one Stamina: a wound to either is a wound to it */
+const shSync = (st, f, x) => { if(st && st.shared && f && x) f.foes.forEach(y => { y.st = x.st; }); };
 const champ = f => (f.champs||[]).find(x => x.st > 0);
 const adj = (c, st, kind, x, v) => { const bk = book(c); return bk && bk.fightAdj ? bk.fightAdj(c, st, kind, x, v, c.g.fight) : v; };
 function skillNow(c, st){ const f = c.g.fight; let k = num(c.sk) * (st.skMul||1) + num(st.skMod) + wpnAtk(c) + num(f && f.skB); if(f && st.youPhase && f.rnd < st.youPhase.rounds) k += num(st.youPhase.mod); return adj(c, st, 'sk', f ? alive(f)[0] : null, k); }
@@ -262,7 +264,7 @@ function fightRound(c, pick, forced){
   f.rnd++;
   if(f.rnd===1 && !forced){ const {fr, fwhy} = firstOf(c, st, f);
     if(fr==='win' || fr==='lose'){ const out = [];
-      if(fr==='win'){ const d = myDmg(c, st); tgt.st -= d; tgt.hits++; f.won++; f.wonRow++; f.lostRow = 0; f.last = {t:'hit', id:tgt.id, d}; out.push(`You win the first Attack Round: you wound ${tgt.n}, −${d}, Stamina ${Math.max(0,tgt.st)}`); }
+      if(fr==='win'){ const d = myDmg(c, st); tgt.st -= d; tgt.hits++; f.won++; f.wonRow++; f.lostRow = 0; f.last = {t:'hit', id:tgt.id, d}; shSync(st, f, tgt); out.push(`You win the first Attack Round: you wound ${tgt.n}, −${d}, Stamina ${Math.max(0,tgt.st)}`); }
       else { for(const x of (f.mode==='all' ? live : [tgt])){ const d = adj(c, st, 'foeDmg', x, num(x.dmg) || num(st.foeDmg) || 2); const lost = -chg(c, 'st', -d, {quiet:true}); x.wins++; f.lost++; f.lostRow++; f.wonRow = 0; f.last = {t:'wound', id:x.id, d:lost}; out.push(`You lose the first Attack Round: ${x.n} wounds you, −${lost}, Stamina ${num(c.st)}`); } }
       say(c, `Round 1: ${out.join('; ')}.` + (fwhy ? ' ' + fwhy : '')); return nextPend(c, st, f); } }
   if(st.preRound){ const r = book(c).fn[st.preRound](c, st, f, {say, F, d6}); if(Array.isArray(r)) return endFight(c, r); }
@@ -288,8 +290,8 @@ function fightRound(c, pick, forced){
     else allyOut.push(`${a.n} and ${x.n} trade no blows`); }
   for(const x of live) delete x._tk;
   f.last = null;
-  if(!ch && F(c).thirdArm && tgt && tgt.st > 0){ const yr2 = roll(2), you2 = sum(yr2) + ys, fr2 = roll(2), fa2 = sum(fr2) + foeSk(c, st, tgt); if(you2 > fa2){ const d2 = myDmg(c, st); tgt.st -= d2; out.push(`your third arm\'s weapon wounds ${tgt.n} (${you2} to ${fa2}): −${d2}`); } }
-  if(hitTgt){ const d = ch ? (num(ch.dmg) || 2) : myDmg(c, st); hitTgt.st -= d; if(st.onHit && !ch) f.pend = {fn:st.onHit, who:'foe', d, to:hitTgt.id}; hitTgt.hits++; f.won++; f.wonRow++; f.lostRow = 0; if(!ch) f.last = {t:'hit', id:hitTgt.id, d};
+  if(!ch && F(c).thirdArm && tgt && tgt.st > 0){ const yr2 = roll(2), you2 = sum(yr2) + ys, fr2 = roll(2), fa2 = sum(fr2) + foeSk(c, st, tgt); if(you2 > fa2){ const d2 = myDmg(c, st); tgt.st -= d2; shSync(st, f, tgt); out.push(`your third arm\'s weapon wounds ${tgt.n} (${you2} to ${fa2}): −${d2}`); } }
+  if(hitTgt){ const d = ch ? (num(ch.dmg) || 2) : myDmg(c, st); hitTgt.st -= d; shSync(st, f, hitTgt); if(st.onHit && !ch) f.pend = {fn:st.onHit, who:'foe', d, to:hitTgt.id}; hitTgt.hits++; f.won++; f.wonRow++; f.lostRow = 0; if(!ch) f.last = {t:'hit', id:hitTgt.id, d};
     out.unshift(`${ch?ch.n+' wounds':'You wound'} ${hitTgt.n} (${you}): −${d}, Stamina ${Math.max(0,hitTgt.st)}`); }
   for(const x of hurtBy){ const d = adj(c, st, 'foeDmg', x, num(x.dmg) || num(st.foeDmg) || 2); if(d <= 0){ out.push(`${x.n} cannot touch you`); continue; } if(st.noHurt){ out.push(`${x.n} dodges your blow`); continue; }
     if(ch){ ch.st -= d; out.push(`${x.n} wounds ${ch.n}: −${d}, Stamina ${Math.max(0,ch.st)}`); if(st.onWound) f.pend = {fn:st.onWound, who:ch.id, d, from:x.id}; continue; }
@@ -332,7 +334,7 @@ function fightLuck(c){
   const r = roll(2), t = sum(r) + luckMod(c), ok = t <= num(c.lk); if(!(F(c).talisman && !ok)) c.lk = Math.max(Math.min(lkMin(c), num(c.lk)), num(c.lk) - 1); L.luck = true;
   rec('Test your Luck', r, 6, luckMod(c), ok ? 'Lucky' : 'Unlucky');
   const x = f.foes.find(y => y.id===L.id);
-  if(L.t==='hit'){ if(ok){ x.st -= 2; say(c, `Lucky (${t}): a severe wound, 2 more off ${x.n}. Stamina ${Math.max(0,x.st)}. Luck ${c.lk}.`); } else { x.st += 1; say(c, `Unlucky (${t}): only a graze, ${x.n} gets 1 back. Stamina ${x.st}. Luck ${c.lk}.`); } }
+  if(L.t==='hit'){ if(ok){ x.st -= 2; say(c, `Lucky (${t}): a severe wound, 2 more off ${x.n}. Stamina ${Math.max(0,x.st)}. Luck ${c.lk}.`); } else { x.st += 1; say(c, `Unlucky (${t}): only a graze, ${x.n} gets 1 back. Stamina ${x.st}. Luck ${c.lk}.`); } shSync(fSt(c), f, x); }
   else { if(ok){ c.st = num(c.st) + 1; say(c, `Lucky (${t}): you take 1 less. Stamina ${c.st}. Luck ${c.lk}.`); } else { chg(c, 'st', -1, {quiet:true}); say(c, `Unlucky (${t}): a serious blow, more lost. Stamina ${c.st}. Luck ${c.lk}.`); } }
   after(c);
 }

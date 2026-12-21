@@ -61,7 +61,7 @@ def(17, end('dead', 'The water rises over your head.'));
 def(18, skill([to(55)], [to(202)], 'Roll two dice against your Skill: grasp the cobra'));
 def(19, end('dead', 'The Medusa\'s gaze turns you to stone.'));
 def(20, sk(-1, 'the spider\'s bite'), gold(1), to(279));
-def(21, note('The wound has no effect. Fight on; as soon as you win your next Attack Round, Test your Luck.'), fight(foe('Bloodbeast', 12, 10), {winWounds:1, win:[luck([to(97)], [to(116)], 'Test your Luck as you strike')]}));
+def(21, note('The wound has no effect. Fight on; as soon as you win your next Attack Round, Test your Luck.'), iff('f:bbDagger', [fight(foe('Bloodbeast', 12, 10), {skMod:-2, winWounds:1, win:[luck([to(97)], [to(116)], 'Test your Luck as you strike')]})], [fight(foe('Bloodbeast', 12, 10), {winWounds:1, win:[luck([to(97)], [to(116)], 'Test your Luck as you strike')]})]));
 def(22, ch('A deep, dark pit. The Barbarian offers to lower you with his rope and torch.', ['Accept his offer', 63], ['Offer to lower him down instead', 184], ['Suggest you both jump over the pit', 311]));
 def(23, to(154));
 def(24, ch('An ornate wooden chair carved like a demon bird of prey.', ['Sit in the chair', 324], ['Keep going north', 188]));
@@ -81,7 +81,7 @@ def(37, ch('A six-metre idol with jeweled eyes, guarded by two giant stuffed bir
 def(38, st(-3, 'the poisoned food'), to(109));
 def(39, fight(foe('Giant Fly', 7, 8), {win:111, flee:{to:267, label:'Run back into the tunnel and head north'}}));
 def(40, fight(foe('Minotaur', 9, 9), {win:163}));
-def(41, ch('A goblet of sparkling red liquid in the alcove.', ['Drink the red liquid', 98], ['Go back and search the Barbarian', 126, '!f:s126'], ['Leave the chamber to continue west', 83]));
+def(41, flag('a41', 1), ch('A goblet of sparkling red liquid in the alcove.', ['Drink the red liquid', 98], ['Go back and search the Barbarian', 126, '!f:s126'], ['Leave the chamber to continue west', 83]));
 def(42, st(-5, 'the cobra\'s poison'), skill([to(55)], [to(202)], 'Roll two dice against your Skill: try again for the cobra'));
 def(43, ch('A door ajar in the left wall; someone cries for help.', ['Open it', 200], ['Continue north', 316]));
 def(44, end('dead', 'The old man\'s words turn you to stone.'));
@@ -95,7 +95,7 @@ def(51, fight(foe('Hobgoblin', 6, 5), {win:9}));
 def(52, flag('book52', 1), ch('The red book describes the Bloodbeast: its real eyes are its only weak spot; its pool gives off poisonous gas.', ['Open the black book', 138, '!f:book138'], ['Continue north with Throm', 369]));
 def(53, ch('Below the fumes, out of the Bloodbeast\'s reach.', ['Run round the pool towards the tunnel', 370], ['Attack the Bloodbeast with your sword', 348]));
 def(54, item(I.rope), to(239));
-def(55, ch('The Dwarf\'s Arena of Death: rearrange NO CROPS or RUIN MOAT to name a creature to fight.', ['NO CROPS', 143], ['RUIN MOAT', 40], ['You cannot identify either', 347]));
+def(55, ch('The Dwarf\'s Arena of Death: rearrange NO CROP IS or RUIN MOAT to name a creature to fight.', ['NO CROP IS', 143], ['RUIN MOAT', 40], ['You cannot identify either', 347]));
 def(56, ch('A large, soft, spongy brown obstruction.', ['Try to climb over it', 373], ['Slice it open with your sword', 215]));
 def(57, st(-4, 'the poisonous gas'), to(198));
 def(58, skill([to(80)], [to(246)], 'Roll two dice against your Skill: step between the poles'));
@@ -183,7 +183,7 @@ def(139, st(-2, 'Ivy\'s stool'), fight(foe('Ivy', 9, 9), {win:201}));
 def(140, end('dead', 'The emerald shatters in a jet of poisonous gas, and you fall from the idol.'));
 def(141, skill([to(72)], [to(96)], 'Roll two dice against your Skill: one final blow against the mirror'));
 def(142, to(338));
-def(143, note('Each pincer fights as a separate creature, Skill 10; you strike at one, and against the other your roll only defends. If the Scorpion ever has an Attack Strength of 22, turn to 2.'), fight([foe('First pincer', 10, 10), foe('Second pincer', 10, 10)], {mode:'all', foeAt:{v:22, to:2}, win:163}));
+def(143, note('Each pincer fights as a separate creature, Skill 10; you strike at one, and against the other your roll only defends. If the Scorpion ever has an Attack Strength of 22, turn to 2.'), iff('rul:scorp:a', [fight([foe('First pincer', 10, 10), foe('Second pincer', 10, 10)], {mode:'all', shared:true, foeAt:{v:22, to:2}, win:163})], [fight([foe('First pincer', 10, 10), foe('Second pincer', 10, 10)], {mode:'all', foeAt:{v:22, to:2}, win:163})]));
 def(144, to(85));
 def(145, fight(foe('Dwarf', 8, 6), {skMod:-2, win:28}));
 def(146, fn('soakProv'), hasq('A heavy locked wooden door. Do you have an iron key?', I.key, 86, 276));
@@ -199,7 +199,7 @@ def(155, ch('"When corridor doth water meet, do not make a quick retreat."', ['D
 def(156, ch('A pit behind the door; a coil of rope on a hook beyond it.', ['Open the door, jump the pit and take the rope', 208], ['Continue north', 326]));
 def(157, item('Pearl'), lk(1, 'the pearl'), to(310));
 def(158, sk(-1, 'the acid'), st(-4, 'the acid'), to(275));
-def(159, hasq('The tongue drags you towards the pool and your sword slips away. Do you have a dagger?', 'Opal-studded Dagger', 294, 334));
+def(159, ch('The tongue drags you towards the pool and your sword slips away. Do you have a dagger?', ['Yes', 294, 'has:Opal-studded Dagger|has:Throwing Daggers|has:Ninja\'s Long Knife'], ['No', 334, ['!has:Opal-studded Dagger', '!has:Throwing Daggers', '!has:Ninja\'s Long Knife']]));
 def(160, to(237));
 def(161, fn('loseGems'), to(29));
 def(162, item(I.key, I.sap), lk(1, 'the sapphire'), to(142));
@@ -246,7 +246,7 @@ def(202, luck([to(18)], [to(42)], 'Test your Luck: the cobra strikes'));
 def(203, fight(foe('Pit Fiend', 12, 15), {win:258}));
 def(204, luck([to(131)], [to(199)], 'Test your Luck: the crossbows fire'));
 def(205, ch('More Leprechauns surround you, laughing.', ['Attack them', 306], ['Try to walk past them', 161]));
-def(206, {t:'prov', n:-2}, note('You eat a meal and give one to Throm.'), st(4, 'your meal'), to(60));
+def(206, iff('prov>=1', [{t:'prov', n:-1}, st(4, 'your meal'), iff('prov>=1', [{t:'prov', n:-1}, note('You give one portion to Throm.')], [note('You have no portion left to give Throm.')])], [note('You have no Provisions left to eat.')]), to(60));
 def(207, st(-3, 'the corrosive slime'), ch('A junction beyond the slime.', ['Go west', 386], ['Continue north', 218]));
 def(208, item(I.rope), to(326));
 def(209, {t:'prov', n:-99}, lose(1, {q:'Choose the treasure that is missing'}), to(356));
@@ -265,7 +265,7 @@ def(221, ch('A cavern of dripping stalactites; an archway like a demon\'s mouth.
 def(222, hasq('A Manticore! Do you have a shield?', 'Iron Shield', 196, 6));
 def(223, lk(-2, 'the splinter trap'), stD('2d6', 'the splinters', {q:'Roll two dice: each splinter costs 1 Stamina'}), to(313));
 def(224, to(43));
-def(225, fight(foe('Bloodbeast', 12, 10), {winWounds:1, win:[luck([to(97)], [to(21)], 'Test your Luck as you strike')]}));
+def(225, unflag('bbDagger'), fight(foe('Bloodbeast', 12, 10), {winWounds:1, win:[luck([to(97)], [to(21)], 'Test your Luck as you strike')]}));
 def(226, st(3, 'the herbs in the meat'), ch('What now?', ['Walk over to the alcove', 41, '!f:a41'], ['Leave the chamber to continue west', 83]));
 def(227, to(85));
 def(228, luck([to(150)], [to(33)], 'Test your Luck: the tentacle grips your arm'));
@@ -326,7 +326,7 @@ def(282, ch('One of the Barbarians, alone at a junction, will go west and you ma
 def(283, to(109));
 def(284, ch('Have you drunk a potion found in a black leather book?', ['Yes', 398, 'f:blackPotion'], ['No', 57, '!f:blackPotion']));
 def(285, sk(-1, 'the fall'), st(-2, 'the fall'), item('Ruby Orb'), to(237));
-def(286, unflag('unarmed'), item('Ninja\'s Curved Sword'), sk(4, 'the Ninja\'s sword'), to(320));
+def(286, unflag('unarmed'), item('Ninja\'s Curved Sword', 'Ninja\'s Long Knife'), sk(4, 'the Ninja\'s sword'), to(320));
 def(287, stD('1d6+1', 'the white bolt of energy', {q:'Roll one die and add 1: the Stamina you lose'}), note('One crown and two skulls: one gem was in its right slot.'), fn('gnomeTry', {last:287}));
 def(288, ch('A druid\'s bone ring on a Cave Troll. Throm advises you to leave it.', ['Put the ring on', 64], ['Continue east with Throm', 221]));
 def(289, luck([to(216)], [to(19)], 'Test your Luck: the Medusa!'));
@@ -334,7 +334,7 @@ def(290, dice('2d6', 'r290', 'Roll two dice'), iff('n:r290=8', [to(152)], [to(12
 def(291, to(90));
 def(292, ch('An unlocked door in the left-hand wall.', ['Open the door', 93], ['Keep walking along the tunnel', 230]));
 def(293, ch('A junction: two sets of footprints go west, one north.', ['Continue west', 137], ['Head north', 387]));
-def(294, fight(foe('Bloodbeast', 12, 10), {skMod:-2, winWounds:1, win:[luck([to(97)], [to(21)], 'Test your Luck as you strike')]}));
+def(294, flag('bbDagger', 1), fight(foe('Bloodbeast', 12, 10), {skMod:-2, winWounds:1, win:[luck([to(97)], [to(21)], 'Test your Luck as you strike')]}));
 def(295, st(-5, 'the falling stalactite'), to(206));
 def(296, ch('High-pitched whispering and sniggering round the corner.', ['Draw your sword and look round the corner', 49], ['Walk back to the junction and head north', 241]));
 def(297, lk(-1, 'losing your possessions'), to(305));
@@ -382,7 +382,7 @@ def(338, ch('Two dead Orc guards; one wears a necklace of teeth.', ['Wear the ne
 def(339, st(-1, 'the giant fist'), hasq('The door handle has glued itself to your hand. Do you have a jug of acid?', 'Earthenware Jug', 303, 236));
 def(340, to(381));
 def(341, ch('A crippled man with shackled feet carries bread and water.', ['Talk to him', 367], ['Take the bread and water off his tray', 38], ['Offer him some of your Provisions', 169, 'prov>=1']));
-def(342, hasq('The tongue drags you down. Do you have a dagger?', 'Opal-studded Dagger', 294, 334));
+def(342, ch('The tongue drags you down. Do you have a dagger?', ['Yes', 294, 'has:Opal-studded Dagger|has:Throwing Daggers|has:Ninja\'s Long Knife'], ['No', 334, ['!has:Opal-studded Dagger', '!has:Throwing Daggers', '!has:Ninja\'s Long Knife']]));
 def(343, st(-1, 'the sharp stones'), ch('The Troglodytes are after you; an underground river ahead.', ['Run over the bridge', 318], ['Dive into the river', 47]));
 def(344, ch('A shimmering shaft of blue light full of laughing faces.', ['Walk through the light', 229], ['Walk round it', 107]));
 def(345, to(252));
@@ -429,7 +429,7 @@ def(385, drop('Doppelganger Potion'), ch('The Troglodytes spot you; an undergrou
 def(386, st(-1, 'the energy screen'), to(218));
 def(387, fight(foe('Caveman', 7, 7), {win:114}));
 def(388, ch('An old curled paper pinned to the wall at a dead end.', ['Pull it off and read it', 23], ['Hurry back to join the Barbarian', 154]));
-def(389, flag('unarmed', 1), sk(-4, 'leaving your weapons behind'), to(181));
+def(389, flag('unarmed', 1), iff('has:Opal-studded Dagger', [drop('Opal-studded Dagger')], []), iff('has:Throwing Daggers', [drop('Throwing Daggers')], []), sk(-4, 'leaving your weapons behind'), to(181));
 def(390, lk(1, 'your luck holds'), item('Topaz Eyes'), ch('The topaz eyes are yours. Is a trap still waiting?', ['Crawl out holding the skull', 15], ['Replace the skull on the plinth and crawl out', 204]));
 def(391, sk(1, 'the old man\'s blessing'), st(1, 'the old man\'s blessing'), lk(1, 'the old man\'s blessing'), to(100));
 def(392, stD('1d6+1', 'the white bolt of energy', {q:'Roll one die and add 1: the Stamina you lose'}), note('Three skulls: no gem was in its right slot.'), fn('gnomeTry', {last:392}));
@@ -453,12 +453,15 @@ const fnx = {
   boulder36(c, s, h){ const v = +h.F(c).r36; if(v <= +c.sk && v <= +c.st){ h.say(c, v + ': within both your Skill and your Stamina.'); return [to(340)]; } h.say(c, v + ': more than your Skill or your Stamina.'); return [to(7)]; },
   dropRing50(c, s, h){ for(const x of inv(c).filter(x => /druid|bone ring/i.test(String(x)))) h.dropItem(c, x); return []; },
   loseGems(c, s, h){ const g = inv(c).filter(x => GEMS.test(String(x))); for(const x of g) h.dropItem(c, x); h.say(c, g.length ? 'Stolen: ' + g.join(', ') + '.' : 'You had no gems for them to steal.'); return []; },
-  loseAll(c, s, h){ const n = inv(c).length; c.inv = []; h.say(c, n ? 'They have taken everything in your backpack.' : 'Your backpack was already empty.'); return []; },
+  loseAll(c, s, h){ const keep = /^(Chainmail Coat|Iron Shield|Iron Helmet|Ring of Wishes|Amulet of Strength|Rat-skull Wristband|Opal-studded Dagger|Throwing Daggers|Ninja's Curved Sword|Ninja's Long Knife|Pearl|Leprechaun's Tooth|Garnet)$/; const gone = inv(c).filter(x => !keep.test(String(x))); c.inv = inv(c).filter(x => keep.test(String(x))); const gp = +c.gold || 0, pv = +c.prov || 0; c.gold = 0; c.prov = 0; const lost = gone.concat(gp ? [gp + ' Gold Piece' + (gp===1?'':'s')] : [], pv ? [pv + ' Provision' + (pv===1?'':'s')] : []); h.say(c, lost.length ? 'They have emptied your backpack: ' + lost.join(', ') + '. What you wear, carry in your belt or keep in your pocket is still yours.' : 'Your backpack was already empty.'); return []; },
   dropGem(c, s, h){ const g = inv(c).filter(x => GEMS.test(String(x))); if(g.length === 1){ h.dropItem(c, g[0]); h.say(c, 'You throw the ' + g[0] + ' into the pool.'); return []; } return [{t:'lose', n:1, q:'Choose the gem you throw into the pool', only:g}]; },
   payOldMan(c, s, h){ return [lose(1, {q:'Choose what you give the old man'})]; },
   missingPage(c, s, h){ return [note('Your PDF is missing the page with section ' + s.sec + '. Read it in a printed copy and do what it says; then enter the section it sends you to.'), {t:'num', k:'mp', min:1, max:400, goto:true, q:'Which section does section ' + s.sec + ' tell you to turn to?', btn:'Turn to it'}]; }
 };
-const book = {id:'ff:6', sys:'ff', title:'Deathtrap Dungeon', series:'Fighting Fantasy', start:'start', S, fn:fnx,
+const RULINGS = [
+  {k:'scorp', q:'The Giant Scorpion\'s two pincers (section 143)', a:'One Stamina of 10 for the whole Scorpion: a wound to either pincer counts against it', b:'Each pincer has its own Stamina of 10', why:'The book gives the Scorpion Stamina 10 and says to treat each pincer as a separate creature, then "if you manage to kill the Scorpion".'},
+];
+const book = {id:'ff:6', sys:'ff', title:'Deathtrap Dungeon', series:'Fighting Fantasy', start:'start', S, fn:fnx, rulings:RULINGS,
   gold0:0, prov0:10, kit:['Leather Armor', 'Backpack'], potDoses:1, eatAny:4,
   kitText:'You start with your sword, leather armor, a backpack with Provisions for ten meals, and one measure of a potion of your choice. You may eat at any time except in a battle.',
   startLine:'Holding your violet scarf aloft, you pass between the stone pillars into Baron Sukumvit\'s Deathtrap Dungeon.',
