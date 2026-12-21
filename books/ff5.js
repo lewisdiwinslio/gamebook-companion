@@ -35,6 +35,7 @@ const def = (n, ...s) => { S[String(n)] = {s: s.flat()}; };
 const escp = (...dest) => [ch('The Escape wound costs 2 Stamina. You may Test your Luck on it.', ['Test your Luck', [luck([st(-1, 'the Escape wound: Lucky, only 1')], [st(-3, 'the Escape wound: Unlucky, 1 more')], 'Test your Luck on the Escape wound')]], ['Take the 2 Stamina', [st(-2, 'the Escape penalty')]]), ...dest.map(to)];
 const meal = q => eat(4, 4, q || 'You may eat a meal of Provisions here');
 const I = {arrow:'Silver Arrow', pearls:'Black Pearls', hair:"Hag's Hair", lotus:'Lotus Flower', mail:'Chainmail Coat', inv:'Ring of Invisibility', fire:'Ring of Fire', ice:'Ring of Ice', knife:'Throwing Knife', rope:'Climbing Rope', hook:"Butcher's Meat Hook", spike:'Iron Spike', lantern:'Lantern', bracelet:'Insect Bracelet', mirror:'Mirror', pass:"Merchant's Pass", key:'Skeleton Key', shield:'Shield'};
+const GIFT = ['Magic Shield', 'Unicorn Shield', 'Winged Helmet', I.inv, I.fire, I.ice, 'Ring of the Golden Eye', 'Potion of Mind Control'];
 /* "Do you have X?" (the item stays with you unless the book says it is used up) */
 const hasq = (q, name, yes, no) => ch(q, ['Yes', yes, 'has:' + name], ['No', no, '!has:' + name]);
 const hv = (q, name, yes, no) => ch(q, ['Yes: use the ' + name, [drop(name), ...A(yes)], 'has:' + name], ['No', no, '!has:' + name]);
@@ -43,23 +44,23 @@ const PG = [14, 15, 16, 16, 16, 16, 16, 16, 19, 19, 19, 19, 19, 19, 21, 21, 21, 
 const PGEND = [14, 15, 16, 16, 16, 16, 16, 16, 19, 19, 19, 19, 19, 19, 21, 21, 21, 21, 22, 22, 22, 22, 22, 22, 24, 24, 24, 25, 25, 25, 26, 26, 26, 27, 27, 27, 27, 27, 28, 28, 28, 29, 29, 29, 29, 30, 30, 30, 30, 30, 31, 31, 31, 31, 32, 32, 32, 32, 33, 33, 33, 33, 34, 35, 35, 35, 35, 35, 35, 36, 36, 36, 36, 36, 37, 37, 37, 37, 37, 37, 38, 38, 39, 39, 39, 39, 39, 39, 40, 40, 41, 41, 41, 41, 41, 41, 41, 42, 42, 42, 42, 42, 42, 42, 42, 43, 43, 43, 43, 43, 43, 43, 44, 44, 44, 45, 45, 45, 45, 46, 46, 46, 46, 47, 47, 47, 47, 47, 47, 48, 48, 48, 48, 48, 49, 49, 49, 50, 50, 50, 50, 50, 50, 51, 51, 51, 51, 51, 52, 52, 53, 53, 53, 53, 53, 54, 54, 54, 54, 54, 54, 55, 55, 55, 55, 55, 55, 56, 56, 56, 56, 57, 57, 57, 58, 58, 58, 58, 59, 59, 59, 59, 60, 60, 60, 61, 61, 61, 61, 61, 62, 62, 62, 62, 62, 62, 63, 63, 63, 63, 63, 64, 64, 65, 65, 65, 66, 66, 66, 66, 66, 66, 67, 67, 67, 67, 67, 67, 68, 68, 68, 68, 68, 69, 69, 69, 70, 70, 70, 70, 71, 71, 71, 71, 71, 71, 71, 71, 72, 73, 73, 73, 73, 73, 74, 74, 74, 74, 74, 74, 75, 75, 76, 76, 76, 76, 76, 76, 77, 77, 77, 77, 77, 77, 77, 78, 78, 79, 79, 79, 79, 80, 80, 80, 81, 81, 81, 81, 81, 81, 82, 82, 82, 82, 82, 82, 83, 83, 83, 83, 83, 83, 84, 84, 85, 85, 85, 85, 85, 85, 86, 86, 86, 86, 86, 86, 86, 87, 87, 87, 87, 88, 88, 88, 88, 88, 89, 89, 89, 89, 90, 90, 90, 90, 90, 91, 91, 91, 91, 93, 93, 93, 93, 93, 94, 94, 94, 94, 94, 95, 95, 95, 95, 95, 96, 96, 96, 96, 97, 97, 97, 98, 98, 98, 99, 99, 99, 100, 100, 100, 101, 101, 101, 101, 101, 102, 102, 102, 102, 102, 103, 103, 104, 104, 104, 104, 104, 104, 104, 105, 105, 105, 105, 105, 105, 106, 106, 107, 107, 107, 107, 107, 107, 108, 108, 108, 108, 108, 109, 109, 110];
 def('start', note('Owen Carralif\'s 30 Gold Pieces and his gilded broadsword. You wear leather armor and carry a backpack with Provisions for ten meals, and one measure of a potion of your choice. You may eat at any time except in a battle.'), to(1));
 def(1, ch('The guard at the main gate of Port Blacksand bars your way.', ['Tell him you wish to be taken to Nicodemus', 202], ['Tell him you wish to sell some stolen booty', 33], ['Attack him quickly with your sword', 49]));
-def(2, ch('The Giant Centipede dies. The tunnel ends at an iron grill.', ['Remove the grill', 377], ['Walk back to the entrance hole', 174]));
+def(2, drop(I.bracelet), ch('The Giant Centipede dies. The tunnel ends at an iron grill.', ['Remove the grill', 377], ['Walk back to the entrance hole', 174]));
 def(3, ch('The musician offers a lucky song for 3 Gold Pieces.', ['Pay the musician', [{t:'pay', n:3}, to(37)], 'gold>=3'], ['Walk on to the next stall', 398]));
-def(4, ch('A pale servant opens the door.', ['Tell him you are a lost traveller', 339], ['Attack him with your sword', 35]));
+def(4, ch('A pale servant opens the door.', ['Tell him you are a lost traveler', 339], ['Attack him with your sword', 35]));
 def(5, fight(foe('Man-Orc', 8, 5), {win:371}));
 def(6, ch('She tells you to get out of her house.', ['Obey her: leave and head north along Stable Street', 333], ['Go through the curtains', 88]));
 def(7, item(I.pearls), lk(2, 'the black pearls'), ch('In the corridor.', ['Open the other door', 232, '!f:door232'], ['Leave the ship and walk north up Harbour Street', 78]));
 def(8, item('Golden Scorpion Brooch'), lk(2, 'the lucky charm'), to(334));
 def(9, end('dead', 'Zanbar Bone pulls the arrow free. You will serve him in death.'));
 def(10, fight(foe('City Guard', 8, 7), {win:212, winBy:{rounds:6, late:130}, note:'If the fight lasts six Attack Rounds or less, it goes one way; if longer, another.'}));
-def(11, drop(I.shield), sk(-1, 'leaving your shield behind'), iff('has:' + I.mail, [drop(I.mail), sk(-2, 'taking off the chainmail coat to jump')], []), to(358));
+def(11, fn('loseShield', {why:'leaving your shield behind'}), iff('has:' + I.mail, [drop(I.mail), sk(-2, 'taking off the chainmail coat to jump')], []), to(358));
 def(12, ch('A fat man lowers himself into the tub.', ['Surprise him with your sword and a loud "Ahem!"', 176], ['Creep out of the room while he submerges', 383]));
 def(13, item('Scorpion Brooch'), ch('The brooch restores 1 Stamina after every battle.', ['Pick up the golden scorpion', 273, '!f:scorp273'], ['Climb the stairs', 80], ['Leave the house and head north', 334]));
 def(14, hasq('Three animal-shaped hedges close in on you. Do you have a Ring of Fire?', I.fire, 237, 191));
 def(15, luck([to(75)], [to(298)], 'Test your Luck as you leap over the snakes'));
 def(16, gold(12), lk(1, 'the bag of gold'), to(333));
 def(17, ch('A man in tattered rags sits in the gutter.', ['Stop to talk to him', 331], ['Continue walking east', 161]));
-def(18, skill([to(102)], [to(225)], 'Roll two dice against your Skill to throw the knife'));
+def(18, drop(I.knife), skill([to(102)], [to(225)], 'Roll two dice against your Skill to throw the knife'));
 def(19, st(-4, 'the poison darts'), sk(-1, 'the poison darts'), ch('If you are still alive:', ['Continue picking the lock', 340], ['Leave the room and climb the stairs', 60]));
 def(20, to(84));
 def(21, ch('A room with a comfortable bed on the first floor.', ['Lock the door and go to sleep', 288], ['Explore the tower further', 77]));
@@ -104,7 +105,7 @@ def(59, end('dead', 'The Hag\'s dagger ends your adventure.'));
 def(60, ch('A landing with two closed doors. Someone sends something after the intruder.', ['Draw your sword in readiness', 349], ['Jump out of the window into the street', 192]));
 def(61, hasq('The Serpent Queen asks to see the flowers sent by Lord Azzur. Do you have a bunch of flowers?', 'Bunch of Flowers', 172, 350));
 def(62, ch('The Spotted Dog tavern.', ['Walk to the bar to talk to the innkeeper', 136], ['Sit with three Dwarfs playing dice', 173], ['Sit with two arguing Goblins', 22], ['Sit with three men sticking daggers between their fingers', 190], ['Leave the tavern and walk north', 296]));
-def(63, lose(2, {q:'Choose the two items the Elf takes'}), {t:'pay', n:5, upTo:true}, to(280));
+def(63, iff('rul:elf:b', [fn('loseRand', {n:2})], [lose(2, {q:'Choose the two items the Elf takes'})]), {t:'pay', n:5, upTo:true}, to(280));
 def(64, luck([to(353)], [st(-1, 'the wolf\'s bite'), to(309)], 'Test your Luck: will the chain hold the wolf?'));
 def(65, ch('A white door and a black door; Zanbar Bone\'s voice mocks you.', ['Open the white door', 319, '!f:door319'], ['Open the black door', 96, '!f:door96'], ['Carry on up the stairs', 197]));
 def(66, ch('Wraggins sells keys that open any lock, 10 Gold Pieces each.', ['Buy a key', [{t:'pay', n:10}, item(I.key), to(300)], 'gold>=10'], ['Leave the shop and continue west', 300]));
@@ -114,7 +115,7 @@ def(69, skill([to(355)], [to(151)], 'Roll two dice against your Skill: pull free
 def(70, end('dead', 'Zanbar Bone\'s skeletal fingers drain your life.'));
 def(71, ch('A locked wooden box with a white shell hand on its lid.', ['Smash it open with your sword', 324], ['Leave the house and continue north', 282]));
 def(72, fight(foe('Goblin', 5, 4), {win:208}));
-def(73, fight(foe('Sourbelly', 10, 11), {win:[ch('Sourbelly is dead. Fatnose comes at you.', ['Fight Fatnose', [fight(foe('Fatnose', 9, 10), {win:110})]], ['Escape: throw your shield at Fatnose and run west along Mill Street', [drop(I.shield), sk(-1, 'throwing your shield at Fatnose'), to(239)]])]}));
+def(73, fight(foe('Sourbelly', 10, 11), {win:[ch('Sourbelly is dead. Fatnose comes at you.', ['Fight Fatnose', [fight(foe('Fatnose', 9, 10), {win:110})]], ['Escape: throw your shield at Fatnose and run west along Mill Street', [fn('loseShield', {why:'throwing your shield at Fatnose'}), to(239)]])]}));
 def(74, ch('Inside the main gates.', ['Go west down Key Street', 95], ['Head north along Market Street', 116], ['Go east down Clock Street', 17]));
 def(75, to(31));
 def(76, ch('A wooden barn set back from the houses.', ['Walk through the barn doors', 25], ['Continue north', 115]));
@@ -123,7 +124,7 @@ def(78, ch('A junction on the quayside.', ['Continue north up Harbour Street', 2
 def(79, st(-4, 'the Serpent Queen\'s bite'), sk(-1, 'the Serpent Queen\'s bite'), fight(foe('Serpent Queen', 9, 7), {win:295}));
 def(80, ch('A red-skinned creature with a long snout stares at you. Are you wearing a scorpion brooch?', ['Yes', 392, 'brooch'], ['No', 215, '!brooch']));
 def(81, luck([to(304)], [to(243)], 'Test your Luck: the second lightning bolt'));
-def(82, item(I.hair), to(104));
+def(82, drop('Potion of Mind Control'), item(I.hair), to(104));
 def(83, stD('1d6', 'the healing ointment', {heal:true, q:'Roll one die for the Stamina it restores'}), ch('What next?', ['Continue searching the shop', 322], ['Leave the shop and head north', 93]));
 def(84, ch('Rotten fruit, manacles and leg irons.', ['Walk to the deck cabin and climb down to the lower decks', 50], ['Leave the ship and walk north up Harbour Street', 78]));
 def(85, item(I.arrow), to(100));
@@ -149,7 +150,7 @@ def(104, ch('Back at the entrance hole.', ['Climb the ladder and continue east',
 def(105, ch('A house that stands alone, with a large kennel by the door.', ['Approach the front door', 64], ['Keep walking north', 304]));
 def(106, ch('The Mummy burns.', ['Inspect the open sarcophagus', 163], ['Leave the room immediately', 231]));
 def(107, ch('A wooden chest bolted to the floor, securely locked.', ['Try to pick the lock', 128], ['Leave the room and climb the stairs', 60]));
-def(108, ch('You are outside Port Blacksand. Do you have every item needed to slay the Night Prince, and have you been tattooed?', ['Yes: all the items and the tattoo', 201, 'allItems'], ['No', 299]));
+def(108, ch('You are outside Port Blacksand. Do you have every item needed to slay the Night Prince, and have you been tattooed?', ['Yes: all the items and the tattoo', 201, 'allItems'], ['No', 299, '!allItems']));
 def(109, to(151));
 def(110, to(239));
 def(111, item(I.pearls), lk(2, 'the black pearls'), ch('Outside in the corridor.', ['Open the other door', 232, '!f:door232'], ['Leave the ship and walk north up Harbour Street', 78]));
@@ -166,7 +167,7 @@ def(121, ch('The Ogre tells you to get out.', ['Obey him and leave, heading nort
 def(122, ch('Two hollow-eyed men pick up sticks.', ['Back out of the room and shut them in', 277], ['Attack them', 361]));
 def(123, gold(3), item(I.key), lk(1, 'the skeleton key'), to(300));
 def(124, ch('A narrow alleyway runs south.', ['Walk down the alleyway', 326], ['Continue along Harbour Street', 180]));
-def(125, sk(-1, 'Zanbar Bone\'s cursed shield'), to(21));
+def(125, item('Cursed Tower Shield'), sk(-1, 'Zanbar Bone\'s cursed shield'), to(21));
 def(126, fn('arrows126'), to(112));
 def(127, ch('Two younger men attack an old man with iron bars.', ['Help the old man', 177], ['Avoid them and continue north', 348]));
 def(128, fn('darts128'));
@@ -197,12 +198,12 @@ def(152, fight(foe('Pirate', 7, 5), {skMod:-2, win:20}));
 def(153, to(65));
 def(154, ch('Two glass bowls: a golden scorpion and a silver scorpion.', ['Pick up the golden scorpion', 273, '!f:scorp273'], ['Pick up the silver scorpion', 13, '!has:Scorpion Brooch'], ['Climb the stairs', 80], ['Leave the house and head north', 334]));
 def(155, st(-3, 'the carriage'), to(171));
-def(156, ch('Thrown out of the North Gate. Do you have every item needed to slay the Night Prince, and the tattoo?', ['Yes: all the items and the tattoo', 201, 'allItems'], ['No', 299]));
+def(156, ch('Thrown out of the North Gate. Do you have every item needed to slay the Night Prince, and the tattoo?', ['Yes: all the items and the tattoo', 201, 'allItems'], ['No', 299, '!allItems']));
 def(157, fight([foe('First City Guard', 6, 6), foe('Second City Guard', 7, 5)], {mode:'seq', skMod:-3, win:54}));
-def(158, ch('The Suit of Armour advances.', ['Open the door in front of you', 122], ['Run back to the staircase and climb up', 207]));
+def(158, ch('The Suit of Armor advances.', ['Open the door in front of you', 122], ['Run back to the staircase and climb up', 207]));
 def(159, ch('A wealthy marble-floored room.', ['Search the room', 278], ['Walk through the archway', 107], ['Climb the stairs', 60]));
-def(160, ch('The barrow-boy recommends his plums.', ['A bag of plums for 1 Gold Piece', [{t:'pay', n:1}, to(211)], 'gold>=1'], ['A bag of red apples for 1 Gold Piece', [{t:'pay', n:1}, to(242)], 'gold>=1']));
-def(161, ch('Round the corner the houses have doorways four metres high; one door is open.', ['Enter the house', 245], ['Keep going north', 282]));
+def(160, ch('The barrow-boy recommends his plums.', ['A bag of plums for 1 Gold Piece', [{t:'pay', n:1}, to(211)], 'gold>=1'], ['A bag of red apples for 1 Gold Piece', [{t:'pay', n:1}, to(242)], 'gold>=1'], ['You have no gold (the book gives no choice for this): go down the narrow lane instead', 182, 'gold<1']));
+def(161, ch('Round the corner the houses have doorways four meters high; one door is open.', ['Enter the house', 245], ['Keep going north', 282]));
 def(162, luck([to(7)], [to(226)], 'Test your Luck as you cut the pouch loose'));
 def(163, item('Ring of the Golden Eye'), lk(2, 'the Ring of the Golden Eye'), to(231));
 def(164, to(112));
@@ -226,9 +227,9 @@ def(181, to(159));
 def(182, ch('Jimmy Quicktint, tattooist: a yellow sun with a white unicorn, 10 Gold Pieces.', ['You can afford his price', 279, 'gold>=10'], ['You cannot', 354, 'gold<10']));
 def(183, ch('Smoking mixture and a pipe 1 Gold Piece; healing mixture 4 Gold Pieces a portion.', ['Buy some smoking mixture', [{t:'pay', n:1}, to(366)], 'gold>=1'], ['Buy some healing mixture', [{t:'pay', n:4}, to(167)], 'gold>=4'], ['Leave the shop and head north', 93]));
 def(184, hasq('Do you have any of Mrs Pipe\'s golden flowers?', 'Golden Flower', 55, 308));
-def(185, ch('The suit of armour lies in pieces.', ['Open the door in front of you', 122], ['Walk back to the staircase and climb up', 207]));
+def(185, ch('The suit of armor lies in pieces.', ['Open the door in front of you', 122], ['Walk back to the staircase and climb up', 207]));
 def(186, gold(4), ch('A copper scorpion brooch on the Lizardine\'s table.', ['Pick up the brooch and pin it to your tunic', 387], ['Just take the gold and leave the house, heading north', 334]));
-def(187, ch('The guards want magic armor, a magic ring or a magic potion.', ['Give them one of those items', [lose(1, {q:'Choose the magic armor, ring or potion you give'}), to(260)], 'magicGift'], ['You have none of them', 341]));
+def(187, ch('The guards want magic armor, a magic ring or a magic potion.', ['Give them one of those items', [lose(1, {q:'Choose the magic armor, ring or potion you give', only:GIFT}), to(260)], 'magicGift'], ['You have none of them', 341, '!magicGift']));
 def(188, ch('Six snakes encircle you in the derelict house.', ['Hack at them with your sword', 253], ['Make a dash for the door', 15]));
 def(189, ch('The Spirit Stalker dies. Two iron shields hang in the hallway.', ['Take the shield with the tower crest', 125], ['Take the shield with the unicorn crest', 374], ['Climb the spiral staircase', 21]));
 def(190, skill([to(38)], [{t:'pay', n:5, upTo:true}, to(296)], 'Roll two dice against your Skill: the game of pin-finger'));
@@ -238,7 +239,7 @@ def(193, ch('The Mummy.', ['Use your Ring of Fire', 286, 'has:' + I.fire], ['Use
 def(194, item('Glass Ball'), to(161));
 def(195, ch('Who sent the flowers?', ['Lord Azzur', 61], ['Mrs Pipe', 268], ['Ben Borryman', 53]));
 def(196, to(148));
-def(197, ch('A door with a black tower carved in ebony, and a black suit of armour.', ['Inspect the suit of armour', 301], ['Open the door', 122], ['Carry on up the stairs', 207]));
+def(197, ch('A door with a black tower carved in ebony, and a black suit of armor.', ['Inspect the suit of armor', 301], ['Open the door', 122], ['Carry on up the stairs', 207]));
 def(198, gold(9), item('Ivory Skull'), to(296));
 def(199, gold(5), to(222));
 def(200, ch('Madame Star, Clairvoyant.', ['Enter the tent', 394], ['Continue north', 117]));
@@ -249,13 +250,13 @@ def(204, ch('You stamp on the scorpion.', ['Lift goblet B', 209, '!f:gobB'], ['L
 def(205, ch('Stable Street turns sharply to the left.', ['Walk round the corner', 44], ['Walk back to the junction and turn right into Tower Street', 127]));
 def(206, fn('dice206'));
 def(207, fight([foe('First Death Hawk', 4, 5), foe('Second Death Hawk', 4, 4)], {mode:'seq', win:314}));
-def(208, gold(2), item('Clove of Garlic'), to(317));
+def(208, fn('take208'));
 def(209, flag('gobB', 1), gold(12), ch('What next?', ['Lift goblet A', 175, '!f:gobA'], ['Lift goblet C', 43, '!f:gobC'], ['Walk through the archway', 107], ['Climb the stairs', 60]));
 def(210, end('dead', 'The Vampire\'s gaze holds you. You become a Vampire yourself.'));
 def(211, st(1, 'the plums'), to(307));
 def(212, to(74));
 def(213, ch('The silversmith polishes a silver goblet.', ['Talk to the silversmith', 248], ['Attack him with your sword', 135], ['Leave the shop and continue east', 100]));
-def(214, luck([to(158)], [to(379)], 'Test your Luck: the Suit of Armour swings its axe'));
+def(214, luck([to(158)], [to(379)], 'Test your Luck: the Suit of Armor swings its axe'));
 def(215, ch('The lizard-like creature offers its famous scorpion brooches.', ['Buy one', 315], ['Refuse politely and leave the house, heading north', 334]));
 def(216, ch('A small boy lies groaning face down on the cobbles.', ['Stop to help', 72], ['Walk on', 317]));
 def(217, fight([foe('First Moon Dog', 9, 10), foe('Second Moon Dog', 11, 9)], {mode:'seq', win:259}));
@@ -272,7 +273,7 @@ def(227, ch('A pair of old boots on a rubbish pile.', ['Try them on', 362], ['Ke
 def(228, ch('A marble hallway with two iron shields.', ['Take the shield with the tower crest', 125], ['Take the shield with the unicorn crest', 374], ['Climb the spiral staircase', 21]));
 def(229, luck([to(23)], [to(343)], 'Test your Luck: the egg of gas'));
 def(230, lk(1, 'the key in the wall'), fight([foe('First City Guard', 6, 6), foe('Second City Guard', 7, 5)], {mode:'seq', win:54}));
-def(231, ch('On the landing.', ['Enter the black door', 96, '!f:door96'], ['Walk back to the stairs and climb up to the next floor', 197]));
+def(231, ch('On the landing.', ['Enter the black door', 96], ['Walk back to the stairs and climb up to the next floor', 197]));
 def(232, flag('door232', 1), ch('A steaming tub of hot water.', ['Hide behind the door to see who comes to bathe', 12], ['Close the door', 383]));
 def(233, st(1, 'the sparkling water'), to(247));
 def(234, to(96));
@@ -280,12 +281,12 @@ def(235, to(65));
 def(236, ch('"I know Nicodemus, but what do you want of him?"', ['You are on a mission from Silverton and need his help', 57], ['You want to kill Nicodemus', 218]));
 def(237, item(I.lotus), to(133));
 def(238, ch('An alley to a door painted with six skulls.', ['Walk down the alley and open the door', 27], ['Continue east', 139]));
-def(239, ch('The thatcher has carried you out of the city. Do you have every item needed to slay the Night Prince, and the tattoo?', ['Yes: all the items and the tattoo', 201, 'allItems'], ['No', 299]));
+def(239, ch('The thatcher has carried you out of the city. Do you have every item needed to slay the Night Prince, and the tattoo?', ['Yes: all the items and the tattoo', 201, 'allItems'], ['No', 299, '!allItems']));
 def(240, ch('He buys your gems.', ['Ask the price of his rings', 36], ['Leave the shop and head west', 196]));
 def(241, fn('candles241'));
 def(242, st(-1, 'the sour apple'), to(307));
 def(243, st(-5, 'the lightning burn'), to(304));
-def(244, ch('The Night Prince is paralysed for a moment. What compound will you rub into his eyes?', ['Hag\'s hair and black pearls', 9, 'f:mix:hp'], ['Black pearls and lotus flower', 129, 'f:mix:pl'], ['Lotus flower and Hag\'s hair', 337, 'f:mix:lh']));
+def(244, ch('The Night Prince is paralyzed for a moment. What compound will you rub into his eyes?', ['Hag\'s hair and black pearls', 9, 'f:mix:hp'], ['Black pearls and lotus flower', 129, 'f:mix:pl'], ['Lotus flower and Hag\'s hair', 337, 'f:mix:lh']));
 def(245, ch('A room that smells of Cave Trolls; a murmuring voice beyond a high archway.', ['Walk through the archway', 178], ['Leave the house and continue north', 282]));
 def(246, ch('The old man with a wart offers his healing potion for 2 Gold Pieces.', ['Pay for a drink', [{t:'pay', n:2}, to(98)], 'gold>=2'], ['Keep going east', 363]));
 def(247, luck([to(384)], [to(134)], 'Test your Luck: the cudgel'));
@@ -300,14 +301,14 @@ def(255, to(227));
 def(256, ch('The quayside ends at a great iron anchor.', ['Stop to talk with the women', 320], ['Walk straight back to the junction', 369]));
 def(257, hasq('Are you wearing the Ring of the Golden Eye?', 'Ring of the Golden Eye', 385, 70));
 def(258, hasq('Lightning shoots from the fat man\'s fingers. Are you wearing an ivory skull around your neck?', 'Ivory Skull', 318, 47));
-def(259, ch('The tower door is locked.', ['Use your skeleton key', 228, 'has:' + I.key], ['Pull on the cord hanging by the door', 4], ['Charge the door open with your shoulder', 365]));
+def(259, ch('The tower door is locked.', ['Use your skeleton key', 228, 'has:' + I.key], ['Pull on the cord hanging by the door', 4, '!has:' + I.key], ['Charge the door open with your shoulder', 365, '!has:' + I.key]));
 def(260, to(222));
 def(261, to(74));
 def(262, to(375));
 def(263, hasq('The room is completely black. Do you have a golden owl?', 'Golden Owl', 153, 281));
 def(264, ch('"Somebody has stolen all my food. Will you give me some of yours?"', ['Give the Ogre 2 Provisions', [{t:'prov', n:-2}, to(121)], 'prov>=2'], ['Refuse', 357]));
 def(265, hasq('A Hag rushes at you uttering sorcery. Do you have a Potion of Mind Control?', 'Potion of Mind Control', 82, 390));
-def(266, lose(2, {q:'Choose the two items you lose'}), to(91));
+def(266, iff('rul:elf:b', [fn('loseRand', {n:2})], [lose(2, {q:'Choose the two items you lose'})]), to(91));
 def(267, {t:'pay', n:10}, to(74));
 def(268, ch('The Serpent Queen accuses you of trickery.', ['Run to the front door', 32], ['Draw your sword and attack her', 249]));
 def(269, to(30));
@@ -317,7 +318,7 @@ def(272, ch('The tunnel ends at an iron grill.', ['Try to remove the grill', 377
 def(273, flag('scorp273', 1), item('Golden Scorpion Brooch'), lk(2, 'the golden scorpion brooch'), ch('What next?', ['Pick up the silver scorpion', 13, '!has:Scorpion Brooch'], ['Climb the stairs', 80], ['Leave the house and head north', 334]));
 def(274, gold(5), to(222));
 def(275, to(171));
-def(276, ch('How much will you offer the guards?', ['Five Gold Pieces', 109, 'gold>=5'], ['Ten Gold Pieces', 267, 'gold>=10'], ['Fifteen Gold Pieces', 41, 'gold>=15']));
+def(276, ch('How much will you offer the guards?', ['Five Gold Pieces', 109, 'gold>=5'], ['Ten Gold Pieces', 267, 'gold>=10'], ['Fifteen Gold Pieces', 41, 'gold>=15'], ['You have less than 5 Gold Pieces (the book gives no choice for this): the guards take you away', 151, 'gold<5']));
 def(277, to(207));
 def(278, ch('Three upturned silver goblets, A, B and C.', ['Pick up goblet A', 175, '!f:gobA'], ['Pick up goblet B', 209, '!f:gobB'], ['Pick up goblet C', 43, '!f:gobC'], ['Walk through the archway', 107], ['Climb the stairs', 60]));
 def(279, {t:'pay', n:10}, flag('tattoo', 1), to(307));
@@ -326,7 +327,7 @@ def(281, ch('The room is pitch black.', ['Grope your way into the room', 391], [
 def(282, ch('A small boy sits by a large wooden barrel.', ['Talk to the boy', 119], ['Keep walking north', 247]));
 def(283, to(217));
 def(284, ch('In the corridor.', ['Open the other door', 232, '!f:door232'], ['Leave the ship and walk north up Harbour Street', 78]));
-def(285, gold(7), item('Set of Keys'), to(227));
+def(285, fn('take285'));
 def(286, to(163));
 def(287, ch('Hot food at the stalls: 1 Gold Piece for 2 Stamina.', ['Eat some hot food', [{t:'pay', n:1}, st(2, 'hot food')], 'gold>=1'], ['No thank you', []]), ch('A man in purple velvet plays a lyre.', ['Stop and listen', 3], ['Walk past him', 398]));
 def(288, end('dead', 'Poison gas from the headboard. You will serve as a Spirit Stalker.'));
@@ -343,7 +344,7 @@ def(298, st(-4, 'the poison'), to(75));
 def(299, end('out', 'You walk back to Silverton to report that you have failed in your mission.'));
 def(300, ch('"Arrows from six bows are pointed at you. Leave 10 Gold Pieces in the street and keep walking."', ['Obey: leave 10 Gold Pieces', [{t:'pay', n:10}, lk(-2, 'giving in to the robbers'), to(347)], 'gold>=10'], ['Keep walking without leaving the gold', 137]));
 def(301, ch('A battle-axe in the armor\'s iron glove.', ['Take the battle-axe', 214], ['Push the suit of armor over to make sure it is not a trap', 185]));
-def(302, ch('He offers 8 Gold Pieces for the two gems.', ['Accept the offer', [drop('Gems'), gold(8), to(240)]], ['Haggle for a better deal', 345]));
+def(302, ch('He offers 9 Gold Pieces for the two gems.', ['Accept the offer', [drop('Gems'), gold(9), to(240)]], ['Haggle for a better deal', 345]));
 def(303, item(I.hair), to(104));
 def(304, to(148));
 def(305, st(-2, 'the Spirit Stalker\'s touch'), ch('If you are still alive:', ['Fire your silver arrow at him', 189, 'has:' + I.arrow], ['Fire your Ring of Ice at him', 382, 'has:' + I.ice], ['You have neither', [end('dead', 'Without them you cannot stop the Spirit Stalker.')], ['!has:' + I.arrow, '!has:' + I.ice]]));
@@ -363,7 +364,7 @@ def(318, to(304));
 def(319, flag('door319', 1), ch('A cold stone room with a decorated sarcophagus.', ['Open the sarcophagus', 352], ['Walk outside again', 231]));
 def(320, to(216));
 def(321, ch('A dim sewer tunnel.', ['Walk north', 356], ['Walk south', 118]));
-def(322, gold(14), to(93));
+def(322, gold(11), to(93));
 def(323, fight(foe('Blacksmith', 9, 9), {foeDmg:3, win:395}));
 def(324, ch('Two gems, 15 Gold Pieces and a white silk glove.', ['Try on the glove', [item('Gems'), gold(15), to(89)]], ['Leave the house with the gems and gold and continue north', [item('Gems'), gold(15), to(282)]]));
 def(325, st(5, 'the chemist\'s cream'), to(348));
@@ -386,7 +387,7 @@ def(341, {t:'pay', n:5, upTo:true}, to(222));
 def(342, ch('He will tell you all he knows, for a price.', ['Pay for his information', [{t:'pay', n:1}, to(289)], 'gold>=1'], ['Leave the shop and continue north', 93]));
 def(343, st(-3, 'the gas'), fn('loseSilver'), to(100));
 def(344, ch('"Make way for Lord Azzur!"', ['Step out of the path of the carriage', 58], ['Stay where you are', 252]));
-def(345, ch('"This is not a bazaar!"', ['Calm him down and accept his offer', [drop('Gems'), gold(8), to(240)]], ['Walk out of the shop and head west', 196], ['Attack him with your sword', 170]));
+def(345, ch('"This is not a bazaar!"', ['Calm him down and accept his offer', [drop('Gems'), gold(9), to(240)]], ['Walk out of the shop and head west', 196], ['Attack him with your sword', 170]));
 def(346, end('dead', 'The drop is too great. You break your neck.'));
 def(347, to(112));
 def(348, ch('Small cloaked people carry sacks across an iron bridge overhead.', ['Call out to them', 251], ['Walk under the bridge and continue east', 30]));
@@ -394,7 +395,7 @@ def(349, fight(foe('Fire Imp', 9, 4), {win:258, flee:{to:192, label:'Jump out of
 def(350, ch('You cannot think of a good plan.', ['Run to the front door', 32], ['Draw your sword and attack the Serpent Queen', 249]));
 def(351, fight([foe('First City Guard', 6, 6), foe('Second City Guard', 7, 5)], {mode:'seq', win:54}));
 def(352, ch('A Mummy climbs out of the sarcophagus.', ['Fight the Mummy', 193], ['Throw your Lantern at it', [drop(I.lantern), to(106)], 'has:' + I.lantern]));
-def(353, ch('The door is locked.', ['Use your iron key', 181, 'has:Iron Key'], ['Try to force the door open', 389], ['Return to the street and head north', 304]));
+def(353, ch('The door is locked.', ['Use your iron key', 181, 'has:Iron Key'], ['Try to force the door open', 389, '!has:Iron Key'], ['Return to the street and head north', 304, '!has:Iron Key']));
 def(354, fn('pawn354'));
 def(355, to(74));
 def(356, flag('swN', 1), fight([foe('First Rat', 4, 4), foe('Second Rat', 5, 4), foe('Third Rat', 5, 5)], {mode:'seq', win:28}));
@@ -406,9 +407,9 @@ def(361, fight([foe('First Zombie', 6, 6), foe('Second Zombie', 6, 7)], {mode:'s
 def(362, sk(1, 'the elven boots'), item('Elven Boots'), to(103));
 def(363, ch('A large manhole cover in the street.', ['Lift it', 48], ['Keep walking east', 205]));
 def(364, {t:'pay', n:2, upTo:true}, to(329));
-def(365, sk(-1, 'your injured shoulder'), ch('The servant: "Could you not have pulled the bell cord?"', ['Apologize: you are a lost traveller', 339], ['Attack him with your sword', 35]));
+def(365, sk(-1, 'your injured shoulder'), ch('The servant: "Could you not have pulled the bell cord?"', ['Apologize: you are a lost traveler', 339], ['Attack him with your sword', 35]));
 def(366, st(-2, 'the awful smoke'), ch('The coughing subsides.', ['Go back to the herbalist to complain', 101], ['Walk north again', 93]));
-def(367, fn('keepOne'), ch('Thrown out of the North Gate. Do you have every item needed to slay the Night Prince, and the tattoo?', ['Yes: all the items and the tattoo', 201, 'allItems'], ['No', 299]));
+def(367, fn('keepOne'), ch('Thrown out of the North Gate. Do you have every item needed to slay the Night Prince, and the tattoo?', ['Yes: all the items and the tattoo', 201, 'allItems'], ['No', 299, '!allItems']));
 def(368, to(117));
 def(369, to(216));
 def(370, ch('Lotus flowers in a bowl: "Do Not Pick the Flowers".', ['Risk picking one of the flowers', 14], ['Leave the gardens and continue north', 133]));
@@ -420,7 +421,7 @@ def(375, ch('A high stone wall with steps; grunts, growls and cheering beyond.',
 def(376, item('Winged Helmet'), lk(1, 'the winged helmet'), to(161));
 def(377, ch('A dark recess above the grill.', ['Put your hand into the dark hole', 92], ['Walk back to the entrance hole', 174]));
 def(378, fn('catch378'));
-def(379, st(-2, 'the axe'), ch('Escape the Suit of Armour.', ['Open the door in front of you', 122], ['Run back to the staircase and climb up', 207]));
+def(379, st(-2, 'the axe'), ch('Escape the Suit of Armor.', ['Open the door in front of you', 122], ['Run back to the staircase and climb up', 207]));
 def(380, st(4, 'the herbal soup'), to(375));
 def(381, ch('"You may enter at your own peril, or buy my advice for 3 Gold Pieces."', ['Head straight into the city', 74], ['Buy the guard\'s advice', [{t:'pay', n:3}, to(261)], 'gold>=3']));
 def(382, ch('The ice slows him down; your Ring of Ice is now useless.', ['Fire your silver arrow at him', 189, 'has:' + I.arrow], ['Reflect his stare in your mirror', 305, 'has:' + I.mirror], ['You have neither', [end('dead', 'Without them you cannot stop the Spirit Stalker.')], ['!has:' + I.arrow, '!has:' + I.mirror]]));
@@ -433,7 +434,7 @@ def(388, to(100));
 def(389, skill([to(159)], [to(304)], 'Roll two dice against your Skill: force the door'));
 def(390, luck([to(144)], [to(59)], 'Test your Luck as you swing at the illusions'));
 def(391, luck([to(235)], [to(142)], 'Test your Luck: the trip-wire and the crossbow'));
-def(392, fight(foe('Lizardine', 8, 8), {win:186, fire392:true, flee:{to:334, label:'Run back down the stairs and out of the house, heading north'}}));
+def(392, fight(foe('Lizardine', 8, 8), {win:186, preRoll:'liz392', clear:['_burn'], note:'Before each round a die for its fiery breath: 1, 2 or 3 burns you for 1 Stamina. You may use your Luck against the fire.', flee:{to:334, label:'Run back down the stairs and out of the house, heading north'}}));
 def(393, ch('"Allow us to escort you to the city gates."', ['Let them throw you out of the city', 156], ['Attack the Trolls', 73]));
 def(394, ch('Madame Star: a glimpse of the future for 2 Gold Pieces.', ['Pay to hear her predictions', [{t:'pay', n:2}, to(368)], 'gold>=2'], ['Leave the tent and head north', 117]));
 def(395, lk(-2, 'killing a good man'), to(115));
@@ -443,16 +444,30 @@ def(398, ch('A bare-chested man wants a volunteer to play catch with a cannon-ba
 def(399, ch('A rope ladder hangs from the stern, and a gangplank.', ['Walk straight up the gangplank', 294], ['Climb the rope ladder', 87]));
 def(400, end('win', 'Silverton gives you a hero\'s welcome, and Owen Carralif presents you with a gold orb.'));
 /* items that count as silver, for the Serpent Queen and for the Healer's gas */
-const SILVER = /^silver |^scorpion brooch$/i;
+const SILVER = /^silver |^scorpion brooch$|^insect bracelet$/i;
 const DART1 = 149;
 const inv = c => c.inv || [];
-const silverOf = c => inv(c).filter(x => SILVER.test(String(x)));
+const silverOf = c => inv(c).filter(x => SILVER.test(String(x)) || (String(x)==='Ivory Skull' && (c.sf.rul||{}).skull !== 'b'));
 const RINGS = [[I.inv, 10], [I.fire, 8], [I.ice, 7]];
 const STALL = [[I.knife, 4], [I.rope, 2], [I.hook, 2], [I.spike, 1], [I.lantern, 3]];
-const PAWN = [[/^silver goblet/i, 'a silver goblet', 8], [/^skeleton key/i, 'the skeleton key', 15], [/scorpion brooch/i, 'a scorpion brooch', 10], [/^ring of/i, 'a magic ring', 12], [/^silver bracelet/i, 'a silver bracelet', 5], [/helmet/i, 'a helmet', 7], [/^silver flute/i, 'the silver flute', 5], [/^eye-patch/i, 'the eye-patch', 1], [/^knucklebones/i, 'the knucklebones', 1], [/^mirror/i, 'the mirror', 1]];
+const PAWN = [[/^silver goblet/i, 'a silver goblet', 8], [/^skeleton key/i, 'the skeleton key', 15], [/scorpion brooch/i, 'a scorpion brooch', 10], [/^ring of/i, 'a magic ring', 12], [/^silver bracelet|^insect bracelet/i, 'a silver bracelet', 5], [/helmet/i, 'a helmet', 7], [/^silver flute/i, 'the silver flute', 5], [/^eye-patch/i, 'the eye-patch', 1], [/knucklebones/i, 'the knucklebones', 1], [/^mirror/i, 'the mirror', 1]];
 const MAGIC = [I.inv, I.fire, I.ice, 'Scorpion Brooch', 'Golden Scorpion Brooch', 'Potion of Mind Control', 'Golden Owl', 'Elven Boots', 'Winged Helmet', 'Unicorn Shield', 'Magic Shield'];
 const gp = n => n + ' Gold Piece' + (n===1 ? '' : 's');
 const fnx = {
+  liz392(c, st, f, r, h){ const F = h.F(c); if(!r) return {label:'Before the round, a die for the Lizardine\'s fiery breath: 1, 2 or 3 burns you', n:1};
+    F._burn = false; if(r[0] <= 3){ h.chg(c, 'st', -1, {why:'the Lizardine\'s fiery breath'}); F._burn = true; if(+c.st <= 0) return 'dead'; } else h.say(c, r[0] + ': you dodge the blast.'); return null; },
+  take285(c, s, h){ const F = h.F(c), o = [];
+    if(!F.t285g) o.push(['Take the 7 Gold Pieces', [flag('t285g', 1), gold(7), fn('take285')]]);
+    if(!F.t285k) o.push(['Take the set of keys', [flag('t285k', 1), item('Set of Keys'), fn('take285')]]);
+    if(!F.t285b) o.push(['Take the piece of stale bread', [flag('t285b', 1), item('Stale Bread'), fn('take285')]]);
+    return [ch('The guards\' possessions: 7 Gold Pieces, a set of keys and a piece of stale bread. Keep what you wish.', ...o, ['Set off north again', [to(227)]])]; },
+  take208(c, s, h){ const F = h.F(c), o = [];
+    if(!F.t208g) o.push(['Take the 2 Gold Pieces', [flag('t208g', 1), gold(2), fn('take208')]]);
+    if(!F.t208c) o.push(['Take the clove of garlic', [flag('t208c', 1), item('Clove of Garlic'), fn('take208')]]);
+    if(!F.t208k) o.push(['Take the old knucklebones', [flag('t208k', 1), item('Old Knucklebones'), fn('take208')]]);
+    return [ch('The Goblin\'s pockets: 2 Gold Pieces, a clove of garlic and some old knucklebones. Take what you wish.', ...o, ['Head east again along Clog Street', [to(317)]])]; },
+  loseRand(c, s, h){ const out = []; for(let i = 0; i < (s.n||1); i++){ const v = inv(c); if(!v.length) break; const x = v[h.rnd(v.length) - 1]; h.dropItem(c, x); out.push(x); } if(!out.length) h.say(c, 'You had no items to lose.'); return []; },
+  loseShield(c, s, h){ const held = ['Unicorn Shield', 'Magic Shield'].find(n => h.has(c, n)); if(held) h.dropItem(c, held); if(held || h.rul(c, 'shield') === 'a') h.chg(c, 'sk', -1, {why: s.why}); else h.say(c, 'You carry no shield, so you lose nothing.'); return []; },
   rings36(c, s, h){ return [ch('The rings: Invisibility ' + gp(10) + ', Fire ' + gp(8) + ', Ice ' + gp(7) + '. You may buy one. You have ' + gp(+c.gold||0) + '.', ...RINGS.map(([n, p]) => ['Buy the ' + n + ' (' + gp(p) + ')', [{t:'pay', n:p}, item(n), to(196)], 'gold>=' + p]), ['Buy none and leave, heading west', [to(196)]])]; },
   allProv(c, s, h){ const p = +c.prov||0; c.prov = 0; h.say(c, p ? 'He takes all ' + p + ' of your Provisions.' : 'You have no Provisions left for him.'); return []; },
   stall52(c, s, h){ const can = STALL.filter(([n]) => !h.has(c, n)); return [ch('The slate of wares. You have ' + gp(+c.gold||0) + '.', ...can.map(([n, p]) => ['Buy the ' + n + ' (' + gp(p) + ')', [{t:'pay', n:p}, item(n), fn('stall52')], 'gold>=' + p]), ['I have bought all I want: walk north', [to(200)]])]; },
@@ -482,7 +497,7 @@ const fnx = {
   payMagic2(c, s, h){ return [{t:'lose', n:2, q:'Choose the two magic items you give Ben Borryman', only: inv(c).filter(x => MAGIC.includes(String(x)))}]; },
   loseGold(c, s, h){ const g = +c.gold||0; c.gold = 0; h.say(c, g ? 'All ' + g + ' of your Gold Pieces are gone.' : 'You had no gold to lose.'); return []; },
   keepOne(c, s, h){ const g = +c.gold||0; if(g > 1){ c.gold = 1; h.say(c, 'The Trolls take ' + gp(g - 1) + '; you palm the last one.'); } else h.say(c, g ? 'You palm your only Gold Piece.' : 'You have no gold for them.'); return []; },
-  pipe293(c, s, h){ const m = inv(c).filter(x => MAGIC.includes(String(x)) || /armor|shield|helmet|chainmail/i.test(String(x)));
+  pipe293(c, s, h){ const m = inv(c).filter(x => (MAGIC.includes(String(x)) || /armor|shield|helmet|chainmail/i.test(String(x))) && String(x) !== 'Cursed Tower Shield');
     return [ch('Mrs Pipe\'s golden flower: ten petals that turn into Gold Pieces once dipped in dog\'s blood. She wants any magic item, piece of armor, or two portions of Provisions.', ['Trade a magic item or piece of armor', [{t:'lose', n:1, q:'Choose what you give Mrs Pipe', only:m}, item('Golden Flower'), to(24)], () => m.length > 0], ['Trade two portions of Provisions', [{t:'prov', n:-2}, item('Golden Flower'), to(24)], 'prov>=2'], ['Do not trade: leave and head west', [to(24)]])]; },
   giveSilver(c, s, h){ const v = silverOf(c); if(v.length === 1){ h.dropItem(c, v[0]); h.say(c, 'You hand her the ' + v[0] + '.'); return []; } return [{t:'lose', n:1, q:'Choose the silver item you give the Serpent Queen', only:v}]; },
   loseSilver(c, s, h){ const v = silverOf(c); for(const x of v) h.dropItem(c, x); h.say(c, v.length ? 'Gone: ' + v.join(', ') + '.' : 'You had nothing silver to lose.'); return []; },
@@ -491,11 +506,16 @@ const fnx = {
     return [ch('The pawnbroker\'s prices. You have ' + gp(+c.gold||0) + '; the tattoo costs 10.', ...o, ['Done: you can now afford the tattoo', [to(316)], 'gold>=10'], ['Done: you still cannot afford it, so walk back up the lane into Mill Street', [to(307)], 'gold<10'])]; },
   catch378(c, s, h){ return [dice('1d6', 'c378', 'Roll one die for yourself'), fn('catch378b', {me:1})]; },
   catch378b(c, s, h){ const v = +h.F(c).c378, me = s.me;
-    if(v === 6){ if(me){ h.say(c, 'A 6: you drop the cannon-ball.'); return [{t:'pay', n:5, upTo:true}, to(52)]; } h.say(c, 'A 6: he drops the cannon-ball.'); return [gold(5), to(52)]; }
+    if(v === 1){ if(me){ h.say(c, 'A 1: you drop the cannon-ball.'); return [{t:'pay', n:5, upTo:true}, to(52)]; } h.say(c, 'A 1: he drops the cannon-ball.'); return [gold(5), to(52)]; }
     return [dice('1d6', 'c378', me ? 'Roll one die for the bare-chested man' : 'Roll one die for yourself'), fn('catch378b', {me: me ? 0 : 1})]; }
 };
 function st3(k){ return st(-3 * k, k === 1 ? 'one arrow' : k + ' arrows'); }
-const book = {id:'ff:5', sys:'ff', title:'City of Thieves', series:'Fighting Fantasy', start:'start', S, fn:fnx,
+const RULINGS = [
+  {k:'skull', q:'The ivory skull on a silver chain (section 198) as a silver gift for the Serpent Queen', a:'It counts as a silver item', b:'It does not count', why:'Section 198 says the ivory skull hangs on a silver chain; the Serpent Queen asks for a silver item.'},
+  {k:'elf', q:'Which items you lose when the book does not say (sections 63 and 266)', a:'You choose them', b:'Picked at random', why:'Section 63 says the Elf takes two items while you are in a trance, and section 266 says you lose two items in the crowd, but neither says which; in Fighting Fantasy you usually cross items off yourself.'},
+  {k:'shield', q:'"Your shield" when you have not found one (sections 11 and 73)', a:'As written: you lose the 1 Skill point anyway', b:'Only a shield you found counts: with none, you lose nothing', why:'The book says you leave or throw your shield and lose 1 Skill, but you start with no shield; you can only find the Magic Shield or the Unicorn Shield. If you have one, you lose it and the Skill point either way.'},
+];
+const book = {id:'ff:5', sys:'ff', title:'City of Thieves', series:'Fighting Fantasy', start:'start', S, fn:fnx, rulings:RULINGS,
   gold0:30, prov0:10, weapon:'Broadsword', kit:['Leather Armor', 'Backpack'], potDoses:1, eatAny:4,
   kitText:'You start with Owen Carralif\'s broadsword, leather armor, a backpack with Provisions for ten meals, Owen\'s 30 Gold Pieces, and one measure of a potion of your choice. You may eat at any time except in a battle.',
   startLine:'Owen Carralif has given you his broadsword and his gold. You set off for Port Blacksand to find Nicodemus.',
@@ -503,9 +523,13 @@ const book = {id:'ff:5', sys:'ff', title:'City of Thieves', series:'Fighting Fan
   test(c, t){
     if(t === 'silver') return silverOf(c).length > 0;
     if(t === 'brooch') return inv(c).some(x => /scorpion brooch/i.test(String(x)));
+    if(t === 'magicGift') return inv(c).some(x => GIFT.includes(String(x)));
     if(t === 'magic2') return inv(c).filter(x => MAGIC.includes(String(x))).length >= 2;
     if(t === 'allItems') return [I.arrow, I.pearls, I.hair, I.lotus].every(x => inv(c).includes(x)) && !!(c.sf||{}).tattoo;
   },
+  fightActs(c, st, f){ const F = (c.sf = c.sf || {}); if(st.preRoll!=='liz392' || !F._burn) return [];
+    return [{label:'Test your Luck against the burn (Lucky: no damage; Unlucky: 1 more)', n:2, run(c, f, r, h){ const t = r[0] + r[1], ok = t <= +c.lk; c.lk = Math.max(0, +c.lk - 1); F._burn = false;
+      if(ok) h.chg(c, 'st', 1, {why:'Lucky: the flames barely touch you'}); else { h.chg(c, 'st', -1, {why:'Unlucky: the flames burn deeper'}); if(+c.st <= 0) return 'dead'; } return null; }}]; },
   fightWon(c, st0, h){ if(inv(c).includes('Scorpion Brooch') && +c.st > 0 && +c.st < +c.stI) h.chg(c, 'st', 1, {why:'the silver scorpion brooch'}); },
   fightAdj(c, st, kind, x, v){ if(kind !== 'sk') return v; let k = v; if(inv(c).includes('Magic Shield')) k += 1; if(inv(c).includes('Winged Helmet')) k += 1; return k; },
   sectionLabel:id => String(id).replace(/[a-z]+$/, ''),
