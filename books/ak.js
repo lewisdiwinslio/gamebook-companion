@@ -75,7 +75,7 @@ S['26Bc'] = {s:[iff('flag:akHealed', '34C', [iff('akBadHurt', [iff('gold>=100', 
 S['27B'] = {s:[ch('The Empire of Khazan offers to pay for your healing: you become an Arena slave until you repay ten times the cost, and lose the right to magic prize weapons and to meet the Empress.',
   ['Accept', [{t:'num', q:'What does the healing cost at 100 gp per CON point?', k:'akDebtC', min:0, max:100000, btn:'OK', say:'Healing costs', then:[{t:'akDebt', k:'akDebtC'}, {t:'akSet', v:{slave:'empire', forfeit:true}}, {t:'heal'}, to('34C')]}]],
   ['Refuse', '28A'])]};
-S['28A'] = {s:[note('The Arena does not keep the penniless and helpless alive.'), end('dead')]};
+S['28A'] = {s:[note('The Arena does not keep the penniless and helpless alive.'), to('1A')]};
 
 S['34A'] = {s:[{t:'akWin'}, to('34A5')]};
 S['34A5'] = {s:[iff('akHurtYou', '26B', '34A6')]};
@@ -265,7 +265,7 @@ S['12A'] = {s:[note('A monster: reduce it to a tenth of its rating and the fight
 S['12Ar'] = {s:[note('If you have beaten this kind of monster before, the city wizards have doubled it.'), {t:'roll', d:'1d6', q:'Roll a die for the monster', tbl:{1:[to('2D')],2:[to('4C')],3:[to('10B')],4:[to('10C')],5:[to('11D')],6:[to('16D')]}}]};
 page(S, '2D', {type:'spider', name:'Giant spider', cls:'monster', mr:50, down:5}, {miss:MISS_LARGE, melee:'22G', keep:true});
 S['22G'] = {s:[melee({rounds:1, after:{won:[iff('akDown', '34A', '19G')], lost:[to('24A')], even:[to('22G')]}}, ['24A'])]};
-S['19G'] = {s:[iff('armorOn', [sr('f2', 'LK', '7B', '25E')], [sr('f4', 'LK', '7B', '25E')])]};
+S['19G'] = {s:[ch('What armor are you wearing?', ['A complete set of metal armor', [sr('f2', 'LK', '7B', '25E')], 'armorOn'], ['A complete set of leather or silken armor', [sr('f3', 'LK', '7B', '25E')], 'armorOn'], ['No armor, or only partial armor', [sr('f4', 'LK', '7B', '25E')]])]};
 S['7B'] = {s:[note('It could not get its venom into you.'), to('22G')]};
 S['25E'] = {s:[{t:'akConSave'}, {t:'roll', d:'1d6', q:'Its venom is in you: roll a die and add 5 for the CON you lose at the end of each combat turn', set:'akVen'}, to('27G')]};
 S['27G'] = {s:[melee({poisonFlag:'akVen', poisonAdd:5, win:[{t:'akConBack'}, to('34A')]}, ['24A'])]};

@@ -184,8 +184,14 @@ const PREGENS = [
 ];
 const PAGES = {1:7, 2:9, 3:10, 4:11, 5:12, 6:13, 7:14, 8:15, 9:17, 10:18, 11:19, 12:20, 13:21, 14:22, 15:23, 16:25, 17:26, 18:27, 19:28, 20:29, 21:33, 22:34, 23:35, 24:36, 25:37, 26:38, 27:39, 28:40, 29:41, 30:42, 31:44, 32:45, 33:46, 34:47, 35:48, 36:49};
 
+S['15A'] = JSON.parse(JSON.stringify(S['15A']).replace(/"to":"27F"/g, '"to":"27FX"'));
+S['27FX'] = {pass:true, s:[{t:'if', test:'rul:m15A:b', pass:[{t:'note', x:'You follow the printed 27D.'}, {t:'goto', to:'27D'}], fail:[{t:'goto', to:'27F'}]}]};
+S['25E'] = JSON.parse(JSON.stringify(S['25E']).replace(/"to":"27G"/g, '"to":"27GX"'));
+S['27GX'] = {pass:true, s:[{t:'if', test:'rul:m25E:b', pass:[{t:'note', x:'You follow the printed 27B.'}, {t:'goto', to:'27B'}], fail:[{t:'goto', to:'27G'}]}]};
 window.BOOKS.akd = Object.assign({}, base, {
   deluxe:true, title:'Arena of Khazan', S, PRIZES,
+  rulings:[{k:'m15A', q:'Section 15A sends you on to "27D" (the paragraph after a spell) whether or not you tripped', a:'Go to 27F and fight the warrior, as the original edition does', b:'Follow the printed 27D', why:'27D only makes sense after you cast a spell; 27F is the fight with the human warrior.'},
+    {k:'m25E', q:'Section 25E sends a bitten hero to "27B" (the Arena paying your medical bill)', a:'Go to 27G and fight the spider, as the original edition does', b:'Follow the printed 27B', why:'27G is the fight with the venom ticking; 27B is the healing offer after a fight.'}],
   rules:{ed:'d', noWM:true},
   akOddsCfg:{y0:1, ogre:true}, akAttrs:['ST','IQ','LK','CON','DEX','CHR','WIZ','SPD'], akPB:{cost:500, all:true, multi:true}, akBad:0.1, arrowDice:29, akOrcAttr:'Dodging/Acrobatics~DEX',
   sectionLabel: base.sectionLabel,
