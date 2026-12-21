@@ -12,6 +12,12 @@ Nothing is shown to the user as done until every check below has passed.
 ## Guides (play rules)
 - Faithful to the book: every section, every choice, every number checked against the page images, not just OCR.
   Old-style numerals misread (0/9/3, 1/2/7, 5/3): check every "turn to" target with a cropped image of the page.
+- Full read-through, every time, for every guide: read EVERY section's page image side by side with the guide's
+  steps for that section (all choices and their conditions, every number, every item gained or lost, every flag,
+  every fight's stats and special rules, where each roll leads). Spot checks, OCR matches and checking only the
+  numbers do not count. A guide is not done until all its sections have been read this way and every mismatch fixed.
+- Where the book is unclear, write down the reading chosen (a ruling) and let the player switch to the other reading.
+- Every book gets a scripted run of its winning path, run again after every change to the shared engine.
 - Follow the reading flow exactly: every "turn to" waits for a tap; nothing jumps ahead; lettered sub-paragraphs flow on.
 - Every roll in play is manual: the player taps the dice. Auto-roll only at character creation.
 - Dice are drawn with the shape of their number of sides.
@@ -19,7 +25,7 @@ Nothing is shown to the user as done until every check below has passed.
 - Show the stat evaluation after rolling; offer a name button with random names.
 - Start at the book's real beginning (its introduction / section 1), never mid-book.
 - Run-on sections show the next page; the PDF page for each section is right; warn if the user's PDF is a different copy.
-- Test: simulations of every path (no stuck states, the win reachable), browser walk-throughs on phone and desktop, PDF pages.
+- Test: simulations of every path (no stuck states, the win reachable), browser walk-throughs on a computer screen (the user plays on a computer, not a phone), PDF pages.
 
 ## Maps
 - Every guide gets its own map, built the way a reader would draw it: one spot per real place, north stays north,
@@ -38,7 +44,7 @@ Nothing is shown to the user as done until every check below has passed.
   lines only for jumps actually taken (magic, trapdoors, being carried off). A red ring marks where you are, and the
   map scrolls to it. Unexplored ground stays covered (trees or blocks over hidden trails).
 - Check every possible move in the book: after each step you are on the map, the place is drawn, and the way you
-  went is shown. Zero failures before it ships. Then look at it full size and in play on phone and desktop.
+  went is shown. Zero failures before it ships. Then look at it full size and in play on a computer screen.
 - Labels: each name once, readable, clear of lines; long corridor descriptions left off.
 
 ## Readability
