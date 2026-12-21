@@ -98,12 +98,15 @@ function sr(c, L, attr, d6){
 function chance(c, L, attr){
   const r = R(c), val = num(c.at[attr||'LK']), need = 15 + 5*L, lv = r.sr.levelAdd ? lvl(c) : 0;
   let p = 0, pf = 0;
-  const go = (acc, pr, depth) => { for(let a=1;a<=6;a++) for(let b=1;b<=6;b++){ const q = pr/36, t = acc+a+b;
-    if(depth===0 && r.sr.fumble && a+b===3){ pf += q; continue; }
-    if(a===b && depth<6){ go(t, q, depth+1); continue; }
-    if(r.sr.min && t < r.sr.min) continue; if(r.sr.floor4 && t < 4) continue;
-    if(t + val + lv >= need) p += q; } };
-  go(0, 1, 0);
+  /* the same walk as rolling it out (doubles add and roll again, up to six times), done level by level so it stays quick */
+  let cur = new Map([[0, 1]]);
+  for(let depth = 0; depth <= 6 && cur.size; depth++){ const next = new Map();
+    for(const [acc, pr] of cur) for(let a=1;a<=6;a++) for(let b=1;b<=6;b++){ const q = pr/36, t = acc+a+b;
+      if(depth===0 && r.sr.fumble && a+b===3){ pf += q; continue; }
+      if(a===b && depth<6){ next.set(t, (next.get(t)||0) + q); continue; }
+      if(r.sr.min && t < r.sr.min) continue; if(r.sr.floor4 && t < 4) continue;
+      if(t + val + lv >= need) p += q; }
+    cur = next; }
   if(r.sr.human2nd && String(c.kin||'Human')==='Human') p = p + (1 - p - pf) * p;
   return Math.round(p*100);
 }
