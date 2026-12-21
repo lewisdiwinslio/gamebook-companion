@@ -630,7 +630,7 @@ const fnx = {
     return [fight(foes, {mode:'all', allies, foeSkMod: w ? -2 : 0, note:'The blind beggar fights beside you' + (allies.length > 1 ? ', with your Goblins' : '') + '. Each of them takes on a Harpie if one is free.' + (w ? ' Your coin-shield: 2 off their Attack Strength.' : ''), win:[fn('beggar118'), fn('wokGone'), to(74)]})]; },
   beggar118(c, st, h){ const F = h.F(c), a = F._allySts || []; if(a[0] > 0) F.beggarAlive = true; else delete F.beggarAlive; return []; },
   gobHarpies(c, st, h){ return [{t:'num', q:'How many Goblin teeth will you throw down? Each costs 1 Stamina.', min:1, max:nGob(c), k:'_ng', btn:'Cast GOB'}, fn('spendTeeth'), flag('_hgob'), to(118)]; },
-  harpyHit(c, st, h){ const k = h.rnd(2); h.F(c)._harpyOut = k; h.say(c, 'A coin toss: the ' + (k===1 ? 'first' : 'second') + ' Harpie is too confused to fight.'); return []; },
+  harpyHit(c, st, h){ const v = h.d6(), k = v <= 3 ? 1 : 2; h.rec('Toss a coin (a die: 1 to 3 the first)', [v], 6, 0); h.F(c)._harpyOut = k; h.say(c, 'A coin toss: the ' + (k===1 ? 'first' : 'second') + ' Harpie is too confused to fight.'); return []; },
   store149(c, st, h){ const F = h.F(c), o = [];
     o.push(['A chainmail gauntlet (5 Gold Pieces)', [pay(5), item('Chainmail Gauntlet'), flag('buy_gauntlet'), flag('buy149'), fn('store149')], 'afford:5']);
     o.push(['A leather gauntlet (5 Gold Pieces)', [pay(5), item('Leather Gauntlet'), flag('buy_gauntlet'), flag('buy149'), fn('store149')], 'afford:5']);
@@ -734,6 +734,7 @@ const fnx = {
   gateLine(c, st, h){ c.g._go.push(st.i); return [fn('gateOrder')]; }
 };
 const fnDice = {
+  harpyHit: () => ['Toss a coin (a die: 1 to 3 the first Harpie, 4 to 6 the second)', 1, ''],
   dance17r:c => ['Throw two dice: more than your ' + ((c.inv||[]).length + 3) + ' things and you last the dance', 2, ''],
   corpseR:c => ['Fight the Living Corpse: your two dice, and one die for the part you aim at', 3, (x => (6 - x.out.filter(Boolean).length) + ' parts still fighting')(c.g._cp || {out:[]})],
   pebThrow:(c, st) => ['Throw the pebble at the ' + PARTS[st.i][0] + ': two dice, your Skill or less hits', 2, 'Skill ' + c.sk],
