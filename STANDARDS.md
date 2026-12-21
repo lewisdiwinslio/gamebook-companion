@@ -17,6 +17,12 @@ Nothing is shown to the user as done until every check below has passed.
   every fight's stats and special rules, where each roll leads). Spot checks, OCR matches and checking only the
   numbers do not count. A guide is not done until all its sections have been read this way and every mismatch fixed.
 - Where the book is unclear, write down the reading chosen (a ruling) and let the player switch to the other reading.
+- T&T armor outside a fight: where the book says armor helps or doesn't, follow the book. Where it only says "take N hits"
+  for a physical blow (a trap, a fall, rocks), armor counts at face value with no warrior doubling (Deluxe rulebook's
+  trap example; Abyss) — the engine's trapArm ruling, switchable to "as in combat". Missed saving rolls stay off CON unless the book says otherwise.
+- Sorcery! reference rules ("turn to the reference less N") are offered on choice cards and "Turn to" cards alike.
+- A recorded winning path uses a reference rule only where the book means it (given as an EDGES hint), never as a shortcut.
+- After a death the guide shows how it happened and lets the player go back to one of the last sections they reached.
 - Every book gets a scripted run of its winning path, run again after every change to the shared engine.
 - Follow the reading flow exactly: every "turn to" waits for a tap; nothing jumps ahead; lettered sub-paragraphs flow on.
 - Every roll in play is manual: the player taps the dice. Auto-roll only at character creation.

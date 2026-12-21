@@ -112,6 +112,7 @@ function enter(c, id){
   const bk = book(c), sec = bk.S[id];
   if(typeof globalThis.__enterHook==='function') globalThis.__enterHook(id);
   if(!sec){ say(c, `Section ${id} is missing from the guide. Tell Claude about it.`); c.g.q = []; return; }
+  if(id!=='start' && num(c.st) > 0) snapTake(c, id, `Skill ${num(c.sk)}, Stamina ${num(c.st)}, Luck ${num(c.lk)}`);
   const from = c.g.sec; c.g.prev = from; c.g.sec = id; c.g.fight = null;
   if(id!=='start'){ c.path.push(id); c.path = c.path.slice(-400); }
   { const M = mapOf(c, c.g.book); if(!M.n[id]){ M.k = num(M.k)+1; M.n[id] = {v:0, notes:[], o:M.k}; } M.n[id].v++;
@@ -391,7 +392,7 @@ function fightView(c, st){
 function stepView(c){
   const g = c.g, st = g.q[0];
   if(g.over){ const bk = book(c), nx = g.over==='win' && bk.next && B()[bk.next];
-    return `<p class="gover ${g.over==='win'?'won':''}">${esc(g.log[0]||'')}</p>${summary(c)}<div class="acts">${nx?`<button class="go big" data-a="sgnext">Go on to ${esc(nx.title)}</button>`:''}${g.over!=='win'?`<button class="go big" data-a="sgagain">Start ${esc(bk.title)} again with a new hero</button>`:''}<button data-a="sgquit">Close this run</button></div>`; }
+    return `<p class="gover ${g.over==='win'?'won':''}">${esc(g.log[0]||'')}</p>${g.over!=='win' ? recap(c) : ''}${summary(c)}<div class="acts">${nx?`<button class="go big" data-a="sgnext">Go on to ${esc(nx.title)}</button>`:''}${g.over!=='win'?`<button class="go big" data-a="sgagain">Start ${esc(bk.title)} again with a new hero</button>`:''}<button data-a="sgquit">Close this run</button></div>`; }
   if(g.fight) return fightView(c, st);
   if(!st) return '<p class="hint">Nothing to do here.</p>';
   if(needsDice(c, st)){ const [lab, n, hint] = diceLabel(c, st); return `${st.why?L(esc(st.why)):''}${diceBtn('sgdice', lab, n, null, hint)}${st.t==='luck' && num(F(c).cake) > 0 ? `<div class="acts"><button data-a="sgcake">Eat half the oatmeal cake instead: Lucky, with no roll (${num(F(c).cake)} half${num(F(c).cake)>1?'ves':''} left)</button></div>` : ''}`; }
@@ -413,6 +414,22 @@ function stepView(c){
   }
   return '';
 }
+
+/* the last few sections you arrived at, kept so that after a death you can go back and try again */
+const SNAPS = 6;
+function snapTake(c, id, line){ const g = c.g; if(!g) return; const L = g.snaps || [];
+  if(L.length && L[L.length-1].sec === String(id) && L[L.length-1].n === (c.path||[]).length) return;
+  const d = JSON.stringify(c, (k, v) => (k === 'maps' || k === 'snaps') ? undefined : v);
+  L.push({sec:String(id), line, n:(c.path||[]).length, d}); g.snaps = L.slice(-SNAPS); }
+function snapBack(c, i){ const g = c.g, L = (g && g.snaps) || [], x = L[num(i)]; if(!x) return false; const keep = L.slice(0, num(i)), maps = c.maps, d = JSON.parse(x.d);
+  for(const k of Object.keys(c)) if(k !== 'maps') delete c[k]; Object.assign(c, d); c.maps = maps; c.g.snaps = keep; say(c, `You go back to section ${secLab(c, x.sec)} and try again.`); enter(c, x.sec); return true; }
+const secLab = (c, id) => book(c).sectionLabel ? book(c).sectionLabel(id) : id;
+/* a section that only ends the adventure is no place to go back to */
+const doomSec = (c, id) => { const sec = book(c).S[id]; const st = sec && sec.s; if(!Array.isArray(st) || !st.length) return false; return st.some(x => x && x.t==='end') && st.every(x => x && ['note','end','flag','unflag','setFlag','hits','stat','ap','loseGear','drop','st','sk','lk'].includes(x.t)); };
+function recap(c){ const g = c.g, L = (g.snaps || []).map((x, i) => Object.assign({i}, x)).filter(x => !doomSec(c, x.sec)).reverse(), ev = g.log.slice(0, 10).reverse();
+  const trail = (c.path || []).slice(-8).map(x => esc(secLab(c, x)));
+  return `<div class="grecap"><h4>How it happened</h4><ol class="glast">${ev.map(x => `<li>${esc(x)}</li>`).join('')}</ol>${trail.length ? `<p class="hint">Your last steps: ${trail.join(' → ')}</p>` : ''}
+  ${L.length ? `<h4>Go back and try again</h4><p class="hint">Back to where you stood as you arrived; the dice roll afresh.</p><div class="gopts">${L.map((x, j) => { const i = x.i; return `<button data-a="sgrewind" data-v="${i}"><span>${j===0?'Try section '+esc(secLab(c, x.sec))+' again':'Back to section '+esc(secLab(c, x.sec))}</span><b>${esc(x.line)}</b></button>`; }).join('')}</div>` : ''}</div>`; }
 function summary(c){ const g = c.g; const rows = [['Sections', new Set(c.path.slice(-400)).size], ['Gold', `${num(c.gold)} (${num(c.gold)-num(g.gold0)>=0?'+':''}${num(c.gold)-num(g.gold0)})`], ['Scores', `Skill ${num(c.sk)}, Stamina ${num(c.st)}, Luck ${num(c.lk)}`], ['Carrying', inv(c).length ? inv(c).map(esc).join(', ') : 'nothing']];
   return `<div class="gsum">${rows.map(([k,v])=>`<div class="crow"><span class="ck">${k}</span><span class="cv">${v}</span></div>`).join('')}</div>`; }
 function libraPanel(c){
@@ -561,6 +578,7 @@ const Acts = {
     if(v==='cure'){ cure(c); say(c, 'Libra lifts your curses and diseases.'); }
     else { c.sk = Math.max(num(c.sk), num(c.skI)); c.st = Math.max(num(c.st), num(c.stI)); c.lk = Math.max(num(c.lk), num(c.lkI)); say(c, `Libra restores you: Skill ${c.sk}, Stamina ${c.st}, Luck ${c.lk}.`); } },
   sgnext(c){ const bk = book(c); if(!bk || !bk.next || !B()[bk.next]) return; const nb = B()[bk.next]; c.book = nb.title; c.g = null; c.path = []; },
+  sgrewind(c, i){ if(!c.g || !c.g.over) return; snapBack(c, i); },
   sgagain(c){ c.ffPot = ''; c.sorRolled = false; c.g = null; c.done = {}; c.libra = {}; c.sf = {}; c.inv = []; },
   sgquit(c){ c.g = null; }
 };

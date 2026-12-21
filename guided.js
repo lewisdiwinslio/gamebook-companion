@@ -120,6 +120,7 @@ function enter(c, id){
   const bk = book(c), sec = bk.S[id];
   if(typeof globalThis.__enterHook==='function') globalThis.__enterHook(id);
   if(!sec){ say(c, `Section ${id} is not in the map. Tell Claude about it.`); return; }
+  if(id!=='start' && !sec.pass && num(c.at.CON) > 0) snapTake(c, id, `CON ${num(c.at.CON)}, ST ${num(c.at.ST)}, ${num(c.gold)} gp`);
   const from = c.g.sec;
   if(from && !(bk.S[from] && bk.S[from].pass)) c.g.prev = from;
   restoreWpn(c); c.g.sec = id; c.g.fight = null; c.g.cust = null;
@@ -397,7 +398,7 @@ function run(c){
         if(typeof n === 'string'){ const x = rollExpr(n); n = x.t * (st.mul||1); r = ` (rolled ${x.r.join('+')}${st.mul?' × '+st.mul:''})`; rec('Hits', x.r, 6, 0); }
         if(st.halfArmor && armor(c) > 0){ const k = Math.floor(n/2); say(c, `Your armor takes half: ${k}.`); n -= k; }
         if(st.sr && perk(c,'srCharm') && n > 0){ const ab = Math.min(20, n); n -= ab; say(c, `Your charm turns aside ${ab} of the hits from the missed roll.`); }
-        c.g.flags.lastHits = n; const h = hurt(c, n, !st.armor); say(c, `You take ${n} hits${r}${st.armor && n>h ? `, armor stops ${n-h}`:''}. CON ${c.at.CON}.`);
+        c.g.flags.lastHits = n; const h = st.armor && !c.g.fight ? (()=>{ const k = Math.max(0, n - trapArmor(c)) * (c.g.flags.rabies ? 3 : 1); c.at.CON = num(c.at.CON) - k; return k; })() : hurt(c, n, !st.armor); say(c, `You take ${n} hits${r}${st.armor && n>h ? `, armor stops ${n-h}`:''}. CON ${c.at.CON}.`);
         if(st.or && num(c.at.CON) <= 0){ say(c, 'You were killed by a missed saving roll.'); c.g.q = [{t:'goto', to:st.or}]; break; }
         if(checkDeath(c)) return; break; }
       case 'stat': {
@@ -420,7 +421,7 @@ function run(c){
         const lost = c.g.items.filter(i=>num(i.value)>0); c.g.items = c.g.items.filter(i=>!num(i.value)); const gl = Math.max(0, num(c.gold) - num(c.g.gold0)); c.gold = num(c.gold) - gl; say(c, `Ignxx rebuilds the boat, but the treasure in it is gone${lost.length||gl?`: ${[...lost.map(i=>i.name), gl?gl+' gp':''].filter(Boolean).join(', ')}`:''}.`); c.g.q.unshift({t:'disease'}); break; }
       case 'downTo': { c.g.q.shift(); const b = num(c.at.CON); let v = st.set!=null ? st.set : Math.floor(b * st.pct); const after = v < 0 ? 10 : v + 1; c.at.CON = after; say(c, `You go down: CON ${v}. Ignxx pulls you out and patches you up: CON ${after}.`); c.g.q = [{t:'goto', to:'10E'}]; return run(c); }
       case 'cureDis': c.g.q.shift(); if(c.g.dis && Object.keys(c.g.dis).length) say(c, 'Your diseases are cured.'); c.g.dis = {}; c.g.flags.anyDis = false; c.g.flags.sores = false; c.g.flags.jaundice = false; break;
-      case 'hitsPer': { c.g.q.shift(); const n = num(c.g.flags[st.k]); let tot = 0; for(let i=0;i<n;i++) tot += Math.max(0, st.per - (st.armor ? armor(c) : 0)); c.at.CON = num(c.at.CON) - tot; say(c, `${n} hit${n===1?'':'s'}: you take ${tot}. CON ${c.at.CON}.`); if(checkDeath(c)) return; break; }
+      case 'hitsPer': { c.g.q.shift(); const n = num(c.g.flags[st.k]); let tot = 0; for(let i=0;i<n;i++) tot += Math.max(0, st.per - (st.armor ? (c.g.fight ? armor(c) : trapArmor(c)) : 0)); c.at.CON = num(c.at.CON) - tot; say(c, `${n} hit${n===1?'':'s'}: you take ${tot}. CON ${c.at.CON}.`); if(checkDeath(c)) return; break; }
       case 'drown': c.g.q.shift(); drownSR(c, null); if(checkDeath(c)) return; break;
       case 'dodgeRun': { const n = num(c.g.flags[st.k]); st.i = num(st.i); st.miss = num(st.miss);
         if(!savingRoll(c, st.lvl, st.attr)){ st.miss++; if(st.miss===1){ c.at[st.attr] = num(c.at[st.attr]) - st.loss; say(c, `Attack ${st.i+1}: scorched. ${st.attr} −${st.loss}.`); } else { c.g.q.shift(); c.g.q.unshift(...st.fail); break; } } else say(c, `Attack ${st.i+1}: you dodge it.`);
@@ -882,8 +883,14 @@ function spellDamage(c, k){
 const hasKit = (c, k) => (c.kit||[]).includes(k);
 const isType = (c, t) => String(c.type||'').toLowerCase().includes(t);
 const wpnLarge = c => { const w = c.wpn||{}; return !!w.n && w.n!=='Bare hands' && !/dagger|dirk|knife|kukri|sax/i.test(w.n) && num(w.d)>=2; };
-const rulOf = (c, k) => { const r = ((book(c)||{}).rulings||[]).find(x => x.k===k); if(!r) return 'a'; return ((c.g||{}).rul||{})[k] || 'a'; };
-function rulingsPanel(c){ const R = (book(c)||{}).rulings || []; if(!R.length) return '';
+/* rulings the engine adds to every book that needs them, on top of the book's own */
+const ENGINE_RUL = {trapArm:{k:'trapArm', q:'Armor against hits outside a fight (a trap, a fall, a blow you could not fight back), where the book says only "take N hits"', a:'Armor counts at its face value: a warrior does not double it', b:'Armor counts as it does in combat, doubled for a warrior', why:'The rulebooks only describe armor in combat. The Deluxe rulebook\'s own trap example says armor stops as many hits as it is rated for but warriors don\'t get double protection, and the solo Abyss doubles warrior armor only "so long as not a surprise attack or trap". Where a book says armor does or does not help, the guide follows the book.'}};
+const usesTrapArm = bk => { if(!bk) return false; if(bk._trapArm!=null) return bk._trapArm; const txt = JSON.stringify(bk.S||{}); return (bk._trapArm = /"t":"hits(Per)?"[^{}]*"armor":true|"armor":true[^{}]*"t":"hits(Per)?"/.test(txt)); };
+const rulList = c => { const bk = book(c) || {}; const R = (bk.rulings || []).slice(); if(usesTrapArm(bk) && !R.some(x => x.k==='trapArm')) R.push(ENGINE_RUL.trapArm); return R; };
+const rulOf = (c, k) => { const r = rulList(c).find(x => x.k===k); if(!r) return 'a'; return ((c.g||{}).rul||{})[k] || 'a'; };
+/* armor outside a fight, by the trapArm ruling: face value unless the reader chose combat rules */
+const trapArmor = c => { const a = armor(c); if(rulOf(c, 'trapArm')==='b') return a; const m = T.armMul(c); if(m===1) return a; const base = (num(c.arm && c.arm.h) + num(c.sh && c.sh.h)); return a - base + Math.floor(base / m); };
+function rulingsPanel(c){ const R = rulList(c); if(!R.length) return '';
   return `<details class="grul"><summary>Rulings (${R.length}): where the book can be read two ways</summary>${R.map(r => { const v = rulOf(c, r.k);
     return `<div class="grrow"><p class="grq"><b>${esc(r.q)}</b></p>${r.why?`<p class="hint">${esc(r.why)}</p>`:''}<div class="grch">${[['a', r.a], ['b', r.b]].map(([w, t]) => `<button class="${v===w?'on':''}" data-a="grule" data-v="${esc(r.k)}" data-w="${w}" aria-pressed="${v===w}"><span>${v===w?'<b class="grpick">In use</b> ':''}${esc(t)}</span></button>`).join('')}</div></div>`; }).join('')}</details>`; }
 function test(c, t){
@@ -1844,7 +1851,7 @@ const A = {
     if(last && n === last){ n = n >= 18 ? 3 : n+1; extra = ` Same as last time, so you go on to ${n}A.`; }
     say(c, `Three dice: ${sum(r)}.${extra}`); enter(c, n+'A'); },
   gfight(c){ round(c); },
-  grule(c, k, w){ const r = ((book(c)||{}).rulings||[]).find(x => x.k===k); if(!r || !['a','b'].includes(w)) return; c.g.rul = c.g.rul || {}; if(rulOf(c, k)===w) return; c.g.rul[k] = w; say(c, 'Ruling changed: ' + (w==='a' ? r.a : r.b) + '.'); },
+  grule(c, k, w){ const r = rulList(c).find(x => x.k===k); if(!r || !['a','b'].includes(w)) return; c.g.rul = c.g.rul || {}; if(rulOf(c, k)===w) return; c.g.rul[k] = w; say(c, 'Ruling changed: ' + (w==='a' ? r.a : r.b) + '.'); },
   gjabpick(c, v){ const f = c.g.fight; if(!f || !f.jabPick) return; const o = f.jabPick[+v]; f.jabPick = null; if(o){ say(c, `The Jabberwock destroys your ${o[1]}.`); jabKill(c, o[0]); } },
   gfightpre(c){ const f = c.g.fight; if(!f) return; const k = fightPre(c, f); if(k==='crocST'){ f.crocDone = f.turn; const r = d6(); c.at.ST = num(c.at.ST) - r; rec('The struggle tires you', [r], 6, 0); say(c, `The struggle costs you ${r} ST. ST ${c.at.ST}.`); if(num(c.at.ST) <= 5){ say(c, 'You pass out: the crocodile wins.'); c.g.fight = null; c.g.q.shift(); return enter(c, '1A'); } return; } if(k==='akSR'){ if(f.akPreTurn!==f.turn+1){ f.akPreTurn = f.turn+1; f.akRes = []; } const L = akPreList(c, f, f.turn+1), i = f.akRes.length, x = margin(c, L[i][0], L[i][1]); f.akRes.push(x); say(c, x.ok ? `Level ${L[i][0]} on ${L[i][1]}: made.` : `Level ${L[i][0]} on ${L[i][1]}: missed by ${x.miss}.`); return; } if(k==='oneAt'){ f.oneTurn = f.turn+1; f.oneOk = savingRoll(c, f.oneAt.lvl, f.oneAt.attr); say(c, f.oneOk ? 'You face them one at a time this round.' : 'They all come at you this round.'); return; }
     if(k==='dodgeTal'){ f.dtTurn = f.turn+1; const t = dodgeTalOf(c, f), x = srDo(c, 1, t + '~DEX'); const lv = x.ok ? Math.max(1, Math.floor((num(x.tot) - 15) / 5)) : 0; f.dtSkip = lv; say(c, lv ? `You made a level ${lv} roll on your ${t} talent: ${Math.min(lv, alive(f).length-1)} of them cannot reach you this round.` : 'You fail to dodge them this round.'); return; } if(k==='preSR'){ f.preTurn = f.turn+1; if(!savingRoll(c, f.preSR.lvl||1, f.preSR.attr)){ say(c, f.preSR.say || 'You miss your saving roll.'); if(f.preSR.hits){ const h = hurt(c, f.preSR.hits, true); f.log.unshift(`Round ${f.turn+1}: you are caught and take ${h}.`); checkDeath(c); } else { c.g.fight = null; c.g.q.shift(); return enter(c, f.preSR.fail); } } else say(c, 'You make it.'); return; }
@@ -1942,10 +1949,26 @@ const A = {
   },
   gstall(c){ const f = c.g.fight; if(!f) return; say(c, `Neither of you can hurt the other, so the ${f.name} gives up and slinks off. No AP and no treasure. (A house rule: the book has no rule for this.)`); c.g.fight = null; c.g.q.shift(); c.g.q.unshift(...(f.win||[])); run(c); },
   gquit(c){ c.g = null; },
+  grewind(c, i){ if(!c.g || !c.g.over) return; snapBack(c, i, enter); },
   gnew(c){ api.newHero(c); }
 };
 
 /* ---------- view ---------- */
+
+/* the last few sections you arrived at, kept so that after a death you can go back and try again */
+const SNAPS = 6;
+function snapTake(c, id, line){ const g = c.g; if(!g) return; const L = g.snaps || [];
+  if(L.length && L[L.length-1].sec === String(id) && L[L.length-1].n === (c.path||[]).length) return;
+  const d = JSON.stringify(c, (k, v) => (k === 'maps' || k === 'snaps') ? undefined : v);
+  L.push({sec:String(id), line, n:(c.path||[]).length, d}); g.snaps = L.slice(-SNAPS); }
+function snapBack(c, i, go){ const g = c.g, L = (g && g.snaps) || [], x = L[num(i)]; if(!x) return false; const keep = L.slice(0, num(i)), maps = c.maps, d = JSON.parse(x.d);
+  for(const k of Object.keys(c)) if(k !== 'maps') delete c[k]; Object.assign(c, d); c.maps = maps; c.g.snaps = keep; say(c, `You go back to section ${x.lab || x.sec} and try again.`); go(c, x.sec); return true; }
+/* a section that only ends the adventure is no place to go back to */
+const doomSec = (c, id) => { const sec = book(c).S[id]; const st = sec && sec.s; if(!Array.isArray(st) || !st.length) return false; return st.some(x => x && x.t==='end') && st.every(x => x && ['note','end','flag','unflag','setFlag','hits','stat','ap','loseGear','drop','st','sk','lk'].includes(x.t)); };
+function recap(c, lab){ const g = c.g, L = (g.snaps || []).map((x, i) => Object.assign({i}, x)).filter(x => !doomSec(c, x.sec)).reverse(), ev = g.log.slice(0, 10).reverse();
+  const trail = (c.path || []).slice(-8).map(x => esc(lab(x)));
+  return `<div class="grecap"><h4>How it happened</h4><ol class="glast">${ev.map(x => `<li>${esc(x)}</li>`).join('')}</ol>${trail.length ? `<p class="hint">Your last steps: ${trail.join(' → ')}</p>` : ''}
+  ${L.length ? `<h4>Go back and try again</h4><p class="hint">Back to where you stood as you arrived; the dice roll afresh.</p><div class="gopts">${L.map((x, j) => { const i = x.i; return `<button data-a="grewind" data-v="${i}"><span>${j===0?'Try section '+esc(lab(x.sec))+' again':'Back to section '+esc(lab(x.sec))}</span><b>${esc(x.line)}</b></button>`; }).join('')}</div>` : ''}</div>`; }
 function summary(c){
   const g = c.g, secs = new Set(), lab = id => book(c).sectionLabel ? book(c).sectionLabel(id) : id;
   const start = c.path.length - (g.pathN||0); c.path.slice(Math.max(0,start)).forEach(x=>secs.add(lab(x)));
@@ -1973,7 +1996,7 @@ function afflictions(c){ const g = c.g; if(!g) return ''; const D = Object.keys(
   return `<div class="gdis">${D.length?`<p class="hint"><b>Diseases:</b> ${D.map(esc).join(', ')}. The app rolls for their attacks each section and combat round.</p>`:''}${L?`<p class="hint"><b>${L} leech${L>1?'es':''}</b> on you: each section, a die of ${L} or less costs 1 CON.</p><div class="acts"><button data-a="gleech">Tear one off (2 CON)</button>${(hasKit(c,'torch')||hasKit(c,'lantern'))&&g.burnAt!==g.pathN?'<button data-a="gburn">Burn one off with your torch</button>':''}</div>`:''}</div>`; }
 function stepView(c){
   const g = c.g, st = g.q[0];
-  if(g.over) return `<p class="gover ${g.over==='out'?'won':''}">${esc(g.log[0]||'')}</p>${summary(c)}<div class="acts">${g.over!=='out'?'<button class="go big" data-a="gnew">Roll a new hero</button>':''}<button data-a="gquit">Close this run</button></div>`;
+  if(g.over) return `<p class="gover ${g.over==='out'?'won':''}">${esc(g.log[0]||'')}</p>${g.over!=='out' && g.over!=='away' ? recap(c, id => book(c).sectionLabel ? book(c).sectionLabel(id) : id) : ''}${summary(c)}<div class="acts">${g.over!=='out'?'<button class="go big" data-a="gnew">Roll a new hero</button>':''}<button data-a="gquit">Close this run</button></div>`;
   if(!g.fight && needsDice(c, st)){ const [lab, n] = diceLabel(c, st); return diceBtn('gdice', esc(lab), n); }
   if(g.fight){ const f = g.fight, left = alive(f);
     return `<div class="gfight"><p class="gfoe"><b>${esc(f.name)}</b>${left.length>1?` ×${left.length}`:''} · MR ${left.reduce((a,x)=>a+x.mr,0)}${f.half?' · you fight at half strength':''}</p>

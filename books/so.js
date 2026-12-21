@@ -208,7 +208,7 @@ const S = {
  '32A': {s:[item('Crocodile skin', 25), gold(100), gems(2), ch('A man waits in ambush.', ['Swim on', '4A'], ['Attack him', '29G'])]},
  '32B': {s:[{t:'srCount', k:'miss', rolls:[[6,'DEX'],[7,'LK']], margins:true, by:{0:[to('44A')], 1:[{t:'hitsFlag', k:'lastMiss', dice:true}, to('44A')], 2:[note('You fry.'), ...dead]}}]},
  '32C': {s:dead},
- '32D': {s:[{t:'srN', k:'zn', lvl:4, attr:'DEX', missFlag:'miss', all:[go(['North','12A'],['South', [{t:'if', test:'rul:m32D:b', pass:[to('24D')], fail:[to('30E')]}]],['Southeast','18C'])], some:[to('15D')], none:[note('The zombies catch you.'), ...dead]}]},
+ '32D': {s:[{t:'srN', k:'zn', lvl:4, attr:'DEX', missFlag:'miss', all:[go(['North','12A'],['South','30E','rul:m32D:a'],['South','24D','rul:m32D:b'],['Southeast','18C'])], some:[to('15D')], none:[note('The zombies catch you.'), ...dead]}]},
  '32E': {s:[perk('rodent', 'Rodent shapes', 'Shrew (CON 2, 1 die+1), mouse (CON 4, 1 die+2), squirrel (CON 6, 1 die+3), rat (CON 8, 1 die+4); nothing comes with you.'), cure, to('4A')]},
  '33A': {s:[setRoll('rats','3d6','How many rats'), fight({name:'Giant rats', mr:20, nFlag:'rats', n:1, win:[{t:'ratCount', k:'rats'}, to('27A')]})]},
  '33B': {s:[{t:'statRoll', a:'IQ', d:'1d6', sub:true, why:'the concussion'}, to('4A')]},
