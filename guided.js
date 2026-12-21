@@ -311,9 +311,9 @@ function diceLabel(c, st){
     case 'foeHits': return ['Roll your foe\'s attack', 2];
     case 'trChance': return [`Does it carry treasure? One die: ${st.tr} or less`, 1];
     case 'randPage': return ['Open the tome at a random page', 2];
-    case 'massacre': return ['One turn of slaughter: a die for how many you kill, a die for the alarm', 2];
-    case 'holes': return ['A level 1 saving roll on Luck for each thing you carry', 2];
-    case 'srTimes': return [`${st.n} level ${st.lvl||1} saving rolls on ${an(st.attr)}`, 2];
+    case 'massacre': return st.k==null ? ['One turn of slaughter: a die for how many you kill', 1] : ['End of the turn: a die for the alarm (a six brings it)', 1];
+    case 'holes': return [st.list && st.list.length ? `Level 1 saving roll on Luck for ${esc(st.list[st.i].n)} (${st.i+1} of ${st.list.length})` : 'A level 1 saving roll on Luck for each thing you carry', 2];
+    case 'srTimes': return [`Level ${st.lvl||1} saving roll ${num(st.i)+1} of ${st.n} on ${an(st.attr)}`, 2];
     case 'disease': return [st.k ? `Disease check: ${DIS_N[st.k]}${st.chance?` (1–${st.chance})`:''}` : 'Disease check: one die (if you kept the water out, only a 1 counts)', 1];
     case 'setRoll': return [`Roll ${st.d}${st.mul>1?' × '+st.mul:''} for ${st.label||'this'}`, diceCount(st.d)];
     case 'hitsPer': return ['', 0];
@@ -350,9 +350,9 @@ function diceLabel(c, st){
     case 'recover': return ['Roll a die for each day you rest (minus 2 CON back each day)', 1];
     case 'marginDice': return [`Roll ${num(c.g.flags.margin)} dice for the teeth`, num(c.g.flags.margin)];
     case 'srTot': return [`Level ${st.lvl||1} saving roll on ${an(st.attr)}: your total decides`, 2];
-    case 'srUntil': return [`Saving rolls on ${an(st.attr)} until you make one`, 2];
-    case 'grab': return [`Three grabs: two dice plus your ${an(st.attr)} each`, 2];
-    case 'srRace': return [`A round in the scrum: saving rolls on ${st.attrs.join(', ')} (${num(st.ok)} of ${st.need} made so far)`, 2];
+    case 'srUntil': return [`Saving roll ${num(st.n)+1} on ${an(st.attr)}: keep rolling until you make one`, 2];
+    case 'grab': return [`Grab ${num(st.i)+1} of 3: two dice (doubles add and roll again) plus your ${an(st.attr)}${st.i?`; best so far ${st.best}`:''}`, 2];
+    case 'srRace': return [`Saving roll on ${an(st.attrs[num(st.j)])} (${num(st.ok)} of ${st.need} made so far; each round of ${st.attrs.length} rolls costs ${st.spite} CON)`, 2];
     case 'wishRoll': return ['Roll for your wish: two dice plus Luck plus the coin', 2];
     case 'wizAP': return ['Wizardry saving roll at your level', 2];
     case 'cabbages': return [`Roll ${st.d} for cabbages`, diceCount(st.d)];
@@ -382,7 +382,7 @@ function run(c){
         else if(st.d){ n = rollExpr(st.d).t * (st.mult||1); }
         c.g.flags._lastMoney = n;
         addMoney(c, n, st.unit); mark(c, `${n} ${st.unit==='sp'?'sp':st.unit==='cp'?'cp':'gp'}`); say(c, `${st.label?st.label+': ':''}+${n} ${st.unit==='sp'?'silver':st.unit==='cp'?'copper':'gold'}.`); break; }
-      case 'lose': { c.g.q.shift(); const n = Math.min(num(c.gold), st.n); c.gold = num(c.gold)-n; say(c, `You lose ${n} gp.`); break; }
+      case 'lose': { c.g.q.shift(); const n = Math.min(num(c.gold), st.k ? num(c.g.flags[st.k]) : st.n); c.gold = num(c.gold)-n; say(c, `You lose ${n} gp.`); break; }
       case 'snakeMate': { c.g.q.shift(); say(c,'Its mate comes looking for you!'); c.g.q.unshift({t:'fight', live:true}); const m = book(c).WM[6]; startFight(c,{name:'Second giant snake', foes:[makeFoe(c,boost(c,m.mr))], special:'snake', tr:m.tr, wm:true, win:[]}); return; }
       case 'slipRoll': c.g.q.shift(); c.g.slip = true; say(c,'Your slimy weapon slips from your grasp: bare hands from the second round, then a saving roll each round to recover it.'); break;
       case 'loseAll': c.g.q.shift(); if(st.goldOnly){ say(c, `All your gold is gone (${num(c.gold)} gp).`); c.gold=0; break; } say(c, `All your coins are gone (${num(c.gold)} gp).`); c.gold=0; c.silver=0; c.copper=0; break;
@@ -490,11 +490,14 @@ function run(c){
       case 'cabbages': { c.g.q.shift(); let n = st.n; if(st.d){ const x = rollExpr(st.d); n = x.t; rec('Cabbages', x.r, 6, 0); } const it = c.g.items.find(i=>i.k==='cabbage'); if(it){ it.uses += n; it.name = `Cabbages`; } else c.g.items.push({id:'cab'+Math.random().toString(36).slice(2,6), name:'Cabbages', value:0, k:'cabbage', uses:n, note:'Food: eat one when hungry.'}); say(c, `You gather ${n} cabbages.`); break; }
       case 'swapCabbage': { c.g.q.shift(); const it = c.g.items.find(i=>i.k==='cabbage'); const n = it ? Math.min(it.uses, num(c.g.flags.swapN)) : 0; if(n){ it.uses -= n; if(it.uses<=0) c.g.items = c.g.items.filter(i=>i!==it); addItem(c, {name:`Darksmoke pearls ×${n}`, value:30*n}); say(c, `You swap ${n} cabbages for pearls.`); } else say(c, 'You swap nothing.'); break; }
       case 'srTot': { c.g.q.shift(); const x = srDo(c, st.lvl||1, st.attr); const tot = x.tot; const g = st.tbl.find(([lo,hi]) => tot>=lo && tot<=hi); say(c, `Your total is ${tot}.`); return enter(c, g ? g[2] : st.tbl[st.tbl.length-1][2]); }
-      case 'srUntil': { c.g.q.shift(); let n = 0; do { n++; } while(!savingRoll(c, st.lvl||1, st.attr) && n < 20); c.at[st.lose] = num(c.at[st.lose]) - n; c.g.trip.push({a:st.lose, d:-n}); say(c, `It took ${n} ${n===1?'try':'tries'}: ${st.lose} −${n} for the rest of the adventure.`); break; }
+      case 'srUntil': { st.n = num(st.n) + 1; const made = savingRoll(c, st.lvl||1, st.attr); if(c.g.over) return; if(!made && st.n < 20){ st.go = false; say(c, `Missed (try ${st.n}).`); return; } c.g.q.shift(); const n = st.n; c.at[st.lose] = num(c.at[st.lose]) - n; c.g.trip.push({a:st.lose, d:-n}); say(c, `It took ${n} ${n===1?'try':'tries'}: ${st.lose} −${n} for the rest of the adventure.`); break; }
       case 'learn': c.g.q.shift(); c.spells = c.spells || []; if(!c.spells.includes(st.k)){ c.spells.push(st.k); say(c, `You learn ${SPELLS[st.k] ? SPELLS[st.k].n : st.k}.`); } break;
       case 'dec': c.g.q.shift(); c.g.flags[st.k] = num(c.g.flags[st.k]) - 1; break;
-      case 'grab': { c.g.q.shift(); let best = 0; for(let i=0;i<3;i++){ const r = daro(); const t = sum(r) + num(c.at[st.attr]); rec(`Grab (${st.attr})`, r, 6, num(c.at[st.attr])); best = Math.max(best, t); } const n = best >= 20 ? Math.floor((best-20)/5)+1 : 0; c.g.flags.grabN = n; say(c, `Best grab ${best}: you can take ${n} ${n===1?'item':'items'}.`); break; }
-      case 'srRace': { c.g.q.shift(); let ok = num(st.ok); for(const a of st.attrs){ if(savingRoll(c, 1, a)) ok++; } c.at.CON = num(c.at.CON) - st.spite; say(c, `This round: ${ok} of ${st.need} saving rolls made so far; you take ${st.spite} spite damage. CON ${c.at.CON}.`); if(checkDeath(c)) return; if(ok >= st.need){ c.g.q.unshift(...st.win); break; } c.g.q.unshift(Object.assign({}, st, {ok, go:false})); break; }
+      case 'grab': { st.i = num(st.i) + 1; { const r = daro(); const t = sum(r) + num(c.at[st.attr]); rec(`Grab ${st.i} of 3 (${st.attr})`, r, 6, num(c.at[st.attr])); st.best = Math.max(num(st.best), t); say(c, `Grab ${st.i}: ${t}.`); } if(st.i < 3){ st.go = false; return; } c.g.q.shift(); const best = st.best; const n = best >= 20 ? Math.floor((best-20)/5)+1 : 0; c.g.flags.grabN = n; say(c, `Best grab ${best}: you can take ${n} ${n===1?'item':'items'}.`); break; }
+      case 'srRace': { st.j = num(st.j); { const at = st.attrs[st.j]; if(savingRoll(c, 1, at)) st.ok = num(st.ok) + 1; if(c.g.over) return; st.j++; }
+        if(st.j < st.attrs.length && num(st.ok) < st.need){ st.go = false; return; }
+        st.j = 0; c.at.CON = num(c.at.CON) - st.spite; say(c, `End of the round: ${num(st.ok)} of ${st.need} saving rolls made so far; you take ${st.spite} spite damage. CON ${c.at.CON}.`); if(checkDeath(c)) return;
+        if(num(st.ok) >= st.need){ c.g.q.shift(); c.g.q.unshift(...st.win); break; } st.go = false; return; }
       case 'wishRoll': { c.g.q.shift(); const coin = num(c.g.flags.coin); c.gold = Math.max(0, num(c.gold) - coin); const r = daro(); const t = sum(r) + num(c.at.LK) + coin; rec('Wishing well', r, 6, num(c.at.LK)+coin); if(t >= 60 && !c.g.flags.wished){ c.at.LK = num(c.at.LK) + 1; say(c, `Wish: ${t}. Your Luck rises by 1.`); } else say(c, `Wish: ${t}${c.g.flags.wished?' (only the first wish counts)':''}. Nothing happens.`); c.g.flags.wished = true; break; }
       case 'wizAP': { c.g.q.shift(); const x = srDo(c, T.lvl(c), 'WIZ'); const n = x.tot * 10; c.ap = num(c.ap) + n; say(c, `+${n} adventure points.`); break; }
       case 'vorpal': c.g.q.shift(); c.g.preVorpal = c.wpn; c.wpn = {n:'Vorpal Blade', d:5, a:5, magic:true}; say(c, 'The watch becomes the Vorpal Blade: 5 dice +5.'); break;
@@ -587,17 +590,43 @@ function run(c){
       case 'loseFlagGold': { c.g.q.shift(); const n = Math.min(num(c.gold), num(c.g.flags[st.k])); c.gold = num(c.gold) - n; say(c, `You pay ${n} gp.`); break; }
       case 'spendQ': { c.g.q.shift(); const q = Math.floor(num(c.gold)/4); if(q){ c.gold = num(c.gold) - q; say(c, `You spend ${q} gp.`); } break; }
       case 'tithe': { c.g.q.shift(); const t = Math.ceil(num(c.gold) * 0.1); c.gold = num(c.gold) - t; say(c, `You pay Maximilian his 10%: ${t} gp.`); break; }
-      case 'massacre': { c.g.q.shift(); const k = d6(), al = d6(); rec('Slaughter', [k, al], 6, 0); c.g.flags.killed = num(c.g.flags.killed) + k; say(c, `You kill ${k} this turn (${c.g.flags.killed} so far). Alarm die: ${al}.`); if(al===6){ say(c, 'A six: the alarm!'); return enter(c, st.alarm); } break; }
+      case 'giveItem': { c.g.q.shift(); const L = c.g.items.filter(i => !i.weapon || true); if(!L.length){ say(c, 'You have nothing to give.'); c.g.flags[st.k] = -1; break; }
+        c.g.q.unshift({t:'choose', q:st.q || 'Which item?', o: L.map(i => [`${i.name}${num(i.value)?` (${i.value} gp)`:''}`, [{t:'giveOne', id:i.id, k:st.k}], null, null])}); break; }
+      case 'giveOne': { c.g.q.shift(); const it = c.g.items.find(i => i.id===st.id); if(!it) break; c.g.items = c.g.items.filter(i => i!==it); c.g.flags[st.k] = num(it.value); say(c, `You give up ${it.name}.`); break; }
+      case 'sellHalf': { c.g.q.shift(); const sell = c.g.items.filter(i => num(i.value) > 0); if(!sell.length){ say(c, 'You have nothing of value to sell.'); if(st.then) c.g.q.unshift(...st.then); break; }
+        c.g.q.unshift({t:'choose', q:`Sell which find for half its value?`, o: [...sell.map(i => [`${i.name} (${Math.floor(num(i.value)/2)} gp)`, [{t:'sellOne', id:i.id}, ...(st.then||[])], null, null]), ['Sell nothing more', [...(st.then||[])], null, null]]}); break; }
+      case 'sellOne': { c.g.q.shift(); const it = c.g.items.find(i => i.id===st.id); if(!it) break; const v = Math.floor(num(it.value)/2); c.g.items = c.g.items.filter(i => i!==it); addMoney(c, v, 'gp'); say(c, `You sell ${it.name} for ${v} gp.`); break; }
+      case 'regainLost': { c.g.q.shift(); const L = c.g.lostItems || []; if(!L.length){ say(c, 'You have lost nothing in this dungeon to get back.'); break; }
+        c.g.q.unshift({t:'choose', q:'Get back any one thing you lost in this dungeon:', o: L.map((e, i) => [e.n, [{t:'regainOne', i}], null, null])}); break; }
+      case 'regainOne': { c.g.q.shift(); const L = c.g.lostItems || [], e = L[st.i]; if(!e) break; L.splice(st.i, 1);
+        if(e.k==='gold') addMoney(c, e.v, 'gp'); else if(e.k==='wpn'){ if(c.wpn && c.wpn.n!=='Bare hands') c.g.items.push({id:Math.random().toString(36).slice(2,8), name:`${c.wpn.n} (${c.wpn.d} dice)`, value:0, uses:1, weapon:c.wpn}); c.wpn = e.w; } else if(e.k==='arm') c.arm = e.w; else if(e.k==='sh') c.sh = e.w; else if(e.k==='half'){ const it = c.g.items.find(i => i.id===e.id); if(it) it.value = num(it.value) + e.v; } else if(e.k==='item') c.g.items.push(e.it);
+        say(c, `You get back ${e.n}.`); break; }
+      case 'massacre': { if(st.k==null){ const k = d6(); rec('How many you kill', [k], 6, 0); st.k = k; c.g.flags.killed = num(c.g.flags.killed) + k; say(c, `You kill ${k} this turn (${c.g.flags.killed} so far).`); st.go = false; return; } c.g.q.shift(); const al = d6(); rec('Alarm die', [al], 6, 0); say(c, `Alarm die: ${al}.`); if(al===6){ say(c, 'A six: the alarm!'); return enter(c, st.alarm); } break; }
       case 'apFlag': { c.g.q.shift(); const n = num(c.g.flags[st.k]) * st.per; if(n){ c.ap = num(c.ap) + n; say(c, `+${n} adventure points.`); } c.g.flags[st.k] = 0; break; }
       case 'marginDice': { c.g.q.shift(); const n = num(c.g.flags.margin); const r = roll(n); const h = sum(r); rec('Spat teeth', r, 6, 0); c.at.CON = num(c.at.CON) - h; say(c, `You take ${h}. CON ${c.at.CON}.`); if(checkDeath(c)) return; break; }
-      case 'holes': { c.g.q.shift(); const lost = []; for(const it of [...c.g.items]){ if(!savingRoll(c, 1, 'LK')){ if(num(it.value)){ it.value = Math.floor(num(it.value)/2); lost.push(it.name+' (half value)'); } else { c.g.items = c.g.items.filter(i=>i!==it); lost.push(it.name); } } } say(c, lost.length ? `Portable holes take: ${lost.join(', ')}.` : 'All your things survive the holes.'); break; }
+      case 'holes': { if(!st.list){ st.list = []; if(c.wpn && c.wpn.n!=='Bare hands') st.list.push({k:'wpn', n:c.wpn.n}); if(c.arm && c.arm.n && c.arm.n!=='None') st.list.push({k:'arm', n:c.arm.n}); if(c.sh && c.sh.n && c.sh.n!=='None') st.list.push({k:'sh', n:c.sh.n}); for(const it of c.g.items) st.list.push({k:'item', id:it.id, n:it.name}); if(num(c.gold)>0) st.list.push({k:'gold', n:'your coins'}); st.i = 0; st.lost = []; }
+        if(!st.list.length){ c.g.q.shift(); say(c, 'You carry nothing for the holes to take.'); break; }
+        { const e = st.list[st.i]; c.g.lostItems = c.g.lostItems || [];
+          if(!savingRoll(c, 1, 'LK')){
+            if(e.k==='gold'){ const b = num(c.gold); c.gold = Math.floor(b/2); st.lost.push(`half your coins (${b-c.gold} gp)`); c.g.lostItems.push({k:'gold', n:`${b-c.gold} gp`, v:b-c.gold}); }
+            else if(e.k==='wpn'){ c.g.lostItems.push({k:'wpn', n:c.wpn.n, w:Object.assign({}, c.wpn)}); st.lost.push(c.wpn.n); c.wpn = {n:'Bare hands', d:1, a:0}; }
+            else if(e.k==='arm'){ c.g.lostItems.push({k:'arm', n:c.arm.n, w:Object.assign({}, c.arm)}); st.lost.push(c.arm.n); c.arm = {n:'None', h:0}; }
+            else if(e.k==='sh'){ c.g.lostItems.push({k:'sh', n:c.sh.n, w:Object.assign({}, c.sh)}); st.lost.push(c.sh.n); c.sh = {n:'None', h:0}; }
+            else { const it = c.g.items.find(i => i.id===e.id); if(it){ if(num(it.value)){ const v0 = num(it.value); it.value = Math.floor(v0/2); st.lost.push(it.name+' (half value)'); c.g.lostItems.push({k:'half', id:it.id, n:it.name+' (the lost half of its value)', v:v0-it.value}); } else { c.g.items = c.g.items.filter(i=>i!==it); st.lost.push(it.name); c.g.lostItems.push({k:'item', n:it.name, it:Object.assign({}, it)}); } } }
+            say(c, `A hole takes ${st.lost[st.lost.length-1]}.`); }
+          else say(c, `${e.n[0].toUpperCase()+e.n.slice(1)} survives.`);
+          st.i++; if(st.i < st.list.length){ st.go = false; return; } }
+        c.g.q.shift(); say(c, st.lost.length ? `Portable holes took: ${st.lost.join(', ')}.` : 'All your things survive the holes.'); break; }
       case 'lowest': { c.g.q.shift(); const ks = ATTRS(c); const k = ks.reduce((a,b)=>num(c.at[b])<num(c.at[a])?b:a, ks[0]); if(st.op==='double') st.v = num(c.at[k]); c.at[k] = num(c.at[k]) + st.v; if(k==='CON') c.max.CON = num(c.max.CON) + st.v; say(c, `${k} +${st.v} → ${c.at[k]}.`); break; }
       case 'halfCon': { c.g.q.shift(); const h = Math.floor(num(c.at.CON)/2); c.at.CON = num(c.at.CON) - h; say(c, `You take ${h} hits. CON ${c.at.CON}.`); if(checkDeath(c)) return; break; }
       case 'talAsk': { c.g.q.shift(); c.tal = c.tal || {}; if(c.pregen){ for(const k of [].concat(st.k)) if(!(k in c.tal)) c.tal[k] = 0; } const need = [].concat(st.k).filter(k => !(k in c.tal)); if(!need.length) break;
         const k = need[0]; c.g.q.unshift({t:'num', q:`Does ${c.name||'your hero'} have a ${k} talent? Enter its rating (0 if not).`, hint:'Deluxe Tunnels & Trolls talents: the book lets this one stand in for the roll. You are asked once and it is kept with this hero.', k:'_tal', min:0, max:99, quick:[0], btn:'OK', say:`${k} talent:`, then:[{t:'talSet', k}]}, {t:'talAsk', k:st.k}); break; }
       case 'talSet': { c.g.q.shift(); c.tal = c.tal || {}; c.tal[st.k] = num(c.g.flags._tal); if(st.k && c.tal[st.k]) say(c, `${st.k} talent ${c.tal[st.k]} noted for ${c.name||'this hero'}.`); break; }
       case 'talUp': { c.g.q.shift(); c.tal = c.tal || {}; const up = [].concat(st.k).filter(k => num(c.tal[k]) > 0); for(const k of up) c.tal[k] = num(c.tal[k]) + 1; if(up.length) say(c, `Improved by one: ${up.join(', ')}.`); break; }
-      case 'srTimes': { c.g.q.shift(); const ap0 = num(c.ap); let ok = true, miss = 0; for(let i=0;i<st.n;i++){ if(!savingRoll(c, st.lvl||1, st.attr)){ ok = false; miss++; if(!st.all) break; } }
+      case 'srTimes': { if(st.i==null){ st.i = 0; st.miss = 0; st.ap0 = num(c.ap); }
+        { const made = savingRoll(c, st.lvl||1, st.attr); if(c.g.over) return; st.i++; if(!made) st.miss++;
+          if(st.i < st.n && (made || st.all)){ st.go = false; return; } }
+        c.g.q.shift(); const ap0 = st.ap0, miss = st.miss, ok = miss === 0;
         if(st.missFlag) c.g.flags[st.missFlag] = miss; if(st.apIfAll && !ok && num(c.ap) !== ap0){ say(c, 'You missed one, so those rolls earn no adventure points.'); c.ap = ap0; }
         c.g.q.unshift(...(ok ? st.pass : st.fail)); break; }
       case 'missHits': { c.g.q.shift(); const n = num(c.g.flags[st.k]); const r = roll(n), raw = sum(r), h = Math.max(0, raw - armor(c)); c.at.CON = num(c.at.CON) - h; rec('Arrows', r, 6, 0); say(c, `${n} ${n===1?'arrow':'arrows'} hit for ${raw}${armor(c)?`; your armor takes ${Math.min(raw, armor(c))}`:''}: you take ${h}. CON ${c.at.CON}.`); if(checkDeath(c)) return; if(st.apx && h){ c.ap = num(c.ap) + st.apx*h; say(c, `+${st.apx*h} adventure points.`); } break; }
@@ -625,6 +654,12 @@ function run(c){
       case 'perk': c.g.q.shift(); c.perks = c.perks || []; if(!c.perks.includes(st.k)) c.perks.push(st.k); c.inv = c.inv || []; if(st.name && !c.inv.includes(st.name)) c.inv.push(st.name); say(c, `You now have: ${st.name || st.k}.${st.note?' '+st.note:''}`); mark(c, st.name || st.k); break;
       case 'wpn': c.g.q.shift(); if(st.keep && c.wpn && c.wpn.n!=='Bare hands') c.g.items.push({id:Math.random().toString(36).slice(2,8), name: c.wpn.n + ' (' + c.wpn.d + ' dice' + (c.wpn.a?' '+sg(c.wpn.a):'') + ')', value:0, uses:1, weapon: c.wpn, k: c.wpn.k||''}); c.wpn = Object.assign({}, st.w); say(c, `Your weapon is now ${st.w.n} (${st.w.d} dice${st.w.a?' '+sg(st.w.a):''}).${st.note?' '+st.note:''}`); mark(c, st.w.n); break;
       case 'loseGear': { c.g.q.shift(); const bits = [];
+        { const L = c.g.lostItems = c.g.lostItems || [];
+          if(st.money && num(c.gold)>0) L.push({k:'gold', n:`${num(c.gold)} gp`, v:num(c.gold)});
+          if(st.weapon && c.wpn && c.wpn.n!=='Bare hands') L.push({k:'wpn', n:c.wpn.n, w:Object.assign({}, c.wpn)});
+          if(st.armor && c.arm && num(c.arm.h)) L.push({k:'arm', n:c.arm.n, w:Object.assign({}, c.arm)});
+          if(st.armor && c.sh && num(c.sh.h)) L.push({k:'sh', n:c.sh.n, w:Object.assign({}, c.sh)});
+          if(st.items || st.finds) for(const it of c.g.items) L.push({k:'item', n:it.name, it:Object.assign({}, it)}); }
         if(st.money){ bits.push(`${num(c.gold)} gp`); c.gold = 0; c.silver = 0; c.copper = 0; }
         if(st.weapon){ bits.push(c.wpn.n); c.wpn = {n:'Bare hands', d:1, a:0}; if(st.keepSpare){ const sp = c.g.items.find(i => i.weapon); if(sp){ c.wpn = Object.assign({}, sp.weapon); c.g.items = c.g.items.filter(i => i!==sp); say(c, `You draw your ${c.wpn.n}.`); } } }
         if(st.items){ c.g.items = []; c.inv = []; }
@@ -832,6 +867,7 @@ function test(c, t){
   if(t==='humanish') return /^(human|dwarf|elf|half|hobb|fairy|leprechaun|wood|sea)/i.test(String(c.kin||'Human'));
   if((m = t.match(/^kin:(\w+)$/))) return String(c.kin||'Human').toLowerCase().startsWith(m[1].toLowerCase());
   if((m = t.match(/^item:(\w+)$/))) return hasItem(c, m[1]);
+  if(t==='hasFinds') return !!(c.g && c.g.items && c.g.items.length);
   if(t==='wounded') return num(c.at.CON) < num(c.max && c.max.CON);
   if(t==='naked') return !c.wpn || c.wpn.n==='Bare hands';
   if((m = t.match(/^spell:(\w+)$/))) return canCast(c, m[1]);
@@ -974,6 +1010,7 @@ function coinsResolve(c, cap, then, a, b){ const took = num(c.g.flags.coins);
       say(c, `Your attributes are spread evenly: ${each} each.${rem?` ${rem} left over to place where you like.`:''}`);
       if(rem) c.g.remPick = {t:'choose', q:`Place the ${rem} left-over point${rem>1?'s':''}`, o: keys.map(k => [k, [{t:'stat', a:k, op:'add', v:rem, perm:true, max:k==='CON'}]])}; }
     addMoney(c, took, 'gp'); mark(c, `${took} gp`); say(c, `You keep ${took} gp.`); if(c.g.remPick){ const p = c.g.remPick; c.g.remPick = null; c.g.q.unshift(p, {t:'goto', to:then}); return run(c); } enter(c, then); }
+function jabKill(c, k){ if(k==='wpn') c.wpn = {n:'Bare hands', d:1, a:0}; else if(k==='arm') c.arm = {n:'None', h:0}; else if(k==='sh') c.sh = {n:'None', h:0}; else if(k.startsWith('item:')){ const id = k.slice(5), it = c.g.items.find(i => i.id===id); if(it){ if(it.worn) try { A.guse(c, id); } catch(e){} c.g.items = c.g.items.filter(i => i!==it); } } }
 function attrLabel(c, a){ a = String(a||'LK'); const nm = k => ({ST:'Strength',IQ:'Intelligence',LK:'Luck',CON:'Constitution',DEX:'Dexterity',CHR:'Charisma',WIZ:'Wizardry',SPD:'Speed'})[k] || k;
   if(a.includes('~')){ const [ts, fb] = a.split('~'), have = ts.split('/').filter(k => c.tal && num(c.tal[k]) > 0); return have.length ? `your ${have[0]} talent` : nm(fb); } return nm(a); }
 function savingRoll(c, lvl, attr){ return srDo(c, lvl, attr).ok; }
@@ -981,7 +1018,7 @@ function savingRoll(c, lvl, attr){ return srDo(c, lvl, attr).ok; }
 /* ---------- fights ---------- */
 function isDagger(w){ return !!w && (w.k==='dagger' || /dagger|knife|sax|dirk|stiletto|kris|main.gauche|natural/i.test(w.n||'')); }
 function restoreWpn(c){ if(c.g && c.g.saveWpn){ c.wpn = c.g.saveWpn; c.g.saveWpn = null; } }
-function makeFoe(c, mr){ return {mr, mr0: mr}; }
+function makeFoe(c, mr){ const R = book(c).rules || {}; if(R.mrPerAdds && !(c.g && c.g.flags && c.g.flags[R.mrPerAdds.skipFlag])){ const extra = Math.floor(Math.max(0, num(ttAdds(c)) - R.mrPerAdds.over) / 10) * 10; if(extra > 0) mr = num(mr) + extra; } return {mr, mr0: mr}; }
 function boost(c, mr){ let m = mr + (c.g.plus10 ? 10 : 0); if(hasItem(c,'ruby')) m *= 2; return m; }
 function startFight(c, f){
   if(hasItem(c,'necklace') && d6()+d6()===12){
@@ -1213,7 +1250,8 @@ function round(c, mode){
   if(m.six && f.special==='bander'){ for(let i=0;i<m.six;i++){ c.gold = Math.floor(num(c.gold)/2); } line += ` It steals half your gold${m.six>1?' '+m.six+' times':''}.`; }
   if(m.six && f.special==='serpent'){ f.poison = num(f.poison) + m.six; line += ` Its poison will cost you ${f.poison} each round from now on.`; }
   if(m.six && f.special==='rider' && f.foes.some(x=>x.mr<x.mr0) && alive(f).length){ line += ' He takes your dismay as his chance and flees.'; f.fled = true; f.foes.forEach(x=>{ x.mr = 0; x.scared = true; }); }
-  if(m.six && f.special==='jabber'){ if(!savingRoll(c, 1, 'DEX')){ c.at.CON = num(c.at.CON) - 3; if(c.sh && num(c.sh.h)){ line += ` Its poison claws take 3 CON and destroy your ${c.sh.n}.`; c.sh = {n:'None', h:0}; } else if(c.arm && num(c.arm.h)){ line += ` Its poison claws take 3 CON and destroy your ${c.arm.n}.`; c.arm = {n:'None', h:0}; } else line += ' Its poison claws take 3 CON.'; } }
+  if(m.six && f.special==='jabber'){ if(!savingRoll(c, 1, 'DEX')){ c.at.CON = num(c.at.CON) - 3; const eq = []; if(c.wpn && c.wpn.n!=='Bare hands') eq.push(['wpn', c.wpn.n]); if(c.arm && c.arm.n && c.arm.n!=='None') eq.push(['arm', c.arm.n]); if(c.sh && c.sh.n && c.sh.n!=='None') eq.push(['sh', c.sh.n]); for(const it of c.g.items) if(it.worn) eq.push(['item:'+it.id, it.name]);
+      line += ' Its poison claws take 3 CON.'; if(eq.length===1){ line += ` They destroy your ${eq[0][1]}.`; jabKill(c, eq[0][0]); } else if(eq.length) f.jabPick = eq; } }
   if(f.knock && m.six >= f.knock){ f.downNow = true; line += ` It rolled ${m.six} sixes and knocks you down: your total is halved next round.`; }
   say(c, line); f.log.unshift(line); syncFlag(c, f);
   afterRound(c, f, took);
@@ -1743,6 +1781,7 @@ const A = {
     say(c, `Three dice: ${sum(r)}.${extra}`); enter(c, n+'A'); },
   gfight(c){ round(c); },
   grule(c, k, w){ const r = ((book(c)||{}).rulings||[]).find(x => x.k===k); if(!r || !['a','b'].includes(w)) return; c.g.rul = c.g.rul || {}; if(rulOf(c, k)===w) return; c.g.rul[k] = w; say(c, 'Ruling changed: ' + (w==='a' ? r.a : r.b) + '.'); },
+  gjabpick(c, v){ const f = c.g.fight; if(!f || !f.jabPick) return; const o = f.jabPick[+v]; f.jabPick = null; if(o){ say(c, `The Jabberwock destroys your ${o[1]}.`); jabKill(c, o[0]); } },
   gfightpre(c){ const f = c.g.fight; if(!f) return; const k = fightPre(c, f); if(k==='dodgeSR'){ f.dsrTurn = f.turn+1; f.dsrOk = savingRoll(c, 2, f.dodge||'LK'); say(c, f.dsrOk ? 'You dodge: now strike.' : 'You fail to dodge: you will trade blows this round.'); } else if(k==='blind'){ if(!savingRoll(c,1,'LK')){ say(c,'You miss your saving roll.'); c.g.fight = null; c.g.q.shift(); return enter(c, '4G'); } f.blindSR = true; say(c,'You keep your feet: now swing.'); } else if(k==='venom'){ f.venomPending = false; f.venomRolled = true; const r = d6(); rec('Snake venom', [r], 6, 0); f.poisoned = r >= 4; say(c, f.poisoned ? `Venom die ${r}: the snake is poisonous.` : `Venom die ${r}: the snake is not poisonous.`); } else if(k==='web'){ f.webDone = true; if(!savingRoll(c,1,'LK')){ f.half = true; say(c,'Caught in the web: you fight at half strength until the spider dies.'); } else say(c,'You avoid the web.'); } else if(k==='slip'){ f.slipTried = f.turn; if(savingRoll(c,1,book(c).rules.slipAttr||'LK')){ c.g.slip=false; say(c,'You grab your weapon back.'); } else say(c,'You fail to reach your weapon: bare hands this round.'); } },
   gmad(c){ const st = c.g.q[0]; if(!st) return; if(st.t==='go'){ const oo = st.o.filter(o=>!o[2] || [].concat(o[2]).every(x=>test(c,x))), o = oo[rnd(oo.length)-1]; say(c, `The Mad Hat picks: ${o[0]}.`); return A.ggo(c, o[1]); } if(st.t==='choose'){ const ok = st.o.map((o,i)=>[o,i]).filter(([o])=>!o[2] || [].concat(o[2]).every(x=>test(c,x))); const [o,i] = ok[rnd(ok.length)-1]; say(c, `The Mad Hat picks: ${o[0]}.`); return A.gchoose(c, i); } },
   gfire(c){ const f = c.g.fight; if(!f) return; f.fire = true; round(c); },
@@ -1827,6 +1866,7 @@ const A = {
     if(it.use==='antidote'){ c.g.potion = false; it.uses--; say(c,'The antidote ends the potion.'); }
     if(it.use==='wand' && c.g.fight){ for(const x of c.g.fight.foes) x.mr = 0; it.uses=0; say(c,'The wand kills your foe outright.'); win(c, c.g.fight); }
     if(it.use==='wand' && !c.g.fight) return;
+    if(it.use==='teleportOut'){ if(c.g.fight){ say(c, 'Not in the middle of a fight.'); return; } c.g.items = c.g.items.filter(i=>i!==it); say(c, `${it.name}: you teleport out of the dungeon.`); return finish(c, 'out'); }
     if(it.uses<=0) c.g.items = c.g.items.filter(i=>i!==it);
   },
   gstall(c){ const f = c.g.fight; if(!f) return; say(c, `Neither of you can hurt the other, so the ${f.name} gives up and slinks off. No AP and no treasure. (A house rule: the book has no rule for this.)`); c.g.fight = null; c.g.q.shift(); c.g.q.unshift(...(f.win||[])); run(c); },
@@ -1866,7 +1906,7 @@ function stepView(c){
   if(!g.fight && needsDice(c, st)){ const [lab, n] = diceLabel(c, st); return diceBtn('gdice', esc(lab), n); }
   if(g.fight){ const f = g.fight, left = alive(f);
     return `<div class="gfight"><p class="gfoe"><b>${esc(f.name)}</b>${left.length>1?` ×${left.length}`:''} · MR ${left.reduce((a,x)=>a+x.mr,0)}${f.half?' · you fight at half strength':''}</p>
-    ${fightPre(c,f)?`<p class="gq">${fightPre(c,f)==='blind'?'Flailing in the dark: make your first-level saving roll on Luck before you swing.':fightPre(c,f)==='dodgeSR'?`Try to dodge the blow: a second-level saving roll on ${attrLabel(c, f.dodge)}. Make it and you strike without being hit.`:fightPre(c,f)==='venom'?'The snake has bitten you. Roll a die: 4, 5 or 6 means it is poisonous.':fightPre(c,f)==='web'?'The spider spins its web: make a first-level saving roll on Luck, or fight at half strength until it dies.':'Make a saving roll to pick up your weapon.'}</p>${diceBtn('gfightpre', fightPre(c,f)==='blind'?'Saving roll on Luck':fightPre(c,f)==='dodgeSR'?'Saving roll: dodge':fightPre(c,f)==='venom'?'One die: is it poisonous?':fightPre(c,f)==='web'?'Saving roll: dodge the web':'Saving roll: grab your weapon', fightPre(c,f)==='venom'?1:2)}`:g.pendOffer?`<p>He offers to give up.</p><div class="acts"><button class="go" data-a="gaccept">Accept and let him go</button><button data-a="gdecline">Keep fighting</button></div>`:
+    ${fightPre(c,f)?`<p class="gq">${fightPre(c,f)==='blind'?'Flailing in the dark: make your first-level saving roll on Luck before you swing.':fightPre(c,f)==='dodgeSR'?`Try to dodge the blow: a second-level saving roll on ${attrLabel(c, f.dodge)}. Make it and you strike without being hit.`:fightPre(c,f)==='venom'?'The snake has bitten you. Roll a die: 4, 5 or 6 means it is poisonous.':fightPre(c,f)==='web'?'The spider spins its web: make a first-level saving roll on Luck, or fight at half strength until it dies.':'Make a saving roll to pick up your weapon.'}</p>${diceBtn('gfightpre', fightPre(c,f)==='blind'?'Saving roll on Luck':fightPre(c,f)==='dodgeSR'?'Saving roll: dodge':fightPre(c,f)==='venom'?'One die: is it poisonous?':fightPre(c,f)==='web'?'Saving roll: dodge the web':'Saving roll: grab your weapon', fightPre(c,f)==='venom'?1:2)}`:f.jabPick?`<p class="gq">The Jabberwock's claws destroy an item you have equipped. Which one?</p><div class="acts">${f.jabPick.map((o,i)=>`<button class="go" data-a="gjabpick" data-v="${i}">${esc(o[1])}</button>`).join('')}</div>`:g.pendOffer?`<p>He offers to give up.</p><div class="acts"><button class="go" data-a="gaccept">Accept and let him go</button><button data-a="gdecline">Keep fighting</button></div>`:
     `${odds(c,f)}${diceBtn('gfight', f.free1&&f.turn===0?'Strike first':'Fight a round', yourDice(c), null, 'the app rolls your foe\'s dice')}<div class="acts">${num(c.g.flags.ch_arm) > 0 && !f.armNow ? '<button data-a="gcharm" data-v="arm">Clasp on the Armband of Power for the next round</button>' : ''}${num(c.g.flags.ch_cap) > 0 && !f.capNow ? '<button data-a="gcharm" data-v="cap">Put on the Cap of Phantoms for the next round</button>' : ''}${num(c.g.flags.dieFight) > 0 && !f.extraD ? '<button data-a="gfortune" data-v="fight">Use the fortune stones: an extra die for this whole fight</button>' : ''}${num(c.g.flags.dieRound) > 0 && !f.extraD1 ? '<button data-a="gfortune" data-v="round">Use the fortune stones: an extra die next round</button>' : ''}${num(c.g.flags.mrOnce) && f.turn===0 ? `<button data-a="gfortune" data-v="mr">Use the fortune stones on this foe (${num(c.g.flags.mrOnce)} to its rating)</button>` : ''}${(hasItem(c,'singlekill') || (c.wpn && c.wpn.k==='singlekill')) && !f.thrown ? '<button data-a="gthrow">Throw Singlekill (yell its name: it kills one foe)</button>' : ''}${f.magic?castable(c).filter(k=>SPELLS[k].atk).map(k=>`<button data-a="gfspell" data-v="${k}">${esc(SPELLS[k].n)} (${costLabel(c,k)})</button>`).join(''):''}${f.special==='giant'?diceBtn('gdodge','Dodge: a saving roll',2):''}${f.noRun?'':diceBtn('grun','Run for the exit: a saving roll on Luck',2)}${f.escape && f.turn >= num(f.escape.after) && (!f.escape.spell || [].concat(f.escape.spell).some(x => castable(c).includes(x))) ? `<button data-a="gescape">${esc(f.escape.label)}</button>` : ''}${f.thrw && !f.thrown && (!f.thrw.need || isDagger(c.wpn) || /spear|pilum/i.test(c.wpn.n||'') || c.g.items.some(i=>i.weapon && isDagger(i.weapon))) ? diceBtn('gthrow', esc(f.thrw.label), 2) : ''}${book(c).rules.fleeTo && !f.noFlee && f.fleeTried!==f.turn && !(f.foeFree1 && f.turn===0) ? diceBtn('gflee', `Flee: a level ${Math.max(1, alive(f).length)} saving roll on ${num(c.at.SPD) > num(c.at.LK) ? 'Speed' : 'Luck'}`, 2) : ''}${hasItem(c,'wombat') && !f.wombat && !f.noPoison ? '<button data-a="gwomb">Coat your weapon with Wombat Venom</button>' : ''}${perk(c,'gauntlet') && !f.flameUsed ? diceBtn('ggaunt','War Gauntlet: flame (3 dice straight off it)',3,'flame') : ''}${perk(c,'gauntlet') && !f.dartUsed ? diceBtn('ggaunt','War Gauntlet: dart (2 dice)',2,'dart') : ''}${perk(c,'gauntlet') && !f.punched ? diceBtn('ggaunt',`War Gauntlet punch: ${Math.min(10, Math.floor(num(c.at.ST)/2))} dice this round`, Math.min(10, Math.floor(num(c.at.ST)/2)),'punch') : ''}${perk(c,'steward') ? `<button data-a="gtime" data-v="age">Age it to death (40 ${spellStat(c)})</button>${diceBtn('gtime',`Move faster than time: a free combat turn (15 ${spellStat(c)})`, yourDice(c), 'fast')}` : ''}${f.fnote?`<p class="hint">${esc(f.fnote)}</p>`:''}${hasItem(c,'firering')?diceBtn('gfire','Fight a round and throw a fireball (ring of fire: +100, but you take 50)', yourDice(c)):''}${hasItem(c,'mantle')&&!c.g.flags.blinked?diceBtn('gblink','Fight a round and blink out (mantle, once)', yourDice(c)):''}${hasItem(c,'prot')?diceBtn('gprot','Drink the potion of the protagonist and fight (roll twice, keep the better)', yourDice(c)):''}${hasItem(c,'sling')?diceBtn('gsling','Shoot the slingshot instead (level 2 saving roll on DEX: 10 hits)',2):''}</div>${num(f.stall)>=8?`<p class="hint">${num(f.stall)} rounds and nobody has been hurt.</p><div class="acts"><button data-a="gstall">Let it go (no AP, no treasure)</button></div>`:''}`}</div>`; }
   if(!st) return '<p class="hint">Nothing to do here. Pick a direction.</p>';
   const L = (t, sub) => `<p class="gq">${t}</p>${sub?`<p class="hint" style="margin-top:4px">${sub}</p>`:''}`;
