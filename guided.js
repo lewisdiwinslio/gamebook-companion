@@ -255,7 +255,7 @@ function diceLabel(c, st){
   const an = a => { a = String(a||''); if(/^[A-Z]+\+[A-Z]+\/2$/.test(a)) return `the average of ${a.replace('/2','').split('+').join(' and ')}`; if(a.includes('~')){ const [ts, fb] = a.split('~'), have = ts.split('/').filter(k => c.tal && num(c.tal[k]) > 0); return have.length ? `your ${have[0]} talent` : an0(fb); } return an0(a); };
   switch(st.t){
     case 'sr': case 'srx': return [`Level ${st.lvl||1} saving roll on ${an(st.attr||'LK')}`, 2];
-    case 'srAll': return ['A level 1 saving roll on each of your attributes', 2];
+    case 'srAll': { const k = st.keys ? st.keys[st.made.length + st.missed.length] : (st.attrs || [...new Set([...ATTRS(c), 'SPD'])]).filter(a => c.at[a]!=null && c.at[a]!=='')[0]; const n = st.keys ? st.made.length + st.missed.length + 1 : 1, tot = st.keys ? st.keys.length : (st.attrs || [...new Set([...ATTRS(c), 'SPD'])]).filter(a => c.at[a]!=null && c.at[a]!=='').length; return [`Level 1 saving roll ${n} of ${tot}: ${k}${st.keys && st.made.length+st.missed.length ? ` (made so far: ${st.made.join(', ')||'none'})` : ''}`, 2]; }
     case 'wpnRoll': return ['Roll a die to see which weapon is here', 1];
     case 'treasure': return [st.n>1 ? `Roll for treasure (${st.n} times)` : 'Roll for treasure', 2];
     case 'gems': return [`Roll for ${st.n} gems`, 2];
@@ -466,19 +466,21 @@ function run(c){
       case 'spd': c.g.q.shift(); if(c.at.SPD==null || c.at.SPD===''){ const r = roll(3); c.at.SPD = sum(r); rec('Your Speed', r, 6, 0); say(c, `You roll your Speed: ${c.at.SPD}.`); } break;
       case 'setMod': c.g.q.shift(); c.g.mods[st.k] = st.v; break;
       case 'arena': c.g.q.shift(); if(st.on){ c.g.mods.diceMul = 2; c.g.arenaAdds = num(c.wpn.a); c.g.mods.adds = num(c.g.mods.adds) + c.g.arenaAdds; say(c, 'Your weapon is enchanted: double dice and adds in the arena.'); } else { c.g.mods.diceMul = 1; c.g.mods.adds = num(c.g.mods.adds) - num(c.g.arenaAdds); c.g.arenaAdds = 0; } break;
-      case 'srAll': { c.g.q.shift(); const keys = (st.attrs || [...new Set([...ATTRS(c), 'SPD'])]).filter(a => c.at[a]!=null && c.at[a]!==''); const made = [], missed = [];
-        for(const a of keys){ (savingRoll(c, 1, a) ? made : missed).push(a); }
-        if(c.g.over) return; say(c, `Saving rolls made: ${made.join(', ')||'none'}; missed: ${missed.join(', ')||'none'}.`);
+      case 'srAll': { if(!st.keys){ st.keys = (st.attrs || [...new Set([...ATTRS(c), 'SPD'])]).filter(a => c.at[a]!=null && c.at[a]!==''); st.made = []; st.missed = []; }
+        { const a = st.keys[st.made.length + st.missed.length]; (savingRoll(c, 1, a) ? st.made : st.missed).push(a); if(c.g.over) return;
+          if(st.made.length + st.missed.length < st.keys.length){ st.go = false; return; } }
+        c.g.q.shift(); const made = st.made, missed = st.missed; say(c, `Saving rolls made: ${made.join(', ')||'none'}; missed: ${missed.join(', ')||'none'}.`);
         if(!missed.length && st.all){ c.g.q.unshift(...st.all); break; }
         if(!made.length && st.none){ c.g.q.unshift(...st.none); break; }
         for(const a of (st.add==='made' ? made : missed)){ c.at[a] = num(c.at[a]) + 10; } say(c, `+10 to ${(st.add==='made'?made:missed).join(', ')}.`); c.g.q.unshift(...st.some); break; }
+      case 'pendWFlags': { c.g.q.shift(); const cats = ['sword','pole weapon','hafted weapon','dagger','spear','bow or projectile weapon'], k = num(c.g.flags.wcat)||1; c.g.pendW = {n:`The ${cats[k-1]} from your rulebook (number ${num(c.g.flags.wcount)} down the list)`, d:Math.max(1,num(c.g.flags.wd)), a:num(c.g.flags.wa)}; say(c, `The weapon here: ${c.g.pendW.n}, ${c.g.pendW.d} dice${c.g.pendW.a?' +'+c.g.pendW.a:''}.`); break; }
       case 'wpnRoll': { c.g.q.shift(); const r = d6(), w = st.tbl[r-1]; rec('Weapon', [r], 6, 0); c.g.pendW = {n:w[0], d:w[1], a:w[2]||0}; say(c, `The weapon here: ${w[0]} (${w[1]} dice${w[2]?' +'+w[2]:''}).`); break; }
       case 'takeW': c.g.q.shift(); if(c.g.pendW){ c.wpn = c.g.pendW; say(c, `You take the ${c.wpn.n}.`); } break;
       case 'guardFight': { const n = st.nFlag ? num(c.g.flags[st.nFlag]) : sum(roll(2)); if(!st.nFlag) say(c, `${n} more guards come.`);
         const foes = [{mr:st.leader.con, mr0:st.leader.con, fd:st.leader.dice, fa:st.leader.adds, ar:st.leader.ar||0}];
         for(let i=0;i<n;i++) foes.push({mr:st.other.con, mr0:st.other.con, fd:st.other.dice, fa:st.other.adds, ar:st.other.ar||0, at: st.waves ? 2 + Math.floor(i/2) : 0});
         c.g.q[0] = {t:'fight', live:true}; startFight(c, {name:st.name, foes, special:'', tr:0, wm:false, win:st.win, ap:st.ap, noRun:true}); return; }
-      case 'share': { c.g.q.shift(); const n = num(c.g.flags[st.flag]) + 2, b = num(c.gold); c.gold = Math.floor(b / n); say(c, `You split your ${b} gp among ${n} of you: you keep ${c.gold}.`); break; }
+      case 'share': { c.g.q.shift(); const n = num(c.g.flags[st.flag]) + (st.you && !test(c, st.you) ? 1 : 2), b = num(c.gold); c.gold = Math.floor(b / n); say(c, `You split your ${b} gp among ${n} of you: you keep ${c.gold}.`); break; }
       case 'setArmor': c.g.q.shift(); { const mm = st.raw ? 1 : T.armMul(c); c.arm = {n:st.n, h:st.h*mm}; if(st.sh) c.sh = {n:st.sh.n, h:st.sh.h*mm}; say(c, `You put on ${st.n} (takes ${c.arm.h} hits)${st.sh?` and a ${st.sh.n} (${c.sh.h})`:''}.`); } break;
       case 'hayFever': { c.g.q.shift(); const keys = ATTRS(c).filter(k => k!=='CON' && c.at[k]!=null); const k = keys.reduce((a,b)=>num(c.at[b])>num(c.at[a])?b:a, keys[0]); c.at[k] = num(c.at[k]) - 1; c.g.trip.push({a:k, d:-1}); c.g.hay = num(c.g.hay) + 1; say(c, `Hay fever: ${k} −1 for the rest of this adventure (taken from your highest attribute).`); break; }
       case 'cure': { c.g.q.shift(); c.g.flags.hayCured = true; for(const t of c.g.trip){ c.at[t.a] = num(c.at[t.a]) - t.d; } c.g.trip = []; if(c.max) c.at.CON = num(c.max.CON); say(c, 'You are fully restored.'); break; }
@@ -942,7 +944,7 @@ function srDo(c, lvl, attr){
   if(attr && /^[A-Z]+\+[A-Z]+\/2$/.test(attr) && !c.__av){ const [a1, a2] = attr.replace('/2','').split('+'); c.__av = 1; c.at.AVG = Math.floor((num(c.at[a1]) + num(c.at[a2]))/2); try { const x = srDo(c, lvl, 'AVG'); x.attr = `the average of ${a1} and ${a2}`; return x; } finally { delete c.at.AVG; delete c.__av; } }
   if(attr==='MDEX' && !c.__md){ c.__md = 1; c.at.MDEX = Math.max(1, num(c.at.DEX) - num(c.g.flags.akDexPen)); try { return srDo(c, lvl, 'MDEX'); } finally { delete c.at.MDEX; delete c.__md; } }
   if(attr && attr.includes('|')){ const ks = attr.split('|').filter(k => c.at[k]!=null && c.at[k]!==''); attr = ks.reduce((a,k) => num(c.at[k]) > num(c.at[a]) ? k : a, ks[0] || 'LK'); }
-  if(c.g && c.g.flags.arrows){ c.at.CON = num(c.at.CON) - 1; say(c, 'The arrow poison costs you 1 CON.'); }
+  if(c.g && c.g.flags.arrows && !c.g.flags.immune){ c.at.CON = num(c.at.CON) - 1; say(c, 'The arrow poison costs you 1 CON.'); }
   const x = T.sr(c, lvl, attr, d6);
   if(c.min7 && x.ok && x.dice && x.dice.length >= 2 && x.dice[0] + x.dice[1] < 7){ x.ok = false; x.how = 'your constant pain: a roll under 7 always misses'; }
   if(c.g && c.g.flags){ const F = c.g.flags;
@@ -1002,6 +1004,7 @@ function startFight(c, f){
 function startWM(c, st){
   const r = st.r || (d6()+d6()), m = book(c).WM[r];
   if(!st.r) rec('Wandering monster table', [], 6, r);
+  if(st.friendly && st.friendly.r.includes(r) && test(c, st.friendly.test)){ say(c, `Wandering monster (${r}): ${m.name}. ${st.friendly.say||'You need not fight them.'}`); c.g.q.shift(); return run(c); }
   if(m.steps){ say(c, `Wandering monster (${r}): ${m.name}.`); c.g.q.shift(); if(st.waterOnly && !m.water){ say(c, 'It does not live in the water, so it leaves you alone.'); return run(c); } if(st.ifR && st.ifR[r]){ c.g.q.unshift(...st.ifR[r]); return run(c); } c.g.q.unshift(...m.steps); return run(c); }
   let n = 1, foes = [];
   if(m.count && st.n==null){ if(!st.pend){ st.pend = 'count'; say(c, `Wandering monster (${r}): ${m.name}. Roll to see how many.`); } return; }
@@ -1015,10 +1018,11 @@ function startWM(c, st){
   if(n<=0){ say(c, 'The bees fly off without bothering you.'); c.g.q.shift(); return run(c); }
   if(m.kind==='bat' && c.g.mods.batbane){ say(c, 'Your bat-bane sword destroys the bats instantly.'); c.ap = num(c.ap) + 10*n; c.g.q.shift(); return run(c); }
   /* the +10 advice is applied once per encounter, so a swarm of ten-point bees or rats isn't multiplied */
-  if(m.pre) for(const p of m.pre) if(p==='shogSR') c.g.flags.shogSR = savingRoll(c, 3, 'LK');
+  if(m.pre && m.pre.includes('shogSR') && st.shog==null){ if(!st.pend){ st.pend = 'shog'; say(c, 'You hear piccolo music first.'); } return; }
+  if(st.shog!=null) c.g.flags.shogSR = st.shog;
   for(let i=0;i<n;i++) foes.push(m.con ? {mr:m.con, mr0:m.con, fd:m.dice, fa:m.adds, ar:m.ar||0} : Object.assign(makeFoe(c, i===0 ? boost(c, m.mr) : (hasItem(c,'ruby') ? m.mr*2 : m.mr)), {ar:m.ar||0}));
   c.g.q[0] = {t:'fight', live:true};
-  startFight(c, {name:m.name, foes, water:!!m.water, noPoison:!!m.noPoison, special:m.special||'', regen:m.regen, apOverride:m.ap, trMagic:!!m.magic, dodge:m.dodge, rabies:m.rabies, knock:m.knock, tr: st.noTreasure?0:m.tr, wm:true, noRun:!!st.noRun || !book(c).rules.runTo, half: !!(st.half || c.g.halfNext), halfFirst: !!(st.halfFirst || c.g.halfFirstNext), win:[]});
+  startFight(c, {name:m.name, foes, water:!!m.water, noPoison:!!m.noPoison, special:m.special||'', regen:m.regen, apOverride:m.ap, trMagic:!!m.magic, dodge:m.dodge, rabies:m.rabies, knock:m.knock, tr: st.noTreasure?0:m.tr, loot:m.wpn, wm:true, noRun:!!st.noRun || !book(c).rules.runTo, half: !!(st.half || c.g.halfNext), halfFirst: !!(st.halfFirst || c.g.halfFirstNext), win:[]});
   c.g.halfNext = false; c.g.halfFirstNext = false;
 }
 function startBookFight(c, st){
@@ -1304,7 +1308,8 @@ function win(c, f){
   const trStep = f.tr ? [{t:'trChance', tr:f.tr, magic:!!f.trMagic}] : [];
   const mate = f.special==='snake' ? [{t:'roll', d:'1d6', q:'Roll for the snake\'s mate: a 1 means it comes looking for you', tbl:{1:[{t:'snakeMate'}]}}] : [];
   if(f.special==='jelly'){ say(c,'You spend a turn cleaning the slime off your weapon.'); c.g.q.unshift({t:'wm', slip:true}); }
-  c.g.q.unshift(...trStep, ...mate, ...(f.water && !f.noDisease ? [{t:'disease'}] : []), ...(f.win||[]));
+  const loot = f.loot ? [{t:'choose', q:`The ${f.name.toLowerCase()} had a ${f.loot.n} (${f.loot.d} dice; its adds were its own).${f.loot.req?' '+f.loot.req:''}`, o:[[`Take the ${f.loot.n}`, [{t:'wpn', w:{n:f.loot.n, d:f.loot.d, a:0}, keep:true}], null, null], ['Leave it', [], null, null]]}] : [];
+  c.g.q.unshift(...trStep, ...loot, ...mate, ...(f.water && !f.noDisease ? [{t:'disease'}] : []), ...(f.win||[]));
   run(c);
 }
 function runAway(c){
@@ -1721,6 +1726,7 @@ const A = {
   gwmn(c){ const st = c.g.q[0]; if(!st || st.t!=='wmfight' || !st.pend) return; const m = book(c).WM[st.r];
     if(st.pend==='count'){ const r = d6(); rec('How many '+m.name.toLowerCase(), [r], 6, 0); if(m.count==='bats' && r===1){ st.pend = 'count2'; say(c, 'A 1: add one and roll again.'); return; } st.n = m.count==='bats' ? r : (m.count==='1d6-1' ? r-1 : m.count==='1d6' ? r : rollExpr(m.count).t); say(c, `${st.n} ${m.name.toLowerCase()}.`); st.pend = null; return startWM(c, st); }
     if(st.pend==='count2'){ const r = d6(); rec('How many bats (roll again, +1)', [r], 6, 1); st.n = r + 1; say(c, `${st.n} ${m.name.toLowerCase()}.`); st.pend = null; return startWM(c, st); }
+    if(st.pend==='shog'){ st.shog = savingRoll(c, 3, 'LK'); st.pend = null; return startWM(c, st); }
     if(st.pend==='dmg'){ const ex = (m.direct||m.auto).replace('1d6','d6'), x = rollExpr(ex); rec(m.name+': hits', x.r, 6, x.t - (x.r||[]).reduce((a,b)=>a+b,0)); st.dmg = x.t; st.pend = null; return startWM(c, st); } },
   gwmtbl(c){ const st = c.g.q[0]; if(!st || st.t!=='wmfight') return; const a = d6(), b = d6(); st.r = a + b; rec('Wandering monster table', [a, b], 6, 0); say(c, `Wandering monster table: ${a} + ${b} = ${st.r}.`); startWM(c, st); },
   grest(c){ const st = c.g.q[0]; if(!st || st.t!=='go' || num(c.at.ST) >= num(c.g.st0)) return; c.at.ST = num(c.at.ST) + 1; c.g.trip.push({a:'ST', d:1}); const r = d6(); rec('Rest: wandering monster check',[r],6,0);
@@ -1879,7 +1885,7 @@ function stepView(c){
       if(at.includes('~')){ const [ts, fb] = at.split('~'), have = ts.split('/').filter(k => c.tal && num(c.tal[k]) > 0); if(have.length){ const k = have.reduce((a,b) => num(c.tal[b]) > num(c.tal[a]) ? b : a); c.at[k] = num(c.tal[k]); try { return `${L(`Make your saving roll: level ${L1} on your ${k} talent`, `Needs ${15+5*L1} with your ${k} talent of ${c.tal[k]} added. About ${T.chance(c, L1, k)}%.`)}${diceBtn('gsr','Roll your saving roll',2,null,'doubles add and roll again')}`; } finally { delete c.at[k]; } } at = fb; } return `${L(`Make your saving roll: level ${L1} on ${at}${RS.luckOnly && (st.attr||'LK')!=='LK' ? ` (the book says ${st.attr}; 1st edition uses Luck)` : ''}`, `Needs ${15+5*L1} with your ${at} of ${num(c.at[at])} added; ${RS.min ? `the dice must show at least ${RS.min}` : 'a roll of 3 always fails'}${RS.levelAdd ? `; if you miss, your level (${T.lvl(c)}) is added` : ''}${RS.human2nd && String(c.kin||'Human')==='Human' ? '; as a human you get a second try if you miss' : ''}. About ${T.chance(c, L1, at)}%.`)}${diceBtn('gsr','Roll your saving roll',2,null,'doubles add and roll again')}${c.g.flags.blg?diceBtn('gsr','Use Better Lucky Than Good: roll on Luck instead (once)',2,'blg'):''}${st.voice&&hasItem(c,'marmalade')?diceBtn('gsr','Eat the marmalade first: it doubles your roll if you need it',2,'marm'):''}`; }
     case 'check': return `${L(esc(st.q)+` must beat ${st.over}`,'Doubles add and roll again.')}${diceBtn('gcheck','Roll two dice',2,null,'doubles add and roll again')}`;
     case 'roll': return st.sides ? `${L(esc(st.q))}${diceBtn('groll', st.sides===10 ? 'Randomize 1 to 10' : 'Randomize 1 to '+st.sides, 1, null, '', st.sides)}` : `${L(esc(st.q))}${diceBtn('groll', st.d==='daro'?'Two dice (doubles add and roll again)':esc(st.d.replace('1d6','One die').replace('2d6','Two dice').replace('3d6','Three dice')), st.d==='daro'?2:diceCount(st.d))}`;
-    case 'wmfight': if(st.pend){ const m = book(c).WM[st.r]; return st.pend==='dmg' ? `${L(esc(m.name), esc(m.note||'You cannot fight it: roll its damage.'))}${diceBtn('gwmn', 'Roll the hits it does to you', /2d6|3d6/.test(m.direct||m.auto)?((m.direct||m.auto).match(/(\d)d6/)||[0,1])[1]*1:1)}` : `${L(esc(m.name), 'Roll to see how many.')}${diceBtn('gwmn', st.pend==='count2' ? 'Roll again and add one' : 'One die for how many', 1)}`; }
+    case 'wmfight': if(st.pend){ const m = book(c).WM[st.r]; return st.pend==='shog' ? `${L('Piccolo music', 'A third-level saving roll on Luck: are you a piccolo player, and so worth keeping alive?')}${diceBtn('gwmn', 'Third-level saving roll on Luck', 2)}` : st.pend==='dmg' ? `${L(esc(m.name), esc(m.note||'You cannot fight it: roll its damage.'))}${diceBtn('gwmn', 'Roll the hits it does to you', /2d6|3d6/.test(m.direct||m.auto)?((m.direct||m.auto).match(/(\d)d6/)||[0,1])[1]*1:1)}` : `${L(esc(m.name), 'Roll to see how many.')}${diceBtn('gwmn', st.pend==='count2' ? 'Roll again and add one' : 'One die for how many', 1)}`; }
     case 'wmfight': return `${L('Roll on the wandering monster table', 'Two dice from 2 to 12 pick the monster. The book page beside you shows the table.')}${diceBtn('gwmtbl', 'Two dice on the wandering monster table', 2, null, 'plus a die for how many, if the table says so')}`;
     case 'wm': return `${L('Roll for a wandering monster', `A ${st.on||6} means one appears.`)}${diceBtn('gwm', 'One die for a wandering monster', 1)}`;
     case 'custom': return customView(c, st);
