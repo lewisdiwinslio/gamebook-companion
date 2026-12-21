@@ -38,7 +38,7 @@ const inv = c => (c.inv = c.inv || []);
 const nk = s => norm(s).replace(/s$/,'');
 const findItem = (c, n) => { const k = nk(n); return inv(c).findIndex(x => nk(x)===k || nk(String(x).replace(/\s*\(.*\)$/,''))===k); };
 const has = (c, n) => findItem(c, n) >= 0;
-function addItem(c, n){ inv(c).push(n); say(c, `You take: ${n}.`); mark(c, n); }
+function addItem(c, n){ inv(c).push(n); say(c, `You take: ${n}.`); mark(c, n); markK(c, 'find'); }
 function dropItem(c, n){ const i = findItem(c, n); if(i < 0) return false; const x = inv(c).splice(i, 1)[0]; say(c, `${x} is gone.`); return true; }
 const cap = (v, m) => Math.min(v, m);
 const lkMin = c => num((c.sf||{}).lkFloor);
@@ -89,6 +89,8 @@ function useLibra(c){ c.libra = c.libra || {}; c.libra[c.g.book] = true; }
 
 /* ---------- map, as the other guides keep it ---------- */
 const mapOf = (c, key) => { c.maps = c.maps || {}; return c.maps[key] = c.maps[key] || {n:{}, e:{}}; };
+function markK(c, k){ if(!c.g || !c.g.sec || c.g.sec==='start') return; const M = mapOf(c, c.g.book), n = M.n[c.g.sec] = M.n[c.g.sec] || {v:0, notes:[]}; n.k = n.k || {}; n.k[k] = 1; }
+function nearMark(c){ if(!c || !c.g || c.g.over) return; const mx = num(c.stI), v = num(c.st); if(mx > 0 && v > 0 && v <= Math.max(2, Math.floor(mx/4))) markK(c, 'near'); }
 function mark(c, txt){ if(!c.g || !c.g.sec || c.g.sec==='start') return; const M = mapOf(c, c.g.book), n = M.n[c.g.sec] = M.n[c.g.sec] || {v:0, notes:[]}; if(!n.notes.includes(txt)){ n.notes.push(txt); n.notes = n.notes.slice(-5); } }
 
 /* helpers a book's own rules may call */
@@ -127,7 +129,7 @@ function finish(c, kind, why){
   c.done = c.done || {}; c.done[c.g.book] = kind;
   const L = api.lib(), lid = bk.id; L[lid] = L[lid] || {}; L[lid].own = true; L[lid].st = kind==='win' ? 'done' : 'dead';
   if(kind==='win'){ mark(c, 'end of the book'); say(c, why || `You have come through ${bk.title}.`); }
-  else { mark(c, 'died here'); say(c, why || 'Your adventure ends here.'); }
+  else { mark(c, 'died here'); markK(c, 'dead'); say(c, why || 'Your adventure ends here.'); }
 }
 function hurt(c, n, why){ chg(c, 'st', -n, {why}); if(dead(c)){ finish(c, 'dead', 'Your Stamina is gone. Your adventure ends here.'); return true; } return false; }
 
@@ -170,7 +172,7 @@ function run(c){
       case 'stD': { c.g.q.shift(); const x = rollD(st.d); rec(st.q || 'Stamina lost', x.r, 6, x.t - sum(x.r)); const n = x.t * (st.mul||1); if(st.heal){ chg(c, 'st', n, {why:st.why}); break; } if(hurt(c, n, st.why || `rolled ${x.t}`)) return; break; }
       case 'gold': { c.g.q.shift(); let n = st.n; if(typeof n==='string'){ const x = rollD(n); n = x.t * (st.mul||1); rec(st.q || 'Gold Pieces', x.r, 6, x.t - sum(x.r)); }
         if(n < 0){ const k = Math.min(num(c.gold), -n); c.gold = num(c.gold) - k; say(c, `You pay ${k} Gold Piece${k===1?'':'s'}. Gold ${c.gold}.`); }
-        else { c.gold = num(c.gold) + n; say(c, `+${n} Gold Piece${n===1?'':'s'}. Gold ${c.gold}.`); mark(c, `${n} gold`); } break; }
+        else { c.gold = num(c.gold) + n; say(c, `+${n} Gold Piece${n===1?'':'s'}. Gold ${c.gold}.`); mark(c, `${n} gold`); markK(c, 'find'); } break; }
       case 'goldAll': c.g.q.shift(); say(c, `All your gold is gone (${num(c.gold)}).`); c.gold = 0; break;
       case 'prov': { c.g.q.shift(); let n = st.n; if(typeof n==='string'){ const x = rollD(n); n = x.t; rec(st.q||'Provisions', x.r, 6, 0); } const b = num(c.prov); c.prov = Math.max(0, b + n); say(c, n >= 0 ? `+${n} meal${n===1?'':'s'} of Provisions (${c.prov}).` : `You lose ${b - c.prov} meal${b-c.prov===1?'':'s'} of Provisions (${c.prov} left).`); break; }
       case 'item': c.g.q.shift(); for(const n of [].concat(st.n)) addItem(c, n); break;
@@ -327,7 +329,7 @@ function after(c){
   if(st.loseRow && f.lostRow >= st.loseRow) return endFight(c, st.loseRowTo || st.lose || []);
   if(st.winRow && f.wonRow >= st.winRow) return endFight(c, st.winRowTo || st.win || []);
   if(st.lowSt!=null && num(c.st) <= st.lowSt && st.lowTo) return endFight(c, st.lowTo);
-  if(!alive(f).length){ for(const x of f.foes) mark(c, `beat ${x.n}`); { const bkw = book(c); if(bkw && bkw.fightWon) bkw.fightWon(c, st, H); } if(st.winBy && f.rnd > st.winBy.rounds) return endFight(c, st.winBy.late || []); if(st.noLossTo && f.lost > 0) return endFight(c, st.noLossTo); return endFight(c, st.win || []); }
+  if(!alive(f).length){ for(const x of f.foes) mark(c, `beat ${x.n}`); markK(c, 'fight'); { const bkw = book(c); if(bkw && bkw.fightWon) bkw.fightWon(c, st, H); } if(st.winBy && f.rnd > st.winBy.rounds) return endFight(c, st.winBy.late || []); if(st.noLossTo && f.lost > 0) return endFight(c, st.noLossTo); return endFight(c, st.win || []); }
   if(st.rounds && f.rnd >= st.rounds) return endFight(c, st.after || []);
 }
 function endFight(c, steps){ const f = c.g.fight, st = fSt(c); c.g.lastFight = f ? {rnd:f.rnd, won:f.won, lost:f.lost} : null; F(c)._fRounds = f ? f.rnd : 0; if(f){ const a = alive(f); F(c)._foeSt = a.length ? a[0].st : 0; F(c)._foeSts = f.foes.map(x => Math.max(0, x.st)); F(c)._allySts = (f.allies||[]).map(x => Math.max(0, x.st)); if(st && st.key && F(c)._mid) delete F(c)._mid[st.key]; } c.g.fight = null; c.g.q.shift(); if(st && st.clear) for(const k of st.clear) delete F(c)[k]; c.g.q.unshift(...steps); run(c); }
@@ -582,6 +584,7 @@ const Acts = {
   sgagain(c){ c.ffPot = ''; c.sorRolled = false; c.g = null; c.done = {}; c.libra = {}; c.sf = {}; c.inv = []; },
   sgquit(c){ c.g = null; }
 };
+for(const k of Object.keys(Acts)){ const f = Acts[k]; Acts[k] = function(c, ...r){ const x = f.call(this, c, ...r); try{ nearMark(c); }catch(e){} return x; }; }
 return {card, A:Acts, keyFor, SPELLS, start, enter, run, test, needsDice, diceLabel, fightRound, fightLuck, fightEscape, stepView,
   label:c => ({l:c.g ? c.g.sec : '', n:'', wm:false}),
   pageFor:(c, np) => { const key = c.g ? c.g.book : keyFor(c), bk = B()[key]; if(!bk || !bk.pdfPage) return 1; return bk.pdfPage(c.g ? c.g.sec : 'start', np); }};

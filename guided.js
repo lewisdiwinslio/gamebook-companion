@@ -34,6 +34,9 @@ const keyFor = c => { const b = B(), n = norm(c.book); if(!n) return null; const
 const bookFor = c => c.g ? book(c) : B()[keyFor(c)];
 /* the hero's own map of each book: sections reached, how they connect, and what happened there */
 const mapOf = (c, key) => { c.maps = c.maps || {}; return c.maps[key] = c.maps[key] || {n:{}, e:{}}; };
+/* map marks: what happened at a place, drawn on the map (fights won, finds, close calls, deaths) */
+function markK(c, k, sec){ const id = sec || (c.g && c.g.sec); if(!c.g || !id || id==='start') return; const M = mapOf(c, c.g.book), n = M.n[id] = M.n[id] || {v:0, notes:[]}; n.k = n.k || {}; n.k[k] = 1; }
+function nearMark(c){ if(!c || !c.g || c.g.over) return; const mx = num(c.max && c.max.CON) || num(c.g.con0); const v = num(c.at && c.at.CON); if(mx > 0 && v > 0 && v <= Math.max(2, Math.floor(mx/4))) markK(c, 'near'); }
 function mark(c, txt){ if(!c.g || !c.g.sec || c.g.sec==='start') return; const M = mapOf(c, c.g.book), n = M.n[c.g.sec] = M.n[c.g.sec] || {v:0, notes:[]}; if(!n.notes.includes(txt)){ n.notes.push(txt); n.notes = n.notes.slice(-5); } }
 const clone = o => JSON.parse(JSON.stringify(o));
 const d6 = () => rnd(6);
@@ -51,7 +54,7 @@ function addMoney(c, n, unit){
 function addItem(c, st){
   const it = {id: Math.random().toString(36).slice(2,8), gadget: !!st.gadget, name: st.name, value: num(st.value), use: st.use||'', uses: st.uses||1, note: st.note||'', curse: st.curse||'', charm: st.charm||'', w: st.w||0, heal: st.heal, wiz: st.wiz, wizN: st.wizN, k: st.k||'', wear: st.wear};
   if(st.weapon) it.weapon = st.weapon; if(st.dw) it.dw = true;
-  c.g.items.push(it); mark(c, st.name);
+  c.g.items.push(it); mark(c, st.name); markK(c, 'find');
   say(c, `Found: ${st.name}${st.value?` (worth ${st.value} gp)`:''}.${st.note?' '+st.note:''}`);
 }
 const hasItem = (c, k) => c.g.items.some(i => i.curse===k || i.charm===k || (i.k===k && i.uses>0));
@@ -168,7 +171,7 @@ function finish(c, kind){
     say(c, `You are out! ${v?`You sell your finds for ${v} gp. `:''}${bonus?`Bonus +${bonus} AP. `:''}Adventure points this trip: ${num(c.ap)-c.g.ap0}.`);
   } else {
     L[id].st = 'dead';
-    mark(c, 'died here');
+    mark(c, 'died here'); markK(c, 'dead');
     const why = {dead:'You have died.', stone:'You have been turned to stone.', jail:'You are taken away to prison: this hero is finished.', cheat:'The Dungeon Master vaporizes you for cheating.', lizard:'You have been turned into a lizard. That is the end of this hero.', pig:'You have been turned into a pig. That is the end of this hero.', fish:'You have been turned into a blind white fish. That is the end of this hero.', love:'Your soul has merged with the god of love. This hero is gone forever.', tiger:'You are now a saber-toothed cave tiger. As a human, this hero is finished.', away:'You have been sent out of this book. The app cannot follow you there, so this run ends here.', slave:'The shoggoth enslaves you to play the piccolo for it forever. This hero is finished.', stay:'You choose to stay below ground for good. This hero\'s adventuring days are over.', mirror:'You stay in the mirror world forever. This hero never wakes.', portrait:'Your life now lives in a portrait on Max\'s wall. This hero is finished.'}[kind] || 'Your adventure is over.';
     say(c, why);
   }
@@ -386,7 +389,7 @@ function run(c){
         if(st.taro){ let r = roll(3), all = r.slice(); while(r[0]===r[1] && r[1]===r[2]){ r = roll(3); all.push(...r); } rec(st.label||'Money', all, 6, 0); n = sum(all) * (st.mult||1); }
         else if(st.d){ const x = rollExpr(st.d); rec(st.label||'Money', x.r, 6, x.t - sum(x.r)); n = x.t * (st.mult||1); }
         c.g.flags._lastMoney = n;
-        addMoney(c, n, st.unit); mark(c, `${n} ${st.unit==='sp'?'sp':st.unit==='cp'?'cp':'gp'}`); say(c, `${st.label?st.label+': ':''}+${n} ${st.unit==='sp'?'silver':st.unit==='cp'?'copper':'gold'}.`); break; }
+        addMoney(c, n, st.unit); markK(c, 'find'); mark(c, `${n} ${st.unit==='sp'?'sp':st.unit==='cp'?'cp':'gp'}`); say(c, `${st.label?st.label+': ':''}+${n} ${st.unit==='sp'?'silver':st.unit==='cp'?'copper':'gold'}.`); break; }
       case 'lose': { c.g.q.shift(); const n = Math.min(num(c.gold), st.k ? num(c.g.flags[st.k]) : st.n); c.gold = num(c.gold)-n; say(c, `You lose ${n} gp.`); break; }
       case 'snakeMate': { c.g.q.shift(); say(c,'Its mate comes looking for you!'); c.g.q.unshift({t:'fight', live:true}); const m = book(c).WM[6]; startFight(c,{name:'Second giant snake', foes:[makeFoe(c,boost(c,m.mr))], special:'snake', tr:m.tr, wm:true, win:[]}); return; }
       case 'slipRoll': c.g.q.shift(); c.g.slip = true; say(c,'Your slimy weapon slips from your grasp: bare hands from the second round, then a saving roll each round to recover it.'); break;
@@ -452,7 +455,7 @@ function run(c){
       case 'pushLuck': { if(!st.go) return; break; }
       case 'wraithDice': { if(!st.go) return; break; }
       case 'conTo1': { c.g.q.shift(); const b = num(c.at.CON), lost = Math.max(0, b - 1); c.at.CON = Math.min(b, 1); say(c, `Your CON drops to 1 (${lost} damage).`); if(st.apx && lost){ c.ap = num(c.ap) + st.apx*lost; say(c, `+${st.apx*lost} adventure points.`); } break; }
-      case 'moneyAttr': { c.g.q.shift(); const n = Math.floor(num(c.at[st.a]) * st.mul); addMoney(c, n, 'gp'); mark(c, `${n} gp`); say(c, `${st.label||'Treasure'}: ${n} gp.`); break; }
+      case 'moneyAttr': { c.g.q.shift(); const n = Math.floor(num(c.at[st.a]) * st.mul); addMoney(c, n, 'gp'); markK(c, 'find'); mark(c, `${n} gp`); say(c, `${st.label||'Treasure'}: ${n} gp.`); break; }
       case 'apDice': { c.g.q.shift(); const x = rollExpr(st.d), n = x.t*(st.mult||1); rec(st.label||'Adventure points', x.r, 6, 0); c.ap = num(c.ap)+n; if(st.k) c.g.flags[st.k] = x.t; say(c, `${st.label?st.label+': ':''}${x.t}${st.mult>1?' × '+st.mult:''} = +${n} adventure points.`); break; }
       case 'statFlag': { c.g.q.shift(); const n = num(c.g.flags[st.k]), b = num(c.at[st.a]); c.at[st.a] = b + n; if(st.a==='CON') c.max.CON = num(c.max.CON) + n; say(c, `${st.a} ${b} → ${c.at[st.a]}.`); break; }
       case 'wearNow': { c.g.q.shift(); const it = c.g.items.slice().reverse().find(i=>i.k===st.k && !i.worn); if(it) A.guse(c, it.id); break; }
@@ -1051,7 +1054,7 @@ function coinsResolve(c, cap, then, a, b){ const took = num(c.g.flags.coins);
       const each = Math.floor(left/keys.length), rem = left - each*keys.length; keys.forEach(k => c.at[k] = each); c.max.CON = each;
       say(c, `Your attributes are spread evenly: ${each} each.${rem?` ${rem} left over to place where you like.`:''}`);
       if(rem) c.g.remPick = {t:'choose', q:`Place the ${rem} left-over point${rem>1?'s':''}`, o: keys.map(k => [k, [{t:'stat', a:k, op:'add', v:rem, perm:true, max:k==='CON'}]])}; }
-    addMoney(c, took, 'gp'); mark(c, `${took} gp`); say(c, `You keep ${took} gp.`); if(c.g.remPick){ const p = c.g.remPick; c.g.remPick = null; c.g.q.unshift(p, {t:'goto', to:then}); return run(c); } enter(c, then); }
+    addMoney(c, took, 'gp'); markK(c, 'find'); mark(c, `${took} gp`); say(c, `You keep ${took} gp.`); if(c.g.remPick){ const p = c.g.remPick; c.g.remPick = null; c.g.q.unshift(p, {t:'goto', to:then}); return run(c); } enter(c, then); }
 function gauntReady(f, v){ const at = f[v+'At']; return at==null || num(f.turn) - at >= (v==='punch' ? 5 : 10); }
 function jabKill(c, k){ if(k==='wpn') c.wpn = {n:'Bare hands', d:1, a:0}; else if(k==='arm') c.arm = {n:'None', h:0}; else if(k==='sh') c.sh = {n:'None', h:0}; else if(k.startsWith('item:')){ const id = k.slice(5), it = c.g.items.find(i => i.id===id); if(it){ if(it.worn) try { A.guse(c, id); } catch(e){} c.g.items = c.g.items.filter(i => i!==it); } } }
 function attrLabel(c, a){ a = String(a||'LK'); const nm = k => ({ST:'Strength',IQ:'Intelligence',LK:'Luck',CON:'Constitution',DEX:'Dexterity',CHR:'Charisma',WIZ:'Wizardry',SPD:'Speed'})[k] || k;
@@ -1393,7 +1396,7 @@ function win(c, f){
   if(f.fled){ c.g.fight = null; c.g.q.shift(); c.g.q.unshift(...(f.fleeWin||f.win||[])); return run(c); }
   if(f.spellWin && !f.usedWeapon){ c.ap = num(c.ap) + ap; say(c, `${f.name} falls to your magic alone. +${ap} AP.`); c.g.fight = null; c.g.q.shift(); return enter(c, f.spellWin); }
   if(f.turn===1 && c.g.flags.zombie && !c.g.flags.zombieGone){ c.at.ST = num(c.at.ST) + 1; say(c, 'Won in the first round: your zombie rabbit feeds and your ST rises by 1.'); }
-  c.ap = num(c.ap) + ap; say(c, `${f.name} defeated. +${ap} AP.`); (c.g.beat = c.g.beat || []).push(f.name);
+  c.ap = num(c.ap) + ap; say(c, `${f.name} defeated. +${ap} AP.`); (c.g.beat = c.g.beat || []).push(f.name); markK(c, 'fight');
   if(f.poisoned){ const b = num(c.at.ST); c.at.ST = Math.floor(b/2); c.g.trip.push({a:'ST', d:c.at.ST-b}); say(c,`Snake venom halves your ST until you leave: ${b} → ${c.at.ST}.`); }
   c.g.fight = null; c.g.q.shift(); if(c.g.slip){ c.g.slip = false; say(c, 'You pick up your weapon and wipe it clean.'); }
   { const w = c.wpn || {}; if(w.oneFight){ say(c, `${w.n} has served its one fight. It self-destructs.`); c.wpn = {n:'Bare hands', d:1, a:0}; } else if(w.afterSR && !savingRoll(c, w.afterSR.lvl, w.afterSR.attr)){ say(c, `${w.n} was broken in the fight.`); c.wpn = {n:'Bare hands', d:1, a:0}; } else if(w.afterSR) say(c, `${w.n} survived the fight.`); }
@@ -1887,7 +1890,7 @@ const A = {
     if(v==='mr' && num(c.g.flags.mrOnce)){ const a = num(c.g.flags.mrOnce), x = alive(f)[0]; c.g.flags.mrOnce = 0; if(x){ x.mr = Math.max(1, x.mr + a); x.mr0 = Math.max(1, num(x.mr0) + a); say(c, `The fortune stones: its rating is now ${x.mr}.`); } } },
   gthrow(c){ const f = c.g.fight; if(!f || f.thrown || !(hasItem(c,'singlekill') || (c.wpn && c.wpn.k==='singlekill'))) return; f.thrown = true; const x = alive(f)[0]; if(!x) return; x.mr = 0; say(c, `You yell "Singlekill!" and throw: it strikes home and kills one ${f.name.replace(/s$/,'').toLowerCase()} outright. You'll recover the spear after the fight.`); syncFlag(c, f); afterRound(c, f, 0); },
   gnum(c, v){ if(v===''||v==null){ const el = document.getElementById('gnum'); v = el ? el.value : 0; } const st = c.g.q[0]; let n = Math.round(num(v)); n = Math.max(st.min||0, Math.min(st.max||9999, n)); if(st.maxGold) n = Math.min(n, Math.floor(num(c.gold))); c.g.q.shift();
-    c.g.flags[st.k] = st.sum ? num(c.g.flags[st.k]) + n : n; if(st.money && n){ addMoney(c, n, 'gp'); mark(c, `${n} gp`); } say(c, `${st.say||'You choose'} ${n}.`); c.g.q.unshift(...(st.then||[])); run(c); },
+    c.g.flags[st.k] = st.sum ? num(c.g.flags[st.k]) + n : n; if(st.money && n){ addMoney(c, n, 'gp'); markK(c, 'find'); mark(c, `${n} gp`); } say(c, `${st.say||'You choose'} ${n}.`); c.g.q.unshift(...(st.then||[])); run(c); },
   gpick(c, a){ const st = c.g.q[0]; st.got = st.got || []; if(st.got.includes(a)) return;
     if(st.op==='swap'){ st.got.push(a); if(st.got.length < 2) return; const [x, y] = st.got, t = c.at[x]; c.at[x] = c.at[y]; c.at[y] = t; say(c, `You swap ${x} and ${y}: ${x} ${c.at[x]}, ${y} ${c.at[y]}.`); c.g.q.shift(); return run(c); }
     if(st.op==='curse'){ const r = d6(); rec('Curse', [r], 6, 0); const b = num(c.at[a]); c.at[a] = b - r; c.g.trip.push({a, d:-r}); say(c, `${a} ${b} → ${c.at[a]} until you are cured.`); c.g.q.shift(); return run(c); }
@@ -2209,6 +2212,15 @@ function routeSvg(c, key, R){
     return `<g class="mn room ${state}" data-info="${esc(info)}" tabindex="0"><circle class="hit" cx="${x}" cy="${y}" r="20"/>${tip}<rect x="${x-bw/2}" y="${y-11}" width="${bw}" height="22" rx="3"/><text x="${x}" y="${y+4.5}">${esc(txt)}</text>${badge}</g>`; }).join('');
   return `<div class="gmapsvg route"${cur?` data-cx="${cur[0]}" data-cy="${cur[1]}"`:''}><svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Route map of the places you have reached"><defs><marker id="rarr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z"/></marker></defs><g class="rl">${lines}</g>${nodes}</svg></div><p class="hint gmapkey">Each box is a section of the book where you chose where to go next. It keeps its spot as the map grows. A green number counts the ways from there you haven't tried. Tap a box to see what happened there. Red is where you are.</p><div class="gmapinfo hint">Tap a box on the map to see what happened there and what you haven't tried.</div>`;
 }
+/* small ink marks beside a place: crossed swords for a fight won, a chest for a find, a drop of blood for a close call, a cross where a hero died */
+function mapMarks(M, R){ const at = {}; for(const [sec, n] of Object.entries(M.n)){ const p = R.loc[sec]; if(!p || !n.k) continue; const key = p[0]+','+p[1]; const a = at[key] = at[key] || {x:p[0], y:p[1], k:{}}; Object.assign(a.k, n.k); }
+  const ICON = {
+    fight:(x,y) => `<g class="mk"><title>A fight won here</title><path d="M${x-5},${y+5} L${x+5},${y-5} M${x+5},${y+5} L${x-5},${y-5}" stroke="#2c2117" stroke-width="1.8" stroke-linecap="round"/><path d="M${x-6},${y+2} L${x-2},${y+6} M${x+6},${y+2} L${x+2},${y+6}" stroke="#2c2117" stroke-width="1.6" stroke-linecap="round"/></g>`,
+    find:(x,y) => `<g class="mk"><title>Something found here</title><rect x="${x-5.5}" y="${y-3}" width="11" height="7.5" rx="1" fill="#d9b25a" stroke="#2c2117" stroke-width="1.2"/><path d="M${x-5.5},${y-3} Q${x},${y-8} ${x+5.5},${y-3}" fill="#c99a3e" stroke="#2c2117" stroke-width="1.2"/><line x1="${x}" y1="${y-1}" x2="${x}" y2="${y+1.5}" stroke="#2c2117" stroke-width="1.2"/></g>`,
+    near:(x,y) => `<g class="mk"><title>A close call here</title><path d="M${x},${y-6} C${x+4},${y-1} ${x+4.5},${y+4} ${x},${y+5} C${x-4.5},${y+4} ${x-4},${y-1} ${x},${y-6} Z" fill="#8f2a1c" stroke="#2c2117" stroke-width="1"/></g>`,
+    dead:(x,y) => `<g class="mk"><title>A hero died here</title><path d="M${x},${y-7} L${x},${y+6} M${x-4.5},${y-3} L${x+4.5},${y-3}" stroke="#8f2a1c" stroke-width="2.4" stroke-linecap="round"/></g>`};
+  let out = ''; for(const a of Object.values(at)){ const ks = ['dead','near','fight','find'].filter(k => a.k[k]); let i = 0; for(const k of ks){ const x = a.x - (ks.length-1)*7.5 + i*15, y = a.y - 19; out += `<g transform="translate(0,0)"><circle cx="${x}" cy="${y}" r="7.5" fill="#f1e6c9" opacity=".85"/>${ICON[k](x, y)}</g>`; i++; } }
+  return out ? `<g class="lm-marks">${out}</g>` : ''; }
 function landSvg(c, key, R){
   /* a drawn map of the land: trails, forks and landmarks appear once you have been there */
   const M = (c.maps||{})[key], been = new Set(Object.keys(M.n)); if(c.g && c.g.sec) been.add(c.g.sec);
@@ -2230,11 +2242,12 @@ function landSvg(c, key, R){
       else if(it.b.length && any(it.b)) body += (it.r || it.m).replace('class="', 'pathLength="100" style="stroke-dasharray:4 3 4 3 4 200" class="lm-not ');
     } else if(any(it.s)) body += it.m;
   }
+  body += mapMarks(M, R);
   const at = c.g && (R.loc[c.g.sec] || (c.g.stack||[]).map(x => R.loc[x && (x.sec||x.to||x)]).find(Boolean) || R.loc[c.g.prev]);
   const ks = Object.keys(M.n).filter(k => R.loc[k]), focus = at || (ks.length ? R.loc[ks[ks.length-1]] : null);
   const me = at ? `<g class="lm-me"><circle cx="${at[0]}" cy="${at[1]}" r="13"/><circle cx="${at[0]}" cy="${at[1]}" r="4.5" class="dot"/></g>` : '';
   const B0 = R.base;
-  return `<div class="gmapsvg land"${focus?` data-cx="${focus[0]}" data-cy="${focus[1]}"`:''}><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${R.W} ${R.H}" width="${R.W}" height="${R.H}" role="img" aria-label="Your map of the land, with the trails and places you have reached">${B0.head}${B0.bg}<g class="lm-trees">${B0.trees}</g>${body}${me}${B0.top}</svg></div><p class="hint gmapkey">Your map of the forest. Trails you have walked are drawn in full; a short broken line is a way you saw but did not take. The red ring is where you are now.</p>`;
+  return `<div class="gmapsvg land"${focus?` data-cx="${focus[0]}" data-cy="${focus[1]}"`:''}><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${R.W} ${R.H}" width="${R.W}" height="${R.H}" role="img" aria-label="Your map of the land, with the trails and places you have reached">${B0.head}${B0.bg}<g class="lm-trees">${B0.trees}</g>${body}${me}${B0.top}</svg></div><p class="hint gmapkey">Your map. Trails you have walked are drawn in full; a short broken line is a way you saw but did not take. The red ring is where you are now. Beside a place: crossed swords for a fight won, a chest for something found, a drop of blood for a close call, a red cross where a hero died.</p>`;
 }
 function mapSvg(c, key){
   const M = (c.maps||{})[key]; if(!M) return ''; const bk = B()[key]; if(!bk) return '';
@@ -2334,5 +2347,6 @@ function card(c){
   
   </section>`;
 }
+for(const k of Object.keys(A)){ const f = A[k]; A[k] = function(c, ...r){ const x = f.call(this, c, ...r); try{ nearMark(c); }catch(e){} return x; }; }
 return {dirOf, mapView:(c,k)=>mapView(c,k), mapSvg:(c,k)=>mapSvg(c,k), places:(M,bk)=>places(M,bk), keyFor, label:(c)=>{const bk=book(c),s=c.g.sec;return {l:bk.sectionLabel?bk.sectionLabel(s):s,n:bk.sectionNote?bk.sectionNote(s):'',wm:!!((c.g.fight&&c.g.fight.wm)||(c.g.q[0]&&c.g.q[0].t==='wmfight'))}}, card, A, SPELLS, pageFor:(c, np)=>{ const bk = bookFor(c); if(!bk) return 1; const s = c.g ? ((c.g.fight&&c.g.fight.wm) || (c.g.q[0]&&c.g.q[0].t==='wmfight'&&!c.g.q[0].r) ? 'wm' : c.g.sec) : 'start'; return bk.pdfPage ? bk.pdfPage(s, np) : 1; }};
 };

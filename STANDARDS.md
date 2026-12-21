@@ -54,6 +54,13 @@ Nothing is shown to the user as done until every check below has passed.
   went is shown. Zero failures before it ships. Then look at it full size and in play on a computer screen.
 - Labels: each name once, readable, clear of lines; long corridor descriptions left off.
 
+- Map marks: crossed swords where a fight was won, a chest where something was found, a drop of blood for a close call
+  (a quarter of CON/Stamina or less), a red cross where a hero died. They stay on the map across trips.
+- Region names come only from the book's own text (Goblin Lake, Gull, Low Xamen, Mampang Fortress, Port Blacksand, the
+  underground river, Darkwood Forest...) and appear once you reach a place in them; a map with no named areas gets none.
+- After any map change, render every map fully revealed and run tests/maps/overlap.py: no label may overlap another or
+  touch the frame (tests/maps/fixlab.py + apply.js nudge them).
+
 ## Readability
 - Text on the page background must read in every book's colors (check the Fighting Fantasy dark green and the
   Sorcery! night theme); put such text on a panel.
