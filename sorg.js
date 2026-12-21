@@ -143,7 +143,7 @@ const rollD = s => { const m = String(s).match(/^(\d*)d6([+-]\d+)?$/); const r =
 function diceLabel(c, st){
   switch(st.t){
     case 'luck': return [st.q || 'Test your Luck', 2, `Luck ${num(c.lk)}: you are Lucky on ${num(c.lk)} or less`];
-    case 'skill': return [st.q || 'Test your Skill', 2, `Skill ${num(c.sk)}: you succeed on ${num(c.sk)} or less`];
+    case 'skill': return [st.q || 'Test your Skill', 2, num(st.mod)===1 ? `Skill ${num(c.sk)}: you succeed on less than ${num(c.sk)}` : num(st.mod) ? `Skill ${num(c.sk)}: you succeed on ${num(c.sk) - num(st.mod)} or less` : `Skill ${num(c.sk)}: you succeed on ${num(c.sk)} or less`];
     case 'roll': return [st.q || 'Roll the dice', diceN(st.d), ''];
     case 'stD': return [st.q || `Roll ${st.d} for the Stamina you lose`, diceN(st.d), ''];
     case 'dice': return [st.q || 'Roll the dice', diceN(st.d), ''];
@@ -220,6 +220,7 @@ const ARTE = () => [...new Set(Object.values(SPELLS).map(s => s[2]).filter(Boole
 function loseOpts(c, st){ let o = inv(c).slice();
   if(st.only==='spell') o = o.filter(x => ARTE().some(a => nk(a)===nk(x) || nk(x).startsWith(nk(a))) || (book(c).magicItems||[]).some(a => nk(a)===nk(x)));
   else if(Array.isArray(st.only)) o = o.filter(x => st.only.some(a => nk(a)===nk(x)));
+  if(st.notFood) o = o.filter(x => !/fruit|provision|meal|bread|food|vittles|berries|meatball/i.test(String(x)));
   if(!o.length && st.money){ if(num(c.gold) > 0) o.push('$gold'); if(num(c.prov) > 0) o.push(st.prov1 ? '$prov1' : '$prov'); }
   if(st.gold1 && num(c.gold) > 0) o.push('$gold1');
   return o; }

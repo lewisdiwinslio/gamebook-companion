@@ -63,7 +63,7 @@ def(23, chs('The Birdmen draw their weapons.', 'GOD 707 NAP 647 DUM 790 YAZ 758 
 def(24, {t:'cure', only:['trembling','noHeal'], x:'Colletus lifts the trembling disease from you.'}, ch('What next?', ['Ask him about the Fortress', 103], ['Ask his help as a holy man', 283]));
 def(25, st(-4, 'the statue\'s blow'), to(224));
 def(26, to(137));
-def(27, flag('beggarDeal'), note('The beggar woman\'s tormentors: kill all three. When you search the last bodies, turn to that reference less 100 to return to her.'), to(8));
+def(27, ch('Will you take up the old woman\'s offer?', ['Take it up', [flag('beggarDeal'), note('The beggar woman\'s tormentors: kill all three. When you search the last bodies, turn to that reference less 100 to return to her.'), to(8)]], ['Leave her', 8]));
 def(28, to(182));
 def(29, fight(foe('Wolf', 7, 7), {win:209}));
 def(30, to(539));
@@ -77,7 +77,7 @@ def(37, ch('A crescent room stinking of decay.', ['Enter and look round', 114], 
 def(38, ch('Blades stick up through the floor. Choose your next few steps.', ['288', 288], ['367', 367]));
 def(39, st(-2, 'being sick'), to(8));
 def(40, fight([foe('First Guard', 7, 7), foe('Second Guard', 6, 7), foe('Third Guard', 7, 8), foe('Fourth Guard', 8, 7)], {mode:'all', front:2, note:'They come at you two at a time; as one dies, the next steps up.', win:129}));
-def(41, ch('The door opens on an inferno.', ['Let it close and try the ornate door', 54], ['Run through the inferno', 541], ['Plunge straight in, as Naggamanteh told you (turn to 399)', 399, 'f:fireSecret']));
+def(41, ch('You find a length of Oak Sapling lying in the hallway.', ['Keep it', [item('Staff of Oak Sapling')]], ['Leave it', []]), ch('The door opens on an inferno.', ['Let it close and try the ornate door', 54], ['Run through the inferno', 541], ['Plunge straight in, as Naggamanteh told you (turn to 399)', 399, 'f:fireSecret']));
 def(42, ch('Valignya wants a Gold Piece.', ['Give it to him', 542, 'afford:1'], ['Keep refusing', 132]));
 def(43, ch('"Do not try to hoax me."', ['Admit you have come to destroy Mampang', 122], ['Go on with your lie', 243]));
 def(44, ...TAKE('Large Key'), to(467));
@@ -91,7 +91,7 @@ def(51, ch('A flask of cooking oil.', ['Take it', [...TAKE('Flask of Oil'), fn('
 def(52, to(33));
 def(53, fn('door53'));
 def(54, ch('A brass and iron machine stands still.', ['Try to work it out: Test your Luck', [luck(460, 514)]], ['Don\'t waste your time', 81]));
-def(55, {t:'wDrop', n:'Sword'}, note('Your sword snaps in two.'), to(269));
+def(55, {t:'wDrop', n:'Sword'}, unflag('noW2'), note('Your sword snaps in two.'), to(269));
 def(56, luck(235, 299));
 def(57, end('dead', 'Your arm is burnt off: you live, but your mission is over.'));
 def(58, ch('The statue comes for you.', ['Use something you have against it', 152, 'items'], ['Run for the double doors', 363]));
@@ -127,7 +127,7 @@ def(86, st(-1, 'being sick'), to(70));
 def(87, ch('Choose your next few steps.', ['488', 488], ['341', 341], ['359', 359]));
 def(88, chs('Four guards surround you.', 'FOG 766 WOK 636 TEL 599 DUM 718 DIM 656', ['Attack them', 40]));
 def(89, to(333));
-def(90, chs('Three Sightmasters with swords drawn.', 'FOG 739 SIX 657 MAG 699 TEL 588 NIP 627', ['Draw your weapon', 110], ['Use your blessed hardwood spear', 313, 'f:spearBlessed']));
+def(90, chs('Three Sightmasters with swords drawn.', 'FOG 739 SIX 657 MAG 699 TEL 588 NIP 627', ['Draw your weapon', 110], ['Use your blessed hardwood spear', 313, ['f:spearBlessed', 'has:Hardwood Spear']]));
 def(91, ch('A merchant\'s shelves of trinkets.', ['Buy something', 494, 'gold>=1'], ['Steal something: Test your Luck', [luck(116, 267)]], ['Leave and try the door at the end of the passage', 310]));
 def(92, ch('How did you come by this vial?', ['A woman gave it to you', 241], ['A man gave it to you', 278], ['You found it yourself', 491]));
 def(93, ch('Dirty living-quarters.', ['Step inside and look around', 272], ['Try the other door from the torture-chamber', 236]));
@@ -172,7 +172,7 @@ def(130, end('dead', 'You are thrown into the dungeons beneath Mampang.'));
 def(131, to(90));
 def(132, ch('Strike a bargain with Valignya?', ['Offer 1 Gold Piece: he takes it on 5 or 6', [fn('deal132', {n:1})], 'gold>=1'], ['Offer 2 Gold Pieces: 3 to 6', [fn('deal132', {n:2})], 'gold>=2'], ['Offer 3 Gold Pieces: 2 to 6', [fn('deal132', {n:3})], 'gold>=3'], ['Offer nothing', 160]));
 def(133, fight([foe('First Guard', 7, 7), foe('Second Guard', 6, 7), foe('Third Guard', 7, 8), foe('Fourth Guard', 8, 7)], {mode:'seq', win:129}));
-def(134, {t:'wDrop', n:'Spear'}, note('The spear breaks in two.'), to(269));
+def(134, {t:'wDrop', n:'Spear'}, flag('noW2'), note('The spear breaks in two. If it was your only weapon, you fight at −2 Skill until you find another.'), to(269));
 def(135, ch('The far side of the courtyard.', ['Step up to the double doors', 397], ['Look at the metal pole', 502], ['The door in the corner of the wall', 519]));
 def(136, ch('A deep cave.', ['The smallest cave instead', 222], ['The far cave instead', [flag('cave534'), to(534)]], ['Venture inside', 507]));
 def(137, ch('"Help yourself!"', ['Try some of her food', 3], ['Insist you want to leave', 297]));
@@ -180,7 +180,7 @@ def(138, chs('The Crown of Kings in his hand!', 'WOK 650 FIX 786 MAG 687 KID 706
 def(139, luck(342, 264, 'Creep past the drunken guards: Test your Luck'));
 def(140, to(357));
 /* sections 141 to 180 */
-def(141, ch('Ridd the Gnome has called the guards!', ['Use your blessed hardwood spear', 17, 'f:spearBlessed'], ['You have no such spear', 266]));
+def(141, ch('Ridd the Gnome has called the guards!', ['Use your blessed hardwood spear', 17, ['f:spearBlessed', 'has:Hardwood Spear']], ['You have no such spear', 266, c => !((c.sf||{}).spearBlessed && (c.inv||[]).some(x => /^Hardwood Spear/.test(String(x))))]));
 def(142, DEAD);
 def(143, to(19));
 def(144, flag('tried144'), ch('Three Black Elves mock your skin.', ['Laugh with them and befriend them', 295], ['Challenge them for the insult', 536], ['Run from the room', 335]));
@@ -201,7 +201,7 @@ def(158, again(198));
 def(159, fn('fight159'));
 def(160, chs('"Something else to offer?"', 'DUD 652 SAP 693 NAP 621 NIF 763 FAR 735', ['Offer something else from your pack', 66], ['Leap across the table at him and the Jaguar', 205]));
 def(161, ch('Three more Birdmen!', ['Talk to them', 9], ['Make an excuse and leave', 258], ['Race out into the passage', 74]));
-def(162, {t:'wDrop', n:''}, note('Your weapon is gone.'), to(4));
+def(162, {t:'wDrop', n:''}, unflag('noW2'), note('Your weapon is gone.'), to(4));
 def(163, ch('What now?', ['Leave the room', 96], ['Search for something useful', 51]));
 def(164, ch('They will lend you 2 Gold Pieces: pay back 4 if you win.', ['Agree', [flag('loan164'), gold(2), to(481)]], ['Not interested', 397]));
 def(165, DEAD);
@@ -275,7 +275,7 @@ def(230, ch('Two doors from the torture-room.', ['The door in the left corner', 
 def(231, to(282));
 def(232, ch('What can you offer the captain?', ['3 Gold Pieces', 76, 'gold>=3'], ['A locket', 290, 'locket'], ['Borrinskin Boots', 130, 'has:Fur Boots of Borrinskin'], ['None of these', 385]));
 def(233, ch('A blind beggar woman.', ['Toss her a Gold Piece and chat', 61, 'gold>=1'], ['Chat, but give her nothing', 287], ['Ignore her and cross the courtyard', 8]));
-def(234, {t:'wDrop', n:''}, note('Your weapon is gone.'), to(4));
+def(234, {t:'wDrop', n:''}, unflag('noW2'), note('Your weapon is gone.'), to(4));
 def(235, to(426));
 def(236, ch('An arched cloister.', ['The earlier right-hand door', 140], ['Nylock the merchant', 91], ['The door at the end of the passage', 310]));
 def(237, flag('crown237'), note('If you are recognized as "the Analander", you may turn to that reference less 40, where you are not recognized.'), ret);
@@ -357,7 +357,7 @@ def(310, to(124));
 def(311, luck(280, 95));
 def(312, to(344));
 def(313, to(340));
-def(314, fn('spears314'));
+def(314, ch('Spears are hurled at you.', ['Roll for the spears', [fn('spears314')]]));
 def(315, DEAD);
 def(316, again(159));
 def(317, to(430));
@@ -439,11 +439,11 @@ def(390, ch('Through the metal door to a Throben Door.', ['Follow his directions
 def(391, fight(foe('Captain of the Guards', 8, 6), {downAt:3, win:[ch('The captain is down to 3 Stamina.', ['Spare his life', 445], ['Fight to the death', 463])]}));
 def(392, ch('The large double doors.', ['Try a key', 185, 'key'], ['Try a password', 498]));
 def(393, ch('A prisoner in the pillory begs for food.', ['Offer it some nourishment', 408, 'prov'], ['Smash the lock to free it', 362], ['Leave it and go on', 485], ['Taunt it', 431]));
-def(394, ch('A guard bars your way.', ['Kill him at once with your blessed spear', 495, 'f:spearBlessed'], ['Fight him', [fight(foe('Guard', 8, 6), {win:495})]]));
+def(394, ch('A guard bars your way.', ['Kill him at once with your blessed spear', 495, ['f:spearBlessed', 'has:Hardwood Spear']], ['Fight him', [fight(foe('Guard', 8, 6), {win:495})]]));
 def(395, ch('It lifts its snout and speaks faintly.', ['Step closer to listen', 405], ['Leave the room', 96]));
 def(396, fight(foe('Guard', 8, 6), {win:563}));
 def(397, chs('A creature presses its mouth to the handle and the door opens.', 'POP 737 HUF 618 ZAP 596 BIG 773 DOP 632', ['Press your mouth to the door as it did', 483], ['Follow the right-hand wall to the corner', 529]));
-def(398, st(-2, 'Pangara\'s gale'), fn('hydraR', {win:84}));
+def(398, st(-2, 'Pangara\'s gale'), ch('The Hydra strikes.', ['Roll for this Attack Round', [fn('hydraR', {win:84})]]));
 def(399, to(150));
 def(400, DEAD);
 def(401, end('dead', 'Guards pour across the courtyard: you are captured.'));
@@ -504,7 +504,7 @@ def(454, fn('door454'));
 def(455, flag('reptile'), note('A deadly fear of reptiles: meet one, and you drop dead on sight.'), to(448));
 def(456, luck(441, 545));
 def(457, to(425));
-def(458, st(-2, 'Glantanka\'s light'), fn('hydraR', {win:398}));
+def(458, st(-2, 'Glantanka\'s light'), ch('The Hydra strikes.', ['Roll for this Attack Round', [fn('hydraR', {win:398})]]));
 def(459, iff('gold>5', [to(45)], [to(246)]));
 def(460, fn('sharpen'), to(81));
 /* sections 461 to 500 */
@@ -909,12 +909,12 @@ const fnx = {
   lose3rd(c, st, h){ const x = INV(c)[2]; if(x){ INV(c).splice(2, 1); h.say(c, 'The coins burn through your pack: you lose the ' + x + '.'); } return []; },
   flies1(c, st, h){ const F = h.F(c); if(F.flies && !F.flies2){ F.flies2 = true; h.chg(c, 'st', -1, {why:'the flies\' disease'}); h.chg(c, 'sk', -1, {why:'the flies\' disease'}); } return []; },
   /* the Hydra of the gods: one round at a time */
-  hydra65(c, st, h){ return [fn('hydraR', {first:true})]; },
+  hydra65(c, st, h){ return [ch('The Hydra of the gods.', ['Roll for the first Attack Round', [fn('hydraR', {first:true})]])]; },
   hydraR(c, st, h){ const F = h.F(c), sk = +c.sk + (F.big689 ? 4 : 0) + (F.flies ? -1 : 0) + wAtk(c), yr = h.roll(2), you = yr[0]+yr[1]+sk, fr = h.roll(2), fa = fr[0]+fr[1]+17;
     h.rec('The god-headed Hydra', yr, 6, sk, '', {you, name:'Hydra', dice:fr, adds:17, tot:fa});
     if(you > fa){ h.say(c, 'You wound the Hydra (' + you + ' to ' + fa + ').'); return [to(st.first ? 458 : st.win)]; }
     if(fa > you){ h.say(c, 'The Hydra strikes at you (' + fa + ' to ' + you + ').'); return [to(305)]; }
-    h.say(c, 'Neither strikes home.'); return [fn('hydraR', st)]; },
+    h.say(c, 'Neither strikes home.'); return [ch('The fight goes on.', ['Roll for the next Attack Round', [fn('hydraR', st)]])]; },
   whip(c, st, f, r, h){ const F = h.F(c); if(!r) return {label:'Before the round, a die for the Ogre\'s whip: a 1 snares you', n:1};
     if(+F._whipLeft > 0){ F._whipLeft--; F._whipNow = true; h.say(c, 'You are still caught in the whip: −3 Skill this round.'); return null; }
     if(r[0]===1){ F._whipLeft = 2; F._whipNow = true; h.say(c, '1: the whip snares you: −3 Skill for three rounds.'); } else { F._whipNow = false; h.say(c, r[0] + ': the whip misses.'); } return null; },
@@ -925,13 +925,13 @@ const fnx = {
   skunk346b(c, st, h){ const s = +h.F(c)._foeSt; if(s <= 0) return [to(558)]; return [ch('You hit the Skunkbear.', ['Escape from the cave', [to(469)]], ['Fight on', [fight(foe('Skunkbear', 7, s), {skMod:-2, win:558})]])]; },
   cook281(c, st, h){ const F = h.F(c), b = F.cook602 ? 4 : 0; delete F.cook602; return [fight(foe('Hobgoblin Cook', 7, 7 + b), {downAt:3, note:b ? 'She drank your healing potion: +4 Stamina.' : '', win:448})]; },
   bag435(c, st, h){ const F = h.F(c), L = ['Potion of Fire Water', 'Brass Pendulum', 'Sun Jewel', 'Orb of Crystal', 'Pearl Ring', 'Orange Powder', 'Nose Plugs'].filter(x => !(c.g._b435||[]).includes(x));
-    return [ch(F.bagFree ? 'Take what you like from the bag: a reward for the parchment.' : 'Take what you like; for each, leave one thing of yours (not food or gold).', ...L.map(x => [x, [fn('take435', {x})]]), ['That is all', []])]; },
-  take435(c, st, h){ (c.g._b435 = c.g._b435 || []).push(st.x); const s = [item(st.x), fn('bag435')]; return h.F(c).bagFree ? s : [lose(1, {q:'Choose what you leave in the bag'}), ...s]; },
+    const can = F.bagFree || (c.inv||[]).some(x => !/fruit|provision|meal|bread|food|vittles|berries|meatball/i.test(String(x))); return [ch(F.bagFree ? 'Take what you like from the bag: a reward for the parchment.' : 'Take what you like; for each, leave one thing of yours (not food or gold).', ...(can ? L : []).map(x => [x, [fn('take435', {x})]]), ['That is all', []])]; },
+  take435(c, st, h){ (c.g._b435 = c.g._b435 || []).push(st.x); const s = [item(st.x), fn('bag435')]; return h.F(c).bagFree ? s : [lose(1, {q:'Choose what you leave in the bag', notFood:true}), ...s]; },
   fruit564(c, st, h){ const F = h.F(c), n = +(c.g._f564||0);
-    const o = []; if(n < 4) o.push(['Take a healing fruit (' + n + ' of 4 taken)', [fn('take564')]]); if(!c.g._b564) o.push(['Take the stoppered bottle', [fn('bottle564')]]); o.push(['That is all', [fn('end564')]]);
+    const o = []; const can = F.bagFree || (c.inv||[]).some(x => !/fruit|provision|meal|bread|food|vittles|berries|meatball/i.test(String(x))); if(n < 4 && can) o.push(['Take a healing fruit (' + n + ' of 4 taken)', [fn('take564')]]); if(!c.g._b564 && can) o.push(['Take the stoppered bottle', [fn('bottle564')]]); o.push(['That is all', [fn('end564')]]);
     return [ch(F.bagFree ? 'Healing fruits and a bottle: take them as your reward.' : 'Healing fruits and a bottle: leave one thing of yours (not food or gold) for each.', ...o)]; },
-  take564(c, st, h){ c.g._f564 = +(c.g._f564||0) + 1; const s = [item('Healing Fruit'), fn('fruit564')]; return h.F(c).bagFree ? s : [lose(1, {q:'Choose what you leave in the bag'}), ...s]; },
-  bottle564(c, st, h){ c.g._b564 = 1; delete c.g._f564; return h.F(c).bagFree ? [to(503)] : [lose(1, {q:'Choose what you leave for the bottle'}), to(503)]; },
+  take564(c, st, h){ c.g._f564 = +(c.g._f564||0) + 1; const s = [item('Healing Fruit'), fn('fruit564')]; return h.F(c).bagFree ? s : [lose(1, {q:'Choose what you leave in the bag', notFood:true}), ...s]; },
+  bottle564(c, st, h){ c.g._b564 = 1; delete c.g._f564; return h.F(c).bagFree ? [to(503)] : [lose(1, {q:'Choose what you leave for the bottle', notFood:true}), to(503)]; },
   end564(c, st, h){ delete c.g._f564; delete c.g._b564; return [to(441)]; },
   birdSwords(c, st, h){ if(!weapons(c).length || c.sorW===null){ return [ch('The Birdmen\'s swords.', ['Take one', [{t:'wpnAdd', w:{n:'Birdman\'s Sword', atk:0, dmg:2, sword:true, edge:true}}]], ['Leave them', []])]; } return []; },
   swordStand(c, st, h){ if(c.sorW===null || !weapons(c).some(w => w.sword)) return [ch('A weapon-stand with swords.', ['Take a sword', [{t:'wpnAdd', w:{n:'Sword', atk:0, dmg:2, sword:true, edge:true}}]], ['Leave them', []])]; return []; },
@@ -1064,7 +1064,7 @@ window.BOOKS.sor4 = {id:'sor:4', sys:'sor', title:'The Crown of Kings', series:'
     if(kind==='dmg'){ if(M.dmg && M.dmg(c)) return M.dmg(c); if(F.wax630){ return 4; } return v; }
     if(kind==='foeDmg'){ if(F.tel787 && f && x && x===f.foes.filter(y => y.st > 0)[0]) return 0; return v; }
     return v; },
-  noWeapon(c){ const F = F0(c); return F.horn184 ? -1 : -3; },
+  noWeapon(c){ const F = F0(c); return F.horn184 ? -1 : F.noW2 ? -2 : -3; },
   use:{'Healing Fruit':{x:'You eat a healing fruit', st:4, fight:false}},
   sectionLabel:id => String(id).replace(/[a-z]+$/, ''),
   pdfPage:(s, np) => s==='start' ? 14 : PG[parseInt(s, 10)] || 14,

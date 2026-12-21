@@ -50,7 +50,7 @@ def(10, eat(2, 1), ch('The storm passes.', ['Go on north-west', 73], ['Head nort
 def(11, ch('Which way?', ['North-west: a long trek', 47], ['North-north-west', 15], ['North-east', 73]));
 def(12, ch('A cowled, skull-faced creature beckons.', ['Approach it', 104], ['Run for cover in the rocks', 185], ['Turn back and run', 174]));
 def(13, fn('gather13'));
-def(14, flag('s_water'), to(75));
+def(14, drop('Flask of Oil'), flag('s_water'), to(75));
 def(15, ch('A wind blows against you.', ['Stop at the boulder to rest and eat', 97], ['Go on regardless', 107]));
 def(16, st(3, 'a night\'s rest'), fn('hungry'), to(230));
 def(17, {t:'prov', n:4}, note('Vittles: four meals\' worth.'), to(86));
@@ -60,7 +60,7 @@ def(20, eat(2, 1), to(264));
 def(21, ch('The Air Serpent orders you to put the skin back.', ['Put it back, if the Serpent leaves you alone', 131], ['Rip it apart', 34]));
 def(22, item('The Sham\'s Vial'), flag('shamVial'), note('Dintainta: beware the Sleepless Ram at Mampang, and uncork the vial before it. The Earth Serpent is powerful only while he touches the earth.'), flag('know_earth'), to(114));
 def(23, chs('A golden snake in the bucket!', 'ZAP 355 RAP 339 FOF 397 HOT 407 YAP 461', ['Draw your weapon and fight it', 52]));
-def(24, item('Stone Dust'), ch('A long trek lies ahead.', ['North-west', 137], ['North-east', 12]));
+def(24, ch('Stone dust from the Beetle\'s hole.', ['Collect some', [item('Stone Dust')]], ['Leave it', []]), ch('A long trek lies ahead.', ['North-west', 137], ['North-east', 12]));
 def(25, chs('A dozen Snattacats surround you.', 'GOB 358 YAZ 398 GUM 451 FOF 383 FAR 423', ['Draw your weapon', 74]));
 def(26, to(125));
 def(27, fight(foe('Stranglebush', 5, 8), {noHurt:true, rounds:5, after:305, note:'It only holds on. Cut free within five rounds.', win:106}));
@@ -87,7 +87,7 @@ def(46, ch('Three Gold Pieces for a caravan to sleep in.', ['Pay and follow him'
 def(47, ch('A place to rest.', ['Stop to eat', 152], ['Go on', 95]));
 def(48, eat(2, 1), ch('A face in the branches: Shadrack is to the east, by the Fishtail Rock.', ['Head east as it says', 150], ['Keep to the northward trail', 94]));
 def(49, chs('The ferryman wants paying.', 'FOG 404 GOD 480 LAW 332 DOC 441 FIX 379', ['Draw your weapon and threaten him', [fight(foe('Ferryman', 7, 8), {downAt:4, note:'At 4 Stamina or less he gives in.', win:110})]]));
-def(50, fn('gift50'));
+def(50, ch('How will it take your gift?', ['Roll one die', [fn('gift50')]]));
 def(51, drop('Holy Water'), item('River Water'), note('The water was never blessed: it is ordinary river water.'), to(86));
 def(52, fight(foe('Golden Snake', 6, 6), {onWound:'venom52', note:'Its bite is poisonous: each wound it gives you costs a die of Stamina.', win:309}));
 def(53, ch('The Serpent moves too fast for you to cast.', ['Use your weapon', 103], ['Recite the chant from the scroll: turn to the number it suggests', [{t:'num', q:'Which number does the chant suggest?', hint:'The chant is drawn on the page facing 410 of the book. Read it and turn to the number it gives you.', min:1, max:498, k:'_nTime', goto:true, btn:'Turn to it'}], 'f:timeChant']));
@@ -99,7 +99,7 @@ def(58, to(287));
 def(59, fight(foe('Serpent of Time', 3, 14, {serpent:true}), {win:[flag('s_time'), to(4)]}));
 def(60, ch('Seven hooded spirits playing a game.', ['Join them', 116], ['Turn away towards the forest', 82]));
 def(61, to(269));
-def(62, item('Orb of Crystal'), flag('s_moon'), to(285));
+def(62, flag('s_moon'), ch('A small Crystal Orb where the Serpent lay.', ['Take it', [item('Orb of Crystal')]], ['Leave it', []]), to(285));
 def(63, ch('A deserted structure on a plinth.', ['Read the hieroglyphics', 272], ['Open the trapdoor', 180], ['Keep looking', 101]));
 def(64, to(176));
 def(65, to(73));
@@ -107,11 +107,11 @@ def(66, fn('lift66'));
 def(67, fight(foe('Water Serpent', 10, 11, {serpent:true}), {win:[flag('s_water'), to(75)]}));
 def(68, to(92));
 def(69, ch('Three Gold Pieces for a caravan.', ['Pay and follow him', [gold(-3), to(125)], 'gold>=3'], ['Talk with them instead', 275], ['Ask to see their wares', 315]));
-def(70, fn('arrows70'));
+def(70, ch('Arrows fly at you.', ['Roll three dice', [fn('arrows70')]]));
 def(71, fn('fox71'));
 def(72, gold(9), item('Chakram', 'Yellow Powder'), flag('chakram'), note('The Chakram: before a fight starts you may throw it, two dice under your Skill to hit for 2.'), to(143));
 def(73, ch('A small two-legged creature racing towards you.', ['Go on to meet it', 162], ['Head off another way to avoid it', 239]));
-def(74, fn('cats74'));
+def(74, ch('Snattacats spring at you.', ['Roll one die: how many?', [fn('cats74')]]));
 def(75, to(147));
 def(76, flag('know_time'), note('The Serpent of Time is the swiftest; only a chant recited before it defeats it. The Marsh Goblins have the chant.'), ch('What next?', ['Prepare to leave', 324], ['Ask her advice on crossing Lake Ilklala', 132]));
 def(77, to(305));
@@ -129,7 +129,7 @@ def(88, note('The Crystal Orb: in a fight you may throw it, two dice under your 
 def(89, note('The Serpent must tell you: the Archmage is not as he seems; this will warn you of his presence in Mampang.'), again(103));
 def(90, to(25));
 def(91, chs('You face the Goblins.', 'GOB 459 NIF 331 POP 484 RAP 396 NIP 347', ['Draw your weapon', 194], ['Try to talk with them', 138]));
-def(92, ch('The path splits three ways.', ['The left-hand path', 244], ['The right-hand path', 274], ['The centre path', 146]));
+def(92, ch('The path splits three ways.', ['The left-hand path', 244], ['The right-hand path', 274], ['The center path', 146]));
 def(93, to(86));
 def(94, ch('Nearly a day of travel.', ['Sleep for the night', 16], ['Stay awake in case of danger', 122]));
 def(95, ch('Night is coming.', ['Sleep for the night', 224], ['Walk on without rest', 302]));
@@ -160,7 +160,7 @@ def(117, ch('A red snake crosses the path and stops.', ['Leave the path and foll
 def(118, to(303));
 def(119, ch('A wooden door in a hillock, and sounds inside.', ['Creep up to the door', 171], ['Tiptoe past', 92]));
 def(120, st(-3, 'the invisible jaws'), to(271));
-def(121, ch('Holy Water from Daddu-Yadu for any two things from your pack.', ['Exchange two things for it', [lose(2, {q:'Choose two things to give him'}), item('Holy Water'), to(318)], 'items'], ['Pretend to leave, then leap on him to rob him', 218], ['Leave', 318]));
+def(121, ch('Holy Water from Daddu-Yadu for any two things from your pack.', ['Exchange two things for it', [lose(2, {q:'Choose two things to give him'}), item('Holy Water'), to(318)], 'items2'], ['Pretend to leave, then leap on him to rob him', 218], ['Leave', 318]));
 def(122, st(-2, 'a night without sleep'), fn('hungry'), to(230));
 def(123, dice('1d6', 'r123', 'Roll a die for the flash-fire'), iff('n:r123<=4', [fn('burn123')], [st(-3, 'the fire in your eyes'), sk(-1, 'your eyes')]),
   chs('The snake is now a great winged Serpent.', 'HUF 474 NIF 434 HOT 411 FAL 336 ZAP 460', ['Draw your weapon and climb the tree', 42], ['You have something else in mind', 197]));
@@ -187,16 +187,16 @@ def(143, ch('The Moon Serpent hovers above you!', ['Draw your weapon', 45], ['Ca
 def(144, st(-2, 'a night without sleep'), fn('hungry'), to(11));
 def(145, ch('Shalla, Throff\'s priest, chained in his own temple.', ['Release him', 40], ['Leave him there', 262]));
 def(146, eat(2, 1), to(20));
-def(147, luck(182, 253, 'Wading through the Vischlami Swamp: Test your Luck'));
+def(147, iff(c => c.sf.rowing, [sk(1, 'you are ashore; the rowing is over'), unflag('rowing')], []), luck(182, 253, 'Wading through the Vischlami Swamp: Test your Luck'));
 def(148, drop('Sand'), fight(foe('Snake (the Fire Serpent, put out)', 5, 6), {win:[flag('s_fire'), to(306)]}));
 def(149, ch('A primitive village bars your way.', ['Enter the village', 19], ['Detour north-east round it', 283]));
 def(150, ch('Shadrack offers you a meal.', ['Eat with him', [ate(2, 1), to('150b')]], ['Don\'t', '150b']));
 S['150b'] = {s:[flag('know_air'), note('The Air Serpent can leave its body as a puff of gas, but dies if it cannot get back in within minutes: destroy its empty body.'), st(3, 'a night in Shadrack\'s cave'), fn('wake'), item('Galehorn'), ch('Where now?', ['Set off northwards', 85], ['Rejoin the main trail', 230])]};
 def(151, st(-4, 'hanging on the cross'), ch('They leave you tied high on a cross.', ['Wait for your fate', 102], ['Call on your goddess', [libra, to(243)], 'libra']));
 /* sections 152 to 205 */
-def(152, ate(2, 1), ch('A red-furred Fox wants your food.', ['Throw it some food', 80], ['Cast a spell', 179, 'wiz'], ['Draw your weapon and attack it', 256]));
+def(152, ate(2, 1), ch('A red-furred Fox wants your food.', ['Throw it some food', 80, 'prov>=1'], ['Cast a spell', 179, 'wiz'], ['Draw your weapon and attack it', 256]));
 def(153, drop('Chainmail Suit'), item('Chainmail Armour'), flag('chainmail'), {t:'sk', n:1, over:true, why:'the chainmail'}, note('While you wear it: +1 Skill, and after each wound a die, 5 or 6 and it costs you only 1.'), to(86));
-def(154, gold(4), item('Sand', 'Green-Haired Wig'), to(273));
+def(154, ch('4 Gold Pieces, a pouch of fine brown sand and a green-haired wig.', ['Keep them all', [gold(4), item('Sand', 'Green-Haired Wig')]], ['Keep the gold only', [gold(4)]], ['Keep the gold and the sand', [gold(4), item('Sand')]], ['Keep the gold and the wig', [gold(4), item('Green-Haired Wig')]], ['Leave them', []]), to(273));
 def(155, ch('Fire is the Moon Serpent\'s weakness.', ['Make a fire and fight it with flame', [fight(foe('Moon Serpent', 7, 6, {serpent:true}), {win:62})], 'fire'], ['You have nothing to make fire with', [again(143)]]));
 def(156, to(145));
 def(157, ch('A fly is sucked into the whirlwind.', ['Touch it', 126], ['Leave it be and go on', 322]));
@@ -217,11 +217,11 @@ def(171, chs('You cannot see through the door.', 'TEL 425 DOP 469 POP 399 ZAP 40
 def(172, ch('The Water Serpent.', ['Fight it', [fight(foe('Water Serpent', 10, 11, {serpent:true}), {win:[flag('s_water'), to(75)]})]], ['Look in your pack for something to use', 245]));
 def(173, to(133));
 def(174, to(137));
-def(175, fn('arrows175'));
+def(175, ch('Arrows fly at you.', ['Roll three dice', [fn('arrows175')]]));
 def(176, ch('A snake charmer in a pit.', ['Shout down to him', 200], ['Leap down with your weapon ready', 218], ['Sneak away', 318]));
 def(177, drop('Horn'), iff('has:Galehorn', [], [item('Galehorn')]), note('An ornate Galehorn: its wind answers only to sorcery.'), to(86));
 def(178, chs('Which spell?', 'WAL 337 FOG 380 LAW 430 FIX 463 MUD 483', ['You know none of these: draw your weapon', 258]));
-def(179, chs('Which spell?', 'GUM 497 NIF 400 FOG 468 HOT 349 YAP 416', ['Throw it some food', 80], ['Draw your weapon', 256]));
+def(179, chs('Which spell?', 'GUM 497 NIF 400 FOG 468 HOT 349 YAP 416', ['Throw it some food', 80, 'prov>=1'], ['Draw your weapon', 256]));
 def(180, ch('A wild old man at the foot of the steps!', ['Climb down to see who he is', 145], ['Leave the building', 309]));
 def(181, to(114));
 def(182, eat(2, 1), ch('Something is crashing towards you.', ['Stay and hide', 136], ['Run the other way', 270], ['Wait and see', 316]));
@@ -241,7 +241,7 @@ def(195, item('Golden Snake Charm'), note('Wear it once to restore your Luck to 
 def(196, to(106));
 def(197, ch('Do you have any of these?', ['Sand', 148, 'has:Sand'], ['A tinderbox', 266, 'has:Tinderbox'], ['Borrinskin boots', 319, 'has:Fur Boots of Borrinskin'], ['None: go back and choose again', [again(123)]], ['None: leave without delay', 306]));
 def(198, flag('halfPrice'), flag('freeGift'), to(315));
-def(199, ch('The ferryman wants 4 Gold Pieces in advance.', ['Pay him', [gold(-4), to(110)], 'gold>=4'], ['Fight or trick him', 49]));
+def(199, ch('The ferryman wants 4 Gold Pieces in advance.', ['Pay him', [gold(-4), to(110)], 'gold>=4'], ['You haven\'t that much: fight or trick him', 49, 'gold<4']));
 def(200, ch('"Join usss, stranger."', ['Climb down into the pit', 301], ['Leave him to his snakes', 318]));
 def(201, flag('pneu', 'new'), note('Pneumonia: tomorrow morning −2 Skill and −2 Stamina, then every morning −1 Skill and −3 Stamina until you are cured.'), to(10));
 def(202, fn('bit202a'), fight([foe('First Snake', 7, 3), foe('Second Snake', 6, 1), foe('Third Snake', 6, 4), foe('Fourth Snake', 5, 2), foe('Fifth Snake', 6, 2), foe('Sixth Snake', 7, 1)], {mode:'seq', win:[fn('bit202b'), fight(foe('Snake Charmer', 6, 7), {rounds:5, after:312, win:260})]}));
@@ -303,12 +303,12 @@ def(256, fight(foe('Firefox', 7, 6), {winWounds:1, win:71}));
 def(257, ch('The Horsemen will carry you.', ['To Manata the Snake Charmer, north-west', 64], ['To a caravan, north-east', 2]));
 def(258, fight([foe('First Nighthawk', 7, 5), foe('Second Nighthawk', 6, 5), foe('Third Nighthawk', 7, 5), foe('Fourth Nighthawk', 7, 4)], {mode:'all', rounds:3, after:314, win:314}));
 def(259, ch('Black Elf traders. "What is your purpose?"', ['Say you are a trader and ask to see their wares', 315], ['Tell him of your mission and ask about the Seven Serpents', 37], ['Say you want food and shelter and will pay handsomely', 215]));
-def(260, item('Bamboo Flute', 'Holy Water'), fn('poison260'), to(318));
+def(260, ch('The Snake Charmer\'s Bamboo Pipe and a bottle of Holy Water.', ['Keep them both', [item('Bamboo Flute', 'Holy Water')]], ['Keep the pipe', [item('Bamboo Flute')]], ['Keep the Holy Water', [item('Holy Water')]], ['Leave them', []]), fn('poison260'), to(318));
 def(261, fn('air261'));
 def(262, ch('On your way out.', ['Look at the well', 23], ['Leave the area', 309]));
 /* sections 263 to 320 */
 def(263, chs('The Earth Serpent grows before your eyes!', 'DUM 367 HUF 351 DOZ 491 NAP 443', ['Fight it with your weapon', 54], ['Fight it with your bare hands', 66]));
-def(264, fn('hungry'), ch('How will you cross the lake?', ['Follow the shore looking for life', 241], ['Call out for attention', 57], ['Wait for help to arrive', 233]));
+def(264, fn('hungry'), ch('How will you cross the lake?', ['Blow Fenestra\'s whistle (turn to 199)', 199, 'has:Whistle'], ['Follow the shore looking for life', 241], ['Call out for attention', 57], ['Wait for help to arrive', 233]));
 def(265, ch('A glowing light and voices ahead.', ['Creep along to see', 190], ['Draw your weapon and march boldly on', 242]));
 def(266, fight(foe('Fire Serpent', 13, 12, {serpent:true}), {win:[flag('s_fire'), to(306)]}));
 def(267, ch('No clear reaction.', ['Approach it more closely', 157], ['Leave', 322]));
@@ -316,12 +316,12 @@ def(268, fn('demon268'));
 def(269, ch('Night falls.', ['Bed down for the night', 237], ['Carry on through the night', 144]));
 def(270, to(295));
 def(271, ch('A fork in the path.', ['Left', 119], ['Right', 329]));
-def(272, chs('Try to read the hieroglyphics? You may cast a spell first.', 'POP 489 WAL 417 GUM 374 SUS 401 DOC 465', ['Test your Luck to read them', [luck(189, 250, 'Test your Luck to read the hieroglyphics')]], ['Don\'t risk your Luck: choose again', [again(101)]]));
+def(272, chs('Try to read the hieroglyphics? You may cast a spell first.', 'POP 489 WAL 417 GUM 374 SUS 401 DOC 465', ['Test your Luck to read them', [luck([chs('Lucky. You may still cast a spell before you turn on.', 'POP 489 WAL 417 GUM 374 SUS 401 DOC 465', ['Turn to 189', 189])], [chs('Unlucky. You may still cast a spell before you turn on.', 'POP 489 WAL 417 GUM 374 SUS 401 DOC 465', ['Turn to 250', 250])], 'Test your Luck to read the hieroglyphics')]], ['Don\'t risk your Luck: choose again', [again(101)]]));
 def(273, ch('Across the Baddu-Bak Plains.', ['North-west', 176], ['North-north-east', 137], ['North-east', 85]));
 def(274, chs('Invisible Snattacats are advancing!', 'FAR 467 FOF 454 ROK 431 GUM 376 GOB 343', ['Spring up and run off down the path', 246], ['Stand and face them', 99]));
 def(275, ch('You are the star of the show.', ['Ask to visit their store', 198], ['Ask for a place to rest', 26]));
 def(276, st(-2, 'the heat'), chs('Glowing rocks all round you.', 'BAG 418 MUD 371 FOF 486 DOC 348 FIX 406', ['Risk climbing out', 211]));
-def(277, gold(6), item('Parchment Scroll'), {t:'prov', n:2}, iff('war', [to(330)], [to(270)]));
+def(277, ch('6 Gold Pieces, a parchment scroll, and nuts and berries enough for two meals.', ['Take them all', [gold(6), item('Parchment Scroll'), {t:'prov', n:2}]], ['Take the gold and the food', [gold(6), {t:'prov', n:2}]], ['Take the gold only', [gold(6)]], ['Leave them', []]), iff('war', [to(330)], [to(270)]));
 def(278, flag('talismanOn'), to(67));
 def(279, note('The Air Serpent must tell you: in the dark chamber of night, do not light your way with the blood candle.'), again(293));
 def(280, fight(foe('Klattaman Champion', 9, 8), {win:240}));
@@ -355,7 +355,7 @@ def(307, to(263));
 def(308, roll('1d6', 'Roll a die in the dust storm', [1,2,44], [3,4,141], [5,6,219]));
 def(309, ch('Which way?', ['Due north', 149], ['North-east', 15]));
 def(310, chs('Which spell?', 'NAP 470 MAG 452 FIX 433 DIM 487 SUS 424', ['A normal weapon', 32], ['A silver weapon', 84, 'silver']));
-def(311, fn('arrows311'), to(269));
+def(311, ch('Arrows rain down.', ['Roll one die', [fn('arrows311')]]), to(269));
 def(312, to(248));
 def(313, ch('Bows are aimed at you.', ['Drop your weapon and cast a spell', 175, 'wiz'], ['Throw yourself into their midst', 70]));
 def(314, flag('eagleMsg'), item('Royal Message'), note('The King\'s message: your quest is discovered; the Archmage\'s messengers are carrying the news to Mampang. Find and destroy them before word arrives.'), to(48));
@@ -364,7 +364,7 @@ def(316, chs('Three Marsh Goblins.', 'GOB 459 NIF 331 POP 484 RAP 396 NIP 347', 
 def(317, to(92));
 def(318, to(47));
 def(319, fight(foe('Fire Serpent', 13, 12, {serpent:true}), {win:[flag('s_fire'), to(306)]}));
-def(320, st(-1, 'a falling stone'), st(-3, 'a stone on the head'), ch('Libra cannot help you in another god\'s temple.', ['Pray to the goddess of the temple', 206], ['Open the trapdoor', 156]));
+def(320, fn('libra320'), st(-1, 'a falling stone'), st(-3, 'a stone on the head'), ch('Libra cannot help you in another god\'s temple.', ['Pray to the goddess of the temple', 206], ['Open the trapdoor', 156]));
 /* sections 321 to 380 */
 def(321, ch('Whortle soup, Gloister and bread, and herb tea for 6 Gold Pieces.', ['Pay 6 Gold Pieces', [gold(-6), to(163)], 'gold>=6'], ['You can\'t afford it, or don\'t wish to buy', 192]));
 def(322, ch('Across the steppes.', ['North-west', 149], ['North-east', 73]));
@@ -397,7 +397,7 @@ def(348, cost(1), iff('has:Healing Potion|has:Medicinal|has:Blimberry Juice', [{
 def(349, cost(4), to(256));
 def(350, cost(1), iff('has:Galehorn', [flag('s_air'), to(213)], [to(395)]));
 def(351, cost(1), iff('has:Galehorn', [to(127)], [st(-3, 'the Serpent strikes'), to(54)]));
-def(352, cost(1), st(-2, 'the Rock Demon'), to(268));
+def(352, cost(1), iff('has:Stone Dust', [drop('Stone Dust'), note('You throw your stone dust on the Demon, but it is made of stone already.')], []), st(-2, 'the Rock Demon'), to(268));
 def(353, cost(1), to(248));
 def(354, cost(1), iff('has:Orb of Crystal', [to(492)], [again(171)]));
 def(355, cost(4), to(309));
@@ -413,8 +413,8 @@ def(364, cost(2), st(-2, 'the Serpent'), to(45));
 def(365, drop('Gold-Backed Mirror'), to(188));
 def(366, cost(2), ch('The old Elf is leading you into a trap.', ['Go along, and slip away when you can', 311], ['Offer to buy Provisions', 215]));
 def(367, cost(2), to(54));
-def(368, cost(1), iff('has:Stone Dust', [to(167)], [to(305)]));
-def(369, cost(1), st(-3, 'a falling rock'), to(135));
+def(368, cost(1), iff('has:Stone Dust', [drop('Stone Dust'), to(167)], [to(305)]));
+def(369, cost(1), iff('has:Stone Dust', [drop('Stone Dust'), note('You throw the dust and it turns to stone, which does not help you.')], []), st(-3, 'a falling rock'), to(135));
 def(370, cost(2), st(-2, 'the Beetle\'s claw'), to(286));
 def(371, cost(1), iff('has:Sand', [drop('Sand'), to(43)], [to(236)]));
 def(372, cost(1), iff('has:Beeswax', [flag('wax372')], [flag('over372')]), to(268));
@@ -477,27 +477,27 @@ def(427, cost(1), to(248));
 def(428, cost(1), iff('has:Galehorn', [], [st(-2, 'falling stones')]), to(30));
 def(429, cost(4), to(9));
 def(430, cost(4), to(314));
-def(431, cost(1), iff('has:Stone Dust', [luck([flag('cats1')], [flag('cats3')], 'Test your Luck: how many do you turn to stone?'), to(99)], [st(-3, 'Snattacat claws'), to(99)]));
+def(431, cost(1), iff('has:Stone Dust', [drop('Stone Dust'), luck([flag('cats1')], [flag('cats3')], 'Test your Luck: how many do you turn to stone?'), to(99)], [st(-3, 'Snattacat claws'), to(99)]));
 def(432, cost(1), to(151));
 def(433, cost(1), st(-2, 'the Deathwraith\'s fingers'), to(32));
 def(434, cost(1), iff('has:Nose Plugs', [], [st(-3, 'the stench')]), again(123));
 def(435, {t:'restore', a:['sk', 'st']}, iff(c => !c.sf.s_sun, [to(458)], [to(498)]));
-def(436, cost(1), iff('gold>=1|has:coin', [flag('shield436'), to(172)], [to(172)]));
+def(436, cost(1), iff('gold>=1|has:coin', [iff('gold>=1', [gold(-1)], [drop('coin')]), note('The coin becomes an invisible shield.'), flag('shield436'), to(172)], [to(172)]));
 def(437, cost(4), to(20));
 def(438, cost(1), again(115));
 def(439, cost(1), iff('has:Bracelet of Bone', [to(251)], [st(-2, 'their clubs'), to(188)]));
 def(440, cost(2), flag('big440'), to(286));
-def(441, cost(1), iff('has:Healing Potion|has:Medicinal|has:Blimberry Juice', [ch('Who takes the potion?', ['Use it on yourself', [{t:'restore', a:['st']}, again(49)]], ['Give it to the ferryman', 110])], [again(49)]));
+def(441, cost(1), iff('has:Healing Potion|has:Medicinal|has:Blimberry Juice', [ch('Who takes the potion?', ['Use it on yourself', [fn('potUse441'), {t:'restore', a:['st']}, again(49)]], ['Give it to the ferryman', [fn('potUse441'), to(110)]])], [again(49)]));
 def(442, ch('He means to trap you, but they love gold.', ['Say you want to buy Provisions', 215], ['Say you are a trader and want to see their goods', 315]));
 def(443, cost(1), iff('has:Brass Pendulum', [drop('Brass Pendulum'), to(54)], [st(-3, 'the Earth Serpent'), to(54)]));
 def(444, sk(-1, 'the Serpents\' warning'), to(498));
-def(445, cost(2), fn('arrow1', {dmg:2}), to(70));
+def(445, cost(2), ch('An arrow flies at you.', ['Roll one die', [fn('arrow1', {dmg:2})]]), to(70));
 def(446, cost(2), to(157));
 def(447, cost(2), st(-1, 'falling stones'), to(30));
 def(448, cost(1), iff('staff', [to(106)], [to(305)]));
 def(449, cost(1), iff('has:Potion of Fire Water', [drop('Potion of Fire Water')], [st(-2, 'the Flying Fish')]), to(291));
 def(450, cost(1), to(248));
-def(451, cost(1), iff('has:Vial of Glue', [drop('Vial of Glue'), luck([flag('cats1less')], [], 'Test your Luck: does the glue catch one?'), to(74)], [st(-3, 'Snattacat claws'), to(74)]));
+def(451, cost(1), iff('has:Vial of Glue', [drop('Vial of Glue'), ch('The glue is on the ground. You may Test your Luck to see if it holds one.', ['Test your Luck', [luck([flag('cats1less')], [], 'Test your Luck: does the glue catch one?'), to(74)]], ['Don\'t test your Luck', [to(74)]])], [st(-3, 'Snattacat claws'), to(74)]));
 def(452, cost(2), fight(foe('Balding Man', 6, 9), {spare:{at:99, label:'Spare his life', to:A(72)}, win:143}));
 def(453, cost(2), to(30));
 def(454, cost(4), to(20));
@@ -511,7 +511,7 @@ def(461, cost(1), iff('has:Green-Haired Wig', [again(23)], [to(52)]));
 def(462, cost(4), to(307));
 def(463, cost(1), st(-2, 'Nighthawk beaks'), to(258));
 def(464, cost(2), to(395));
-def(465, cost(1), iff('has:Healing Potion|has:Medicinal|has:Blimberry Juice', [{t:'restore', a:['st']}]), again(272));
+def(465, cost(1), iff('has:Healing Potion|has:Medicinal|has:Blimberry Juice', [fn('potUse441'), {t:'restore', a:['st']}]), again(272));
 def(466, cost(1), to(305));
 def(467, cost(1), iff('has:Orb of Crystal', [to(41)], [st(-3, 'Snattacat claws'), to(99)]));
 def(468, cost(2), st(-2, 'the Fox'), to(256));
@@ -522,15 +522,15 @@ def(472, cost(1), iff('has:Cloth Skullcap', [to(442)], [to(151)]));
 def(473, cost(1), iff('has:Sand', [drop('Sand')], [st(-3, 'the Water Serpent')]), to(172));
 def(474, cost(1), iff('has:Galehorn', [ch('The Galehorn\'s winds hold back its fire.', ['Face it with your weapon', [flag('gale474'), to(42)]], ['Leave it alone', 306])], [to(42)]));
 def(475, cost(1), iff('has:Giant\'s Tooth', [drop('Giant\'s Tooth')], [st(-2, 'a club')]), to(188));
-def(476, cost(2), fn('arrow1', {dmg:2}), to(70));
-def(477, cost(1), iff('gold>=1', [flag('shield477')], [st(-2, 'falling rocks')]), to(30));
+def(476, cost(2), ch('An arrow flies at you.', ['Roll one die', [fn('arrow1', {dmg:2})]]), to(70));
+def(477, cost(1), iff('gold>=1', [gold(-1), note('The Gold Piece becomes a magical shield.'), flag('shield477')], [st(-2, 'falling rocks')]), to(30));
 def(478, cost(2), st(-2, 'the Rock Demon'), again(185));
 def(479, sk(-1, 'the Serpents\' warning'), lk(-1, 'the Serpents\' warning'), to(498));
 def(480, cost(1), iff('has:Jewel of Gold', [to(110)], [again(49)]));
 def(481, cost(1), iff('staff', [to(9)], [st(-2, 'a falling rock'), to(135)]));
 def(482, cost(2), to(395));
 def(483, cost(1), st(-2, 'Nighthawk beaks'), to(258));
-def(484, cost(1), iff('has:Pebbles', [to(277)], [to(194)]));
+def(484, cost(1), iff('has:Pebbles', [drop('Pebbles'), to(277)], [to(194)]));
 def(485, cost(2), st(-2, 'the Bear'), to(139));
 def(486, cost(4), to(236));
 def(487, cost(2), fn('wraith487'));
@@ -541,7 +541,7 @@ def(491, cost(2), again(263));
 def(492, again(171));
 def(493, cost(4), to(172));
 def(494, cost(2), st(-2, 'the Champion\'s club'), to(280));
-def(495, cost(1), fn('arrow1', {dmg:2}), to(70));
+def(495, cost(1), ch('An arrow flies at you.', ['Roll one die', [fn('arrow1', {dmg:2})]]), to(70));
 def(496, sk(-2, 'the Serpents\' warning'), st(-2, 'the Serpents\' warning'), lk(-3, 'the Serpents\' warning'), to(498));
 def(497, cost(1), iff('has:Vial of Glue', [drop('Vial of Glue'), to(95)], [st(-2, 'the Fox'), to(256)]));
 def(498, end('win', 'You have crossed the Baklands. The Fortress of Mampang lies ahead: The Crown of Kings.'));
@@ -618,7 +618,7 @@ const fnx = {
     if(st.gift){ F.gotGift = true; h.say(c, 'The old Elf gives you piece ' + x[0] + '.'); }
     F.bought.push(x[0]); (F.toRead = F.toRead || []).push(x[0]); if(x[2]) h.addItem(c, x[2]); return [fn('oolooh315')]; },
   bar315(c, st, h){ const own = (c.inv||[]).filter(x => !(F0(c).barTried||[]).includes(x)); if(!own.length) return [note('He has seen everything you have.'), fn('oolooh315')];
-    return [ch('What will you offer him?', ...own.map(x => [x, [fn('barRoll', {x})]]), ['Nothing', [fn('oolooh315')]])]; },
+    return [ch('What will you offer him?', ...own.map(x => [x, [ch('Offer him the ' + x + '.', ['Roll two dice against your Skill', [fn('barRoll', {x})]], ['Offer something else', [fn('bar315')]])]]), ['Nothing', [fn('oolooh315')]])]; },
   barRoll(c, st, h){ const F = h.F(c), r = h.roll(2), t = r[0]+r[1], k = +c.sk; (F.barTried = F.barTried || []).push(st.x);
     if(t > k){ h.rec('Bartering the ' + st.x, r, 6, 0, 'not interested'); h.say(c, t + ': he is not interested in the ' + st.x + '.'); return [fn('oolooh315')]; }
     const v = 3 + (k - t); h.rec('Bartering the ' + st.x, r, 6, 0, v + ' Gold Pieces'); h.dropItem(c, st.x); F._credit = (+F._credit||0) + v; h.say(c, 'He values the ' + st.x + ' at ' + v + ' Gold Pieces, to spend on his goods.'); return [fn('oolooh315')]; },
@@ -671,21 +671,21 @@ const fnx = {
   k251(c, st, h){ c.g._k251.push(st.n); if(st.n==='$gold'){ c.gold = +c.gold + 2; h.say(c, '+2 Gold Pieces.'); } else if(st.n==='Sand-Club'){ h.addItem(c, 'Sand'); h.say(c, 'The pouch of sand on its stick.'); } else h.addItem(c, st.n); return [fn('klatta251')]; },
   k251end(c){ delete c.g._k251; return []; },
   teeth346(c, st, h){ const n = nGob(c); if(!n) return [to(305)]; return [{t:'num', q:'How many Goblin teeth will you use? (1 Stamina each; you have ' + n + ')', min:1, max:n, k:'_ng', btn:'Cast the spell'}, fn('go346')]; },
-  go346(c, st, h){ const F = h.F(c), n = Math.min(nGob(c), +F._ng || 1); delete F._ng; setGob(c, h, nGob(c) - n); h.chg(c, 'st', -n, {spell:true, why:'one Stamina a Goblin'}); if(+c.st <= 0){ h.finish(c, 'dead', 'Casting the spell drains the last of your Stamina.'); return 'stop'; } c.g._g346 = n; return [fn('free346')]; },
+  go346(c, st, h){ const F = h.F(c), n = Math.min(nGob(c), +F._ng || 1); delete F._ng; setGob(c, h, nGob(c) - n); h.chg(c, 'st', -n, {spell:true, why:'one Stamina a Goblin'}); if(+c.st <= 0){ h.finish(c, 'dead', 'Casting the spell drains the last of your Stamina.'); return 'stop'; } c.g._g346 = n; return [ch('Your Goblins pull at the Stranglebush.', ['Roll one die', [fn('free346')]])]; },
   free346(c, st, h){ const n = c.g._g346, v = h.d6(), t = v + n; h.rec('One die, plus your ' + n + ' Goblin' + (n>1?'s':'') + ': 6 or more and you are free', [v], 6, n, t >= 6 ? 'free' : 'still held');
-    if(t >= 6){ delete c.g._g346; return [to(106)]; } if(h.hurt(c, 2, 'the Stranglebush')) return 'stop'; return [fn('free346')]; },
+    if(t >= 6){ delete c.g._g346; return [to(106)]; } if(h.hurt(c, 2, 'the Stranglebush')) return 'stop'; return [ch('Still held.', ['Roll again', [fn('free346')]])]; },
   teeth459(c, st, h){ const n = nGob(c); if(!n) return [to(194)]; return [{t:'num', q:'How many Goblin teeth will you drop? (1 Stamina each; you have ' + n + ')', min:1, max:n, k:'_ng', btn:'Cast the spell'}, fn('go459')]; },
   go459(c, st, h){ const F = h.F(c), n = Math.min(nGob(c), +F._ng || 1); delete F._ng; setGob(c, h, nGob(c) - n); h.chg(c, 'st', -n, {spell:true, why:'one Stamina a Goblin'}); if(+c.st <= 0){ h.finish(c, 'dead', 'Casting the spell drains the last of your Stamina.'); return 'stop'; }
     const foes = [foe('First Marsh Goblin', 7, 6), foe('Second Marsh Goblin', 6, 5), foe('Third Marsh Goblin', 6, 6), foe('Fourth Marsh Goblin', 5, 6)], allies = []; for(let i=0;i<n;i++) allies.push(foe('Your Goblin ' + (i+1), 5, 5));
     return [fight(foes, {mode:'all', allies, note:'Your Goblins each take on a Marsh Goblin; any left over attack you.', win:277})]; },
   /* the Air Serpent: only two wins running hurt it; its gas doubles while it wins */
-  air261(c, st, h){ c.g._air = {st:14, my:0, its:0, rnd:0}; return [fn('airR')]; },
+  air261(c, st, h){ c.g._air = {st:14, my:0, its:0, rnd:0}; return [ch('The Air Serpent attacks.', ['Roll for this Attack Round', [fn('airR')]])]; },
   airR(c, st, h){ const A = c.g._air, sk = +c.sk + (h.F(c).staff ? 0 : 0), yr = h.roll(2), you = yr[0]+yr[1]+sk + (h.has(c, 'Serpent Staff') ? 0 : 0), fr = h.roll(2), fs = 11 - (h.has(c, 'Serpent Staff') ? 2 : 0), fa = fr[0]+fr[1]+fs; A.rnd++;
     h.rec('Air Serpent, round ' + A.rnd + ': your Attack Strength', yr, 6, sk, '', {you, name:'Air Serpent', dice:fr, adds:fs, tot:fa});
     if(you > fa){ A.my++; A.its = 0; if(A.my >= 2){ A.st -= 3; A.my = 0; h.say(c, 'Round ' + A.rnd + ': a second blow running disperses part of it: −3, Stamina ' + Math.max(0, A.st) + '.'); } else h.say(c, 'Round ' + A.rnd + ': your blow passes through it. Strike again next round to hurt it.'); }
     else if(fa > you){ A.its++; A.my = 0; const d = Math.pow(2, A.its - 1); h.say(c, 'Round ' + A.rnd + ': you breathe its gas.'); h.chg(c, 'st', -d, {why:'the choking gas'}); if(+c.st <= 0){ delete c.g._air; h.finish(c, 'dead', 'The Air Serpent\'s gas chokes you.'); return 'stop'; } }
     else { A.my = 0; A.its = 0; h.say(c, 'Round ' + A.rnd + ': neither of you gains.'); }
-    if(A.st <= 0){ delete c.g._air; h.F(c).s_air = true; return [to(213)]; } return [fn('airR')]; },
+    if(A.st <= 0){ delete c.g._air; h.F(c).s_air = true; return [to(213)]; } return [ch('The fight goes on.', ['Roll for the next Attack Round', [fn('airR')]])]; },
   /* the Rock Demon: held fast in the rock until two dice come under your Skill */
   demon268(c, st, h){ const F = h.F(c); c.g._dm = c.g._dm || {st:12, held:true, twin:F.demonTwin ? 12 : 0, rnd:0, dmg:F.wax372 ? 4 : 2, skm:F.over372 ? -1 : 0}; delete F.demonTwin; delete F.wax372; delete F.over372; return [fn('demonC')]; },
   demonC(c, st, h){ const D = c.g._dm; const o = [];
@@ -704,7 +704,9 @@ const fnx = {
     else if(fa > you){ if(h.hurt(c, 2, 'the Rock Demon')) return 'stop'; }
     else h.say(c, 'No harm done.');
     if(D.st <= 0){ delete c.g._dm; return [to(222)]; } return [fn('demonC')]; },
-  count393(c, st, h){ const F = h.F(c); if(F.know_sun) F.s_sun = true; const n = SERPS.filter(k => F[k]).length; h.say(c, 'Serpents killed or trapped: ' + n + ' (' + SERPS.filter(k => F[k]).map(k => k.slice(2)).join(', ') + ').');
+  potUse441(c, st, h){ const x = (c.inv||[]).find(i => /Healing Potion|Medicinal|Blimberry/i.test(String(i))); if(x) h.dropItem(c, x); return []; },
+  libra320(c, st, h){ if(h.rul(c, 'libra320')==='b' && c.libra && c.g){ delete c.libra[c.g.book]; h.say(c, 'Ruling: Libra could not help you here, so you may still call on her later in this book.'); } return []; },
+  count393(c, st, h){ const F = h.F(c); if(F.know_sun && h.rul(c, 'sun')==='a') F.s_sun = true; const n = SERPS.filter(k => F[k]).length; h.say(c, 'Serpents killed or trapped: ' + n + ' (' + SERPS.filter(k => F[k]).map(k => k.slice(2)).join(', ') + ').');
     return [to([496,386,479,444,338,342,435,357][n])]; },
   seven357(c, st, h){ const F = h.F(c); F.crown237 = true; c.skI = +c.skI + 2; c.sk = +c.skI; c.st = Math.max(+c.st, +c.stI); c.lkI = +c.lkI + 1; c.lk = +c.lkI;
     h.say(c, 'Your Initial Skill is now ' + c.skI + ' and restored; Stamina restored; Initial Luck now ' + c.lkI + ' and restored. You may begin The Crown of Kings at 237.'); return []; }
@@ -740,11 +742,11 @@ const MODS = {
   74:{sk:c => c.sf.fakeInvis ? -2 : 0}
 };
 const TEMP = {gale474:[42], wax414:[172,67,245,14,81,278], shield436:[172,67,245,14,81,278], fear456:[188], calm340:[280], big440:[286,216], rage488:[286], wax360:[291], fish373:[291], fakeInvis:[74], noFall:[42,197,148,266,319,123], dazed391:[70]};
-window.BOOKS.sor3 = {id:'sor:3', sys:'sor', title:'The Seven Serpents', series:'Sorcery!', start:'start', prev:'sor2', next:'sor4', S, fn:fnx, fnDice:Object.fromEntries(Object.entries(fnDice).map(([k, f]) => [k, f])), curses:['yplague','pneu','venom','cold'],
+window.BOOKS.sor3 = {id:'sor:3', sys:'sor', title:'The Seven Serpents', series:'Sorcery!', start:'start', prev:'sor2', next:'sor4', S, fn:fnx, rulings:[{k:'sun', q:'The Sun Serpent trapped in Fenestra\'s Orb, when you count the Serpents (section 393)', a:'It counts: you left it trapped', b:'It does not count: only Serpents you dealt with yourself', why:'At 183 Fenestra holds the Sun Serpent in her Orb. Section 393 asks how many Serpents you have "either killed or left trapped".'}, {k:'libra320', q:'Praying to Libra in Throff\'s temple (section 320)', a:'The prayer uses up your one call on Libra in this book', b:'Libra could not help, so you may still call on her later', why:'At 135 you pray to Libra; at 320 she answers but says she cannot help you in another god\'s temple. The book does not say whether that counts as her one help.'}], fnDice:Object.fromEntries(Object.entries(fnDice).map(([k, f]) => [k, f])), curses:['yplague','pneu','venom','cold'],
   magicItems:SPELLITEMS.concat(['Serpent Staff']),
   startLine:'You leave Kharé by the North Gate, out into the Baklands.',
   begin(c){ const F = F0(c); delete F.bought; delete F.toRead; delete F.halfPrice; delete F.freeGift; delete F.gotGift; for(const k of SERPS) delete F[k]; },
-  test(c, t){ const has = n => (c.inv||[]).some(x => String(x).replace(/\s*\(.*\)$/,'').toLowerCase()===n.toLowerCase());
+  test(c, t){ if(t==='items2') return (c.inv||[]).length >= 2; const has = n => (c.inv||[]).some(x => String(x).replace(/\s*\(.*\)$/,'').toLowerCase()===n.toLowerCase());
     if(t==='silver') return /silver/i.test(JSON.stringify([c.sorW].concat(c.sorWs||[]))) || (c.inv||[]).some(x => /silver/i.test(x) && /arrow|sword|dagger|weapon/i.test(x));
     if(t==='fire') return has('Tinderbox') || has('Flash-fire Powder') || has('Torch');
     if(t==='spellItem') return (c.inv||[]).some(isSpellItem) || nGob(c) > 0;
