@@ -26,6 +26,7 @@ Nothing is shown to the user as done until every check below has passed.
 - Start at the book's real beginning (its introduction / section 1), never mid-book.
 - Run-on sections show the next page; the PDF page for each section is right; warn if the user's PDF is a different copy.
 - Test: simulations of every path (no stuck states, the win reachable), browser walk-throughs on a computer screen (the user plays on a computer, not a phone), PDF pages.
+- Recorded winning path: every book keeps a recorded play-through from the start to its winning end (tests/golden), replayed after every change; it must still reach the same end. Where a random walk cannot solve the book's puzzles, a route of waypoints is given, and until then an endgame recording from a late section.
 
 ## Maps
 - Every guide gets its own map, built the way a reader would draw it: one spot per real place, north stays north,
