@@ -34,6 +34,14 @@ Nothing is shown to the user as done until every check below has passed.
 - Test: simulations of every path (no stuck states, the win reachable), browser walk-throughs on a computer screen (the user plays on a computer, not a phone), PDF pages.
 - Recorded winning path: every book keeps a recorded play-through from the start to its winning end (tests/golden), replayed after every change; it must still reach the same end. Where a random walk cannot solve the book's puzzles, a route of waypoints is given, and until then an endgame recording from a late section.
 
+- Dice: tapping shakes the dice briefly; the result then tumbles into the tray and lands on the numbers actually rolled.
+- Fights show a battle card: both sides' Stamina/CON (or Monster Rating) as bars, and last round's Attack Strengths
+  (T&T: last round's hit totals), with the winner marked.
+- Each guided book shows its cover as the title picture, drawn from the player's own PDF in their browser; the app
+  never carries cover art itself. Wraparound scans use the front half.
+- Built for a computer screen: wide two-column play (book left, guide right, guide sticky and scrolling on its own),
+  compact header in play.
+
 ## Maps
 - Every guide gets its own map, built the way a reader would draw it: one spot per real place, north stays north,
   distances make sense, and no two trails or corridors cross unless the book has them meet.
