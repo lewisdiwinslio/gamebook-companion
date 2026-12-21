@@ -364,7 +364,7 @@ const dieFace = v => `<svg class="die idle" viewBox="0 0 100 100" aria-hidden="t
 function diceBtn(a, label, n, v, extra, sides){ const k = Math.max(1, n||2), show = Math.min(k, 12), seed = (label.length) % 6, faces = []; for(let i=0;i<show;i++) faces.push(sides && sides!==6 ? window.polyDie(null, sides, 'idle') : dieFace(IDLE[(seed+i)%6][i%2]));
   const what = sides ? `a ${sides}-sided die${extra?', '+extra:''}` : `${k} six-sided ${k===1?'die':'dice'}${extra?', '+extra:''}`;
   return `<button class="dicebtn" data-a="${a}"${v!=null?` data-v="${v}"`:''} data-n="${show}"${sides?` data-s="${sides}"`:''}><span class="dtray">${faces.join('')}${k>show?`<span class="dmore">+${k-show}</span>`:''}</span><span class="dlab">${label}</span><span class="dhint">Tap to roll ${what}</span></button>`; }
-function yourDice(c){ let d = Math.max(1, num(c.wpn && c.wpn.d)) * (c.g.mods.diceMul||1) + (c.wpn && c.wpn.n!=='Bare hands' ? T.warDice(c) : 0); if(c.g.mods.flying) d += Math.max(1, num(c.wpn.d)); if(c.g.slip) d = 1; return d; }
+function yourDice(c){ let d = Math.max(1, num(c.wpn && c.wpn.d)) * (c.g.mods.diceMul||1) + (c.wpn && c.wpn.n!=='Bare hands' ? T.warDice(c) : 0); if(c.g.mods.flying) d += Math.max(1, num(c.wpn.d)); if(c.g.slip && c.g.fight && c.g.fight.turn >= 1) d = 1; return d; }
 
 function run(c){
   let guard = 0;
@@ -380,7 +380,9 @@ function run(c){
         c.g.flags._lastMoney = n;
         addMoney(c, n, st.unit); mark(c, `${n} ${st.unit==='sp'?'sp':st.unit==='cp'?'cp':'gp'}`); say(c, `${st.label?st.label+': ':''}+${n} ${st.unit==='sp'?'silver':st.unit==='cp'?'copper':'gold'}.`); break; }
       case 'lose': { c.g.q.shift(); const n = Math.min(num(c.gold), st.n); c.gold = num(c.gold)-n; say(c, `You lose ${n} gp.`); break; }
-      case 'loseAll': c.g.q.shift(); say(c, `All your coins are gone (${num(c.gold)} gp).`); c.gold=0; c.silver=0; c.copper=0; break;
+      case 'snakeMate': { c.g.q.shift(); say(c,'Its mate comes looking for you!'); c.g.q.unshift({t:'fight', live:true}); const m = book(c).WM[6]; startFight(c,{name:'Second giant snake', foes:[makeFoe(c,boost(c,m.mr))], special:'snake', tr:m.tr, wm:true, win:[]}); return; }
+      case 'slipRoll': c.g.q.shift(); c.g.slip = true; say(c,'Your slimy weapon slips from your grasp: bare hands from the second round, then a saving roll each round to recover it.'); break;
+      case 'loseAll': c.g.q.shift(); if(st.goldOnly){ say(c, `All your gold is gone (${num(c.gold)} gp).`); c.gold=0; break; } say(c, `All your coins are gone (${num(c.gold)} gp).`); c.gold=0; c.silver=0; c.copper=0; break;
       case 'item': c.g.q.shift(); addItem(c, st); break;
       case 'tinSwap': { c.g.q.shift(); const w = c.wpn || {n:'Bare hands', d:1, a:0}; c.wpn = {n:'Tin '+w.n.replace(/^Tin /,''), d:num(w.d)||1, a:num(w.a), tin:[10,5,1], used:0}; say(c, `The Tin Trader takes your ${w.n} and hands you a tin copy: ${c.wpn.d} dice${c.wpn.a?' '+sg(c.wpn.a):''}. Three combat rounds: ten times its dice roll, then five times, then once. Then it is worthless.`); mark(c, c.wpn.n); break; }
       case 'hits': {
@@ -982,12 +984,14 @@ function startWM(c, st){
   if(!st.r) rec('Wandering monster table', [], 6, r);
   if(m.steps){ say(c, `Wandering monster (${r}): ${m.name}.`); c.g.q.shift(); if(st.waterOnly && !m.water){ say(c, 'It does not live in the water, so it leaves you alone.'); return run(c); } if(st.ifR && st.ifR[r]){ c.g.q.unshift(...st.ifR[r]); return run(c); } c.g.q.unshift(...m.steps); return run(c); }
   let n = 1, foes = [];
-  if(m.count==='bats'){ n = d6(); if(n===1) n = 1 + d6(); }
-  else if(m.count){ n = rollExpr(m.count.replace('1d6','d6')).t; }
-  say(c, `Wandering monster (${r}): ${n>1?n+' ':''}${m.name}.`);
+  if(m.count && st.n==null){ if(!st.pend){ st.pend = 'count'; say(c, `Wandering monster (${r}): ${m.name}. Roll to see how many.`); } return; }
+  if(m.count) n = st.n;
+  if(!m.count) say(c, `Wandering monster (${r}): ${m.name}.`);
   if(m.direct && m.immune && c.g.flags[m.immune]){ say(c, `You are immune to the ${m.name.toLowerCase()} now; they leave you alone.`); c.g.q.shift(); return run(c); }
-  if(m.direct){ const x = rollExpr(m.direct.replace('1d6','d6')), h = Math.max(0, x.t); rec(m.name, x.r, 6, 0); if(h<=0){ say(c, `The ${m.name.toLowerCase()} do not attack you.`); } else { c.at.CON = num(c.at.CON) - h; say(c, `${m.note||'You cannot fight them.'} You take ${h} hits. CON ${c.at.CON}.`); if(m.immune) c.g.flags[m.immune] = true; } if(checkDeath(c)) return; c.g.q.shift(); return run(c); }
-  if(m.auto){ const x = rollExpr(m.auto.replace('1d6','d6')); rec(m.name, x.r, 6, x.t - (x.r||[]).reduce((a,b)=>a+b,0)); c.at.CON = num(c.at.CON) - x.t; say(c, `${m.note||''} You take ${x.t} hits. CON ${c.at.CON}.`.trim()); if(checkDeath(c)) return; c.ap = num(c.ap) + num(m.mr); say(c, `You kill it. +${num(m.mr)} AP.`); if(!st.noTreasure && m.tr && d6() <= m.tr) treasure(c); c.g.q.shift(); if(m.special==='jelly'){ say(c,'You spend a turn cleaning the slime off your weapon.'); c.g.q.unshift({t:'wm', slip:true}); } return run(c); }
+  if((m.direct || m.auto) && st.dmg==null){ if(!st.pend){ st.pend = 'dmg'; if(m.count) say(c, `${m.name}.`); } return; }
+  if(m.direct && m.immune && c.g.flags[m.immune]){ say(c, `You are immune to the ${m.name.toLowerCase()} now; they leave you alone.`); c.g.q.shift(); return run(c); }
+  if(m.direct){ const h = Math.max(0, st.dmg); if(h<=0){ say(c, `The ${m.name.toLowerCase()} do not attack you.`); } else { c.at.CON = num(c.at.CON) - h; say(c, `${m.note||'You cannot fight them.'} You take ${h} hits. CON ${c.at.CON}.`); if(m.immune) c.g.flags[m.immune] = true; } if(checkDeath(c)) return; c.g.q.shift(); return run(c); }
+  if(m.auto){ const x = {t: st.dmg}; c.at.CON = num(c.at.CON) - x.t; say(c, `${m.note||''} You take ${x.t} hits. CON ${c.at.CON}.`.trim()); if(checkDeath(c)) return; c.ap = num(c.ap) + num(m.mr); say(c, `You kill it. +${num(m.mr)} AP.`); c.g.q.shift(); if(m.special==='jelly'){ say(c,'You spend a turn cleaning the slime off your weapon.'); c.g.q.unshift({t:'wm', slip:true}); } if(!st.noTreasure && m.tr) c.g.q.unshift({t:'trChance', tr:m.tr}); return run(c); }
   if(n<=0){ say(c, 'The bees fly off without bothering you.'); c.g.q.shift(); return run(c); }
   if(m.kind==='bat' && c.g.mods.batbane){ say(c, 'Your bat-bane sword destroys the bats instantly.'); c.ap = num(c.ap) + 10*n; c.g.q.shift(); return run(c); }
   /* the +10 advice is applied once per encounter, so a swarm of ten-point bees or rats isn't multiplied */
@@ -1038,7 +1042,7 @@ function youRoll(c, f){
   if(f && f.punch){ d = Math.min(10, Math.floor(num(c.at.ST)/2)); }
   if(f.lessDie) d = Math.max(1, d - 1);
   if(c.g.mods.flying) d += Math.max(1, num(c.wpn.d));
-  if(c.g.slip) d = 1;
+  if(c.g.slip && f && f.turn > 1) d = 1;
   if(c.g.dis && c.g.dis.staph && num(c.at.CON) <= num(c.max.CON)/2 && d > 2){ d = 2; }
   let pAdds = ttAdds(c);
   if(f && f.armNow && f.armNow.turn===f.turn){ const s0 = c.at.ST; c.at.ST = num(s0) * f.armNow.k; pAdds = ttAdds(c); c.at.ST = s0; }
@@ -1073,6 +1077,7 @@ function youRoll(c, f){
 function damageFoes(f, n){
   for(const x of f.foes){ if(n<=0) break; if(x.mr<=0 || (x.at && f.turn < x.at) || waitWave(f, x)) continue; if(x.ar){ n -= x.ar; if(n<=0) break; } const k = Math.min(x.mr, n); x.mr -= k; n -= k; }
 }
+function fightPre(c, f){ if(f.venomPending) return 'venom'; if(f.special==='spider' && f.turn===0 && !f.webDone) return 'web'; if(c.g.slip && f.turn>=2 && f.slipTried!==f.turn) return 'slip'; return ''; }
 function round(c, mode){
   const f = c.g.fight; if(!f) return;
   f.turn++; f.usedWeapon = true; if(f.ak){ c.g.flags.turns = num(c.g.flags.turns) + 1; if(!f.start) f.start = num(c.at.CON);
@@ -1086,8 +1091,6 @@ function round(c, mode){
   if(f.ao){ if(f.ao.turnsFlag) c.g.flags[f.ao.turnsFlag] = f.turn; if(f.ao.halveAfter1) f.halveAdds = f.turn > 1;
     if(f.aoDrawAt && f.turn > f.aoDrawAt){ f.aoDrawAt = 0; const sp = c.g.items.find(i => i.weapon); if(sp){ c.wpn = Object.assign({}, sp.weapon); c.g.items = c.g.items.filter(i => i!==sp); say(c, `You draw your ${c.wpn.n}.`); } else say(c, 'You have no other weapon: you fight on barehanded.'); }
     f.aoNoDmg = false; if(f.ao.hitSR){ if(!savingRoll(c, f.ao.hitSR.lvl||1, f.ao.hitSR.attr||'SPD')){ f.aoNoDmg = true; say(c, f.ao.hitSR.say || 'You miss the saving roll: this round your roll only defends.'); } } }
-  if(c.g.slip && f.turn>2){ if(savingRoll(c,1,book(c).rules.slipAttr||'LK')){ c.g.slip=false; say(c,'You grab your weapon back.'); } }
-  if(f.special==='spider' && f.turn===1){ if(!savingRoll(c,1,'LK')){ f.half = true; say(c,'Caught in the web: you fight at half strength until the spider dies.'); } }
   if(f.venomOn && !f.noPoison){ damageFoes(f, num(c.g.mods.venom)); }
   if(f.special==='giant' && mode==='dodge'){
     if(savingRoll(c,1,f.dodge||'LK')){ const r = roll(Math.max(1,num(c.wpn.d))*(c.g.mods.diceMul||1)); damageFoes(f, sum(r)); rec('Dodge and strike', r, 6, 0); say(c, `You dodge and strike for ${sum(r)}. Giant MR ${alive(f).length?f.foes[0].mr:0}.`); }
@@ -1257,7 +1260,7 @@ function afterRound(c, f, took){
   if(f.special==='roach' && took>0 && !f.roachAt) f.roachAt = f.turn;
   if(f.after2 && f.turn===2 && !checkDeath(c) && f.foes.some(x=>x.mr>0)){ const his = f.foes.reduce((a,x)=>a+x.mr0-x.mr,0); syncFlag(c, f); c.g.fight = null; c.g.q.shift(); const b = f.took > his ? f.after2.lose : f.after2.win; say(c, f.took > his ? 'After two rounds you are losing.' : 'After two rounds he is losing.'); c.g.q.unshift(...b); return run(c); }
   if(f.special==='rabid' && took>0){ if(f.rabies==='triple'){ if(!c.g.flags.rabies){ c.g.flags.rabies = true; say(c,'The rabid dog bit you. You have rabies: from now on every hit you take is tripled.'); } } else { say(c,'The rabid dog bit you. Rabies takes you.'); return finish(c,'dead'); } }
-  if(f.special==='snake' && took>0 && !f.venomRolled){ f.venomRolled = true; f.poisoned = d6() >= 4; say(c, f.poisoned ? 'The snake is poisonous.' : 'The snake is not poisonous.'); }
+  if(f.special==='snake' && took>0 && !f.venomRolled){ f.venomPending = true; }
   if(num(c.at.CON) <= 0 && c.wpn && c.wpn.sure && !f.foes.some(x=>x.mr>0)){ c.at.CON = 1; say(c, 'You both fall, but the flame dagger feeds you its life: CON 1.'); }
   if(f.hitsKill && num(took) > 0 && !c.g.flags.immune){ say(c, 'Its venom has no antidote. You die.'); c.at.CON = 0; }
   if(checkDeath(c)) return;
@@ -1276,12 +1279,12 @@ function win(c, f){
   if(f.turn===1 && c.g.flags.zombie && !c.g.flags.zombieGone){ c.at.ST = num(c.at.ST) + 1; say(c, 'Won in the first round: your zombie rabbit feeds and your ST rises by 1.'); }
   c.ap = num(c.ap) + ap; say(c, `${f.name} defeated. +${ap} AP.`); (c.g.beat = c.g.beat || []).push(f.name);
   if(f.poisoned){ const b = num(c.at.ST); c.at.ST = Math.floor(b/2); c.g.trip.push({a:'ST', d:c.at.ST-b}); say(c,`Snake venom halves your ST until you leave: ${b} → ${c.at.ST}.`); }
-  c.g.fight = null; c.g.q.shift();
+  c.g.fight = null; c.g.q.shift(); if(c.g.slip){ c.g.slip = false; say(c, 'You pick up your weapon and wipe it clean.'); }
   { const w = c.wpn || {}; if(w.oneFight){ say(c, `${w.n} has served its one fight. It self-destructs.`); c.wpn = {n:'Bare hands', d:1, a:0}; } else if(w.afterSR && !savingRoll(c, w.afterSR.lvl, w.afterSR.attr)){ say(c, `${w.n} was broken in the fight.`); c.wpn = {n:'Bare hands', d:1, a:0}; } else if(w.afterSR) say(c, `${w.n} survived the fight.`); }
   const trStep = f.tr ? [{t:'trChance', tr:f.tr, magic:!!f.trMagic}] : [];
-  if(f.special==='snake' && d6()===1){ say(c,'Its mate comes looking for you!'); c.g.q.unshift({t:'fight', live:true}); const m = book(c).WM[6]; startFight(c,{name:'Second giant snake', foes:[makeFoe(c,boost(c,m.mr))], special:'snake', tr:m.tr, wm:true, win:[]}); return; }
+  const mate = f.special==='snake' ? [{t:'roll', d:'1d6', q:'Roll for the snake\'s mate: a 1 means it comes looking for you', tbl:{1:[{t:'snakeMate'}]}}] : [];
   if(f.special==='jelly'){ say(c,'You spend a turn cleaning the slime off your weapon.'); c.g.q.unshift({t:'wm', slip:true}); }
-  c.g.q.unshift(...trStep, ...(f.water && !f.noDisease ? [{t:'disease'}] : []), ...(f.win||[]));
+  c.g.q.unshift(...trStep, ...mate, ...(f.water && !f.noDisease ? [{t:'disease'}] : []), ...(f.win||[]));
   run(c);
 }
 function runAway(c){
@@ -1593,13 +1596,13 @@ const CUSTOM = {
     if(act==='run'){ if(savingRoll(c,1,'LK')){ c.g.cust=null; enter(c,'2A'); } else { const h=hurt(c,2,true); say(c,`You fail to get away and take ${h}.`); checkDeath(c); } }
   },
   stampede(c, act){
-    if(act!=='go') return;
-    const at = book(c).rules.stampedeChoice && num(c.at.DEX) > num(c.at.LK) ? 'DEX' : 'LK'; if(book(c).rules.stampedeChoice) say(c, `You use your better attribute, ${at}, for the three saving rolls.`); let miss = 0; for(let i=0;i<3;i++) if(!savingRoll(c,1,at)) miss++;
-    if(miss===0){ const b=num(c.at.ST); c.at.ST=b-4; c.g.trip.push({a:'ST',d:-4}); say(c,'You dodge the whole herd but are exhausted: ST -4 until you rest or leave.'); }
-    if(miss===1){ const x=rollExpr('d6'); hurt(c,x.t,true); say(c,`Grazed by a buffalo: ${x.t} hits.`); }
-    if(miss===2){ const x=rollExpr('3d6'); hurt(c,x.t,true); say(c,`Trampled: ${x.t} hits.`); }
-    if(miss===3){ say(c,'The herd smashes you to dust.'); return finish(c,'dead'); }
-    if(checkDeath(c)) return; c.g.q.shift(); run(c);
+    const at = book(c).rules.stampedeChoice && num(c.at.DEX) > num(c.at.LK) ? 'DEX' : 'LK';
+    let cu = c.g.cust; if(!cu || cu.fn!=='stampede'){ cu = c.g.cust = {fn:'stampede', n:0, miss:0}; if(book(c).rules.stampedeChoice) say(c, `You use your better attribute, ${at}, for the three saving rolls.`); }
+    if(act==='go' && cu.n < 3){ cu.n++; if(!savingRoll(c,1,at)) cu.miss++; say(c, `Saving roll ${cu.n} of 3: ${cu.miss} missed so far.`); if(cu.n < 3) return; const miss = cu.miss;
+      if(miss===0){ c.at.ST=num(c.at.ST)-4; c.g.trip.push({a:'ST',d:-4}); say(c,'You dodge the whole herd but are exhausted: ST -4 until you rest or leave.'); c.g.cust=null; c.g.q.shift(); return run(c); }
+      if(miss===3){ c.g.cust=null; say(c,'The herd smashes you to dust.'); return finish(c,'dead'); }
+      return; }
+    if(act==='hits' && cu.n===3){ const x=rollExpr(cu.miss===1?'d6':'3d6'); hurt(c,x.t,true); say(c, cu.miss===1 ? `Grazed by a buffalo: ${x.t} hits.` : `Trampled: ${x.t} hits.`); c.g.cust=null; if(checkDeath(c)) return; c.g.q.shift(); run(c); }
   },
   buffalo(c, act){
     let cu = c.g.cust; if(!cu){ cu = c.g.cust = {fn:'buffalo', kills:0, turn:0}; say(c,'You face the herd one buffalo at a time. Kill at least three; you may stop after that, up to ten.'); return; }
@@ -1612,7 +1615,7 @@ const CUSTOM = {
       if(checkDeath(c)) return;
       if(cu.kills>=10) CUSTOM.buffalo(c,'stop');
     }
-    if(act==='stop'){ if(cu.kills<3) return; if(cu.kills){ c.g.items.push({id:'hides', name:`Buffalo hides x${cu.kills}`, value:5*cu.kills, w:10*cu.kills}); say(c,`You take ${cu.kills} hides (5 gp each, weight 10 each).`); } c.g.cust=null; c.g.q.shift(); run(c); }
+    if(act==='stop'){ if(cu.kills<3) return; const k = cu.kills; c.g.cust=null; c.g.q.shift(); if(k) c.g.q.unshift({t:'choose', q:`Take the hides of the ${k} buffalo you killed? (5 gp each, weight 10 each)`, o:[['Take all '+k, [{t:'item', name:`Buffalo hides x${k}`, value:5*k, w:10*k}]], ['Take one', [{t:'item', name:'Buffalo hide', value:5, w:10}]], ['Leave them', []]]}); run(c); }
   },
   smoke(c, act){
     if(act!=='go') return; const n = d6(); rec('Turns in the smoke', [n], 6, 0); say(c, `It takes ${n} turns to find the way out. A monster met in the smoke is fought at half strength.`);
@@ -1648,8 +1651,8 @@ const CUSTOM = {
     if(act!=='go') return;
     const r = daro(), t = sum(r) + num(c.at.DEX) + num(c.at.LK); rec('Climb out', r, 6, num(c.at.DEX)+num(c.at.LK));
     if(t>30){ say(c, `Climb: ${t}, over 30. You get out.`); c.g.q.shift(); return enter(c,'22C'); }
-    say(c, `Climb: ${t}, not enough.`);
-    const w = d6(); if(w===6){ say(c,'A wandering monster finds you in the pit.'); c.g.q.unshift({t:'wmfight'}); run(c); }
+    say(c, `Climb: ${t}, not enough. Roll for a wandering monster, then try again.`);
+    c.g.q.unshift({t:'wm'}); run(c);
   }
 };
 
@@ -1695,13 +1698,16 @@ const A = {
     say(c, 'You miss.'); if(T2.lose){ const old = c.wpn; const d = c.g.items.find(i=>i.weapon && isDagger(i.weapon)); if(d && !isDagger(old)){ c.g.items = c.g.items.filter(i=>i!==d); say(c, `Your ${d.weapon.n} is gone.`); } else { say(c, `Your ${old.n} is gone.`); c.wpn = {n:'Bare hands', d:1, a:0}; } } },
   gleech(c){ if(!num(c.g.leeches)) return; c.g.leeches--; c.at.CON = num(c.at.CON) - 2; say(c, `You tear a leech off: 2 CON. ${c.g.leeches} left. CON ${c.at.CON}.`); checkDeath(c); },
   gburn(c){ if(!num(c.g.leeches) || c.g.burnAt===c.g.pathN) return; c.g.leeches--; c.g.burnAt = c.g.pathN; say(c, `You burn a leech off with your torch. ${c.g.leeches} left.`); },
+  gwmn(c){ const st = c.g.q[0]; if(!st || st.t!=='wmfight' || !st.pend) return; const m = book(c).WM[st.r];
+    if(st.pend==='count'){ const r = d6(); rec('How many '+m.name.toLowerCase(), [r], 6, 0); if(m.count==='bats' && r===1){ st.pend = 'count2'; say(c, 'A 1: add one and roll again.'); return; } st.n = m.count==='bats' ? r : (m.count==='1d6-1' ? r-1 : m.count==='1d6' ? r : rollExpr(m.count).t); say(c, `${st.n} ${m.name.toLowerCase()}.`); st.pend = null; return startWM(c, st); }
+    if(st.pend==='count2'){ const r = d6(); rec('How many bats (roll again, +1)', [r], 6, 1); st.n = r + 1; say(c, `${st.n} ${m.name.toLowerCase()}.`); st.pend = null; return startWM(c, st); }
+    if(st.pend==='dmg'){ const ex = (m.direct||m.auto).replace('1d6','d6'), x = rollExpr(ex); rec(m.name+': hits', x.r, 6, x.t - (x.r||[]).reduce((a,b)=>a+b,0)); st.dmg = x.t; st.pend = null; return startWM(c, st); } },
   gwmtbl(c){ const st = c.g.q[0]; if(!st || st.t!=='wmfight') return; const a = d6(), b = d6(); st.r = a + b; rec('Wandering monster table', [a, b], 6, 0); say(c, `Wandering monster table: ${a} + ${b} = ${st.r}.`); startWM(c, st); },
   grest(c){ const st = c.g.q[0]; if(!st || st.t!=='go' || num(c.at.ST) >= num(c.g.st0)) return; c.at.ST = num(c.at.ST) + 1; c.g.trip.push({a:'ST', d:1}); const r = d6(); rec('Rest: wandering monster check',[r],6,0);
     say(c, `You rest a turn: ST ${c.at.ST} of ${c.g.st0}. Monster check: ${r}.`); if(r===6){ say(c, 'A wandering monster finds you resting.'); c.g.q.unshift({t:'wmfight'}); return run(c); } },
   gwm(c){ const st = c.g.q.shift(); const r = d6(); rec('Wandering monster check',[r],6,0);
     if(r===(st.on||6)){ say(c, `Monster check: ${r}, a wandering monster!`); if(st.half) c.g.halfNext = true; if(st.halfFirst) c.g.halfFirstNext = true;
-      if(st.slip && d6()<=2){ c.g.slip = true; say(c,'Your slimy weapon slips from your grasp: bare hands on the second round, then a saving roll each round to recover it.'); }
-      c.g.q.unshift({t:'wmfight'}); }
+      c.g.q.unshift(...(st.slip ? [{t:'roll', d:'1d6', q:'Your weapon is still slimy: a 1 or 2 means it slips from your grasp', tbl:{1:[{t:'slipRoll'}], 2:[{t:'slipRoll'}]}}] : []), {t:'wmfight'}); }
     else say(c, `Monster check: ${r}, all quiet.`);
     run(c); },
   gsit(c){ const st = c.g.q.shift(), r = roll(3); let n = sum(r); rec('Your situation', r, 6, 0);
@@ -1709,6 +1715,7 @@ const A = {
     if(last && n === last){ n = n >= 18 ? 3 : n+1; extra = ` Same as last time, so you go on to ${n}A.`; }
     say(c, `Three dice: ${sum(r)}.${extra}`); enter(c, n+'A'); },
   gfight(c){ round(c); },
+  gfightpre(c){ const f = c.g.fight; if(!f) return; const k = fightPre(c, f); if(k==='venom'){ f.venomPending = false; f.venomRolled = true; const r = d6(); rec('Snake venom', [r], 6, 0); f.poisoned = r >= 4; say(c, f.poisoned ? `Venom die ${r}: the snake is poisonous.` : `Venom die ${r}: the snake is not poisonous.`); } else if(k==='web'){ f.webDone = true; if(!savingRoll(c,1,'LK')){ f.half = true; say(c,'Caught in the web: you fight at half strength until the spider dies.'); } else say(c,'You avoid the web.'); } else if(k==='slip'){ f.slipTried = f.turn; if(savingRoll(c,1,book(c).rules.slipAttr||'LK')){ c.g.slip=false; say(c,'You grab your weapon back.'); } else say(c,'You fail to reach your weapon: bare hands this round.'); } },
   gmad(c){ const st = c.g.q[0]; if(!st) return; if(st.t==='go'){ const oo = st.o.filter(o=>!o[2] || [].concat(o[2]).every(x=>test(c,x))), o = oo[rnd(oo.length)-1]; say(c, `The Mad Hat picks: ${o[0]}.`); return A.ggo(c, o[1]); } if(st.t==='choose'){ const ok = st.o.map((o,i)=>[o,i]).filter(([o])=>!o[2] || [].concat(o[2]).every(x=>test(c,x))); const [o,i] = ok[rnd(ok.length)-1]; say(c, `The Mad Hat picks: ${o[0]}.`); return A.gchoose(c, i); } },
   gfire(c){ const f = c.g.fight; if(!f) return; f.fire = true; round(c); },
   gblink(c){ const f = c.g.fight; if(!f || c.g.flags.blinked) return; c.g.flags.blinked = true; f.blink = true; round(c); },
@@ -1815,7 +1822,7 @@ function odds(c, f){
   const left = alive(f); if(!left.length) return '';
   let fd=0, fa=0; for(const x of left){ if(x.fd!=null){ fd += x.fd; fa += x.fa; } else { fd += T.monDice(c, x.mr, x.mr0); fa += T.monAdds(c, x.mr, f.turn+1); } }
   fd = Math.max(fd ? 1 : 0, fd + num(c.g.mods.foeDice));
-  let yd = Math.max(1, num(c.wpn.d)) * (c.g.mods.diceMul||1) + (c.wpn.n!=='Bare hands' ? T.warDice(c) : 0); if(c.g.mods.flying) yd += Math.max(1, num(c.wpn.d)); if(c.g.slip) yd = 1;
+  let yd = Math.max(1, num(c.wpn.d)) * (c.g.mods.diceMul||1) + (c.wpn.n!=='Bare hands' ? T.warDice(c) : 0); if(c.g.mods.flying) yd += Math.max(1, num(c.wpn.d)); if(c.g.slip && c.g.fight && c.g.fight.turn >= 1) yd = 1;
   const ya = ttAdds(c) + num(c.wpn.a) + num(c.extra) + num(c.g.mods.adds);
   let yAvg = yd*3.5 + ya; if(f.half) yAvg /= 2; const fAvg = fd*3.5 + fa, ar = armor(c);
   const sp = T.R(c).spite ? fd/6 : 0, hit = Math.round(Math.max(fAvg - yAvg - ar, sp)), con = num(c.at.CON);
@@ -1835,7 +1842,7 @@ function stepView(c){
   if(!g.fight && needsDice(c, st)){ const [lab, n] = diceLabel(c, st); return diceBtn('gdice', esc(lab), n); }
   if(g.fight){ const f = g.fight, left = alive(f);
     return `<div class="gfight"><p class="gfoe"><b>${esc(f.name)}</b>${left.length>1?` ×${left.length}`:''} · MR ${left.reduce((a,x)=>a+x.mr,0)}${f.half?' · you fight at half strength':''}</p>
-    ${g.pendOffer?`<p>He offers to give up.</p><div class="acts"><button class="go" data-a="gaccept">Accept and let him go</button><button data-a="gdecline">Keep fighting</button></div>`:
+    ${fightPre(c,f)?`<p class="gq">${fightPre(c,f)==='venom'?'The snake has bitten you. Roll a die: 4, 5 or 6 means it is poisonous.':fightPre(c,f)==='web'?'The spider spins its web: make a first-level saving roll on Luck, or fight at half strength until it dies.':'Make a saving roll to pick up your weapon.'}</p>${diceBtn('gfightpre', fightPre(c,f)==='venom'?'One die: is it poisonous?':fightPre(c,f)==='web'?'Saving roll: dodge the web':'Saving roll: grab your weapon', fightPre(c,f)==='venom'?1:2)}`:g.pendOffer?`<p>He offers to give up.</p><div class="acts"><button class="go" data-a="gaccept">Accept and let him go</button><button data-a="gdecline">Keep fighting</button></div>`:
     `${odds(c,f)}${diceBtn('gfight', f.free1&&f.turn===0?'Strike first':'Fight a round', yourDice(c), null, 'the app rolls your foe\'s dice')}<div class="acts">${num(c.g.flags.ch_arm) > 0 && !f.armNow ? '<button data-a="gcharm" data-v="arm">Clasp on the Armband of Power for the next round</button>' : ''}${num(c.g.flags.ch_cap) > 0 && !f.capNow ? '<button data-a="gcharm" data-v="cap">Put on the Cap of Phantoms for the next round</button>' : ''}${num(c.g.flags.dieFight) > 0 && !f.extraD ? '<button data-a="gfortune" data-v="fight">Use the fortune stones: an extra die for this whole fight</button>' : ''}${num(c.g.flags.dieRound) > 0 && !f.extraD1 ? '<button data-a="gfortune" data-v="round">Use the fortune stones: an extra die next round</button>' : ''}${num(c.g.flags.mrOnce) && f.turn===0 ? `<button data-a="gfortune" data-v="mr">Use the fortune stones on this foe (${num(c.g.flags.mrOnce)} to its rating)</button>` : ''}${(hasItem(c,'singlekill') || (c.wpn && c.wpn.k==='singlekill')) && !f.thrown ? '<button data-a="gthrow">Throw Singlekill (yell its name: it kills one foe)</button>' : ''}${f.magic?castable(c).filter(k=>SPELLS[k].atk).map(k=>`<button data-a="gfspell" data-v="${k}">${esc(SPELLS[k].n)} (${costLabel(c,k)})</button>`).join(''):''}${f.special==='giant'?diceBtn('gdodge','Dodge: a saving roll',2):''}${f.noRun?'':diceBtn('grun','Run for the exit: a saving roll on Luck',2)}${f.escape && f.turn >= num(f.escape.after) && (!f.escape.spell || [].concat(f.escape.spell).some(x => castable(c).includes(x))) ? `<button data-a="gescape">${esc(f.escape.label)}</button>` : ''}${f.thrw && !f.thrown && (!f.thrw.need || isDagger(c.wpn) || /spear|pilum/i.test(c.wpn.n||'') || c.g.items.some(i=>i.weapon && isDagger(i.weapon))) ? diceBtn('gthrow', esc(f.thrw.label), 2) : ''}${book(c).rules.fleeTo && !f.noFlee && f.fleeTried!==f.turn && !(f.foeFree1 && f.turn===0) ? diceBtn('gflee', `Flee: a level ${Math.max(1, alive(f).length)} saving roll on ${num(c.at.SPD) > num(c.at.LK) ? 'Speed' : 'Luck'}`, 2) : ''}${hasItem(c,'wombat') && !f.wombat && !f.noPoison ? '<button data-a="gwomb">Coat your weapon with Wombat Venom</button>' : ''}${perk(c,'gauntlet') && !f.flameUsed ? diceBtn('ggaunt','War Gauntlet: flame (3 dice straight off it)',3,'flame') : ''}${perk(c,'gauntlet') && !f.dartUsed ? diceBtn('ggaunt','War Gauntlet: dart (2 dice)',2,'dart') : ''}${perk(c,'gauntlet') && !f.punched ? diceBtn('ggaunt',`War Gauntlet punch: ${Math.min(10, Math.floor(num(c.at.ST)/2))} dice this round`, Math.min(10, Math.floor(num(c.at.ST)/2)),'punch') : ''}${perk(c,'steward') ? `<button data-a="gtime" data-v="age">Age it to death (40 ${spellStat(c)})</button>${diceBtn('gtime',`Move faster than time: a free combat turn (15 ${spellStat(c)})`, yourDice(c), 'fast')}` : ''}${f.fnote?`<p class="hint">${esc(f.fnote)}</p>`:''}${hasItem(c,'firering')?diceBtn('gfire','Fight a round and throw a fireball (ring of fire: +100, but you take 50)', yourDice(c)):''}${hasItem(c,'mantle')&&!c.g.flags.blinked?diceBtn('gblink','Fight a round and blink out (mantle, once)', yourDice(c)):''}${hasItem(c,'prot')?diceBtn('gprot','Drink the potion of the protagonist and fight (roll twice, keep the better)', yourDice(c)):''}${hasItem(c,'sling')?diceBtn('gsling','Shoot the slingshot instead (level 2 saving roll on DEX: 10 hits)',2):''}</div>${num(f.stall)>=8?`<p class="hint">${num(f.stall)} rounds and nobody has been hurt.</p><div class="acts"><button data-a="gstall">Let it go (no AP, no treasure)</button></div>`:''}`}</div>`; }
   if(!st) return '<p class="hint">Nothing to do here. Pick a direction.</p>';
   const L = (t, sub) => `<p class="gq">${t}</p>${sub?`<p class="hint" style="margin-top:4px">${sub}</p>`:''}`;
@@ -1854,6 +1861,7 @@ function stepView(c){
       if(at.includes('~')){ const [ts, fb] = at.split('~'), have = ts.split('/').filter(k => c.tal && num(c.tal[k]) > 0); if(have.length){ const k = have.reduce((a,b) => num(c.tal[b]) > num(c.tal[a]) ? b : a); c.at[k] = num(c.tal[k]); try { return `${L(`Make your saving roll: level ${L1} on your ${k} talent`, `Needs ${15+5*L1} with your ${k} talent of ${c.tal[k]} added. About ${T.chance(c, L1, k)}%.`)}${diceBtn('gsr','Roll your saving roll',2,null,'doubles add and roll again')}`; } finally { delete c.at[k]; } } at = fb; } return `${L(`Make your saving roll: level ${L1} on ${at}${RS.luckOnly && (st.attr||'LK')!=='LK' ? ` (the book says ${st.attr}; 1st edition uses Luck)` : ''}`, `Needs ${15+5*L1} with your ${at} of ${num(c.at[at])} added; ${RS.min ? `the dice must show at least ${RS.min}` : 'a roll of 3 always fails'}${RS.levelAdd ? `; if you miss, your level (${T.lvl(c)}) is added` : ''}${RS.human2nd && String(c.kin||'Human')==='Human' ? '; as a human you get a second try if you miss' : ''}. About ${T.chance(c, L1, at)}%.`)}${diceBtn('gsr','Roll your saving roll',2,null,'doubles add and roll again')}${c.g.flags.blg?diceBtn('gsr','Use Better Lucky Than Good: roll on Luck instead (once)',2,'blg'):''}${st.voice&&hasItem(c,'marmalade')?diceBtn('gsr','Eat the marmalade first: it doubles your roll if you need it',2,'marm'):''}`; }
     case 'check': return `${L(esc(st.q)+` must beat ${st.over}`,'Doubles add and roll again.')}${diceBtn('gcheck','Roll two dice',2,null,'doubles add and roll again')}`;
     case 'roll': return st.sides ? `${L(esc(st.q))}${diceBtn('groll', st.sides===10 ? 'Randomize 1 to 10' : 'Randomize 1 to '+st.sides, 1, null, '', st.sides)}` : `${L(esc(st.q))}${diceBtn('groll', st.d==='daro'?'Two dice (doubles add and roll again)':esc(st.d.replace('1d6','One die').replace('2d6','Two dice').replace('3d6','Three dice')), st.d==='daro'?2:diceCount(st.d))}`;
+    case 'wmfight': if(st.pend){ const m = book(c).WM[st.r]; return st.pend==='dmg' ? `${L(esc(m.name), esc(m.note||'You cannot fight it: roll its damage.'))}${diceBtn('gwmn', 'Roll the hits it does to you', /2d6|3d6/.test(m.direct||m.auto)?((m.direct||m.auto).match(/(\d)d6/)||[0,1])[1]*1:1)}` : `${L(esc(m.name), 'Roll to see how many.')}${diceBtn('gwmn', st.pend==='count2' ? 'Roll again and add one' : 'One die for how many', 1)}`; }
     case 'wmfight': return `${L('Roll on the wandering monster table', 'Two dice from 2 to 12 pick the monster. The book page beside you shows the table.')}${diceBtn('gwmtbl', 'Two dice on the wandering monster table', 2, null, 'plus a die for how many, if the table says so')}`;
     case 'wm': return `${L('Roll for a wandering monster', `A ${st.on||6} means one appears.`)}${diceBtn('gwm', 'One die for a wandering monster', 1)}`;
     case 'custom': return customView(c, st);
@@ -1886,7 +1894,7 @@ function customView(c, st){
     case 'treasureRoom': return `<p class="gq">Gold everywhere. Each 10 gp you pick up risks a wandering monster.</p><p class="hint">Picked up so far: ${cu?cu.got:0} gp.</p><div class="acts">${diceBtn('gcust','Pick up 10 gp: one die for a wandering monster',1,'pick')}${b('stop','Stop and move on')}</div>`;
     case 'fountain': return `<p class="gq">Drink: three dice decide which ability changes, which way, and by how much.</p>${diceBtn('gcust','Drink from the fountain',3,'go')}`;
     case 'octopus': if(!cu) return ''; return `<div class="gfight"><p class="gfoe"><b>Giant octopus</b> · ${c.g.cust.hp} left · ${c.g.cust.arms} arms fighting</p><p class="hint">Each arm rolls one die; on the first round only it also gets its adds. You cannot deal more than 10 per arm fighting in one round.</p>${diceBtn('gcust','Fight a round', 2, 'fight', 'the app rolls the arms\' dice')}${diceBtn('gcust','Run for the exit: a saving roll on Luck',2,'run')}</div>`;
-    case 'stampede': return `<p class="gq">Three saving rolls to dodge the herd.</p>${diceBtn('gcust','Three saving rolls to dodge the herd',2,'go')}`;
+    case 'stampede': { const n = cu ? cu.n : 0; if(n===3) return `<p class="gq">${cu.miss===1?'Grazed by one buffalo: one die of hits.':'Trampled: three dice of hits.'}</p>${diceBtn('gcust', cu.miss===1?'One die of hits':'Three dice of hits', cu.miss===1?1:3, 'hits')}`; return `<p class="gq">Three saving rolls to dodge the herd.</p><p class="hint">Roll ${n+1} of 3${cu&&n?`: ${cu.miss} missed so far`:''}.</p>${diceBtn('gcust','Saving roll '+(n+1)+' of 3',2,'go')}`; }
     case 'buffalo': if(!cu) return ''; return `<div class="gfight"><p class="gfoe"><b>Buffalo herd</b> · ${c.g.cust.kills} killed</p><p class="hint">Each buffalo rolls 2 dice + 7. Beat it by 5 to kill it.</p>${diceBtn('gcust','Face the next buffalo',2,'fight','the app rolls the buffalo\'s dice')}<div class="acts">${c.g.cust.kills>=3?b('stop','Let the rest go by'):''}</div></div>`;
     case 'smoke': return `<p class="gq">Find your way out through the smoke.</p>${diceBtn('gcust','One die for how many turns it takes',1,'go')}`;
     case 'flip': if(c.g.flipK) return `<p class="gq">You bet your ${c.g.flipK==='gold'?'gold':esc(c.g.flipK)}. A 1, 2 or 3 wins.</p>${diceBtn('gcust','Flip the coin (one die)',1,'go')}`; return `<p class="gq">Pick what to flip for: win doubles it, losing drops it to 1.</p><div class="gopts">${['ST','IQ','LK','CON','DEX','CHR'].map(k=>`<button data-a="gcust" data-v="pickflip" data-w="${k}"><span>${k}</span><b>${num(c.at[k])}</b></button>`).join('')}<button data-a="gcust" data-v="pickflip" data-w="gold"><span>All your gold</span><b>${num(c.gold)}</b></button></div>`;
