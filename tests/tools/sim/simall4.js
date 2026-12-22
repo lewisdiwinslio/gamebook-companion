@@ -11,7 +11,7 @@ const S = Object.keys(bk.S).filter(k => k !== 'start');
 for (const sec of S) for (let r = 0; r < K; r++) {
   const c = {name: 'Sim', book: bk.title, sys: bk.sys, inv: [], sf: {}};
   try {
-    G.A.sgroll(c); G.A.sgpotpick(c, ['skill','strength','fortune'][r % 3]); G.A.sgstart(c);
+    G.A.sgroll(c); G.A.sgpotpick(c, ['skill','strength','fortune'][r % 3]); if (bk.spellPick) { const L = bk.spellPick.list.map(x => x[0]); for (let i = 0; i < 40; i++) G.A.sgsp(c, L[Math.floor(R() * L.length)]); } G.A.sgstart(c);
     c.gold = Math.floor(R() * 40); c.prov = Math.floor(R() * 6);
     for (const it of extra) if (R() < 0.7) c.inv.push(it);
     if (R() < 0.5) c.sf.tattoo = 1;
@@ -21,7 +21,7 @@ for (const sec of S) for (let r = 0; r < K; r++) {
       steps++;
       const h = G.card(c); const btn = [...h.matchAll(/data-a="(sg[a-z]+)"(?: data-v="([^"]*)")?/g)].map(m => [m[1], m[2]]).filter(([a]) => !['sgquit','sgagain','sglibra','sgeatany','sgwield','sgkeepcard','sgpregen','sgtype','sgroll','sgnext','sgrule'].includes(a) && !(a==='sguse' && R() < 0.9) && !(a==='sgflee' && R() < 0.8));
       if (!btn.length) { stuck[c.g.sec] = (stuck[c.g.sec]||0) + 1; break; }
-      const [a, v] = btn[Math.floor(R() * btn.length)]; G.A[a](c, v);
+      const [a, v] = btn[Math.floor(R() * btn.length)]; if (a === 'sgnum') c._num = String(1 + Math.floor(R() * 3)); G.A[a](c, v);
     }
     if (c.g && c.g.over === 'win') wins++;
     if (c.g && !c.g.over && steps >= 3000) loops[c.g.sec] = (loops[c.g.sec]||0) + 1;
