@@ -15,7 +15,7 @@ for k in $(cd $W/books && ls *.js | sed 's/\.js$//' | grep -E '^(bc|bcd|ded|dedd
   case $k in ak|akd) R=$(cd /tmp/sim && ONLY=start node simo2.js $k 300 2>&1);; *) R=$(cd /tmp/sim && node simo2.js $k 50 2>&1);; esac; E=$(echo "$R" | grep -c "ERR"); S=$(echo "$R" | grep -o "stuck [^']*" | sed "s/stuck //" | while read s; do echo "$KNOWN" | grep -qw "$k:$s" || echo $s; done | tr '\n' ' ')
   [ "$E" != "0" -o -n "$S" ] && { echo "  FAIL $k errors=$E stuck=$S"; FAIL=1; } || echo "  ok $k"; done
 echo "== 3. Fighting Fantasy and Sorcery! simulations"
-for k in ff1 ff2 ff3 ff5 ff6 ff7 ff10 ff24 sor1 sor2 sor3 sor4; do [ -f $W/books/$k.js ] || continue; R=$(cd /tmp/sim && node simall4.js $k $W/books/$k.js 15 2>&1 | tail -1)
+for k in ff1 ff2 ff3 ff9 ff5 ff6 ff7 ff10 ff24 sor1 sor2 sor3 sor4; do [ -f $W/books/$k.js ] || continue; R=$(cd /tmp/sim && node simall4.js $k $W/books/$k.js 15 2>&1 | tail -1)
   echo "$R" | grep -q "errs 0 {}" && echo "  ok $k" || { echo "  FAIL $k $R"; FAIL=1; }; done
 echo "== 4. every map: every possible move drawn (checkall) and no crowded labels"
 for k in $(node -e "global.window={};require('$W/books/maps.js');console.log(Object.keys(window.BOOKMAPS).join(' '))"); do
