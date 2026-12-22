@@ -3,6 +3,30 @@
 These are the rules learned building the guides so far. Every new guide and every new map follows all of them.
 Nothing is shown to the user as done until every check below has passed.
 
+## The gate: nothing ships until it passes
+Run `bash tests/check_all.sh` after every change to a guide, a map or the shared engine, and before reporting anything
+done. It must end with GATE PASSED. It runs, in order:
+1. every recorded winning path (tests/golden), each must still reach its end;
+2. random-path simulations of every Tunnels & Trolls guide (no errors, no stuck spots beyond the listed harness limits);
+3. random-path simulations of every Fighting Fantasy and Sorcery! guide (no errors);
+4. every possible move on every map (on the map, place drawn, way shown) and no crowded labels.
+A new guide or map is added to the gate in the same change: its recording in tests/golden, its key in check_all.sh,
+its map data in tests/tools/maps/data. The tools it runs live in tests/tools, so a fresh machine can run it.
+The browser walk-through on a computer screen and the full page-by-page read-through still come on top of the gate.
+
+## Order of work for a new guide
+1. Read the rules and every section's page image; note every place, choice, roll, fight, item and flag.
+2. Build the guide; build its map from the book's own directions and names.
+3. Full side-by-side read-through of every section against its page; fix every mismatch; write rulings for unclear text.
+4. Record its winning path; add it to the gate; run the gate until it passes.
+5. Walk it in the browser on a computer screen; look at the map full size and in play, in every theme.
+6. Push to GitHub, update the Claude copy, and report briefly.
+
+## Book files
+- When new scans arrive, compare each with the copy already in the collection and keep the better one: sharper, complete
+  (no missing or repeated pages), selectable text where possible. Never swap the copy a built guide's page links are made
+  for unless the guide is re-linked to the new copy.
+
 ## Working with the user
 - The user plays on the GitHub copy (https://lewisdiwinslio.github.io/gamebook-companion/). Push there and keep the Claude copy in step; say "updated", never "published".
 - No shortcuts. Work it to perfection, then report briefly. Expect "is it perfect?" and be able to say yes honestly, or say exactly what is not.

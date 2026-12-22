@@ -1,0 +1,362 @@
+# Draws a hand-made map of a book's place from /tmp/hand/<key>_place.py and the guide's sections.
+import json,sys,math,random,html,importlib.util,re
+key=sys.argv[1]; src=sys.argv[2] if len(sys.argv)>2 else key
+spec=importlib.util.spec_from_file_location('m',f'/tmp/hand/{src}_place.py'); H=importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
+S=json.load(open(f'/tmp/dm/{key}.spec.json')); TITLE=getattr(H,'TITLE',S['title'])
+esc=lambda t: html.escape(t,quote=True); R=random.Random(key)
+U=getattr(H,'U',110); PAD=getattr(H,'PAD',0.9)
+EXT=getattr(H,'CITY',[])+([(getattr(H,'SEA_W')-1.6,0)] if getattr(H,'SEA_W',None) is not None else [])+([(H.TOWER[0],H.TOWER[1]-0.3)] if hasattr(H,'TOWER') else [])
+allx=[v[1] for v in H.PLACES.values()]+[p[0] for p in H.POINTS.values()]+[p[0] for p in getattr(H,'WALL',[])]+[p[0] for p in EXT]
+ally=[v[2] for v in H.PLACES.values()]+[p[1] for p in H.POINTS.values()]+[p[1] for p in getattr(H,'WALL',[])]+[p[1] for p in EXT]
+x0=min(allx)-PAD; y0=min(ally)-PAD; W=(max(allx)-x0+PAD)*U; Hh=(max(ally)-y0+PAD)*U+70
+if getattr(H,'SEA_X',None) is not None: W=max(W,(H.SEA_X-x0+1.4)*U)
+def XY(x,y): return ((x-x0)*U,(y-y0)*U+70)
+def PXY(k):
+    if k in H.PLACES: return XY(H.PLACES[k][1],H.PLACES[k][2])
+    return XY(*H.POINTS[k])
+# which sections are at each place
+secs={k:[] for k in H.PLACES}; miss=[]
+if hasattr(H,'build_secs'): secs=H.build_secs(key)
+for p in ([] if hasattr(H,'build_secs') else S['places'].values()):
+    t=H.WHERE.get(p['name'])
+    if t: secs[t]+=p['secs']
+    else: miss.append(p['name'])
+if miss: print('NOT PLACED:',miss)
+loc={}
+for k,ss in secs.items():
+    x,y=PXY(k)
+    for s in ss: loc[s]=[round(x),round(y)]
+items=[]
+# ---- background
+STY=getattr(H,'STYLE','city')
+bg=f'<rect width="{W:.0f}" height="{Hh:.0f}" fill="url(#lm-pg)"/>'+(f'<rect width="{W:.0f}" height="{Hh:.0f}" fill="url(#lm-grid)"/>' if STY=='dungeon' else '')
+road_pts=[]
+for name,seq,kind in H.ROADS:
+    pts=[PXY(k) for k in seq]
+    for (ax,ay),(bx,by) in zip(pts,pts[1:]):
+        n=max(2,int(math.hypot(bx-ax,by-ay)/12))
+        for i in range(n+1): road_pts.append((ax+(bx-ax)*i/n, ay+(by-ay)*i/n, kind))
+def near_road(x,y,r):
+    return any((x-a)**2+(y-b)**2<r*r for a,b,_ in road_pts)
+place_pts=[PXY(k) for k in H.PLACES]
+def near_place(x,y,r): return any((x-a)**2+(y-b)**2<r*r for a,b in place_pts)
+WALL=[XY(*p) for p in getattr(H,'WALL',[])]
+CITYP=[XY(*p) for p in getattr(H,'CITY',[])]
+def inpoly(x,y,P):
+    c=False
+    for i in range(len(P)):
+        (ax,ay),(bx,by)=P[i],P[i-1]
+        if (ay>y)!=(by>y) and x<(bx-ax)*(y-ay)/(by-ay+1e-9)+ax: c=not c
+    return c
+RIV=[XY(*p) for p in getattr(H,'RIVER',[])]; RIVW=getattr(H,'RIVER_W',0.3)*U
+def near_river(x,y,m):
+    for (ax,ay),(bx,by) in zip(RIV,RIV[1:]):
+        if ax<=x<=bx:
+            t=(x-ax)/(bx-ax+1e-9); yy=ay+(by-ay)*t
+            if abs(y-yy)<RIVW/2+m: return True
+    return False
+TOWR=None
+if hasattr(H,'TOWER'):
+    tx,tt,tb,tw=H.TOWER; (X1,Y1),(X2,Y2)=XY(tx-tw/2,tt),XY(tx+tw/2,tb); TOWR=(X1,Y1,X2,Y2)
+def in_tower(x,y,m=0): return TOWR and TOWR[0]-m<x<TOWR[2]+m and TOWR[1]-m<y<TOWR[3]+m
+def inside(x,y):
+    if CITYP: return inpoly(x,y,CITYP)
+    if not WALL: return False
+    xs=[p[0] for p in WALL]; ys=[p[1] for p in WALL]; return min(xs)<x<max(xs) and min(ys)<y<max(ys)
+sea=None; seaw=None
+if getattr(H,'SEA_W',None) is not None:
+    sx=XY(H.SEA_W,0)[0]
+    d=f'M{sx:.0f},0 '+' '.join(f'L{sx+math.sin(yy/70)*9:.0f},{yy}' for yy in range(0,int(Hh)+40,40))+f' L0,{Hh:.0f} L0,0 Z'
+    bg+=f'<path d="{d}" fill="#b3c6c3" stroke="#2c2117" stroke-width="2.5"/>'
+    for i in range(int(Hh/38)):
+        wx=12+R.random()*(sx-40); wy=40+R.random()*(Hh-60)
+        bg+=f'<path d="M{wx-9:.0f},{wy:.0f} q4.5,-5 9,0 t9,0" fill="none" stroke="#5d7f86" stroke-width="1.3"/>'
+    seaw=sx
+if RIV:
+    up=[(x,y-RIVW/2) for x,y in RIV]; dn=[(x,y+RIVW/2) for x,y in RIV][::-1]
+    def wav(pts):
+        out=[]
+        for (ax,ay),(bx,by) in zip(pts,pts[1:]):
+            n=max(1,int(abs(bx-ax)/30))
+            for i in range(n): t=i/n; out.append((ax+(bx-ax)*t, ay+(by-ay)*t+math.sin((ax+(bx-ax)*t)/23)*2.2))
+        out.append(pts[-1]); return out
+    pts=wav(up)+wav(dn)
+    bg+='<path d="M'+' L'.join(f'{x:.1f},{y:.1f}' for x,y in pts)+' Z" fill="#a9bdb9" stroke="#2c2117" stroke-width="2"/>'
+    for i in range(int(len(RIV)*5)):
+        k=R.randrange(len(RIV)-1); (ax,ay),(bx,by)=RIV[k],RIV[k+1]; t=R.random(); wx=ax+(bx-ax)*t; wy=ay+(by-ay)*t+R.uniform(-RIVW/4,RIVW/4)
+        bg+=f'<path d="M{wx-7:.0f},{wy:.0f} q3.5,-3 7,0 t7,0" fill="none" stroke="#5d7f86" stroke-width="1.1"/>'
+if getattr(H,'SEA_X',None) is not None:
+    sx=XY(H.SEA_X,0)[0]
+    d=f'M{sx:.0f},0 '+' '.join(f'L{sx+math.sin(yy/70)*10:.0f},{yy}' for yy in range(0,int(Hh)+40,40))+f' L{W:.0f},{Hh:.0f} L{W:.0f},0 Z'
+    bg+=f'<path d="{d}" fill="#b4c7c4" stroke="#2c2117" stroke-width="2.5"/>'
+    for i in range(int(Hh/45)):
+        wx=sx+30+R.random()*(W-sx-50); wy=40+R.random()*(Hh-60)
+        bg+=f'<path d="M{wx-9:.0f},{wy:.0f} q4.5,-5 9,0 t9,0" fill="none" stroke="#5d7f86" stroke-width="1.3"/>'
+    sea=sx
+# city blocks inside the walls, the wild outside
+blocks=''; wild=''
+G=26
+for gx in range(0,int(W),G):
+    for gy in range(80,int(Hh),G):
+        x=gx+G/2+R.uniform(-3,3); y=gy+G/2+R.uniform(-3,3)
+        if sea and x>sea-8: continue
+        if seaw is not None and x<seaw+10: continue
+        if RIV and near_river(x,y,8): continue
+        if in_tower(x,y,30): continue
+        if STY=='dungeon': continue
+        if inside(x,y):
+            if near_road(x,y,30) or near_place(x,y,40): continue
+            if any(abs(x-a)<16 or abs(y-b)<16 for a,b in [] ): continue
+            if R.random()<0.12: continue
+            w=R.uniform(15,23); h=R.uniform(13,21)
+            blocks+=f'<rect x="{x-w/2:.0f}" y="{y-h/2:.0f}" width="{w:.0f}" height="{h:.0f}" class="lm-blk"/>'
+            if R.random()<.5: blocks+=f'<line x1="{x-w/2:.0f}" y1="{y:.0f}" x2="{x+w/2:.0f}" y2="{y:.0f}" class="lm-roofl"/>'
+        else:
+            if WALL and any(abs(x-a)<14 and min(p[1] for p in WALL)-6<y<max(p[1] for p in WALL)+6 for a in [min(p[0] for p in WALL),max(p[0] for p in WALL)]): continue
+            if near_road(x,y,22) or near_place(x,y,34): continue
+            r=R.random()
+            if r<(0.55 if STY=='port' else 0.42):
+                s_=R.uniform(7,10); wild+=f'<g transform="translate({x:.0f},{y:.0f})"><path d="M{-s_*.75:.1f},0 A{s_*.38:.1f},{s_*.38:.1f} 0 0 1 {-s_*.5:.1f},{-s_*.9:.1f} A{s_*.4:.1f},{s_*.4:.1f} 0 0 1 {s_*.3:.1f},{-s_*1.05:.1f} A{s_*.4:.1f},{s_*.4:.1f} 0 0 1 {s_*.75:.1f},0 Z" class="lm-tc"/><line x1="0" y1="0" x2="0" y2="{s_*.45:.1f}" class="lm-tk"/></g>'
+            elif r<0.62: wild+=f'<path d="M{x-6:.0f},{y+2:.0f} L{x-4:.0f},{y-5:.0f} M{x-1:.0f},{y+2:.0f} L{x:.0f},{y-7:.0f} M{x+4:.0f},{y+2:.0f} L{x+5:.0f},{y-5:.0f}" class="lm-tuft"/>'
+wallsvg=''
+if getattr(H,'WALL_SEGS',None):
+    gates=[XY(*g) for g in getattr(H,'GATES',[])]
+    for seg in H.WALL_SEGS:
+        pts=[XY(*p) for p in seg]
+        for (ax,ay),(bx,by) in zip(pts,pts[1:]):
+            Lr=math.hypot(bx-ax,by-ay); cuts=[0,1]
+            for gx,gy in gates:
+                t=((gx-ax)*(bx-ax)+(gy-ay)*(by-ay))/(Lr*Lr+1e-9); px,py=ax+(bx-ax)*t,ay+(by-ay)*t
+                if 0<t<1 and math.hypot(px-gx,py-gy)<3: cuts+=[t-22/Lr,t+22/Lr]
+            cuts=sorted(min(1,max(0,c)) for c in cuts)
+            for i in range(0,len(cuts)-1,2):
+                p0=(ax+(bx-ax)*cuts[i],ay+(by-ay)*cuts[i]); p1=(ax+(bx-ax)*cuts[i+1],ay+(by-ay)*cuts[i+1])
+                wallsvg+=f'<line x1="{p0[0]:.0f}" y1="{p0[1]:.0f}" x2="{p1[0]:.0f}" y2="{p1[1]:.0f}" class="lm-cwall"/><line x1="{p0[0]:.0f}" y1="{p0[1]:.0f}" x2="{p1[0]:.0f}" y2="{p1[1]:.0f}" class="lm-cwall2"/>'
+            n=int(Lr/150)
+            for i in range(1,n+1):
+                t=i/(n+1); tx_,ty_=ax+(bx-ax)*t,ay+(by-ay)*t
+                if all(math.hypot(tx_-gx,ty_-gy)>40 for gx,gy in gates): wallsvg+=f'<rect x="{tx_-7:.0f}" y="{ty_-7:.0f}" width="14" height="14" class="lm-towr"/>'
+        for cx_,cy_ in pts: wallsvg+=f'<rect x="{cx_-9:.0f}" y="{cy_-9:.0f}" width="18" height="18" class="lm-towr"/>'
+    for gx,gy in gates: wallsvg+=f'<rect x="{gx-26:.0f}" y="{gy-8:.0f}" width="9" height="16" class="lm-towr"/><rect x="{gx+17:.0f}" y="{gy-8:.0f}" width="9" height="16" class="lm-towr"/>'
+TOWSVG=''
+if TOWR:
+    _ws=wallsvg; wallsvg=''
+    X1,Y1,X2,Y2=TOWR; cx_=(X1+X2)/2
+    hb=(X2-X1)*1.15
+    wallsvg+=f'<path d="M{cx_-hb:.0f},{Y2+34:.0f} Q{cx_-hb*.4:.0f},{Y2-6:.0f} {cx_:.0f},{Y2-4:.0f} Q{cx_+hb*.4:.0f},{Y2-6:.0f} {cx_+hb:.0f},{Y2+34:.0f}" fill="#d6c492" stroke="#2c2117" stroke-width="1.8"/>'
+    wallsvg+=f'<rect x="{X1:.0f}" y="{Y1:.0f}" width="{X2-X1:.0f}" height="{Y2-Y1:.0f}" fill="#cdbd9a" stroke="#2c2117" stroke-width="3"/>'
+    mw=(X2-X1)/7
+    for i in range(4): wallsvg+=f'<rect x="{X1+i*2*mw:.0f}" y="{Y1-12:.0f}" width="{mw:.0f}" height="12" fill="#cdbd9a" stroke="#2c2117" stroke-width="2"/>'
+    wallsvg+=f'<line x1="{cx_:.0f}" y1="{Y1-12:.0f}" x2="{cx_:.0f}" y2="{Y1-46:.0f}" class="lm-ink2"/><path d="M{cx_+1:.0f},{Y1-46:.0f} L{cx_+24:.0f},{Y1-40:.0f} L{cx_+1:.0f},{Y1-33:.0f} Z" fill="#2c2117"/>'
+    fl=getattr(H,'TOWER_FLOORS',[])
+    for yv in fl:
+        yy=XY(0,yv)[1]; wallsvg+=f'<line x1="{X1:.0f}" y1="{yy:.0f}" x2="{X2:.0f}" y2="{yy:.0f}" stroke="#2c2117" stroke-width="1.6"/>'
+    wallsvg+=f'<path d="M{cx_-14:.0f},{Y2:.0f} L{cx_-14:.0f},{Y2-22:.0f} Q{cx_:.0f},{Y2-34:.0f} {cx_+14:.0f},{Y2-22:.0f} L{cx_+14:.0f},{Y2:.0f} Z" fill="#2c2117"/>'
+    TOWSVG=wallsvg; wallsvg=_ws
+if WALL:
+    xs=[p[0] for p in WALL]; ys=[p[1] for p in WALL]; L,T,Rr,B=min(xs),min(ys),max(xs),max(ys)
+    gates=[XY(*g) for g in getattr(H,'GATES',[])]
+    segs=[((L,T),(Rr,T)),((Rr,T),(Rr,B)),((Rr,B),(L,B)),((L,B),(L,T))]
+    for (ax,ay),(bx,by) in segs:
+        if sea and ax>sea-20 and bx>sea-20: continue
+        cuts=[0,1]
+        for gx,gy in gates:
+            if abs(ay-by)<1 and abs(gy-ay)<2: t=(gx-ax)/(bx-ax); cuts+= [t-22/abs(bx-ax),t+22/abs(bx-ax)]
+            if abs(ax-bx)<1 and abs(gx-ax)<2: t=(gy-ay)/(by-ay); cuts+= [t-22/abs(by-ay),t+22/abs(by-ay)]
+        cuts=sorted(min(1,max(0,c)) for c in cuts)
+        for i in range(0,len(cuts)-1,2):
+            p0=(ax+(bx-ax)*cuts[i],ay+(by-ay)*cuts[i]); p1=(ax+(bx-ax)*cuts[i+1],ay+(by-ay)*cuts[i+1])
+            wallsvg+=f'<line x1="{p0[0]:.0f}" y1="{p0[1]:.0f}" x2="{p1[0]:.0f}" y2="{p1[1]:.0f}" class="lm-cwall"/><line x1="{p0[0]:.0f}" y1="{p0[1]:.0f}" x2="{p1[0]:.0f}" y2="{p1[1]:.0f}" class="lm-cwall2"/>'
+    for cx_,cy_ in [(L,T),(Rr,T),(Rr,B),(L,B)]:
+        if sea and cx_>sea-20: continue
+        wallsvg+=f'<rect x="{cx_-9:.0f}" y="{cy_-9:.0f}" width="18" height="18" class="lm-towr"/>'
+    for gx,gy in gates: wallsvg+=f'<rect x="{gx-26:.0f}" y="{gy-7:.0f}" width="8" height="14" class="lm-towr"/><rect x="{gx+18:.0f}" y="{gy-7:.0f}" width="8" height="14" class="lm-towr"/>' if any(abs(gy-y_)<2 for y_ in (T,B)) else f'<rect x="{gx-7:.0f}" y="{gy-26:.0f}" width="14" height="8" class="lm-towr"/><rect x="{gx-7:.0f}" y="{gy+18:.0f}" width="14" height="8" class="lm-towr"/>'
+# ---- roads, one piece per stretch between two places, shown once you have walked it
+for name,seq,kind in H.ROADS:
+    # nearest real place backwards/forwards for each node
+    pl=[k if k in H.PLACES else None for k in seq]
+    for i in range(len(seq)-1):
+        a=next((pl[j] for j in range(i,-1,-1) if pl[j]),None); b=next((pl[j] for j in range(i+1,len(seq)) if pl[j]),None)
+        (ax,ay),(bx,by)=PXY(seq[i]),PXY(seq[i+1])
+        if kind=='path':
+            r=random.Random(name+str(i)+seq[i]); nx,ny=-(by-ay),(bx-ax); Lh=math.hypot(nx,ny)+1e-6; off=r.uniform(-.12,.12)*Lh
+            pts=[(ax+(bx-ax)*t+nx/Lh*math.sin(t*math.pi)*off, ay+(by-ay)*t+ny/Lh*math.sin(t*math.pi)*off) for t in [q/8 for q in range(9)]]
+            pd=lambda pp:'M'+' L'.join(f'{px:.1f},{py:.1f}' for px,py in pp)
+            m=f'<path d="{pd(pts)}" class="lm-trail"/>'; ma=f'<path d="{pd(pts[:4])}" class="lm-trail lm-stub"/>'; mb=f'<path d="{pd(pts[::-1][:4])}" class="lm-trail lm-stub"/>'
+            items.append({'k':'t','z':3,'s':[],'a':secs.get(a,[]),'b':secs.get(b,[]),'m':m,'ma':ma,'mb':mb}); continue
+        def ln(p,q,c): return f'<line x1="{p[0]:.0f}" y1="{p[1]:.0f}" x2="{q[0]:.0f}" y2="{q[1]:.0f}" class="{c}"/>'
+        q1=(ax+(bx-ax)*.35,ay+(by-ay)*.35); q2=(bx+(ax-bx)*.35,by+(ay-by)*.35)
+        if kind in ('lane','door','jetty','sewer','stair'):
+            cls={'lane':[(1,'lm-lwall'),(2,'lm-lane')],'door':[(2,'lm-door')],'jetty':[(1,'lm-jetty'),(2,'lm-jetty2')],'sewer':[(1,'lm-sew'),(2,'lm-sew2')],'stair':[(2,'lm-stair')]}[kind]
+            for z,c in cls:
+                it={'k':'t','z':z,'s':[],'a':secs.get(a,[]),'b':secs.get(b,[]),'m':ln((ax,ay),(bx,by),c)}
+                if kind not in ('door','stair'): it.update({'ma':ln((ax,ay),q1,c+' lm-stub'),'mb':ln((bx,by),q2,c+' lm-stub')})
+                items.append(it)
+            continue
+        mid=((ax+bx)/2,(ay+by)/2); q1=(ax+(bx-ax)*.35,ay+(by-ay)*.35); q2=(bx+(ax-bx)*.35,by+(ay-by)*.35)
+        for z,c in ((1,'lm-swall'),(2,'lm-street')):
+            items.append({'k':'t','z':z,'s':[],'a':secs.get(a,[]),'b':secs.get(b,[]),'m':ln((ax,ay),(bx,by),c),'ma':ln((ax,ay),q1,c+' lm-stub'),'mb':ln((bx,by),q2,c+' lm-stub')})
+    if name:
+        # street name along its longest stretch
+        best=max(range(len(seq)-1),key=lambda i:math.dist(PXY(seq[i]),PXY(seq[i+1])))
+        (ax,ay),(bx,by)=PXY(seq[best]),PXY(seq[best+1])
+        if bx<ax or (abs(bx-ax)<1 and by<ay): ax,ay,bx,by=bx,by,ax,ay
+        ang=math.degrees(math.atan2(by-ay,bx-ax)); mx,my=(ax+bx)/2,(ay+by)/2
+        a=next((k for k in seq[best::-1] if k in H.PLACES),None); b=next((k for k in seq[best+1:] if k in H.PLACES),None)
+        items.append({'k':'t','z':5,'s':[],'a':secs.get(a,[]),'b':secs.get(b,[]),'m':f'<text transform="translate({mx:.0f},{my:.0f}) rotate({ang:.1f})" y="4" text-anchor="middle" class="lm-sname">{esc(name.upper())}</text>'})
+# ---- places
+def bld(x,y,kind):
+    x=round(x); y=round(y)
+    if kind in ('cross','road','sign'): 
+        if kind=='sign': return f'<line x1="{x+10}" y1="{y+10}" x2="{x+10}" y2="{y-14}" class="lm-ink2"/><path d="M{x+10},{y-14} L{x+28},{y-14} L{x+32},{y-10} L{x+28},{y-6} L{x+10},{y-6} Z" fill="#efe3c6" class="lm-ink"/>'
+        return ''
+    if kind=='plaza': return f'<rect x="{x-30}" y="{y-24}" width="60" height="48" rx="3" class="lm-plaza"/><circle cx="{x}" cy="{y}" r="7" class="lm-ink" fill="#cdbb90"/>'
+    if kind=='tavern': return f'<rect x="{x-22}" y="{y-16}" width="44" height="30" class="lm-bigb"/><path d="M{x-25},{y-16} L{x},{y-30} L{x+25},{y-16}" class="lm-ink2" fill="#d8c398"/><rect x="{x-4}" y="{y+2}" width="8" height="12" class="lm-inkf"/><path d="M{x+22},{y-6} l9,0 l0,9 l-9,0" class="lm-ink"/>'
+    if kind in ('house','inn','guild','hall'):
+        w,h={'house':(30,22),'inn':(30,24),'guild':(32,24),'hall':(44,28)}[kind]
+        s=f'<rect x="{x-w/2}" y="{y-h/2}" width="{w}" height="{h}" class="lm-bigb"/><path d="M{x-w/2-3},{y-h/2} L{x},{y-h/2-12} L{x+w/2+3},{y-h/2}" class="lm-ink2" fill="#d8c398"/><rect x="{x-3}" y="{y+h/2-9}" width="6" height="9" class="lm-inkf"/>'
+        if kind=='guild': s+=f'<path d="M{x-8},{y-2} L{x+8},{y-2} M{x+4},{y-6} L{x+8},{y-2} L{x+4},{y+2}" class="lm-ink"/>'
+        return s
+    if kind=='temple': return f'<rect x="{x-24}" y="{y-14}" width="48" height="28" class="lm-bigb"/>'+''.join(f'<line x1="{x-18+i*9}" y1="{y-10}" x2="{x-18+i*9}" y2="{y+14}" class="lm-ink"/>' for i in range(5))+f'<path d="M{x-28},{y-14} L{x},{y-28} L{x+28},{y-14} Z" class="lm-ink2" fill="#d8c398"/>'
+    if kind=='arena': return f'<ellipse cx="{x}" cy="{y}" rx="30" ry="20" class="lm-bigb"/><ellipse cx="{x}" cy="{y}" rx="18" ry="11" fill="#e2cf9f" class="lm-ink"/>'
+    if kind=='ship': return f'<path d="M{x+18},{y-6} L{x+62},{y-6} L{x+54},{y+8} L{x+26},{y+8} Z" fill="#c9ad7a" class="lm-ink2"/><line x1="{x+40}" y1="{y-6}" x2="{x+40}" y2="{y-36}" class="lm-ink2"/><path d="M{x+41},{y-34} L{x+58},{y-14} L{x+41},{y-12} Z" fill="#efe3c6" class="lm-ink"/><rect x="{x-6}" y="{y-8}" width="34" height="16" class="lm-quay"/>'
+    if kind=='cave': return f'<path d="M{x-22},{y+10} Q{x-18},{y-16} {x},{y-18} Q{x+18},{y-16} {x+22},{y+10} Z" fill="#cdb98c" class="lm-ink2"/><path d="M{x-9},{y+10} Q{x-8},{y-5} {x},{y-6} Q{x+8},{y-5} {x+9},{y+10} Z" class="lm-inkf"/>'
+    if kind=='tent': return f'<path d="M{x-22},{y+12} L{x},{y-18} L{x+22},{y+12} Z" fill="#e6d3a5" class="lm-ink2"/><path d="M{x},{y-18} L{x},{y+12} M{x-5},{y+12} L{x},{y+2} L{x+5},{y+12}" class="lm-ink"/><path d="M{x},{y-18} L{x},{y-28} L{x+9},{y-25} L{x},{y-22}" class="lm-ink" fill="#b3261e"/>'
+    if kind=='tower': return f'<rect x="{x-30}" y="{y-26}" width="60" height="52" rx="4" fill="none" class="lm-ink2" stroke-dasharray="0"/><rect x="{x-10}" y="{y-20}" width="20" height="34" class="lm-bigb"/><path d="M{x-13},{y-20} L{x},{y-34} L{x+13},{y-20} Z" class="lm-ink2" fill="#d8c398"/>'
+    if kind=='glen': return f'<circle cx="{x}" cy="{y}" r="16" fill="#e9e3b8" class="lm-ink"/><circle cx="{x}" cy="{y}" r="5" fill="#f7f0c4" class="lm-ink"/>'+''.join(f'<line x1="{x+math.cos(a)*8:.0f}" y1="{y+math.sin(a)*8:.0f}" x2="{x+math.cos(a)*13:.0f}" y2="{y+math.sin(a)*13:.0f}" class="lm-ink"/>' for a in [i*math.pi/4 for i in range(8)])
+    if kind=='hub': return f'<rect x="{x-60}" y="{y-40}" width="120" height="80" class="lm-room"/><rect x="{x-14}" y="{y-34}" width="28" height="36" rx="12" fill="#cfd9d6" class="lm-ink2"/><circle cx="{x}" cy="{y+18}" r="6" class="lm-ink" fill="#d8c398"/>'
+    if kind in ('pit','bones','dark','bed','circle','stars','rainbow','shop','coins','well','necro','trader','water','mate','statue'):
+        r_=random.Random(kind+str(x)); w=86; h=62
+        if kind=='circle' or kind=='pit': sh=f'<circle cx="{x}" cy="{y}" r="36" class="lm-room"/>'
+        elif kind=='statue': sh='<path d="'+'M'+' L'.join(f'{x+38*math.cos(math.pi/8+i*math.pi/4):.0f},{y+32*math.sin(math.pi/8+i*math.pi/4):.0f}' for i in range(8))+' Z" class="lm-room"/>'
+        elif kind=='well': sh=f'<circle cx="{x}" cy="{y}" r="28" class="lm-room"/><circle cx="{x}" cy="{y}" r="20" fill="#b9c9c6" class="lm-ink"/>'
+        elif kind=='water': sh=f'<path d="M{x-44},{y} Q{x-40},{y-30} {x},{y-30} Q{x+42},{y-30} {x+44},{y} Q{x+40},{y+30} {x},{y+30} Q{x-40},{y+30} {x-44},{y} Z" fill="#b9c9c6" class="lm-ink2"/>'
+        else: sh=f'<rect x="{x-w/2}" y="{y-h/2}" width="{w}" height="{h}" class="lm-room"/>'
+        if kind=='dark' or kind=='stars': sh=sh.replace('class="lm-room"','class="lm-room" fill="#4a4036"')
+        det={'pit':f'<circle cx="{x}" cy="{y}" r="15" class="lm-inkf"/><path d="M{x-6},{y-26} q6,-6 12,0 l-6,6 z" class="lm-inkf"/>',
+             'bones':''.join(f'<path d="M{x-30+r_.random()*60:.0f},{y-20+r_.random()*40:.0f} l{r_.uniform(-8,8):.0f},{r_.uniform(-5,5):.0f}" class="lm-ink"/>' for _ in range(9)),
+             'stars':''.join(f'<circle cx="{x-36+r_.random()*72:.0f}" cy="{y-24+r_.random()*48:.0f}" r="1.3" fill="#f3e9c8"/>' for _ in range(22)),
+             'dark':'', 'rainbow':''.join(f'<path d="M{x-34},{y+18} Q{x},{y-36+i*7} {x+34},{y+18}" fill="none" stroke="{c}" stroke-width="3"/>' for i,c in enumerate(['#b3261e','#d98b2b','#d8c23c','#5d8f4e','#3f6f9a','#6a4c93'])),
+             'shop':''.join(f'<line x1="{x-30+i*12}" y1="{y-20}" x2="{x-26+i*12}" y2="{y+18}" class="lm-ink2"/>' for i in range(6)),
+             'coins':''.join(f'<circle cx="{x-34+r_.random()*68:.0f}" cy="{y-22+r_.random()*44:.0f}" r="3" fill="#d8b44a" stroke="#2c2117" stroke-width=".7"/>' for _ in range(18)),
+             'bed':f'<rect x="{x-14}" y="{y-14}" width="28" height="22" fill="#e6d3a5" class="lm-ink2"/><circle cx="{x-24}" cy="{y+16}" r="6" fill="#f3efe4" class="lm-ink"/><circle cx="{x+24}" cy="{y+16}" r="6" fill="#f3efe4" class="lm-ink"/>',
+             'circle':f'<circle cx="{x}" cy="{y}" r="20" fill="none" stroke="#b3261e" stroke-width="3"/>',
+             'necro':f'<path d="M{x-16},{y+10} L{x+16},{y-10} M{x-16},{y-10} L{x+16},{y+10}" class="lm-ink2"/>',
+             'trader':f'<rect x="{x-20}" y="{y-6}" width="40" height="12" fill="#e6d3a5" class="lm-ink2"/>',
+             'mate':f'<path d="M{x},{y+10} C{x-24},{y-6} {x-8},{y-22} {x},{y-8} C{x+8},{y-22} {x+24},{y-6} {x},{y+10} Z" fill="#c9726b" class="lm-ink"/>',
+             'statue':f'<path d="M{x-10},{y+14} L{x-10},{y-6} L{x},{y-18} L{x+10},{y-6} L{x+10},{y+14} Z" fill="#b8a98a" class="lm-ink2"/>',
+             'water':f'<path d="M{x-24},{y} q6,-6 12,0 t12,0 t12,0 t12,0" class="lm-ink"/>','well':''}[kind]
+        return sh+det
+    return extra_bld(x,y,kind)
+def house(x,y,w,h,fill='#e6d3a5',roof='#d8c398'):
+    return f'<rect x="{x-w/2:.0f}" y="{y-h/2:.0f}" width="{w}" height="{h}" class="lm-bigb" fill="{fill}" style="fill:{fill}"/><path d="M{x-w/2-3:.0f},{y-h/2:.0f} L{x:.0f},{y-h/2-11:.0f} L{x+w/2+3:.0f},{y-h/2:.0f}" class="lm-ink2" fill="{roof}"/><rect x="{x-3:.0f}" y="{y+h/2-9:.0f}" width="6" height="9" class="lm-inkf"/>'
+def extra_bld(x,y,kind):
+    if kind in ('gate','alley','barrel_','none'): return ''
+    if kind=='jail': return house(x,y,34,22,'#cbb88f')+''.join(f'<line x1="{x-12+i*6}" y1="{y-6}" x2="{x-12+i*6}" y2="{y+2}" class="lm-ink2"/>' for i in range(5))
+    if kind=='keyshop': return house(x,y,30,20)+f'<circle cx="{x+20}" cy="{y-8}" r="4" class="lm-ink2" fill="none"/><path d="M{x+24},{y-8} l10,0 m-3,0 l0,4 m-3,-4 l0,3" class="lm-ink2"/>'
+    if kind=='redhouse': return house(x,y,30,24,'#c46a5a','#a4483a')
+    if kind=='whitehouse': return house(x,y,30,24,'#f6f1e4','#d8c398')+f'<path d="M{x-4},{y+3} q4,-6 8,0 q-4,3 -8,0" class="lm-ink"/>'
+    if kind=='shop': return house(x,y,30,20)+f'<path d="M{x-17},{y-2} L{x+17},{y-2} L{x+13},{y+3} L{x-13},{y+3} Z" fill="#b3261e" class="lm-ink"/>'
+    if kind=='kennel': return house(x,y,30,24)+f'<rect x="{x+18}" y="{y+3}" width="12" height="9" fill="#c9ad7a" class="lm-ink"/><path d="M{x+16},{y+3} L{x+24},{y-3} L{x+32},{y+3}" class="lm-ink" fill="#a58c63"/>'
+    if kind=='bighouse': return house(x,y,40,30)+f'<rect x="{x-5}" y="{y}" width="10" height="15" class="lm-inkf"/>'
+    if kind=='barrel': return f'<ellipse cx="{x+18}" cy="{y}" rx="8" ry="10" fill="#b98e55" class="lm-ink2"/><line x1="{x+10}" y1="{y-4}" x2="{x+26}" y2="{y-4}" class="lm-ink"/><line x1="{x+10}" y1="{y+4}" x2="{x+26}" y2="{y+4}" class="lm-ink"/>'
+    if kind=='square': return f'<rect x="{x-62}" y="{y-40}" width="124" height="80" rx="4" class="lm-plaza"/>'+''.join(f'<rect x="{x-56+i*16}" y="{y-36}" width="11" height="8" fill="#d9c08a" class="lm-ink"/><rect x="{x-56+i*16}" y="{y+28}" width="11" height="8" fill="#d9c08a" class="lm-ink"/>' for i in range(8))+f'<rect x="{x-9}" y="{y-6}" width="18" height="12" fill="#c9ad7a" class="lm-ink2"/><line x1="{x}" y1="{y-6}" x2="{x}" y2="{y-20}" class="lm-ink2"/><line x1="{x-9}" y1="{y-18}" x2="{x+9}" y2="{y-18}" class="lm-ink2"/>'
+    if kind=='bridge': return f'<rect x="{x-14}" y="{y-26}" width="28" height="52" fill="#c9ad7a" class="lm-ink2"/>'+''.join(f'<line x1="{x-14}" y1="{y-22+i*6}" x2="{x+14}" y2="{y-22+i*6}" class="lm-ink"/>' for i in range(8))+''.join(f'<circle cx="{x+dx}" cy="{y+dy}" r="3.5" fill="#f3efe4" class="lm-ink"/>' for dx,dy in [(-18,-24),(18,-24),(-18,24),(18,24)])
+    if kind=='hut': return f'<rect x="{x-11}" y="{y-8}" width="22" height="16" fill="#b98e55" class="lm-ink2"/><path d="M{x-14},{y-8} L{x},{y-17} L{x+14},{y-8}" fill="#8a6a3f" class="lm-ink2"/><rect x="{x-3}" y="{y-1}" width="6" height="9" fill="#b3261e" class="lm-ink"/>'
+    if kind=='lobster': return house(x+32,y+28,40,26)+f'<path d="M{x+52},{y+22} l9,0 l0,9 l-9,0" class="lm-ink"/><path d="M{x+56},{y+33} q-4,6 0,10 q4,-4 0,-10" fill="#b3261e" class="lm-ink"/>'
+    if kind=='shipw': return f'<path d="M{x-44},{y-6} L{x+2},{y-6} L{x-6},{y+9} L{x-36},{y+9} Z" fill="#c9ad7a" class="lm-ink2"/><line x1="{x-28}" y1="{y-6}" x2="{x-28}" y2="{y-40}" class="lm-ink2"/><line x1="{x-12}" y1="{y-6}" x2="{x-12}" y2="{y-30}" class="lm-ink2"/><path d="M{x-29},{y-38} L{x-44},{y-16} L{x-29},{y-14} Z" fill="#efe3c6" class="lm-ink"/><path d="M{x-28},{y-40} l-10,3 l10,3 z" fill="#2c2117"/><circle cx="{x-34}" cy="{y-37}" r="1.4" fill="#efe3c6"/>'
+    if kind=='anchor': return f'<circle cx="{x}" cy="{y-12}" r="4" class="lm-ink2" fill="none"/><line x1="{x}" y1="{y-8}" x2="{x}" y2="{y+12}" class="lm-ink2"/><line x1="{x-7}" y1="{y-3}" x2="{x+7}" y2="{y-3}" class="lm-ink2"/><path d="M{x-12},{y+4} Q{x-10},{y+14} {x},{y+13} Q{x+10},{y+14} {x+12},{y+4}" class="lm-ink2" fill="none"/>'
+    if kind=='den': return f'<circle cx="{x}" cy="{y}" r="9" fill="#9fb0ad" stroke="#2c2117" stroke-width="1.6" stroke-dasharray="3 2"/>'
+    if kind=='manhole': return f'<circle cx="{x}" cy="{y}" r="8" fill="#8f8a7a" class="lm-ink2"/><line x1="{x-6}" y1="{y}" x2="{x+6}" y2="{y}" class="lm-ink"/><line x1="{x}" y1="{y-6}" x2="{x}" y2="{y+6}" class="lm-ink"/>'
+    if kind=='ironbridge': return f'<rect x="{x-30}" y="{y-34}" width="22" height="20" class="lm-bigb"/><rect x="{x+8}" y="{y-34}" width="22" height="20" class="lm-bigb"/><line x1="{x-8}" y1="{y-26}" x2="{x+8}" y2="{y-26}" stroke="#2c2117" stroke-width="5"/>'
+    if kind=='barn': return house(x,y,40,24,'#c9a06a','#8a6a3f')+f'<path d="M{x-8},{y+12} L{x-8},{y} L{x+8},{y} L{x+8},{y+12} M{x-8},{y} L{x+8},{y+12} M{x+8},{y} L{x-8},{y+12}" class="lm-ink"/>'
+    if kind=='garden': return f'<rect x="{x-24}" y="{y-26}" width="48" height="52" rx="6" fill="#d2d3a2" stroke="#2c2117" stroke-width="1.6"/>'+''.join(f'<circle cx="{x+dx}" cy="{y+dy}" r="6" fill="#9aa86a" class="lm-ink"/>' for dx,dy in [(-12,-14),(12,-14),(-12,14),(12,14)])+f'<circle cx="{x}" cy="{y}" r="5" fill="#e8d9a8" class="lm-ink"/>'
+    if kind=='camp': return f'<path d="M{x-15},{y-2} A10,10 0 0 1 {x-5},{y-22} A11,11 0 0 1 {x+12},{y-20} A10,10 0 0 1 {x+15},{y-2} Z" class="lm-tc"/><line x1="{x}" y1="{y-2}" x2="{x}" y2="{y+10}" class="lm-tk"/><path d="M{x+20},{y+10} l4,-9 l4,9 z" fill="#d98b2b" class="lm-ink"/>'
+    if kind=='hill': return f'<path d="M{x-40},{y+16} Q{x-18},{y-18} {x},{y-18} Q{x+18},{y-18} {x+40},{y+16}" fill="#d6c492" stroke="#2c2117" stroke-width="1.8"/>'
+    if kind=='person': return f'<circle cx="{x}" cy="{y-7}" r="3.2" fill="#2c2117"/><path d="M{x-4},{y+6} L{x},{y-3} L{x+4},{y+6} Z" fill="#2c2117"/>'
+    if kind=='store': return house(x,y,30,20)+f'<path d="M{x-17},{y-2} L{x+17},{y-2} L{x+13},{y+3} L{x-13},{y+3} Z" fill="#b3261e" class="lm-ink"/>'
+    if kind=='roomx': return f'<rect x="{x-24}" y="{y-17}" width="48" height="34" class="lm-room"/>'
+    if kind=='hallx': return f'<rect x="{x-32}" y="{y-22}" width="64" height="44" class="lm-room"/>'+''.join(f'<circle cx="{x+dx}" cy="{y+dy}" r="3.5" fill="#cdbb90" class="lm-ink"/>' for dx in (-20,0,20) for dy in (-11,11))
+    if kind=='blob': return f'<path d="M{x-26},{y} Q{x-24},{y-20} {x-4},{y-19} Q{x+20},{y-23} {x+25},{y-4} Q{x+28},{y+16} {x+6},{y+18} Q{x-22},{y+21} {x-26},{y} Z" class="lm-room"/>'
+    if kind=='pitx': return f'<rect x="{x-20}" y="{y-14}" width="40" height="28" class="lm-room"/><ellipse cx="{x}" cy="{y}" rx="12" ry="9" class="lm-inkf"/>'
+    if kind=='poolx': return f'<rect x="{x-28}" y="{y-20}" width="56" height="40" class="lm-room"/><ellipse cx="{x}" cy="{y}" rx="17" ry="11" fill="#9fb3a2" class="lm-ink2"/>'
+    if kind=='table': return f'<rect x="{x+10}" y="{y-6}" width="22" height="12" fill="#cdbb90" class="lm-ink2"/>'+''.join(f'<rect x="{x+12+i*3.5:.1f}" y="{y-3}" width="2.6" height="2.6" class="lm-inkf"/>' for i in range(6))
+    if kind=='bell': return f'<path d="M{x-7},{y+6} Q{x-7},{y-9} {x},{y-9} Q{x+7},{y-9} {x+7},{y+6} Z" fill="#a58c63" class="lm-ink2"/><circle cx="{x}" cy="{y+8}" r="2" class="lm-inkf"/>'
+    if kind=='poles': return ''.join(f'<line x1="{x-24+i*4.4:.0f}" y1="{y-6}" x2="{x-24+i*4.4:.0f}" y2="{y+6}" class="lm-ink2"/>' for i in range(12))
+    if kind=='idol': return f'<rect x="{x-30}" y="{y-24}" width="60" height="48" class="lm-room"/><path d="M{x-8},{y+14} L{x-8},{y-6} Q{x},{y-18} {x+8},{y-6} L{x+8},{y+14} Z" fill="#b8a98a" class="lm-ink2"/><circle cx="{x-3}" cy="{y-6}" r="2" fill="#3f8f4e"/><circle cx="{x+3}" cy="{y-6}" r="2" fill="#3f8f4e"/><path d="M{x-22},{y+6} l6,-8 l6,8 z M{x+16},{y+6} l6,-8 l6,8 z" fill="#8a6a3f" class="lm-ink"/>'
+    if kind=='light': return f'<circle cx="{x}" cy="{y}" r="10" fill="#b9cbe8" stroke="#3f6f9a" stroke-width="1.5"/>'
+    if kind=='mirror': return f'<rect x="{x-4}" y="{y-14}" width="8" height="28" fill="#cfd9d6" class="lm-ink2"/>'
+    if kind=='stairs': return ''.join(f'<line x1="{x-10}" y1="{y-10+i*4}" x2="{x+10}" y2="{y-10+i*4}" class="lm-ink2"/>' for i in range(6))
+    if kind=='chute': return f'<circle cx="{x}" cy="{y}" r="8" fill="#4a4036" class="lm-ink2"/><path d="M{x-4},{y-2} l4,5 l4,-5" fill="none" stroke="#efe3c6" stroke-width="1.5"/>'
+    if kind=='chasm': return f'<rect x="{x-24}" y="{y-16}" width="48" height="32" class="lm-room"/><rect x="{x-6}" y="{y-16}" width="12" height="32" class="lm-inkf"/><line x1="{x-24}" y1="{y}" x2="{x+24}" y2="{y}" stroke="#8a6a3f" stroke-width="1.5"/>'
+    if kind=='chair': return f'<rect x="{x+10}" y="{y-8}" width="12" height="14" fill="#8a6a3f" class="lm-ink2"/><path d="M{x+10},{y-8} l6,-7 l6,7" fill="#8a6a3f" class="lm-ink"/>'
+    if kind=='slime': return f'<rect x="{x-8}" y="{y-26}" width="16" height="52" fill="#8fae5d" opacity=".85" class="lm-ink"/>'
+    if kind=='fountain': return ''.join(f'<circle cx="{x+dx}" cy="{y}" r="6" fill="#b9c9c6" class="lm-ink2"/>' for dx in (-14,14))
+    if kind=='river': return f'<path d="M{x-60},{y-6} Q{x-30},{y-12} {x},{y-6} T{x+60},{y-6} L{x+60},{y+6} Q{x+30},{y+12} {x},{y+6} T{x-60},{y+6} Z" fill="#a9bdb9" class="lm-ink"/><rect x="{x-8}" y="{y-11}" width="16" height="22" fill="#b98e55" class="lm-ink2"/>'
+    if kind=='gate': return f'<rect x="{x-20}" y="{y-6}" width="9" height="16" fill="#b9a274" class="lm-ink2"/><rect x="{x+11}" y="{y-6}" width="9" height="16" fill="#b9a274" class="lm-ink2"/>'
+    if kind=='mark': return f'<rect x="{x-4}" y="{y-4}" width="8" height="8" fill="#efe3c6" class="lm-ink"/>'
+    if kind=='floor': return f'<rect x="{x-9}" y="{y-6}" width="18" height="12" fill="#efe3c6" class="lm-ink"/>'
+    return f'<circle cx="{x}" cy="{y}" r="6" fill="#efe3c6" class="lm-ink"/>'
+
+LABS=[]
+for k,(nm,px,py,kind) in H.PLACES.items():
+    x,y=PXY(k); m=bld(x,y,kind)
+    if m: items.append({'k':'p','z':4,'s':secs[k],'m':m})
+    RN={n for n,_,_ in H.ROADS if n}
+    if nm and nm not in RN and kind not in ('floor',) or (kind=='floor' and nm):
+        LABS.append((k,x,y,kind,nm))
+if TOWSVG:
+    ts=list(secs.get('door',[]))
+    items.append({'k':'p','z':0,'s':ts,'m':TOWSVG})
+boxes=[(a-10,b-10,a+10,b+10) for a,b,_ in road_pts]
+for k,x,y,kind,nm in LABS: boxes.append((x-30,y-30,x+30,y+20))
+for k,x,y,kind,nm in LABS:
+    LO=getattr(H,'LABEL_OFF',36)
+    if kind=='floor' and TOWR:
+        side=(x<(TOWR[0]+TOWR[2])/2-5); X=TOWR[0]-12 if side else TOWR[2]+12
+        if abs(x-(TOWR[0]+TOWR[2])/2)<5: X=TOWR[2]+12; side=False
+        w=len(nm)*7.2+6; bb=(X-w,y-12,X,y+4) if side else (X,y-12,X+w,y+4); boxes.append(bb)
+        items.append({'k':'l','z':6,'s':secs[k],'m':f'<text x="{X:.0f}" y="{y+5:.0f}" text-anchor="{"end" if side else "start"}" class="lm-lb">{esc(nm)}</text>'}); continue
+    w=len(nm)*7.2+6; best=None
+    for q,(dx,dy,anc) in enumerate([(0,LO,'middle'),(0,-LO,'middle'),(LO,5,'start'),(-LO,5,'end'),(LO,-18,'start'),(-LO,-18,'end'),(LO,26,'start'),(-LO,26,'end'),(0,LO+16,'middle')]):
+        bx=x+dx if anc=='start' else x+dx-w if anc=='end' else x+dx-w/2
+        bb=(bx,y+dy-12,bx+w,y+dy+4)
+        ov=sum(max(0,min(bb[2],c)-max(bb[0],a))*max(0,min(bb[3],d)-max(bb[1],b)) for a,b,c,d in boxes)+q*4
+        mx_,my_=((bb[0]+bb[2])/2,(bb[1]+bb[3])/2); dn=math.hypot(mx_-x,my_-y)
+        if any(math.hypot(mx_-px,my_-py)<dn-8 for kk,px,py,_,_ in LABS if kk!=k): ov+=600
+        if bb[0]<2 or bb[2]>W-2: ov+=9000
+        if best is None or ov<best[0]: best=(ov,dx,dy,anc,bb)
+    _,dx,dy,anc,bb=best; boxes.append(bb)
+    items.append({'k':'l','z':6,'s':secs[k],'m':f'<text x="{x+dx:.0f}" y="{y+dy:.0f}" text-anchor="{anc}" class="lm-lb">{esc(nm)}</text>'})
+# jumps the book makes (carried off by slavers, washed away...) as dotted lines once taken
+pl={s:k for k,ss in secs.items() for s in ss}
+J={}
+for a,b in S['edges']:
+    A,B=pl.get(a),pl.get(b)
+    if A and B and A!=B:
+        adj=False if not H.ROADS else any((A in seq and B in seq and abs(seq.index(A)-seq.index(B))<=3) for _,seq,_ in H.ROADS)
+        if not adj: J.setdefault(tuple(sorted((A,B))),[]).append(f'{a}>{b}')
+for (A,B),ev in J.items():
+    (ax,ay),(bx,by)=PXY(A),PXY(B); mx,my=(ax+bx)/2,(ay+by)/2; nx,ny=-(by-ay),(bx-ax); L=math.hypot(nx,ny)+1e-6
+    mx+=nx/L*min(50,L*.18); my+=ny/L*min(50,L*.18)
+    items.append({'k':'j','z':5,'e':ev,'m':f'<path d="M{ax:.0f},{ay:.0f} Q{mx:.0f},{my:.0f} {bx:.0f},{by:.0f}" class="lm-jump"/>'})
+CSS='''<style>.lm-ink{fill:none;stroke:#2c2117;stroke-width:1.3}.lm-ink2{stroke:#2c2117;stroke-width:1.8}.lm-inkf{fill:#2c2117}
+.lm-blk{fill:#dccaa0;stroke:#3b2f22;stroke-width:1}.lm-roofl{stroke:#3b2f22;stroke-width:.6;opacity:.6}.lm-tc{fill:#d9c9a0;stroke:#3b2f22;stroke-width:1}.lm-tk{stroke:#3b2f22;stroke-width:1}.lm-tuft{stroke:#6b5a3a;stroke-width:1;fill:none}
+.lm-swall{stroke:#2c2117;stroke-width:24;stroke-linecap:round}.lm-street{stroke:#efe3c6;stroke-width:20;stroke-linecap:round}.lm-stub{opacity:.5}
+.lm-trail{fill:none;stroke:#5a4530;stroke-width:2.4;stroke-dasharray:7 4;stroke-linecap:round}
+.lm-cwall{stroke:#2c2117;stroke-width:9}.lm-cwall2{stroke:#b9a274;stroke-width:5}.lm-towr{fill:#b9a274;stroke:#2c2117;stroke-width:2}
+.lm-room{fill:#efe3c6;stroke:#2c2117;stroke-width:3}.lm-bigb{fill:#e6d3a5;stroke:#2c2117;stroke-width:2}.lm-plaza{fill:#e9dcb8;stroke:#2c2117;stroke-width:2;stroke-dasharray:4 3}.lm-quay{fill:#a58c63;stroke:#2c2117;stroke-width:1.5}
+.lm-lwall{stroke:#2c2117;stroke-width:13;stroke-linecap:round}.lm-lane{stroke:#efe3c6;stroke-width:9;stroke-linecap:round}.lm-door{stroke:#2c2117;stroke-width:1.6;stroke-dasharray:3 2}.lm-jetty{stroke:#2c2117;stroke-width:15}.lm-jetty2{stroke:#b98e55;stroke-width:11;stroke-dasharray:3 2}.lm-sew{stroke:#4a5b5d;stroke-width:9;stroke-dasharray:6 3;stroke-linecap:round;opacity:.75}.lm-sew2{stroke:#a9bdb9;stroke-width:5;stroke-dasharray:6 3;opacity:.8}.lm-stair{stroke:#2c2117;stroke-width:2;stroke-dasharray:2 3}
+.lm-jump{fill:none;stroke:#7a2e1f;stroke-width:1.6;stroke-dasharray:2 4}
+.lm-sname{font:bold 10.5px "DejaVu Serif",Georgia,serif;letter-spacing:2px;fill:#5a4530}
+.lm-lb{font:italic 13.5px "DejaVu Serif",Georgia,serif;fill:#2c2117;paint-order:stroke;stroke:#efe3c6;stroke-width:4px;stroke-linejoin:round}
+.lm-title{font:bold 26px "DejaVu Serif",serif;fill:#2c2117;letter-spacing:3px}</style>'''
+head='<defs><pattern id="lm-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24,0 L0,0 0,24" fill="none" stroke="#9fb2bf" stroke-width=".6" opacity=".55"/></pattern><radialGradient id="lm-pg" cx="50%" cy="45%" r="80%"><stop offset="0" stop-color="#f4ead0"/><stop offset="1" stop-color="#dfcca2"/></radialGradient></defs>'+CSS
+cxp,cyp=(sea-50 if sea else W-40),46
+top=f'<text x="22" y="44" class="lm-title">{esc(TITLE.upper())}</text><g transform="translate({cxp:.0f},{cyp})"><path d="M0,-20 L5,0 L0,20 L-5,0 Z" fill="#efe3c6" class="lm-ink"/><path d="M0,-20 L5,0 L-5,0 Z" class="lm-inkf"/><text y="-24" text-anchor="middle" style="font:bold 12px serif;fill:#2c2117">N</text></g>'
+items.sort(key=lambda i:i['z'])
+base_bg=bg+wild+blocks+wallsvg
+out={'land':1,'base':{'head':head,'bg':base_bg,'trees':'','top':top},'items':items,'loc':loc,'W':round(W),'H':round(Hh)}
+json.dump(out,open(f'/tmp/dm/{key}.items.json','w'))
+open(f'/tmp/dm/{key}.full.svg','w').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W:.0f} {Hh:.0f}" width="{W:.0f}" height="{Hh:.0f}">{head}{base_bg}{"".join(i["m"] for i in items if i["k"]!="j")}{top}</svg>')
+print(key,'items',len(items),'size',round(W),round(Hh),'jumps',len(J))

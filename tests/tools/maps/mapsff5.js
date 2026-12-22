@@ -1,0 +1,1 @@
+window.BOOKMAPS=window.BOOKMAPS||{};

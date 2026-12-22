@@ -1,0 +1,26 @@
+#!/bin/bash
+# The gate: every guide or map change must pass this before it is reported done.
+# Usage: bash tests/check_all.sh            (from the repo; restores the working tools under /tmp if a fresh machine)
+REPO=$(cd "$(dirname "$0")/.." && pwd); T=$REPO/tests/tools; W=/home/claude/gamebook
+[ -d $W ] || { mkdir -p $W/books; cp $REPO/*.js $REPO/index.html $W/; cp $REPO/books/*.js $W/books/; }
+mkdir -p /tmp/sim /tmp/dm /tmp/mx /tmp/rt/golden /tmp/gt
+cp -n $T/sim/* /tmp/sim/ 2>/dev/null; cp -n $T/maps/*.py $T/maps/*.js $T/maps/*.sh /tmp/dm/ 2>/dev/null; cp -n $T/maps/data/* /tmp/dm/ 2>/dev/null
+cp -n $REPO/tests/maps/* /tmp/mx/ 2>/dev/null; cp -n $REPO/tests/golden/*.json /tmp/rt/golden/ 2>/dev/null; cp -n $REPO/tests/golden_check.sh /tmp/rt/ 2>/dev/null
+FAIL=0
+echo "== 1. recorded winning paths"; OUT=$(bash /tmp/rt/golden_check.sh | tail -1); echo "$OUT"; echo "$OUT" | grep -q "pass" && ! echo "$OUT" | grep -qv "\([0-9]*\) of \1 pass" || FAIL=1
+echo "== 2. Tunnels & Trolls simulations (no errors; stuck only where listed as a known harness limit)"
+# Arena of Khazan: its fights are set up in earlier sections, so starting the harness mid-book gives false errors; these two run from the start only, 300 times.
+KNOWN="ak:20A akd:20A"
+for k in $(cd $W/books && ls *.js | sed 's/\.js$//' | grep -E '^(bc|bcd|ded|dedd|nd|ndd|ww|wwd|gl|gld|so|sod|cot|cotd|ak|akd|aod|el|rm|rmd|vq)$'); do
+  case $k in ak|akd) R=$(cd /tmp/sim && ONLY=start node simo2.js $k 300 2>&1);; *) R=$(cd /tmp/sim && node simo2.js $k 50 2>&1);; esac; E=$(echo "$R" | grep -c "ERR"); S=$(echo "$R" | grep -o "stuck [^']*" | sed "s/stuck //" | while read s; do echo "$KNOWN" | grep -qw "$k:$s" || echo $s; done | tr '\n' ' ')
+  [ "$E" != "0" -o -n "$S" ] && { echo "  FAIL $k errors=$E stuck=$S"; FAIL=1; } || echo "  ok $k"; done
+echo "== 3. Fighting Fantasy and Sorcery! simulations"
+for k in ff1 ff3 ff5 ff6 ff7 sor1 sor2 sor3 sor4; do [ -f $W/books/$k.js ] || continue; R=$(cd /tmp/sim && node simall4.js $k $W/books/$k.js 15 2>&1 | tail -1)
+  echo "$R" | grep -q "errs 0 {}" && echo "  ok $k" || { echo "  FAIL $k $R"; FAIL=1; }; done
+echo "== 4. every map: every possible move drawn (checkall) and no crowded labels"
+for k in $(node -e "global.window={};require('$W/books/maps.js');console.log(Object.keys(window.BOOKMAPS).join(' '))"); do
+  if [ -f /tmp/dm/$k.spec.json ] || [ -f /tmp/dm/$k.items.json ]; then R=$(cd /tmp/dm && python3 checkall.py $k 2>&1 | tail -1); echo "$R" | grep -qE "(^| )0( |$)|fail(ure)?s?: ?0|0 fail" && echo "  ok moves $k" || { echo "  FAIL moves $k: $R"; FAIL=1; }; fi
+  (cd /tmp/mx && node full.js $k >/dev/null 2>&1); done
+OV=$(cd /tmp/mx && python3 overlap.py $(node -e "global.window={};require('$W/books/maps.js');console.log(Object.keys(window.BOOKMAPS).join(' '))") 2>&1 | grep -v proxy | grep -v " 0$" | grep -v "^ ")
+[ -z "$OV" ] && echo "  ok labels" || { echo "  FAIL labels: $OV"; FAIL=1; }
+echo; [ $FAIL = 0 ] && echo "GATE PASSED" || echo "GATE FAILED"

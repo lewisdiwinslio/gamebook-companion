@@ -1,0 +1,104 @@
+# Read-through progress (every section vs page). Tools: /tmp/rt/desc.js (guide steps -> text), /tmp/rt/rtsheet.py (page + steps sheets)
+# Findings per book in /tmp/rt/<key>.fix.txt; apply after book done, rebuild, re-run sims, map checkall.
+ff7: sheets /tmp/rt/ff7/s00..s80; read through s14 (sections 1-75)
+ff7: DONE all 400 read; fixes 68->278, weapons literal + rulings (wpn, charm, helm, sack); map bore fixed
+artifact base_version now 1797818835-d70f; commit fa932dd. Next: ff6 read-through (/tmp/sor/ff6s, /tmp/ffw/ff6)
+
+## Flags tested but never set (found by scan during ff6 read-through) — fix in each book's read-through
+- ff6 a41 (fixing now)
+- ff3 r133: section 133 never sets r133 ("Try on the gold ring" stays offered)
+- sor2 flanker: FALSE ALARM — sor1 section 187 sets it (campaign flags carry over)
+
+## ff6 DONE (commit 7947f92, artifact 1797819954-2a72). Next: ff5 (City of Thieves), then ff1, ff3, sor1-4, T&T.
+ff5 read-through: sheets s00-s87 read (sections 1-364); fixes in ff5.fix.txt are APPLIED in sources (not yet built)
+
+## ff5 DONE (commit bab31f8, artifact 1797823141-f4fe). Fixes in /tmp/rt/ff5.fix.txt. Map spec edge 118->188 corrected to 118->166 (+160->182, 276->151).
+Next: ff1 (Warlock) — also fix route221 crash; then ff3 (r133 flag), sor1-4 (Flanker never met), T&T guides. Then spelling sweep of app text in all books.
+Artifact base_version now 1797823141-f4fe.
+ff1 read-through: sheets /tmp/rt/ff1/s00-s81, asg built at /tmp/sor/ff1c/asg.json; started
+ff1: sheets s00-s79 read (1-393); fixes in ff1.fix.txt applied to sources
+
+## ff1 DONE (commit 3ef7042, artifact 1797824586-1462). Fixes in /tmp/rt/ff1.fix.txt. sorg ret-without-stack now asks for the noted reference.
+Next: ff3 (Rebel Planet; r133 flag), then sor1-4 (Flanker), then T&T. Check sor1 sim loops at 114, 295, 448, 453.
+Artifact base_version now 1797824586-1462.
+ff3 (Forest of Doom): sheets s00-s86 read (1-383); fixes applied to sources (ff3.fix.txt)
+## ff3 DONE (commit 3eda7f3, artifact 1797825912-9f2d). Next: sor1-4 (Flanker never met), then T&T. User uploaded ~62 new book zips (Dice Man, Interplanetary Spy, Blood Sword, etc.) — inventory pending.
+User: HOLD new books until read-through done; more uploads coming.
+sor1 read-through: asg /tmp/rt/s1pg (half-page index), sheets /tmp/rt/sor1/s* — sheets s00-s38 read (1-359), fixes applied to books/sor1.js directly (orig /tmp/sor1.orig.js)
+Uploads incl. book maps (Way of the Tiger 1/3/5, Freeway Warrior 1-4 map jpgs in /mnt/user-data/uploads/*-image.jpg) — HOLD until read-through done.
+## sor1 DONE (fixes in sor1.fix.txt). Next: sor2. User says all uploads done (HOLD them).
+Artifact base_version now 1797826673-2343
+sor2 read-through: sheets s00-s63 read (1-452); fixes applied to books/sor2.js (orig /tmp/sor2.orig.js)
+TODO: same auto-chained-roll fix in sor3 (airR, arrows*, others), sor4 (hydraR repeat), sor1 (check night, smash, ransack1, bees, fall277, troll317, bites, gob407r callers)
+## sor2 DONE (commit ebff8a8, artifact 1797827653-67dd). Next sor3 (also tap-roll fixes: arrows70/175/311, airR, demonR etc), sor4 (hydraR...).
+sor3 read-through: sheets s00-s64 read (all 498): DONE; fixes to books/sor3.js directly (orig /tmp/sor3.orig.js). sor4 tap-roll fixes already applied (orig /tmp/sor4.orig.js)
+sor4 TODO: 564 lose should exclude food (Healing Fruit) per 'not food or gold'; sim stuck once at 564 - investigate
+sor4 read-through: asg /tmp/rt/s4pg, sheets /tmp/rt/sor4/s00-s119; read s00-s119 (all 800): DONE; fixes in sor4.fix.txt applied to books/sor4.js
+## sor3 DONE (commit b8273bd, artifact 1797829253-d8a1). sor4 read s00-s26 (1-174) deployed partial; continue at /tmp/rt/sor4/s27.png. Artifact base_version now 1797829253-d8a1.
+## sor4 DONE (commit e2a4905, artifact 1797830601-1adc). All 4 Sorcery! books read through. Next: T&T guides (bc, bcd, ded, dedd, nd, ndd, ww, wwd, gl, gld, so, sod, cot, cotd, ak, akd, aod, el, rm, vq). Artifact base_version now 1797830601-1adc. sims: sgrule now filtered.
+## bc+bcd DONE (commit 5f58819, artifact 1797837494-882e). Tools: /tmp/rt/ttsheet.py (page sheets), tgtcheck.py + numcheck.py for text PDFs (secs.json). Next: ded/dedd. Base version 1797837494-882e
+ENGINE TODO (tap-per-roll): multi-roll steps still roll together in one tap: srN, srN2, srTimes, srRace, srUntil, dodgeRun, aoVolley, aoSRs, aoPerSR, rmSnakes, elRats, el47, holes, climb5 (1759), in-fight preSR/brk/oneAt/web/silent/drown/hitSR/griffin/troll/giant SRs. Split each into one tap per roll after the T&T read-through.
+## ded+dedd DONE (commit bd876ed, artifact 1797840861-8b35). Engine: rules.js chance() now DP (was slow, made sims look hung); paras timer (st.paras); money taro; climb lvl/attr; coins pick (coinRes); attrLabel; light with empty fail re-offers section; gambush one tap per ape. simo.js now skips grule/gtomap. Next: nd/ndd. Base version 1797840861-8b35.
+## nd+ndd DONE (commit 87cc272, artifact 1797841869-afc4). Engine: WM weapon loot (m.wpn {n,d,req}); wmfight friendly:{r,test}; shoggoth SR tap; srAll one tap per roll; share 'you' ruling; pendWFlags (rulebook weapon); arrows poison stops when immune. Rulings added for nd (kcon, share) and ndd (misprints m*_*, kcon, share). Tools: /tmp/rt/pgsheet.py (page->sections sheets), /tmp/rt/ttsheetm.py (custom page map). Next: ww/wwd. Base version 1797841869-afc4.
+- Cross-book question for user: trap hits outside combat ('take N hits' with no 'off CON') currently let armor absorb them; consider a global ruling.
+## ww+wwd DONE (commit 82a8a72, artifact 1797843863-a574). Engine: teleportOut item use; holes per-thing taps + lostItems + regainLost; loseGear records lostItems; massacre two taps; srTimes/srUntil/srRace/grab one tap per roll; sellHalf/sellOne; giveItem/giveOne; test hasFinds; makeFoe rules.mrPerAdds; jabPick choice; lose k. Map edges refreshed via /tmp/dm/specedges.js (keeps places, replaces edges) then fixmoves+checkall; ww cheat sections put at start. Next: gl/gld. Base version 1797843863-a574.
+## gl+gld DONE (commit fb0361b, artifact 1797844544-af1f). Engine: climbSeq and recover one tap per roll/day; restoreAll step. Next: so/sod. Base version 1797844544-af1f.
+## so+sod DONE (commit 53af4e9, artifact 1797845598-f9a6). Engine: itemN; roll setMul; tests goldFlag/ed:N/dis:; guardGroups 2 taps; dodgeRun/srCount/srN one tap per roll; web, silent, drown are pre-round taps; throw once per round. wwd 45 sets 'taught'. Note: sod Deluxe text OCR (soa/sod_secs.json) misses some sections; Deluxe-only diffs checked. Next: cot/cotd. Base version 1797845598-f9a6.
+## cot+cotd DONE (commit 86c31dc, artifact 1797847425-7e2e). Engine: srN2 per roll (added to needsRoll list line~236 — REMEMBER new tap steps must be in that list); preSR/foeSR/youSR/oneAt/dodgeTal pre-round taps; easyring; gauntReady timing; test all:. desc2.js handles cotd/akd (needs base loaded). Sheets: cot /tmp/rt/cot (pm offset 6/5), cotd /tmp/rt/cotd (offset 7), cotd OCR /tmp/cotdocr. Next: ak/akd. Base version 1797847425-7e2e.
+## ak+akd DONE (commit ca252c2, artifact 1797848399-6312). Engine: akMode arena saving rolls pre-round taps (akSR, akPreList); croc ST tap; odds Y starts at 1 (original too). ak 19G leather/silk L3; 28A ->1A. akd rulings m15A, m25E. NOTE: simo.js does not load el/aod/rm/vq (use bot5 for those). Next: aod, el, rm, vq. Base version 1797848399-6312.
+## Agent of Death (Deluxe) — read-through done, deployed 4eaa758, artifact 1797873548-cfbc
+aod: engine aoVolley (with damage tap), aoSRs, aoPerSR one tap per roll; 73 gear optional, shield wearable
+aod: 84 the three CON rolls only if wounded, one tap each
+aod: 136 failing the cast no longer re-deals 86's damage; goes on to 203
+aod: 279 run → ruling m279 (default 81, or printed 8)
+aod: 286 losing CON to zero now starves you too
+aod: 305 'came from 294' now only when you chose good fortune at 294 (not left over from an earlier visit)
+aod: 311 cakes one tap per cake; ruling m311 for the misnumbered table
+aod: 313 the Sewers of Oblivion disease is now the real one from its chart (with its attacks)
+aod: aoLimit (316, 318) one tap per saving roll
+aod: steel caps (73, 321) wearable armor
+aod: Hela's House misprinted numbers → ruling 'hela' (default the paragraph the text means, or the printed number)
+aod: 342 names the weapon class you rolled
+## Elven Lords (Deluxe) — read-through done
+el: PDF page link now opens each paragraph's own page (was always page 5)
+el: fortune stones' -10 monster rating now also applies to the gargoyle (7), the Klorven chief (118) and the dragon's stomach (181, whose rating of 15 was not being set)
+el: 36 the kris choice only shows if you carry a kris
+el: 47 four Luck rolls, one tap each
+el: torture (elTorture), rats, the 3-roll sequences, the trebuchet fireballs and 196's Luck rolls are now one tap per roll
+engine: crossbow bolts (aoBolts) one tap per bolt
+el: 77 stabbing a knife needs a knife or dagger
+el: 30 now counts the spies you killed for you (50: 1, 90: 5 or 4 by ruling m90, 123: 2) instead of asking
+el: 93A the creature: combat round, Luck roll and IQ roll are separate taps; fortune stones change its rating
+el: 97 an Elf always goes to 62, as the book says
+el: 111 toga adds its 3 hits on top of armor instead of replacing it
+el: 152 the trap's damage was taken twice (here and again at 42); now only at 42
+el: 184 remembers on your character sheet that you read the etiquette book, so a later trip costs the CHR
+el: 196 the halved reward halves the 4-dice gold roll (was a 2-dice roll)
+engine: rolled money now shows its dice
+el: 232 asks whether you have Naked Doom, and pays the 3d6+3 gold if you don't
+el: 240 an Elf always goes to 151
+## Rainbow Maze (rm, rmd) — read-through done
+rm/rmd: H the froglin's dagger and pouch are optional; if you leave them you can take them on a later visit
+rm/rmd: N the troll always rolls 7 dice, even when its rating has grown on a later visit
+rm/rmd: O the tulwar and shield are optional (treasure once); R snake rolls one tap each
+rm/rmd: T the spear is optional; S the shard count shows its dice
+rm/rmd: FF the medusa's sword and shield are optional; the only way on is to search her body, as the book says (the extra 'leave by the striped passage' is gone)
+## Vvvarrr's Qiip — read-through done
+vq: PDF link opens each paragraph's own page (was always page 15)
+vq: 4 'back to the starting point' goes to 1 as printed (was 0)
+vq: 13 the charms (how many, which, charges) and the Pouch of Gems (gem, value) are one tap per roll
+vq: climbing (14), the yeti vote and the die-level saving rolls are one tap per roll
+vq: 23 the pack misprint is a switchable ruling m23 (default <13>, or the printed <6>)
+vq: 23 the concussion die waits for a tap
+
+Artifact base now 1797875414-62f3. All four remaining T&T books done (AoD, EL, RM, VQ). Next: re-check Warlock (ff1) and Sorcery! 1-4 against newer standards (one tap per roll, optional loot, rulings, per-page PDF links).
+
+## Warlock + Sorcery! 1-4 re-check done (1bfe79e, artifact 1797876880-6324)
+sorcery: chain's catch two Luck tests now two taps; sor2 harpy coin toss waits for a tap
+Read-through (task 59) complete for all guided books. Next per plan: scripted winning-path test per book (62), death recap (63), map marks (64), dice/battle card/desktop (65); then the ~250 new uploads.
+
+## Task 62 winning-path tests: 24 full start-to-win recordings (21 T&T, ff1, sor1 + ...); endgame-only for sor2, sor3, sor4, ff3, ff5, ff6, ff7 (need waypoint routes: sor2 gate lines 48/209/207/274 + 101; sor4 Silver Whistle; ff3 hammer 312/58 + 232). Harness: /tmp/sim/simwin.js, simwinS.js (WAY, START, INV, FLAGS, STRONG, TAG); check: /tmp/rt/golden_check.sh; copies in repo tests/.
+## Task 62 DONE (commit 39e69ae, artifact 1797886490-ba6d): full start-to-win recordings for all 28 guides (21 T&T, ff1/3/5/6/7, sor1-4), 37 of 37 replays pass. Harness flags added: WIZ, EAT, NOFLUCK, PREFER; trick menu limited to EDGES hints. Engine fix: Sorcery reference rules (anyOpts) now offered on "Turn to" cards too; "Never mind" returns to the step instead of re-entering the section. ff6 route types 281 at the missing-page section 170. Next: #63 death recap.
+## #63 DONE + armor ruling (commit a2ebce4, artifact 1797890429-e271): death recap (g.snaps, last 6 arrivals; recap() in guided.js and sorg.js; grewind/sgrewind; skips doom sections and arrivals at CON/Stamina <= 0). Engine ruling trapArm (default a: face value, no warrior doubling) added automatically to T&T books with armor:true hits steps. Fixed so/sod 32D South (go option with step array). Next: #64 map marks/region names/label pass.
+## #64 DONE (commit 72a30d4, artifact 1797891685-3de9): map marks (M.n[sec].k fight/find/near/dead; markK + nearMark wrapper on all actions in both engines; mapMarks() in landSvg). Region names: /tmp/mx/regions.js (also tests/maps) adds 'x' items with reg:1 to maps.js for gl, gld, cot, cotd, sor4, ff1, ff3, ff5 (ff7 had its own). Labels: fixlab.py+apply.js nudged ~90 labels; overlap.py all 0. Regenerating a map in /tmp/dm will drop these: rerun regions.js, fixlab.py, apply.js after. Next: #65.
+## #65 DONE (commit c47b642, artifact 1797893575-ef19): landDice() in index.html (groll dice tumble/land, button shake 380ms); battleCard in guided.js (f.ht hit totals, foe MR bars) and sorg.js (f.as Attack Strengths, Stamina bars); covers: ensureCover/coverHtml (page 1 of own PDF via idb pdf:key or FS.files, wraparound -> right 47%, cached idb cover:key) shown on setup and at start; desktop CSS @min-width 1100 (wide main, sticky scrolling guide, compact header via html[data-play]); .gpdf bg var(--fld) for night theme. Test pdf.js locally: /tmp/pdfjs + playwright route (see /tmp/gt/cov.py, desk.py). All agreed items done; 250 new books still on hold.
