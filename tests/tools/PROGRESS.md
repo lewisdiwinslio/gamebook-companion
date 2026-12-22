@@ -107,3 +107,20 @@ Spells are inventory items "<Name> Spell" chosen at setup (bk.spellPick, sgsp/sg
 ## ff2 DONE: commit a3c3d96, artifact 1797917799-0612. Next: ff9 Caverns of the Snow Witch, see /tmp/csw/NOTES.md
 ## Caverns of the Snow Witch (ff9) guide + map
 Standard FF; one potion with one measure (potDoses:1); eat any time (eatAny:4); kit sword, leather armor, backpack (no lantern). Per-round rolls tapped: Banshee fear (preRoll fear185, failed roll loses the round via fightAdj), Ice Demon gas and White Dragon breath (postRound). Gnome's cupboard as a revisitable menu (cave74). Treasure at 171: 50 Gold per item left behind. Frostbite Skill tracked and restored by the warming potion (24). Golden: WAY in check data, PREFER '^Take 0 Gold|^Ground minotaur|^Garlic|^Four dragon', EAT, STRONG; EDGES for fn targets. Map /tmp/hand/ff9_place.py (mountains, road south, Crystal Caves plan).
+## ff9 DONE: commit 68f62ec, artifact 1797922198-1b47. Next: LW1 (plan in /tmp/csw/NOTES.md)
+
+## Flight from the Dark (Lone Wolf 1) — 2026-12-21
+- New Lone Wolf rules engine (lwg.js): Random Number Table picks (tapped), Combat Results Table transcribed and checked,
+  Kai Disciplines (Weaponskill weapon by random number), Action Chart limits (2 weapons, 8 Backpack items, 50 Gold),
+  Meals/Hunting, Healing per section without combat, Mindblast/Mindshield, evading, Laumspur and Healing Potions.
+- All 350 sections written from the clean text (no OCR). Cross-checked automatically against the book: every "turn to",
+  every enemy's Combat Skill/Endurance, every Endurance change, Gold and items (tools: lw1map/defs, xcheck in /tmp/lw1).
+- Section 20 offers the Backpack when you have lost yours; 28 vs 147 direction note (147's footnote) handled by onEnter.
+- Tests: simlw.js (every section, random play), simwinL.js (recorded winning path, golden lw1.json); both in the gate.
+- Map: the book's forest paths contradict one another (many sections reached from several far-apart spots: 157, 183, 264...).
+  Planarity analysis (networkx) showed no flat drawing exists as-is. Resolved without crossings by: putting 157 on the
+  highway itself; four long moves light roads already on the map (x86>cavalry via the wounded soldier and the battle,
+  the officer's ride 183>97 via the battle, 81>183 via the highway at dusk, 278>149 via the highway); 261>264 runs past
+  the farmhouse and across the field (fixroute.py); the walk along the stream 70>28 fords the path 42>157.
+  Real jumps dotted: 162 dragged off, 48/73/50>243 falls, 145>165 carried to the citadel, 284>71 into the tomb, plus the
+  insets (the tomb, Holmgard). checkall: 0 problems; labels: 0 overlaps. Files: tools/lw1map, tools/hand/lw1_place.py.
