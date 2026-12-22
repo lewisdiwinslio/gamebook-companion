@@ -413,6 +413,38 @@ def extra_bld(x,y,kind):
     if kind=='cart': return f'<path d="M{x-12},{y-6} L{x+12},{y-6} L{x+9},{y+4} L{x-9},{y+4} Z" fill="#b98e55" {I2}/><circle cx="{x-6}" cy="{y+6}" r="3.5" fill="#efe3c6" {I_}/><circle cx="{x+6}" cy="{y+6}" r="3.5" fill="#efe3c6" {I_}/><circle cx="{x+16}" cy="{y-12}" r="5" class="lm-inkf"/>'
     if kind=='chamber': return f'<path d="M{x-28},{y} Q{x-26},{y-20} {x-2},{y-19} Q{x+24},{y-22} {x+28},{y-2} Q{x+28},{y+18} {x+4},{y+19} Q{x-24},{y+21} {x-28},{y} Z" class="lm-room"/>'+''.join(f'<circle cx="{x-12+i*6}" cy="{y+6}" r="2.2" class="lm-inkf"/>' for i in range(5))+f'<path d="M{x-14},{y+6} L{x+14},{y+6}" stroke="#2c2117" stroke-width=".8" stroke-dasharray="1 1.5"/>'
     if kind=='court': return f'<rect x="{x-40}" y="{y-20}" width="80" height="40" fill="#e9dcb8" stroke="#2c2117" stroke-width="2" stroke-dasharray="4 3"/><circle cx="{x}" cy="{y}" r="5" fill="#cdbb90" {I_}/>'
+    if kind in ('hbed','hfire','hbooks','htable','hkitchen','hpantry','hmirror','hlab','hstore','hcells','htort','haltar','hplants','hhay','hdogs','hdark','hhall','hrooms','hfood','hcrate','hdress','hbox','hsheet','hwin','hcage'):
+        w,h=(76,54) if kind in ('htable','haltar','hhall') else (58,40)
+        fill={'hdark':'#5a4e40'}.get(kind)
+        sh=f'<rect x="{x-w/2:.0f}" y="{y-h/2:.0f}" width="{w}" height="{h}" class="lm-room"'+(f' style="fill:{fill}"' if fill else '')+'/>'
+        W_='#b98e55'; P_='#e6d3a5'
+        bedf=lambda bx,by: f'<rect x="{bx-9}" y="{by-12}" width="18" height="24" fill="{P_}" {I2}/><rect x="{bx-7}" y="{by-10}" width="14" height="6" fill="#f3efe4" {I_}/><path d="M{bx-9},{by-1} l18,0" {I_}/>'
+        det={'hbed':bedf(x-14,y)+f'<rect x="{x+8}" y="{y-14}" width="12" height="8" fill="{W_}" {I_}/><path d="M{x+6},{y+15} l18,0" stroke="#b3261e" stroke-width="2.2"/>',
+             'hfire':f'<rect x="{x-12}" y="{y-20}" width="24" height="8" fill="#a58c63" {I2}/><path d="M{x-5},{y-13} q5,-9 10,0 z" fill="#d98b2b" {I_}/><rect x="{x-20}" y="{y+2}" width="10" height="10" rx="2" fill="{W_}" {I_}/><rect x="{x+10}" y="{y+2}" width="10" height="10" rx="2" fill="{W_}" {I_}/><circle cx="{x}" cy="{y+8}" r="5" fill="#cfd9d6" {I_}/>',
+             'hbooks':''.join(f'<rect x="{x-24+i*8}" y="{y-19}" width="6" height="9" fill="{c}" {I_}/>' for i,c in enumerate(['#8a3b2e','#3f5f7a','#6b5a3a','#8a3b2e','#4f6b3a','#6b5a3a','#3f5f7a']))+f'<rect x="{x-10}" y="{y+2}" width="20" height="10" fill="{W_}" {I2}/><circle cx="{x}" cy="{y-2}" r="2" fill="#d8b44a"/>',
+             'htable':f'<rect x="{x-24}" y="{y-7}" width="48" height="14" fill="{W_}" {I2}/>'+''.join(f'<rect x="{x-20+i*14}" y="{y+sg*12-3}" width="7" height="6" fill="{P_}" {I_}/>' for i in range(4) for sg in (-1,1))+f'<path d="M{x-36},{y-25} l72,0" stroke="#8a3b2e" stroke-width="3"/>',
+             'hkitchen':f'<rect x="{x-24}" y="{y-17}" width="16" height="12" fill="#6b5a3a" {I2}/><circle cx="{x-20}" cy="{y-11}" r="2.5" fill="none" stroke="#efe3c6"/><circle cx="{x-12}" cy="{y-11}" r="2.5" fill="none" stroke="#efe3c6"/><rect x="{x-4}" y="{y-17}" width="14" height="8" fill="#cfd9d6" {I_}/><rect x="{x-8}" y="{y+2}" width="18" height="12" fill="{W_}" {I_}/>',
+             'hpantry':''.join(f'<path d="M{x-22},{y-12+i*10} l44,0" {I2}/>' for i in range(3))+''.join(f'<rect x="{x-18+i*9}" y="{y-20+(i%3)*10}" width="5" height="7" fill="#b98e55" {I_}/>' for i in range(5)),
+             'hmirror':f'<rect x="{x-5}" y="{y-19}" width="10" height="38" fill="#cfd9d6" {I2}/><path d="M{x-3},{y-15} l3,6" stroke="#f3f7f6" stroke-width="1.4"/><rect x="{x+10}" y="{y-6}" width="14" height="12" fill="{W_}" {I_}/>',
+             'hlab':''.join(f'<path d="M{x-16+i*10},{y+8} l3,-9 l0,-5 l3,0 l0,5 l3,9 z" fill="{c}" {I_}/>' for i,c in enumerate(['#9fc29a','#c9726b','#efe3c6','#e9c46a']))+f'<path d="M{x-22},{y+10} l44,0" {I2}/>',
+             'hstore':''.join(f'<rect x="{x-20+i*12}" y="{y-6}" width="10" height="12" fill="{W_}" {I_}/>' for i in range(4)),
+             'hcells':''.join(f'<line x1="{x-26+i*4.5:.1f}" y1="{y-4}" x2="{x-26+i*4.5:.1f}" y2="{y+18}" {I_}/>' for i in range(13))+''.join(f'<path d="M{x-29+i*14.5:.1f},{y-4} l0,22" {I2}/>' for i in range(5))+f'<path d="M{x-29},{y-4} l58,0" {I2}/>',
+             'htort':f'<rect x="{x-14}" y="{y-6}" width="26" height="11" fill="{W_}" {I_}/><circle cx="{x-14}" cy="{y-1}" r="5" fill="none" {I_}/><circle cx="{x+12}" cy="{y-1}" r="5" fill="none" {I_}/><rect x="{x-26}" y="{y-16}" width="8" height="12" fill="none" {I2}/><rect x="{x+18}" y="{y-16}" width="8" height="16" fill="none" {I2}/>',
+             'haltar':f'<rect x="{x-14}" y="{y-6}" width="28" height="12" fill="#3c3128" {I2}/><path d="M{x-8},{y+16} q8,-14 16,0 z" fill="#d98b2b" {I_}/>'+''.join(f'<circle cx="{x+dx}" cy="{y+dy}" r="3" fill="#efe3c6" {I_}/>' for dx,dy in [(-30,-18),(30,-18),(-30,18),(30,18)]),
+             'hplants':bedf(x-14,y)+''.join(f'<circle cx="{x+6+i*7}" cy="{y-12+(i%2)*6}" r="4" fill="#7f9a5a" {I_}/>' for i in range(3))+f'<circle cx="{x+14}" cy="{y+10}" r="4.5" fill="#7f9a5a" {I_}/>',
+             'hhay':f'<path d="M{x-20},{y+10} Q{x-14},{y-10} {x},{y-12} Q{x+16},{y-10} {x+20},{y+10} Z" fill="#d9c08a" {I_}/>'+''.join(f'<path d="M{x-12+i*6},{y+6} l3,-9" stroke="#a58c63" stroke-width="1"/>' for i in range(5)),
+             'hdogs':''.join(f'<path d="M{x-18+i*13},{y+8} q2,-8 9,-8 q6,0 6,6 l-4,0 l0,6 z" fill="#8a6a3f" {I_}/>' for i in range(3))+f'<ellipse cx="{x}" cy="{y-11}" rx="8" ry="3" fill="#cfd9d6" {I_}/>',
+             'hdark':'',
+             'hhall':f'<rect x="{x+10}" y="{y-24}" width="24" height="44" fill="{P_}" {I2}/>'+''.join(f'<path d="M{x+10},{y-20+i*5} l24,0" {I_}/>' for i in range(8))+''.join(f'<rect x="{x-32+i*7}" y="{y-14}" width="5" height="8" fill="#8a6a3f" {I_}/>' for i in range(4))+f'<rect x="{x-30}" y="{y+6}" width="26" height="10" fill="{W_}" {I_}/>',
+             'hrooms':f'<path d="M{x},{y-20} l0,40" {I2}/>',
+             'hfood':''.join(f'<path d="M{x-22},{y-10+i*10} l44,0" {I2}/>' for i in range(3))+''.join(f'<circle cx="{x-16+i*8}" cy="{y-14+(i%3)*10}" r="3" fill="{c}" {I_}/>' for i,c in enumerate(['#d8b44a','#c9726b','#e6d3a5','#9fc29a','#8a3b2e'])),
+             'hcrate':f'<rect x="{x-8}" y="{y-6}" width="16" height="12" fill="#6b5a3a" {I_}/><rect x="{x-20}" y="{y-5}" width="9" height="10" fill="{W_}" {I_}/><rect x="{x+11}" y="{y-5}" width="9" height="10" fill="{W_}" {I_}/>',
+             'hdress':''.join(f'<path d="M{x-22+i*9},{y-18} l0,4 l-4,14 l8,0 l-4,-14" fill="#f3efe4" {I_}/>' for i in range(6))+''.join(f'<circle cx="{x-20+i*10}" cy="{y+11}" r="3.5" fill="#a58c63" {I_}/>' for i in range(5)),
+             'hbox':f'<rect x="{x-10}" y="{y-4}" width="20" height="10" fill="{W_}" {I2}/><path d="M{x-10},{y-4} l3,-4 l14,0 l3,4" fill="#c9ad7a" {I_}/>',
+             'hsheet':''.join(f'<path d="M{x-24+i*17},{y+12} q2,-22 8,-22 q6,0 8,22 z" fill="#f3efe4" {I_}/>' for i in range(3)),
+             'hwin':f'<rect x="{x-10}" y="{y-16}" width="20" height="26" fill="#cfd9d6" {I2}/>'+''.join(f'<line x1="{x-6+i*4}" y1="{y-16}" x2="{x-6+i*4}" y2="{y+10}" {I_}/>' for i in range(4)),
+             'hcage':f'<rect x="{x-20}" y="{y-14}" width="12" height="20" fill="none" {I2}/><rect x="{x+6}" y="{y-6}" width="14" height="12" fill="none" {I2}/>'+''.join(f'<line x1="{x-20+i*4}" y1="{y-14}" x2="{x-20+i*4}" y2="{y+6}" {I_}/>' for i in range(4))}[kind]
+        return sh+det
     if kind in ('cellx','doorx','tortx','storex','labx','jailx'):
         sh=f'<rect x="{x-24}" y="{y-16}" width="48" height="32" class="lm-room"/>' if kind!='doorx' else ''
         det={'cellx':''.join(f'<line x1="{x-14+i*5}" y1="{y-10}" x2="{x-14+i*5}" y2="{y+10}" {I2}/>' for i in range(4))+f'<circle cx="{x+10}" cy="{y-2}" r="3" fill="#2c2117"/>',
