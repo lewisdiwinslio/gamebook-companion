@@ -124,14 +124,15 @@ if COASTP:
         for t in (0.33,0.66):
             nx,ny=-(by-ay)/L_,(bx-ax)/L_; o_=R.uniform(-9,9); CJ.append((ax+(bx-ax)*t+nx*o_,ay+(by-ay)*t+ny*o_))
     cd=smooth(CJ)
-    bg+=f'<rect width="{W:.0f}" height="{Hh:.0f}" fill="#b4c7c4"/>'
-    for i in range(int(W*Hh/9000)):
+    LL=getattr(H,'LANDLOCK',False)
+    if not LL: bg+=f'<rect width="{W:.0f}" height="{Hh:.0f}" fill="#b4c7c4"/>'
+    for i in range(0 if LL else int(W*Hh/9000)):
         wx=R.uniform(20,W-20); wy=R.uniform(80,Hh-20)
         if inpoly(wx,wy,COASTP): continue
         bg+=f'<path d="M{wx-9:.0f},{wy:.0f} q4.5,-5 9,0 t9,0" fill="none" stroke="#5d7f86" stroke-width="1.2"/>'
-    for sw,col in ((34,'#c6d5d0'),(22,'#b4c7c4'),(14,'#cfdcd6'),(7,'#b9cbc6')):
+    for sw,col in (() if LL else ((34,'#c6d5d0'),(22,'#b4c7c4'),(14,'#cfdcd6'),(7,'#b9cbc6'))):
         bg+=f'<path d="{cd}" fill="none" stroke="{col}" stroke-width="{sw}" stroke-linejoin="round"/>'
-    bg+=f'<path d="{cd}" fill="#eadcb4" stroke="#2c2117" stroke-width="2.6" stroke-linejoin="round"/>'
+    bg+=f'<path d="{cd}" fill="#eadcb4" stroke="#2c2117" stroke-width="{0 if LL else 2.6}" stroke-linejoin="round"/>'
     # terrain washes
     WASH={'woods':'#e1d7a8','marsh':'#cad3b4','jungle':'#dcd6a8','hills':'#e2d1a2','valley':'#d8dcaa','sand':'#efe0b4','slope':'#d9c8a4','scrub':'#e6d5a8','grass':'#e3dbaa'}
     bg+=f'<clipPath id="lm-isl"><path d="{cd}"/></clipPath><g clip-path="url(#lm-isl)" opacity=".75">'
@@ -201,11 +202,13 @@ if COASTP:
             else:
                 if r<0.22: wild+=f'<path d="M{x-5:.0f},{y+2:.0f} L{x-4:.0f},{y-4:.0f} M{x:.0f},{y+2:.0f} L{x:.0f},{y-6:.0f} M{x+4:.0f},{y+2:.0f} L{x+5:.0f},{y-4:.0f}" class="lm-tuft"/>'
     # flourishes at sea: the way home, a sea serpent
-    ox,oy=XY(*getattr(H,'HOME',(30.9,7.4)))
-    bg+=f'<text x="{ox:.0f}" y="{oy-14:.0f}" text-anchor="end" style="font:italic 13px serif;fill:#2c2117">to Oyster Bay</text><path d="M{ox-70:.0f},{oy-6:.0f} L{ox-6:.0f},{oy-6:.0f} M{ox-14:.0f},{oy-12:.0f} L{ox-6:.0f},{oy-6:.0f} L{ox-14:.0f},{oy:.0f}" fill="none" stroke="#2c2117" stroke-width="1.4"/>'
-    sx_,sy_=XY(*getattr(H,'SERPENT',(16.0,13.9)))
-    bg+=(f'<g transform="translate({sx_:.0f},{sy_:.0f})"><path d="M-40,0 q10,-22 20,0 q10,22 20,0 q10,-22 20,0 q8,16 18,4" fill="none" stroke="#2c2117" stroke-width="3"/>'
-         f'<path d="M38,4 l8,-6 l-2,8 z" fill="#2c2117"/><circle cx="41" cy="1" r="1" fill="#efe1bd"/></g>')
+    if LL: pass
+    else:
+     ox,oy=XY(*getattr(H,'HOME',(30.9,7.4)))
+     bg+=f'<text x="{ox:.0f}" y="{oy-14:.0f}" text-anchor="end" style="font:italic 13px serif;fill:#2c2117">to Oyster Bay</text><path d="M{ox-70:.0f},{oy-6:.0f} L{ox-6:.0f},{oy-6:.0f} M{ox-14:.0f},{oy-12:.0f} L{ox-6:.0f},{oy-6:.0f} L{ox-14:.0f},{oy:.0f}" fill="none" stroke="#2c2117" stroke-width="1.4"/>'
+     sx_,sy_=XY(*getattr(H,'SERPENT',(16.0,13.9)))
+     bg+=(f'<g transform="translate({sx_:.0f},{sy_:.0f})"><path d="M-40,0 q10,-22 20,0 q10,22 20,0 q10,-22 20,0 q8,16 18,4" fill="none" stroke="#2c2117" stroke-width="3"/>'
+          f'<path d="M38,4 l8,-6 l-2,8 z" fill="#2c2117"/><circle cx="41" cy="1" r="1" fill="#efe1bd"/></g>')
 # city blocks inside the walls, the wild outside
 blocks=''
 G=26
@@ -470,7 +473,7 @@ for (ax_,ay_,bx_,by_,ttl,pre) in getattr(H,'INSETS',[]):
     (X1,Y1),(X2,Y2)=XY(ax_,ay_),XY(bx_,by_); ss=[x for k,v in secs.items() if k.startswith(pre) for x in v]
     m=(f'<rect x="{X1+5:.0f}" y="{Y1+5:.0f}" width="{X2-X1:.0f}" height="{Y2-Y1:.0f}" fill="#7a6a4a" opacity=".35"/>'
        f'<rect x="{X1:.0f}" y="{Y1:.0f}" width="{X2-X1:.0f}" height="{Y2-Y1:.0f}" fill="#f1e6c9" stroke="#2c2117" stroke-width="2.6"/>'
-       +(f'<rect x="{X1:.0f}" y="{Y1:.0f}" width="{X2-X1:.0f}" height="{Y2-Y1:.0f}" fill="url(#lm-grid)"/>' if pre=='m_' else '')
+       +(f'<rect x="{X1:.0f}" y="{Y1:.0f}" width="{X2-X1:.0f}" height="{Y2-Y1:.0f}" fill="url(#lm-grid)"/>' if pre in getattr(H,'GRID_PRE',('m_',)) else '')
        +f'<rect x="{X1+6:.0f}" y="{Y1+6:.0f}" width="{X2-X1-12:.0f}" height="{Y2-Y1-12:.0f}" fill="none" stroke="#2c2117" stroke-width=".9"/>'
        f'<text x="{X1+18:.0f}" y="{Y1+28:.0f}" class="lm-inset">{esc(ttl)}</text>')
     if pre=='f_' and hasattr(H,'FORT'):

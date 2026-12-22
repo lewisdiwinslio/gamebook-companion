@@ -166,8 +166,8 @@ function run(c){
       case 'note': c.g.q.shift(); say(c, st.x); break;
       case 'goto': if(st.w && !st.go) return; c.g.q.shift(); return enter(c, String(st.to));
       case 'end': c.g.q.shift(); return finish(c, st.k || 'dead', st.x);
-      case 'st': c.g.q.shift(); if(st.n < 0){ chg(c, 'st', st.n, {why:st.why, spell:st.spell, init:st.init}); if(dead(c)){ finish(c, 'dead', st.spell ? 'Casting the spell drains the last of your Stamina.' : 'Your Stamina is gone. Your adventure ends here.'); return; } } else chg(c, 'st', st.n, {over:st.over, init:st.init, why:st.why}); break;
-      case 'sk': c.g.q.shift(); chg(c, 'sk', st.n, {over:st.over, init:st.init, why:st.why}); break;
+      case 'st': c.g.q.shift(); if(st.n < 0){ chg(c, 'st', st.n, {why:st.why, spell:st.spell, init:st.init, both:st.both}); if(dead(c)){ finish(c, 'dead', st.spell ? 'Casting the spell drains the last of your Stamina.' : 'Your Stamina is gone. Your adventure ends here.'); return; } } else chg(c, 'st', st.n, {over:st.over, init:st.init, why:st.why}); break;
+      case 'sk': c.g.q.shift(); chg(c, 'sk', st.n, {over:st.over, init:st.init, both:st.both, why:st.why}); break;
       case 'lk': c.g.q.shift(); chg(c, 'lk', st.n, {over:st.over, init:st.init, why:st.why}); break;
       case 'stD': { c.g.q.shift(); const x = rollD(st.d); rec(st.q || 'Stamina lost', x.r, 6, x.t - sum(x.r)); const n = x.t * (st.mul||1); if(st.heal){ chg(c, 'st', n, {why:st.why}); break; } if(hurt(c, n, st.why || `rolled ${x.t}`)) return; break; }
       case 'gold': { c.g.q.shift(); let n = st.n; if(typeof n==='string'){ const x = rollD(n); n = x.t * (st.mul||1); rec(st.q || 'Gold Pieces', x.r, 6, x.t - sum(x.r)); }
@@ -278,13 +278,16 @@ function fightRound(c, pick, forced){
   const out = []; let hitTgt = null; const hurtBy = [];
   const busy = new Set(); { const al = (f.allies||[]).filter(a => a.st > 0).length; let k = 0; for(const x of live){ if(x!==tgt && k < al){ busy.add(x); k++; } } }
   for(const x of (f.mode==='all' ? live.filter(x => !busy.has(x)) : [tgt])){
-    const fr = roll(od && od.foe ? 1 : 2), fs = foeSk(c, st, x), fa = sum(fr) + fs; if(st.foeAt && fa >= st.foeAt.v) f.foeHit = true;
+    const fr = roll(od && od.foe ? 1 : 2), fs = foeSk(c, st, x), fa = sum(fr) + fs; (f.fd = f.fd && f.fd._r===f.rnd ? f.fd : {_r:f.rnd})[x.id] = fr; f.yd = yr; if(st.foeAt && fa >= st.foeAt.v) f.foeHit = true;
     if(!f.as || f.as.rnd!==f.rnd) f.as = {rnd:f.rnd, you, them:{}}; f.as.them[x.id] = fa;
     if(x===tgt) rec(`Attack round ${f.rnd}${ch?': '+ch.n:''}`, yr, 6, ys, '', {you, name:x.n, dice:fr, adds:fs, tot:fa});
     if(you > fa || (st.tieWin && you===fa && x===tgt && !ch)){ if(x===tgt) hitTgt = x; else out.push(`you fend off ${x.n} (${fa})`); }
     else if(fa > you || (st.tieHurtAt!=null && fa===you && num(c.st) <= st.tieHurtAt && !ch)) hurtBy.push(x);
     else out.push(x===tgt ? `${ch?ch.n+' and ':'you and '}${x.n} both ${you}: no harm done` : `you fend off ${x.n} (${fa})`);
   }
+  /* a book where a double on your Attack Strength roll kills outright (Creature of Havoc): no wounds either way that round */
+  const dbl = !ch && (typeof book(c).doubleKill==='function' ? book(c).doubleKill(c, st) : book(c).doubleKill) && !st.noDouble && yr.length===2 && yr[0]===yr[1] && tgt && tgt.st > 0;
+  if(dbl){ hurtBy.length = 0; hitTgt = null; out.length = 0; }
   /* those fighting on your side each take on a foe: one you are not striking if there is one, otherwise yours */
   const allyOut = [];
   for(const a of (f.allies||[]).filter(a => a.st > 0)){
@@ -303,9 +306,11 @@ function fightRound(c, pick, forced){
     const lost = -chg(c, 'st', -d, {quiet:true}); x.wins++; f.lost++; f.lostRow++; f.wonRow = 0;
     f.last = f.last && f.last.t==='hit' ? f.last : {t:'wound', id:x.id, d:lost}; out.push(`${x.n} wounds you: −${lost}, Stamina ${num(c.st)}`);
     const ow = st.onWound || (book(c).onWoundAll && book(c).onWoundAll(c, st)); if(ow && !f.pend) f.pend = {fn:ow, who:'you', d:lost, from:x.id}; else if(ow) (f.pend2 = f.pend2 || []).push({fn:ow, who:'you', d:lost, from:x.id}); }
-  if(!hitTgt && !hurtBy.length){ f.wonRow = 0; f.lostRow = 0; }
+  if(dbl){ tgt.st = 0; shSync(st, f, tgt); tgt.hits++; f.won++; f.wonRow++; f.lostRow = 0; f.last = null; out.unshift(`a double ${yr[0]} (${you}): a death-dealing blow, ${tgt.n} dies at once`); }
+  else if(!hitTgt && !hurtBy.length){ f.wonRow = 0; f.lostRow = 0; }
   say(c, `Round ${f.rnd}: ${out.concat(allyOut).join('; ')}.`);
   if(ch && ch.st <= 0) say(c, `${ch.n} is beaten.`);
+  if(st.postRound && !f.pend){ const pr = book(c).fn[st.postRound](c, st, f, null, {say, chg, F, hurt, dbl}); if(pr && pr.label) f.pend = Object.assign({fn:st.postRound}, pr); }
   nextPend(c, st, f);
 }
 function nextPend(c, st, f){ for(;;){ if(!f.pend && f.pend2 && f.pend2.length) f.pend = f.pend2.shift(); if(!f.pend) break; const p = book(c).fn[f.pend.fn](c, st, f, null, {say, chg, F, hurt}); if(p && p.label){ Object.assign(f.pend, p); return; } f.pend = null; } after(c); }
@@ -388,7 +393,7 @@ function fightView(c, st){
   const notes = [st.note, ch ? `${ch.n} fights for you: you take no part until it falls.` : '', st.skMul>1 ? `Your Skill counts ${st.skMul} times over.` : '', st.skMod ? `Your Attack Strength is ${st.skMod>0?'+':''}${st.skMod} in this fight.` : '', wpnAtk(c) ? `${w ? w.n : 'Fighting without a weapon'}: ${wpnAtk(c)>0?'+':''}${wpnAtk(c)} to your Attack Strength.` : '', st.foeSkMod ? `The creature's Attack Strength is ${st.foeSkMod>0?'+':''}${st.foeSkMod}.` : '', st.phase ? `For the first ${st.phase.rounds} rounds it fights at ${st.phase.sk!=null ? 'Skill '+st.phase.sk : 'half Skill'}.` : '', myDmg(c, st)!==2 ? `Each wound you give does ${myDmg(c, st)}.` : '', st.foeDmg && st.foeDmg!==2 ? `Each wound you take costs ${st.foeDmg}.` : '', st.rounds ? `The fight lasts ${st.rounds} rounds at most.` : '', st.winWounds ? `Wound it ${st.winWounds} time${st.winWounds>1?'s':''} and you have won.` : '', st.loseWounds ? `If it wounds you ${st.loseWounds} time${st.loseWounds>1?'s':''}, the fight goes against you.` : ''].filter(Boolean);
   if(needPre(c, st, f) && !f.pend){ const lab = book(c).fn[preName(c, st, f)](c, st, f, null, {say, chg, F}) || {}; return `<div class="gfight"><p class="gfoe"><b>Combat</b>${f.rnd?` · round ${f.rnd}`:''}</p>${card}${notes.length?`<p class="hint">${notes.map(esc).join(' ')}</p>`:''}${diceBtn('sgpre', lab.label || 'Roll before the round', lab.n || 2, null, lab.hint)}${L2pre(c, f, st)}</div>`; }
   if(f.held) return `<div class="gfight"><p class="gfoe"><b>Combat</b> · round ${f.rnd+1}</p>${card}<p class="godds">You rolled ${f.held.yr[0]} and ${f.held.yr[1]}. Your Gauntlet of Weaponry lets you roll one die again.</p><div class="gopts"><button data-a="sgkeep" data-v="0"><span>Roll the ${f.held.yr[0]} again</span></button><button data-a="sgkeep" data-v="1"><span>Roll the ${f.held.yr[1]} again</span></button><button data-a="sgkeep" data-v="k"><span>Keep them</span></button></div></div>`;
-  if(f.pend && f.pend.label) return `<div class="gfight"><p class="gfoe"><b>Combat</b> · round ${f.rnd}</p>${card}${diceBtn('sgpend', f.pend.label, f.pend.n || 1, null, f.pend.hint)}</div>`;
+  if(f.pend && f.pend.label) return `<div class="gfight"><p class="gfoe"><b>Combat</b> · round ${f.rnd}</p>${card}${diceBtn('sgpend', f.pend.label, f.pend.n || 1, null, f.pend.hint)}${f.pend.skip ? `<div class="acts"><button data-a="sgpendskip">${esc(f.pend.skip)}</button></div>` : ''}</div>`;
   const L2 = f.last && !f.last.luck && !st.noLuck && lastOn(f) ? `<div class="acts">${diceBtn('sgluck', f.last.t==='hit' ? 'Test your Luck on that wound: a severe wound on Lucky, a graze on Unlucky' : 'Test your Luck on that blow: take 1 less on Lucky, 1 more on Unlucky', 2, null, `Luck ${num(c.lk)}. You lose a Luck point either way. Or just fight on.`)}</div>` : '';
   const pick = f.mode==='all' && live.length > 1 && !ch;
   if(!f.rnd && !ch && !f.pend){ const {fr, fwhy} = firstOf(c, st, f); if(fr==='win' || fr==='lose'){ const tg = pick && fr==='win' ? live : [live[0]];
@@ -398,7 +403,7 @@ function fightView(c, st){
     <p class="godds">${ch ? `${esc(ch.n)}: Skill <b>${ch.sk}</b>.` : `Your Attack Strength: two dice + <b>${skillNow(c, st)}</b>. Stamina <b>${num(c.st)}</b>, Luck <b>${num(c.lk)}</b>.`} The higher Attack Strength wounds the other.${f.mode==='all'?' All of them attack each round. You strike at one; against the others your roll only defends.':f.mode==='seq'?' You fight them one at a time.':''}</p>
     ${pick ? live.map(x => diceBtn('sgfight', `Attack ${x.n}`, 2, x.id, 'Tap to roll your two dice; the app rolls theirs')).join('') : diceBtn('sgfight', ch ? `${ch.n} fights a round` : f.rnd ? 'Fight the next round' : 'Fight the first round', 2, x0 && x0.id, ch ? 'Tap to roll its two dice; the app rolls the enemy\'s' : 'Tap to roll your two dice; the app rolls the creature\'s')}
     ${(st.midSp||[]).length && wiz(c) && (!st.midIf || test(c, st.midIf)) ? `<p class="hint">You may cast a spell during the fight:</p><div class="gopts spells">${st.midSp.map((x, i) => `<button data-a="sgmid" data-v="${i}"><span><b class="spc">${esc(x[0])}</b></span></button>`).join('')}</div>` : ''}
-    ${ch ? '' : L2}${!ch && F(c).chain==='ready' && x0 && x0.st <= 3 && !st.noChain ? `<div class="acts"><button data-a="sgchain">Throw the Magical Chain round ${esc(x0.n)}</button></div>` : ''}${!ch && f.rnd===0 && num(F(c).darts) > 0 && !st.noDarts ? diceBtn('sgdart', `Throw an exploding dart at ${x0 ? x0.n : 'it'} (${num(F(c).darts)} left)`, 2, null, `Under your Skill of ${num(c.sk)} hits for 2 Stamina`) : ''}${(book(c).fightActs ? book(c).fightActs(c, st, f) : []).map((a, i) => diceBtn('sgfact', a.label, a.n || 2, i, a.hint)).join('')}${canSpare ? `<div class="acts"><button data-a="sgspare">${esc(sp.label || 'Spare its life')}</button></div>` : ''}${st.flee && (!st.flee.after || f.rnd >= st.flee.after) && (!st.flee.afterKill || f.foes.filter(x => x.st <= 0).length >= st.flee.afterKill) ? `<div class="acts"><button data-a="sgflee">${esc(st.flee.label || 'Escape')}${st.flee.free ? '' : ' (it wounds you as you go: −2 Stamina)'}</button></div>` : ''}</div>`;
+    ${ch ? '' : L2}${!ch && F(c).chain==='ready' && x0 && x0.st <= 3 && !st.noChain ? `<div class="acts"><button data-a="sgchain">Throw the Magical Chain round ${esc(x0.n)}</button></div>` : ''}${!ch && f.rnd===0 && num(F(c).darts) > 0 && !st.noDarts ? diceBtn('sgdart', `Throw an exploding dart at ${x0 ? x0.n : 'it'} (${num(F(c).darts)} left)`, 2, null, `Under your Skill of ${num(c.sk)} hits for 2 Stamina`) : ''}${(book(c).fightActs ? book(c).fightActs(c, st, f) : []).map((a, i) => a.noRoll ? `<div class="acts"><button data-a="sgfact" data-v="${i}">${esc(a.label)}</button>${a.hint?`<p class="hint">${esc(a.hint)}</p>`:''}</div>` : diceBtn('sgfact', a.label, a.n || 2, i, a.hint)).join('')}${canSpare ? `<div class="acts"><button data-a="sgspare">${esc(sp.label || 'Spare its life')}</button></div>` : ''}${st.flee && (!st.flee.after || f.rnd >= st.flee.after) && (!st.flee.afterKill || f.foes.filter(x => x.st <= 0).length >= st.flee.afterKill) ? `<div class="acts"><button data-a="sgflee">${esc(st.flee.label || 'Escape')}${st.flee.free ? '' : ' (it wounds you as you go: −2 Stamina)'}</button></div>` : ''}</div>`;
 }
 function stepView(c){
   const g = c.g, st = g.q[0];
@@ -452,12 +457,13 @@ function spellBook(c, open){ return `<details class="gspells"${open?' open':''}>
 
 /* how good is this roll? exact odds from the rules: 2d6 + Skill each round, 2 Stamina per wound */
 const D2 = (()=>{ const a = Array(13).fill(0); for(let i=1;i<=6;i++) for(let j=1;j<=6;j++) a[i+j]++; return a.map(x=>x/36); })();
-function winOdds(sk, st, fs, fst){ let w = 0, l = 0; for(let a=2;a<=12;a++) for(let b=2;b<=12;b++){ const p = D2[a]*D2[b]; if(a+sk > b+fs) w += p; else if(a+sk < b+fs) l += p; }
-  const W = Math.ceil(fst/2), L = Math.ceil(st/2), pw = w/(w+l), M = {}; const f = (i,j) => { if(i>=W) return 1; if(j>=L) return 0; const k = i+','+j; return k in M ? M[k] : (M[k] = pw*f(i+1,j) + (1-pw)*f(i,j+1)); }; const r = f(0,0)*100; return r<1 ? 'under 1%' : r>99 ? 'over 99%' : 'about '+Math.round(r)+'%'; }
+let ODDS = {you:2, dbl:false};
+function winOdds(sk, st, fs, fst){ let w = 0, l = 0, k = 0; for(let i=1;i<=6;i++) for(let j=1;j<=6;j++) for(let a=2;a<=12;a++){ const p = D2[a]/36, y = i+j+sk, b = a+fs; if(ODDS.dbl && i===j) k += p; else if(y > b) w += p; else if(y < b) l += p; }
+  const W = Math.ceil(fst/2), L = Math.ceil(st/ODDS.you), T = w+l+k, pw = w/T, pk = k/T, M = {}; const f = (i,j) => { if(i>=W) return 1; if(j>=L) return 0; const q = i+','+j; return q in M ? M[q] : (M[q] = pk + pw*f(i+1,j) + (1-pw-pk)*f(i,j+1)); }; const r = f(0,0)*100; return r<1 ? 'under 1%' : r>99 ? 'over 99%' : 'about '+Math.round(r)+'%'; }
 const luckOdds = L => { const r = D2.reduce((t,p,i)=>t+(i<=L?p:0),0)*100; return r>=100 ? 'every time' : r<1 ? 'under 1% of the time' : 'about '+Math.round(r)+'% of the time'; };
 function sorGrade(r, two){ const v = two ? (r<=5?0:r<=6?1:r<=8?2:r<=10?3:4) : (r<=1?0:r<=2?1:r<=4?2:r<=5?3:4); return [['Poor','gbad'],['Below average','gmeh'],['Average',''],['Good','gok'],['Excellent','gok']][v]; }
-function heroEval(c){ const W = wiz(c), sk = num(c.skI), st = num(c.stI), lk = num(c.lkI), rs = sk-(W?4:6), rt = st-12, rl = lk-6;
-  const o1 = winOdds(sk, st, 7, 6), o2 = winOdds(sk, st, 9, 10), o3 = winOdds(sk, st, 11, 12), l1 = luckOdds(lk), l3 = luckOdds(lk-2), hits = Math.ceil(st/2);
+function heroEval(c){ { const bk0 = book(c) || B()[keyFor(c)] || {}; ODDS = {you:bk0.youWound||2, dbl:!!bk0.doubleKill}; } const W = wiz(c), sk = num(c.skI), st = num(c.stI), lk = num(c.lkI), rs = sk-(W?4:6), rt = st-12, rl = lk-6;
+  const o1 = winOdds(sk, st, 7, 6), o2 = winOdds(sk, st, 9, 10), o3 = winOdds(sk, st, 11, 12), l1 = luckOdds(lk), l3 = luckOdds(lk-2), hits = Math.ceil(st/ODDS.you);
   const gs = sorGrade(rs), gt = sorGrade(rt, true), gl = sorGrade(rl);
   const row = (k, v, g, t) => `<tr><th>${k}</th><td class="v">${v}</td><td><b class="gv ${g[1]}">${g[0]}.</b> ${t}</td></tr>`;
   const tbl = `<table class="sut">${row('Skill', sk, gs, `In a fight you would beat an ordinary foe (Skill 7, Stamina 6) ${o1} of the time, a fair fighter (Skill 9, Stamina 10) ${o2}, and a tough monster (Skill 11, Stamina 12) ${o3}.${W?' As a wizard you can often use a spell instead of fighting.':''}`)}${row('Stamina', st, gt, `You can take ${hits} wounds before you die.${W?' Every spell you cast costs Stamina too, so a wizard needs plenty.':''}`)}${row('Luck', lk, gl, `You would pass your first Test your Luck ${l1}. Each test costs 1 Luck, so after two tests you would pass ${l3}.`)}</table>`;
@@ -478,7 +484,7 @@ function setupFF(c, key){
   const nm = `<div class="fld"><label for="sgname">Your hero's name</label><input id="sgname" data-f="name" data-t="s" value="${esc(c.name==='New hero'?'':c.name||'')}" placeholder="Name your hero"><button type="button" data-a="suname" style="justify-self:start">Random name</button></div>`;
   const card0 = !R && num(c.skI) > 0 && ((c.flog||[]).length || (c.foes||[]).length) ? `<div class="acts"><button data-a="sgkeepcard">Use the scores already on this hero's card (Skill ${num(c.skI)}, Stamina ${num(c.stI)}, Luck ${num(c.lkI)})</button></div>` : '';
   const pg = pre.length ? `<h3>The book's own heroes</h3><p class="hint">${esc(bk.pregenNote || 'The book offers these ready-made heroes. Pick one, or roll your own.')}</p><div class="gopts">${pre.map((h, i) => `<button data-a="sgpregen" data-v="${i}"${R && c.ffPre===h.n ? ' class="on"' : ''}><span>${esc(h.n)}<small class="gknow">Skill ${h.sk} · Stamina ${h.st} · Luck ${h.lk}</small></span></button>`).join('')}</div>` : '';
-  const kit = R ? `<div class="gsum"><div class="crow"><span class="ck">Weapon</span><span class="cv">${esc((typeof bk.weapon==='function' ? bk.weapon(c) : bk.weapon)||'Sword')}</span></div><div class="crow"><span class="ck">Carrying</span><span class="cv">${inv(c).map(esc).join(', ')||'nothing'}</span></div><div class="crow"><span class="ck">Provisions</span><span class="cv">${num(c.prov)} meal${num(c.prov)===1?'':'s'}</span></div>${num(c.gold)?`<div class="crow"><span class="ck">Gold</span><span class="cv">${num(c.gold)}</span></div>`:''}</div>` : '';
+  const kit = R ? `<div class="gsum"><div class="crow"><span class="ck">Weapon</span><span class="cv">${esc((typeof bk.weapon==='function' ? bk.weapon(c) : bk.weapon)||'Sword')}</span></div><div class="crow"><span class="ck">Carrying</span><span class="cv">${inv(c).map(esc).join(', ')||'nothing'}</span></div>${bk.prov0===0 && !num(c.prov) ? '' : `<div class="crow"><span class="ck">Provisions</span><span class="cv">${num(c.prov)} meal${num(c.prov)===1?'':'s'}</span></div>`}${num(c.gold)?`<div class="crow"><span class="ck">Gold</span><span class="cv">${num(c.gold)}</span></div>`:''}</div>` : '';
   const pot = R && needPot ? `<h3>Choose one potion</h3><p class="hint">${(bk.potDoses||2)===1 ? 'The bottle holds one measure. You may drink it at any time except in a battle.' : 'The bottle holds two measures. You may drink a measure at any time except in a battle.'}</p><div class="gopts">${Object.entries(POT).map(([k, P]) => `<button data-a="sgpotpick" data-v="${k}"${c.ffPot===k?' class="on"':''}><span>${esc(P[0])}<small class="gknow">${k==='fortune'?'Restores Luck and adds 1 to Initial Luck':'Restores '+P[1]+' to its Initial score'}</small></span></button>`).join('')}</div>` : '';
   const ready = R && (!needPot || POT[c.ffPot]);
   return `${nm}<p>${esc(bk.setupText || 'Roll your Skill, Stamina and Luck as the book\'s rules say: Skill is one die + 6, Stamina two dice + 12, Luck one die + 6.')}</p>${card0}${pg}
@@ -507,7 +513,7 @@ const useOf = (c, it) => { const bk = book(c) || {}; const U = Object.assign({},
 function carry(c){
   const w = wpn(c), ws = c.sorWs || [], busy = !c.g || c.g.over || needsDice(c, c.g.q[0]);
   const wl = w => `${esc(w.n)}${w.atk?` <small>${w.atk>0?'+':''}${w.atk} Attack Strength</small>`:''}${w.dmg&&w.dmg!==2?` <small>wounds for ${w.dmg}</small>`:''}${w.blunt?` <small>blunted −${w.blunt}</small>`:''}`;
-  return `<div class="carry"><h3>Carrying</h3><div class="crow"><span class="ck">Weapon</span><span class="cv">${w ? wl(w) : 'none <small>(−4 to your Attack Strength until you find one)</small>'}</span></div>
+  return `<div class="carry"><h3>Carrying</h3><div class="crow"><span class="ck">Weapon</span><span class="cv">${w ? wl(w) : (book(c)||{}).bareLabel || 'none <small>(−4 to your Attack Strength until you find one)</small>'}</span></div>
     ${ws.length?`<div class="crow"><span class="ck">Spare</span><span class="cv"><ul class="items">${ws.map((x,i)=>`<li><span>${wl(x)}</span>${c.g && !c.g.fight && !busy ? `<button data-a="sgwield" data-v="${i}">Fight with this</button>` : ''}</li>`).join('')}</ul></span></div>`:''}
     ${F(c).chain==='used' && c.g && !c.g.over && !c.g.fight && !busy ? `<div class="acts">${diceBtn('sgchainfree', F(c).chainT1 ? 'The chain\'s catch: Test your Luck again' : 'Look for the catch on the Magical Chain: Test your Luck (twice in all)', 2, null, 'Lucky both times and it is free to use again')}</div>` : ''}
     <div class="crow"><span class="ck">Items</span><span class="cv">${inv(c).length ? `<ul class="items">${inv(c).map((x,i)=>{ const u = c.g && !c.g.over && useOf(c, x); const ok = u && !busy && (u.fight!==false || !c.g.fight); return `<li><span>${esc(x)}</span>${ok?`<button data-a="sguse" data-v="${i}">Use</button>`:''}</li>`; }).join('')}</ul>` : 'nothing yet'}</span></div>`;
@@ -533,7 +539,7 @@ function card(c){
 /* ---------- actions ---------- */
 function rollHero(c){ if(isFF(c)) return rollFF(c); c.skI = d6() + (wiz(c) ? 4 : 6); c.stI = sum(roll(2)) + 12; c.lkI = d6() + 6; c.sk = c.skI; c.st = c.stI; c.lk = c.lkI; c.gold = 20; c.prov = 2; c.inv = []; c.sf = {}; c.libra = {}; c.done = {}; c.maps = c.maps || {}; c.sorRolled = true; c.sorWpn = 'Sword';
   rec(`Rolled ${c.name}: Skill ${c.sk}, Stamina ${c.st}, Luck ${c.lk}`, [], 6, 0); }
-function ffKit(c, bk){ bk = bk || B()[keyFor(c)] || {}; c.gold = num(bk.gold0); c.prov = bk.prov0!=null ? bk.prov0 : 10; c.inv = (bk.kit || ['Leather Armor', 'Backpack', 'Lantern']).slice(); c.sf = {}; c.done = {}; c.maps = c.maps || {}; c.sorW = Object.assign({}, W0); c.sorWs = []; c.ffPot = c.ffPot || ''; c.ffDoses = bk.potDoses || 2; c.sorRolled = true; c.sorKey = keyFor(c); }
+function ffKit(c, bk){ bk = bk || B()[keyFor(c)] || {}; c.gold = num(bk.gold0); c.prov = bk.prov0!=null ? bk.prov0 : 10; c.inv = (bk.kit || ['Leather Armor', 'Backpack', 'Lantern']).slice(); c.sf = {}; c.done = {}; c.maps = c.maps || {}; c.sorW = bk.w0===null ? null : Object.assign({}, W0); c.sorWs = []; c.ffPot = c.ffPot || ''; c.ffDoses = bk.potDoses || 2; c.sorRolled = true; c.sorKey = keyFor(c); }
 function rollFF(c){ c.skI = d6() + 6; c.stI = sum(roll(2)) + 12; c.lkI = d6() + 6; c.sk = c.skI; c.st = c.stI; c.lk = c.lkI; ffKit(c); c.ffPre = '';
   rec(`Rolled ${c.name}: Skill ${c.sk}, Stamina ${c.st}, Luck ${c.lk}`, [], 6, 0); }
 function potionPanel(c){ const P = POT[c.ffPot]; if(!P) return ''; const n = num(c.ffDoses), busy = !c.g || c.g.over || needsDice(c, c.g.q[0]) || (c.g.fight && c.g.fight.pend);
@@ -570,6 +576,7 @@ const Acts = {
   sgfight(c, v){ fightRound(c, v); },
   sgluck(c){ fightLuck(c); },
   sgpend(c){ pendRoll(c); },
+  sgpendskip(c){ const st = fSt(c), f = c.g.fight; if(!st || !f || !f.pend || !f.pend.skip) return; const p = f.pend, nx = book(c).fn[p.fn](c, st, f, 'skip', {say, chg, F, hurt}); f.pend = null; if(nx==='dead'){ c.g.fight = null; return finish(c, 'dead'); } nextPend(c, st, f); },
   sgpre(c){ preRoll(c); },
   sgmid(c, i){ const st = fSt(c), f = c.g.fight; if(!st || !f || !st.key || !wiz(c)) return; const o = (st.midSp||[])[num(i)]; if(!o) return; F(c)._mid = F(c)._mid || {}; F(c)._mid[st.key] = {foes:f.foes.map(x => x.st), champs:(f.champs||[]).map(x => x.st), allies:(f.allies||[]).map(x => x.st), rnd:f.rnd}; c.g.fight = null; c.g.q.shift(); F(c)._lastSpell = o[0]; say(c, `In the middle of the fight you cast ${o[0]}.`); c.g.q.unshift({t:'goto', to:String(o[1])}); run(c); },
   sgcake(c){ const st = c.g.q[0]; if(!st || st.t!=='luck' || !(num(F(c).cake) > 0)) return; st.cake = true; st.go = true; run(c); },
@@ -582,7 +589,7 @@ const Acts = {
     delete F(c).chainT1; F(c).chain = 'ready'; say(c, `${ta}: Lucky twice: you find the catch. The chain is ready again.`); },
   sgwield(c, i){ const ws = c.sorWs || [], x = ws[num(i)]; if(!x || !c.g || c.g.fight) return; ws.splice(num(i), 1); const w = wpn(c); if(w) ws.push(w); c.sorW = x; say(c, `You take up the ${x.n}.`); },
   sguse(c, i){ const it = inv(c)[num(i)], u = it && useOf(c, it); if(!u || !c.g || c.g.over || (u.fight===false && c.g.fight)) return; inv(c).splice(num(i), 1); say(c, `${u.x || 'You use the '+it}.`); if(u.st) chg(c, 'st', u.st); if(u.sk) chg(c, 'sk', u.sk); if(u.lk) chg(c, 'lk', u.lk); if(u.keep) inv(c).push(u.keep); if(u.fn) u.fn(c, H); },
-  sgfact(c, i){ const st = fSt(c), f = c.g.fight; if(!st || !f || f.pend) return; const a = (book(c).fightActs ? book(c).fightActs(c, st, f) : [])[num(i)]; if(!a) return; const r = roll(a.n || 2); rec(a.label, r, 6, 0); const res = a.run(c, f, r, {say, chg, F, hurt, d6, roll, rec, dropItem, has}); if(Array.isArray(res)) return endFight(c, res); if(res==='dead'){ c.g.fight = null; return finish(c, 'dead'); } after(c); },
+  sgfact(c, i){ const st = fSt(c), f = c.g.fight; if(!st || !f || f.pend) return; const a = (book(c).fightActs ? book(c).fightActs(c, st, f) : [])[num(i)]; if(!a) return; const r = a.noRoll ? [] : roll(a.n || 2); if(!a.noRoll) rec(a.label, r, 6, 0); const res = a.run(c, f, r, {say, chg, F, hurt, d6, roll, rec, dropItem, has}); if(Array.isArray(res)) return endFight(c, res); if(res==='dead'){ c.g.fight = null; return finish(c, 'dead'); } after(c); },
   sgspare(c){ fightSpare(c); },
   sgflee(c){ fightEscape(c); },
   sglibra(c, v){ if(!c.g || c.g.over || libraUsed(c)) return; useLibra(c);
