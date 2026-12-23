@@ -33,7 +33,9 @@ for key in keys:
             if any_(it.get('s')): vis.append(it)
         return vis
     bad={'offmap':[], 'notdrawn':[], 'nolink':[]}
+    STAY=set() if key=='ff3' else set(json.load(open(f'/tmp/dm/{key}.spec.json')).get('stay',[]))
     for a,b in E:
+        if a in STAY: continue   # after a stay section you are where you were before it
         been={a,b}; took={f'{a}>{b}'}
         vis=show(been,took)
         if b not in loc and a not in loc: bad['offmap'].append((a,b)); continue

@@ -134,7 +134,7 @@ if COASTP:
         bg+=f'<path d="{cd}" fill="none" stroke="{col}" stroke-width="{sw}" stroke-linejoin="round"/>'
     bg+=f'<path d="{cd}" fill="#eadcb4" stroke="#2c2117" stroke-width="{0 if LL else 2.6}" stroke-linejoin="round"/>'
     # terrain washes
-    WASH={'woods':'#e1d7a8','marsh':'#cad3b4','jungle':'#dcd6a8','hills':'#e2d1a2','valley':'#d8dcaa','sand':'#efe0b4','slope':'#d9c8a4','scrub':'#e6d5a8','grass':'#e3dbaa'}
+    WASH={'woods':'#e1d7a8','marsh':'#cad3b4','jungle':'#dcd6a8','hills':'#e2d1a2','valley':'#d8dcaa','sand':'#efe0b4','slope':'#d9c8a4','scrub':'#e6d5a8','grass':'#e3dbaa','snow':'#f4f2ea','ice':'#e1ebec'}
     bg+=f'<clipPath id="lm-isl"><path d="{cd}"/></clipPath><g clip-path="url(#lm-isl)" opacity=".75">'
     for k,P_ in REGS: bg+=f'<path d="{smooth(P_)}" fill="{WASH.get(k,"#e3dbaa")}"/>'
     bg+='</g>'
@@ -197,12 +197,18 @@ if COASTP:
                 elif r<0.5: wild+=''.join(f'<circle cx="{x+R.uniform(-6,6):.0f}" cy="{y+R.uniform(-4,4):.0f}" r=".9" fill="#6b5a3a"/>' for _ in range(4))
             elif k=='sand':
                 if r<0.6: wild+=''.join(f'<circle cx="{x+R.uniform(-7,7):.0f}" cy="{y+R.uniform(-6,6):.0f}" r=".8" fill="#8a7650"/>' for _ in range(4))
+            elif k=='snow':
+                if r<0.16: wild+=f'<path d="M{x-7:.0f},{y+1:.0f} q3.5,-3 7,0 t7,0" fill="none" stroke="#9aa9ad" stroke-width="1"/>'
+                elif r<0.24: wild+=''.join(f'<circle cx="{x+R.uniform(-6,6):.0f}" cy="{y+R.uniform(-4,4):.0f}" r=".8" fill="#9aa9ad"/>' for _ in range(3))
+            elif k=='ice':
+                if r<0.2: wild+=f'<path d="M{x-8:.0f},{y-3:.0f} l5,3 l4,-2 l6,4" fill="none" stroke="#7f979c" stroke-width="1"/>'
+                elif r<0.3: wild+=f'<path d="M{x-6:.0f},{y+2:.0f} l12,-3" stroke="#a7bcbf" stroke-width="1.6"/>'
             elif k=='valley':
                 if r<0.38: wild+=f'<path d="M{x-5:.0f},{y+2:.0f} L{x-4:.0f},{y-4:.0f} M{x:.0f},{y+2:.0f} L{x:.0f},{y-6:.0f} M{x+4:.0f},{y+2:.0f} L{x+5:.0f},{y-4:.0f}" class="lm-tuft" stroke="#55703a"/>'
             else:
                 if r<0.22: wild+=f'<path d="M{x-5:.0f},{y+2:.0f} L{x-4:.0f},{y-4:.0f} M{x:.0f},{y+2:.0f} L{x:.0f},{y-6:.0f} M{x+4:.0f},{y+2:.0f} L{x+5:.0f},{y-4:.0f}" class="lm-tuft"/>'
     # flourishes at sea: the way home, a sea serpent
-    if LL: pass
+    if LL or not getattr(H,'FLOURISH',True): pass
     else:
      ox,oy=XY(*getattr(H,'HOME',(30.9,7.4)))
      bg+=f'<text x="{ox:.0f}" y="{oy-14:.0f}" text-anchor="end" style="font:italic 13px serif;fill:#2c2117">to Oyster Bay</text><path d="M{ox-70:.0f},{oy-6:.0f} L{ox-6:.0f},{oy-6:.0f} M{ox-14:.0f},{oy-12:.0f} L{ox-6:.0f},{oy-6:.0f} L{ox-14:.0f},{oy:.0f}" fill="none" stroke="#2c2117" stroke-width="1.4"/>'
@@ -294,11 +300,12 @@ for name,seq,kind in H.ROADS:
     for i in range(len(seq)-1):
         a=next((pl[j] for j in range(i,-1,-1) if pl[j]),None); b=next((pl[j] for j in range(i+1,len(seq)) if pl[j]),None)
         (ax,ay),(bx,by)=PXY(seq[i]),PXY(seq[i+1])
-        if kind=='path':
+        if kind in ('path','sail'):
             r=random.Random(name+str(i)+seq[i]); nx,ny=-(by-ay),(bx-ax); Lh=math.hypot(nx,ny)+1e-6; off=r.uniform(-.12,.12)*Lh
             pts=[(ax+(bx-ax)*t+nx/Lh*math.sin(t*math.pi)*off, ay+(by-ay)*t+ny/Lh*math.sin(t*math.pi)*off) for t in [q/8 for q in range(9)]]
             pd=lambda pp:'M'+' L'.join(f'{px:.1f},{py:.1f}' for px,py in pp)
-            m=f'<path d="{pd(pts)}" class="lm-trail"/>'; ma=f'<path d="{pd(pts[:4])}" class="lm-trail lm-stub"/>'; mb=f'<path d="{pd(pts[::-1][:4])}" class="lm-trail lm-stub"/>'
+            tc='lm-sail' if kind=='sail' else 'lm-trail'
+            m=f'<path d="{pd(pts)}" class="{tc}"/>'; ma=f'<path d="{pd(pts[:4])}" class="{tc} lm-stub"/>'; mb=f'<path d="{pd(pts[::-1][:4])}" class="{tc} lm-stub"/>'
             items.append({'k':'t','z':3,'s':[],'a':secs.get(a,[]),'b':secs.get(b,[]),'m':m,'ma':ma,'mb':mb}); continue
         def ln(p,q,c): return f'<line x1="{p[0]:.0f}" y1="{p[1]:.0f}" x2="{q[0]:.0f}" y2="{q[1]:.0f}" class="{c}"/>'
         q1=(ax+(bx-ax)*.35,ay+(by-ay)*.35); q2=(bx+(ax-bx)*.35,by+(ay-by)*.35)
@@ -508,6 +515,15 @@ for (ax_,ay_,bx_,by_,ttl,pre) in getattr(H,'INSETS',[]):
        +(f'<rect x="{X1:.0f}" y="{Y1:.0f}" width="{X2-X1:.0f}" height="{Y2-Y1:.0f}" fill="url(#lm-grid)"/>' if pre in getattr(H,'GRID_PRE',('m_',)) else '')
        +f'<rect x="{X1+6:.0f}" y="{Y1+6:.0f}" width="{X2-X1-12:.0f}" height="{Y2-Y1-12:.0f}" fill="none" stroke="#2c2117" stroke-width=".9"/>'
        f'<text x="{X1+18:.0f}" y="{Y1+28:.0f}" class="lm-inset">{esc(ttl)}</text>')
+    for wk,wpts,ww in getattr(H,'INSET_WATER',{}).get(pre,[]):
+        P_=[XY(*q) for q in wpts]
+        if wk=='rect':
+            (A1,B1),(A2,B2)=P_; m+=f'<rect x="{A1:.0f}" y="{B1:.0f}" width="{A2-A1:.0f}" height="{B2-B1:.0f}" fill="#b4c7c4"/><line x1="{A1:.0f}" y1="{B2:.0f}" x2="{A2:.0f}" y2="{B2:.0f}" stroke="#2c2117" stroke-width="2.4"/>'+''.join(f'<path d="M{A1+(A2-A1)*f_:.0f},{(B1+B2)/2+(6 if i%2 else -4):.0f} q4.5,-5 9,0 t9,0" fill="none" stroke="#5d7f86" stroke-width="1.2"/>' for i,f_ in enumerate([0.08,0.22,0.4,0.58,0.74,0.9]))
+        elif wk=='poly': m+=f'<path d="{smooth(P_)}" fill="#b4c7c4" stroke="#2c2117" stroke-width="2"/>'+''.join(f'<path d="M{(P_[0][0]+P_[2][0])/2+dx:.0f},{(P_[0][1]+P_[2][1])/2+dy:.0f} q4.5,-5 9,0 t9,0" fill="none" stroke="#5d7f86" stroke-width="1.2"/>' for dx,dy in [(-90,-6),(-20,4),(60,-4),(120,6)])
+        else:
+            d=smooth(P_,False); m+=f'<path d="{d}" fill="none" stroke="#2c2117" stroke-width="{ww*U+4:.0f}" stroke-linecap="butt"/><path d="{d}" fill="none" stroke="#b4c7c4" stroke-width="{ww*U:.0f}" stroke-linecap="butt"/>'
+            for (ax,ay),(bx,by) in zip(P_,P_[1:]):
+                for t in (0.3,0.7): wx,wy=ax+(bx-ax)*t,ay+(by-ay)*t; m+=f'<path d="M{wx-6:.0f},{wy:.0f} q3,-3 6,0 t6,0" fill="none" stroke="#5d7f86" stroke-width="1"/>'
     if pre=='f_' and hasattr(H,'FORT'):
         (A1,B1),(A2,B2)=XY(H.FORT[0],H.FORT[1]),XY(H.FORT[2],H.FORT[3])
         m+=f'<rect x="{A1:.0f}" y="{B1:.0f}" width="{A2-A1:.0f}" height="{B2-B1:.0f}" fill="#e6dcc0" stroke="#2c2117" stroke-width="7"/><rect x="{A1:.0f}" y="{B1:.0f}" width="{A2-A1:.0f}" height="{B2-B1:.0f}" fill="none" stroke="#b9a274" stroke-width="3"/>'
@@ -585,6 +601,7 @@ CSS='''<style>.lm-ink{fill:none;stroke:#2c2117;stroke-width:1.3}.lm-ink2{stroke:
 .lm-blk{fill:#dccaa0;stroke:#3b2f22;stroke-width:1}.lm-roofl{stroke:#3b2f22;stroke-width:.6;opacity:.6}.lm-tc{fill:#d9c9a0;stroke:#3b2f22;stroke-width:1}.lm-tk{stroke:#3b2f22;stroke-width:1}.lm-tuft{stroke:#6b5a3a;stroke-width:1;fill:none}
 .lm-swall{stroke:#2c2117;stroke-width:24;stroke-linecap:round}.lm-street{stroke:#efe3c6;stroke-width:20;stroke-linecap:round}.lm-stub{opacity:.5}
 .lm-trail{fill:none;stroke:#5a4530;stroke-width:2.4;stroke-dasharray:7 4;stroke-linecap:round}
+.lm-sail{fill:none;stroke:#2c4a52;stroke-width:2.2;stroke-dasharray:16 5;stroke-linecap:round;opacity:.9}
 .lm-cwall{stroke:#2c2117;stroke-width:9}.lm-cwall2{stroke:#b9a274;stroke-width:5}.lm-towr{fill:#b9a274;stroke:#2c2117;stroke-width:2}
 .lm-room{fill:#efe3c6;stroke:#2c2117;stroke-width:3}.lm-bigb{fill:#e6d3a5;stroke:#2c2117;stroke-width:2}.lm-plaza{fill:#e9dcb8;stroke:#2c2117;stroke-width:2;stroke-dasharray:4 3}.lm-quay{fill:#a58c63;stroke:#2c2117;stroke-width:1.5}
 .lm-lwall{stroke:#2c2117;stroke-width:13;stroke-linecap:round}.lm-lane{stroke:#efe3c6;stroke-width:9;stroke-linecap:round}.lm-door{stroke:#2c2117;stroke-width:1.6;stroke-dasharray:3 2}.lm-jetty{stroke:#2c2117;stroke-width:15}.lm-jetty2{stroke:#b98e55;stroke-width:11;stroke-dasharray:3 2}.lm-sew{stroke:#4a5b5d;stroke-width:9;stroke-dasharray:6 3;stroke-linecap:round;opacity:.75}.lm-sew2{stroke:#a9bdb9;stroke-width:5;stroke-dasharray:6 3;opacity:.8}.lm-stair{stroke:#2c2117;stroke-width:2;stroke-dasharray:2 3}

@@ -14,7 +14,7 @@ const skip = ['lwquit','lwagain','lwrewind','lwnext','lwrule','lwwield','lwroll'
 for (const sec of S) for (let r = 0; r < K; r++) {
   const c = {name: 'Sim', book: bk.title, sys: 'lw', sf: {}};
   try {
-    G.A.lwroll(c); const D = KAI.slice().sort(() => R() - 0.5).slice(0, bk.discCount || 5); for (const d of D) G.A.lwdisc(c, d); G.A.lwstart(c);
+    G.A.lwroll(c); const D = KAI.slice().sort(() => R() - 0.5).slice(0, bk.discCount || 5); for (const d of D) G.A.lwdisc(c, d); if(bk.armoury){ const A=bk.armoury.items.map((_,i)=>i).sort(()=>R()-0.5); for(const i of A.slice(0,bk.armoury.pick||2)) G.A.lwarm(c,String(i)); } G.A.lwstart(c);
     if (!c.g) throw new Error('did not start');
     if (sec !== 'start') G.enter(c, sec);
     let steps = 0;
@@ -22,11 +22,12 @@ for (const sec of S) for (let r = 0; r < K; r++) {
       steps++;
       const h = G.card(c); const btn = [...h.matchAll(/<button[^>]*data-a="(lw[a-z]+)"(?: data-v="([^"]*)")?[^>]*>/g)].filter(m => !/ disabled/.test(m[0])).map(m => [m[1], m[2]]).filter(([a]) => !skip.includes(a) && !(a === 'lwuse' && R() < 0.9) && !(a === 'lwevade' && R() < 0.7) && !(a === 'lwloseskip'));
       if (!btn.length) { stuck[c.g.sec] = (stuck[c.g.sec] || 0) + 1; break; }
-      const [a, v] = btn[Math.floor(R() * btn.length)]; G.A[a](c, v && v.replace(/&amp;/g, '&').replace(/&quot;/g, '"'));
+      const [a, v] = btn[Math.floor(R() * btn.length)]; if(a === 'lwnum'){ const q = c.g.q[0] || {}; const lo = +q.min || 0, hi = +q.max || lo + 9; c._num = String(lo + Math.floor(R() * (hi - lo + 1))); } G.A[a](c, v && v.replace(/&amp;/g, '&').replace(/&quot;/g, '"'));
     }
     if (c.g && c.g.over) ends[c.g.over] = (ends[c.g.over] || 0) + 1;
     if (c.g && c.g.over === 'win') wins++;
-    if (c.g && !c.g.over && steps >= 3000) loops[c.g.sec] = (loops[c.g.sec] || 0) + 1;
+    /* a book can name places where it lets the reader stay as long as they like (Fire on the Water's gaming-house and coach station) */
+    if (c.g && !c.g.over && steps >= 3000 && !(bk.loops || []).includes(String(c.g.sec))) loops[c.g.sec] = (loops[c.g.sec] || 0) + 1;
   } catch (e) { const k = sec + '@' + (c.g && c.g.sec) + ': ' + String(e.stack).split('\n').slice(0, 2).join(' | '); errs[k] = (errs[k] || 0) + 1; }
 }
 console.log('wins', wins, JSON.stringify(ends)); console.log('stuck', JSON.stringify(stuck)); console.log('loops', JSON.stringify(loops)); console.log('errs', Object.keys(errs).length, JSON.stringify(errs, null, 1).slice(0, 4000));

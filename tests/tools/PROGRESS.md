@@ -124,3 +124,28 @@ Standard FF; one potion with one measure (potDoses:1); eat any time (eatAny:4); 
   the farmhouse and across the field (fixroute.py); the walk along the stream 70>28 fords the path 42>157.
   Real jumps dotted: 162 dragged off, 48/73/50>243 falls, 145>165 carried to the citadel, 284>71 into the tomb, plus the
   insets (the tomb, Holmgard). checkall: 0 problems; labels: 0 overlaps. Files: tools/lw1map, tools/hand/lw1_place.py.
+
+## Fire on the Water (Lone Wolf 2) — 2026-12-23
+- Carrying Lone Wolf on from a win: Combat Skill, Endurance (at full), Disciplines, Weapons, Special Items; one more
+  Discipline; the book's gold pouch added (50 at most) and shown as "carried + pouch"; Backpack and Meals reset.
+  A new Lone Wolf can start any book. The Royal Armoury: take any two (hand in a weapon to take another).
+- Engine additions: contest fights (arm-wrestling, 276), safe rounds, winIn/winLate, lossPick (a pick instead of a loss),
+  foeMul (Sommerswerd doubles undead losses), weapon-like Special Items (Sommerswerd, Magic Spear), item sizes.
+- Rulings: 290 (Hunting instead of the meal sent up), 194 (what the fishermen steal: Project Aon or Mongoose).
+- Loops the book allows (the coach station and gaming-house, the Portholes game) are listed in the book (loops:) and
+  not counted as traps by simlw.
+- Map: Holmgard, two sea voyages as sea lanes (new road kind "sail"), the Wildlands coast road, the village by the cove,
+  Durenor Forest and the Rymerift, the highway and Tarnalin (bore tunnels) to Hammerdal; Ragadorn (with the River Dorn,
+  Sage Street, the Ragadorn Bridge and East Trade Lane, named as in the book) and Port Bax as plans. 0 problems, 0 overlaps.
+
+## The Caverns of Kalte (Lone Wolf 3) — 2026-12-23
+- All 350 sections; xcheck against the text: every flag explained (fn-driven targets, loseAt/winLate keys, meals).
+- Discipline conditions checked automatically against every "If you have the Kai Discipline of ... turn to" (0 misses).
+- New: Baknar oil, Kai ranks (Aspirant 6, Guardian 7), the vial room (each liquid once), Backpack places (Sleeping Furs 2,
+  Rope 2, Tent 3), Alether +4, no potions before the Helghast's fights, the Javek's padded arm (lossPick), Fenor's
+  extra damage, one-round ski charge (compare losses), the mission-failed ending (61, not a completion), "have you
+  visited Ragadorn / the Graveyard" from the hero's own record (asked only when there is none).
+- Rulings: 132 (eat a Meal: Mongoose), 152 (thrown gold lost when the trick fails), 4 (Bone Sword +1: Mongoose).
+- Map: the surface of Kalte (both routes), the caverns (squared paper) and Ikaya as plans. Deaths reached from many
+  places (66, 175, 139, 239) are "stay" sections: shown where you were (engine, checkall and fixmoves support).
+  cross.py checks the plan for crossings (0). checkall 0 problems; labels 0 overlaps.

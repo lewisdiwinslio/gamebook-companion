@@ -1,0 +1,20 @@
+COAST=[(-0.6,-0.6),(46.6,-0.6),(46.6,45.6),(-0.6,45.6),(-0.6,24.6),(26.0,24.6),(26.0,23.0),(20.0,22.9),(16.0,22.6),(12.0,22.75),(8.0,22.6),(4.0,22.8),(-0.6,22.7)]
+RIVERS=[]
+REGIONS=[('hills',[(22.4,1.4),(26.2,1.4),(26.2,9.0),(22.4,9.0)]),('hills',[(5.0,1.0),(12.4,1.0),(12.4,5.0),(5.0,5.0)]),('hills',[(11.0,-0.6),(19.0,-0.6),(19.0,1.4),(11.0,1.4)]),
+ ('ice',[(15.6,8.0),(23.6,8.0),(23.6,15.6),(15.6,15.6)]),('snow',[(-0.6,-0.6),(26.2,-0.6),(26.2,22.8),(-0.6,22.8)])]
+REGION_LABELS=[('Ljuk Ice Shelf',12.4,17.6,0,'land'),('Viad Glacier',22.0,12.6,-70,'gedge'),('Hrod Basin',1.4,12.6,-90,'hbasin'),('Myjavik Mountains',25.8,4.4,-90,'myj'),
+ ('Viad Mountains',8.8,1.6,0,'viadm'),('Ikaya',15.4,0.2,0,'crev'),('Kaltersee',12.0,23.8,0,'land')]
+INSETS=[(0.4,24.8,25.8,45.2,'The caverns of Kalte','c_'),(26.4,-0.4,46.2,35.0,'Ikaya, the ice fortress','i_')]
+EXTENT=[(-0.6,-0.9)]
+def build_secs(key):
+    import json
+    S=json.load(open(f'/tmp/dm/{key}.spec.json'))
+    secs={k:[str(s) for s in v[4]] for k,v in P.items()}
+    seen={}
+    for k,ss in secs.items():
+        for s in ss:
+            if s in seen: print('TWICE',s,seen[s],k)
+            seen[s]=k
+    miss=[s for s in S['sections'] if s not in seen and s not in S.get('stay',[])]
+    if miss: print('UNPLACED',miss)
+    return secs

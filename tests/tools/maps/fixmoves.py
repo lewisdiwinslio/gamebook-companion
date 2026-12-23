@@ -23,8 +23,10 @@ for it in items:
 nb=collections.defaultdict(list)
 for a,b in E: nb[a].append(b); nb[b].append(a)
 fixed=0
+STAY=set(S.get('stay',[])) if S else set()   # sections shown where you were (a death reached from many places)
 for _ in range(5):
     for s in secs_all:
+        if s in STAY: continue
         if s in grp and s in loc: continue
         for t in nb.get(s,[]):
             if t in grp and t in loc:
