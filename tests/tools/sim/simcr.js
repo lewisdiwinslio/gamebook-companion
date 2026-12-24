@@ -35,6 +35,7 @@ function walk(sec, n){
     G.A[a](c, v && v.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'"));
     for (const k of ['hon', 'sh', 'wd']) if (!Number.isFinite(+c[k] || 0) || +c[k] < 0) throw new Error(k + ' is ' + c[k]);
     if (+c.wd > 3) throw new Error('wd above 3');
+    if (c.g && !c.g.over && +c.wd >= 3 && !(c.g.q[0] && /^(zeus|goto|end|die)$/.test(c.g.q[0].t))) throw new Error('alive at Dead, at ' + c.g.sec);
   }
   if (c.g) seen.add(String(c.g.sec));
   if (c.g && c.g.over) ends[c.g.over] = (ends[c.g.over] || 0) + 1;

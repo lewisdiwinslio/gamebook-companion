@@ -25,10 +25,10 @@ async def main():
         if SHOTS:
           h=await pg.locator('.guide h2').first.inner_text()
           for sp in list(SHOTS):
-            if h.strip()=='Paragraph '+sp: SHOTS.discard(sp); await pg.screenshot(path=f'/tmp/gt/cr{BK}_at{sp}_{W}.png')
+            if h.strip()=='Paragraph '+sp: SHOTS.discard(sp); await pg.screenshot(path=f'/tmp/gt/cr{BK}_at{sp}_{W}.png', full_page=bool(__import__('os').environ.get('FULL')))
       return True
     if CG:
-      await pg.click('[data-a=play][data-id="crc:1"]'); await pg.wait_for_timeout(300)
+      await pg.click(f'[data-a=play][data-id="crc:{int(BK)-1}"]'); await pg.wait_for_timeout(300)
       await pg.evaluate(f"window.__lcg={CG['seed']}"); await pg.click('[data-a=xstart]'); await pg.wait_for_timeout(200)
       ok=await replay(CG,'carried book')
       h=await pg.locator('.gover').first.inner_text() if await pg.locator('.gover').count() else ''; print('first book', ok, h[:80])
