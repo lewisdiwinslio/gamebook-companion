@@ -96,6 +96,11 @@ if getattr(H,'SEA_X',None) is not None:
 
 wild=''
 COASTP=[XY(*p) for p in getattr(H,'COAST',[])]
+# more land (ISLES) and water within the land (LAKES): an island far out at sea, an inland sea
+ISLEP=[[XY(*p) for p in poly] for poly in getattr(H,'ISLES',[])]
+LAKEP=[[XY(*p) for p in poly] for poly in getattr(H,'LAKES',[])]
+def onland(x,y): return (inpoly(x,y,COASTP) or any(inpoly(x,y,P_) for P_ in ISLEP)) and not any(inpoly(x,y,P_) for P_ in LAKEP)
+def nearshore(x,y,m): return any(segd(x,y,a,b)<m for P_ in [COASTP]+ISLEP+LAKEP for a,b in zip(P_,P_[1:]+P_[:1]))
 def segd(x,y,a,b):
     (ax,ay),(bx,by)=a,b; dx,dy=bx-ax,by-ay; t=max(0,min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy+1e-9))); return math.hypot(x-ax-dx*t,y-ay-dy*t)
 RIVS=[([XY(*p) for p in pts],w*U) for pts,w in getattr(H,'RIVERS',[])]
@@ -128,16 +133,35 @@ if COASTP:
     if not LL: bg+=f'<rect width="{W:.0f}" height="{Hh:.0f}" fill="#b4c7c4"/>'
     for i in range(0 if LL else int(W*Hh/9000)):
         wx=R.uniform(20,W-20); wy=R.uniform(80,Hh-20)
-        if inpoly(wx,wy,COASTP): continue
+        if inpoly(wx,wy,COASTP) or any(inpoly(wx,wy,P_) for P_ in ISLEP): continue
         bg+=f'<path d="M{wx-9:.0f},{wy:.0f} q4.5,-5 9,0 t9,0" fill="none" stroke="#5d7f86" stroke-width="1.2"/>'
     for sw,col in (() if LL else ((34,'#c6d5d0'),(22,'#b4c7c4'),(14,'#cfdcd6'),(7,'#b9cbc6'))):
         bg+=f'<path d="{cd}" fill="none" stroke="{col}" stroke-width="{sw}" stroke-linejoin="round"/>'
     bg+=f'<path d="{cd}" fill="#eadcb4" stroke="#2c2117" stroke-width="{0 if LL else 2.6}" stroke-linejoin="round"/>'
+    def jit(P_):
+        out=[]
+        for (ax,ay),(bx,by) in zip(P_,P_[1:]+P_[:1]):
+            out.append((ax,ay)); L_=math.hypot(bx-ax,by-ay)+1e-6
+            for t in (0.33,0.66):
+                nx,ny=-(by-ay)/L_,(bx-ax)/L_; o_=R.uniform(-6,6); out.append((ax+(bx-ax)*t+nx*o_,ay+(by-ay)*t+ny*o_))
+        return smooth(out)
+    ISLD=[jit(P_) for P_ in ISLEP]; LAKD=[jit(P_) for P_ in LAKEP]
+    for d_ in ISLD:
+        for sw,col in ((28,'#c6d5d0'),(18,'#b4c7c4'),(10,'#cfdcd6')): bg+=f'<path d="{d_}" fill="none" stroke="{col}" stroke-width="{sw}" stroke-linejoin="round"/>'
+        bg+=f'<path d="{d_}" fill="#eadcb4" stroke="#2c2117" stroke-width="2.6" stroke-linejoin="round"/>'
+    cd=cd+''.join(' '+d_ for d_ in ISLD)
     # terrain washes
     WASH={'woods':'#e1d7a8','marsh':'#cad3b4','jungle':'#dcd6a8','hills':'#e2d1a2','valley':'#d8dcaa','sand':'#efe0b4','slope':'#d9c8a4','scrub':'#e6d5a8','grass':'#e3dbaa','snow':'#f4f2ea','ice':'#e1ebec'}
     bg+=f'<clipPath id="lm-isl"><path d="{cd}"/></clipPath><g clip-path="url(#lm-isl)" opacity=".75">'
     for k,P_ in REGS: bg+=f'<path d="{smooth(P_)}" fill="{WASH.get(k,"#e3dbaa")}"/>'
     bg+='</g>'
+    for d_,P_ in zip(LAKD,LAKEP):
+        bg+=f'<path d="{d_}" fill="#b4c7c4" stroke="#2c2117" stroke-width="2.4" stroke-linejoin="round"/>'
+        bg+=f'<path d="{d_}" fill="none" stroke="#cfdcd6" stroke-width="6" stroke-linejoin="round" opacity=".7" transform="translate(0,0)"/><path d="{d_}" fill="none" stroke="#2c2117" stroke-width="2.4" stroke-linejoin="round"/>'
+        xs=[q[0] for q in P_]; ys=[q[1] for q in P_]
+        for _ in range(int((max(xs)-min(xs))*(max(ys)-min(ys))/5000)):
+            wx=R.uniform(min(xs),max(xs)); wy=R.uniform(min(ys),max(ys))
+            if inpoly(wx,wy,P_) and not any(segd(wx,wy,a,b)<16 for a,b in zip(P_,P_[1:]+P_[:1])): bg+=f'<path d="M{wx-8:.0f},{wy:.0f} q4,-4.5 8,0 t8,0" fill="none" stroke="#5d7f86" stroke-width="1.1"/>'
     for pts,w in RIVS:
         d=smooth(pts,False)
         bg+=f'<path d="{d}" fill="none" stroke="#2c2117" stroke-width="{w+4:.0f}" stroke-linecap="round"/><path d="{d}" fill="none" stroke="#a9bdb9" stroke-width="{w:.0f}" stroke-linecap="round"/>'
@@ -168,8 +192,8 @@ if COASTP:
     for gx in range(0,int(W),22):
         for gy in range(70,int(Hh),22):
             x=gx+11+R.uniform(-5,5); y=gy+11+R.uniform(-5,5)
-            if not inpoly(x,y,COASTP): continue
-            if any(segd(x,y,a,b)<14 for a,b in zip(COASTP,COASTP[1:]+COASTP[:1])): continue
+            if not onland(x,y): continue
+            if nearshore(x,y,14): continue
             if near_riv(x,y,9) or near_rav(x,y,14): continue
             if VOL and math.hypot(x-XY(VOL[0],VOL[1])[0],(y-XY(VOL[0],VOL[1])[1])*1.6)<VOL[2]*U*1.25: continue
             if near_road(x,y,16) or near_place(x,y,30): continue
@@ -524,6 +548,30 @@ for (ax_,ay_,bx_,by_,ttl,pre) in getattr(H,'INSETS',[]):
             d=smooth(P_,False); m+=f'<path d="{d}" fill="none" stroke="#2c2117" stroke-width="{ww*U+4:.0f}" stroke-linecap="butt"/><path d="{d}" fill="none" stroke="#b4c7c4" stroke-width="{ww*U:.0f}" stroke-linecap="butt"/>'
             for (ax,ay),(bx,by) in zip(P_,P_[1:]):
                 for t in (0.3,0.7): wx,wy=ax+(bx-ax)*t,ay+(by-ay)*t; m+=f'<path d="M{wx-6:.0f},{wy:.0f} q3,-3 6,0 t6,0" fill="none" stroke="#5d7f86" stroke-width="1"/>'
+    # walls, moats, fences and boxes drawn in a plan: INSET_SHAPES={pre:[(kind, *coords, label?)]}
+    for sh_ in getattr(H,'INSET_SHAPES',{}).get(pre,[]):
+        kd=sh_[0]
+        if kd in ('wall','keep','box','moat','fence'):
+            if kd=='fence' or len(sh_)<5 or not isinstance(sh_[3],(int,float)):
+                pass
+        if kd in ('wall','keep','box','moat'):
+            (A1,B1),(A2,B2)=XY(sh_[1],sh_[2]),XY(sh_[3],sh_[4])
+            if kd=='moat': m+=f'<rect x="{A1:.0f}" y="{B1:.0f}" width="{A2-A1:.0f}" height="{B2-B1:.0f}" rx="10" fill="none" stroke="#2c2117" stroke-width="{U*0.62:.0f}"/><rect x="{A1:.0f}" y="{B1:.0f}" width="{A2-A1:.0f}" height="{B2-B1:.0f}" rx="10" fill="none" stroke="#b4c7c4" stroke-width="{U*0.52:.0f}"/>'+''.join(f'<path d="M{A1+(A2-A1)*f_-6:.0f},{B1+2:.0f} q3,-3 6,0 t6,0" fill="none" stroke="#5d7f86" stroke-width="1"/><path d="M{A1+(A2-A1)*f_-6:.0f},{B2+2:.0f} q3,-3 6,0 t6,0" fill="none" stroke="#5d7f86" stroke-width="1"/>' for f_ in (0.2,0.45,0.7))
+            elif kd=='wall': m+=f'<rect x="{A1:.0f}" y="{B1:.0f}" width="{A2-A1:.0f}" height="{B2-B1:.0f}" fill="none" stroke="#2c2117" stroke-width="7"/><rect x="{A1:.0f}" y="{B1:.0f}" width="{A2-A1:.0f}" height="{B2-B1:.0f}" fill="none" stroke="#b9a274" stroke-width="3"/>'+''.join(f'<rect x="{cx_-10:.0f}" y="{cy_-10:.0f}" width="20" height="20" class="lm-towr"/>' for cx_,cy_ in [(A1,B1),(A2,B1),(A1,B2),(A2,B2)])
+            elif kd=='keep': m+=f'<rect x="{A1:.0f}" y="{B1:.0f}" width="{A2-A1:.0f}" height="{B2-B1:.0f}" fill="#e6dcc0" stroke="#2c2117" stroke-width="5"/>'
+            else: m+=f'<rect x="{A1:.0f}" y="{B1:.0f}" width="{A2-A1:.0f}" height="{B2-B1:.0f}" fill="none" stroke="#2c2117" stroke-width="1.4" stroke-dasharray="6 4"/>'
+            if len(sh_)>5 and isinstance(sh_[5],str): m+=f'<text x="{A1+10:.0f}" y="{B1+20:.0f}" class="lm-lb" style="font-style:italic">{esc(sh_[5])}</text>'
+        elif kd=='circle':
+            (cx_,cy_)=XY(sh_[1],sh_[2]); r_=sh_[3]*U
+            m+=f'<circle cx="{cx_:.0f}" cy="{cy_:.0f}" r="{r_:.0f}" fill="none" stroke="#2c2117" stroke-width="7"/><circle cx="{cx_:.0f}" cy="{cy_:.0f}" r="{r_:.0f}" fill="none" stroke="#b9a274" stroke-width="3"/><circle cx="{cx_:.0f}" cy="{cy_:.0f}" r="{r_+16:.0f}" fill="none" stroke="#2c2117" stroke-width="1" stroke-dasharray="3 5"/>'
+        elif kd=='fence':
+            (A1,B1),(A2,B2)=XY(sh_[1],sh_[2]),XY(sh_[3],sh_[4]); L_=math.hypot(A2-A1,B2-B1)+1e-6
+            m+=f'<line x1="{A1:.0f}" y1="{B1:.0f}" x2="{A2:.0f}" y2="{B2:.0f}" stroke="#2c2117" stroke-width="1.6"/>'+''.join(f'<path d="M{A1+(A2-A1)*t:.1f},{B1+(B2-B1)*t:.1f} l{-(B2-B1)/L_*5:.1f},{(A2-A1)/L_*5:.1f}" stroke="#2c2117" stroke-width="1.2"/>' for t in [i/14 for i in range(1,14)])
+        elif kd=='hline':
+            (A1,B1),(A2,B2)=XY(sh_[1],sh_[2]),XY(sh_[3],sh_[4]); m+=f'<line x1="{A1:.0f}" y1="{B1:.0f}" x2="{A2:.0f}" y2="{B2:.0f}" stroke="#2c2117" stroke-width="1.2" stroke-dasharray="8 5"/>'
+            if len(sh_)>5: m+=f'<text x="{A2-8:.0f}" y="{B1-8:.0f}" text-anchor="end" class="lm-lb" style="font-style:italic">{esc(sh_[5])}</text>'+(f'<text x="{A2-8:.0f}" y="{B1+20:.0f}" text-anchor="end" class="lm-lb" style="font-style:italic">{esc(sh_[6])}</text>' if len(sh_)>6 else '')
+        elif kd=='water':
+            (A1,B1),(A2,B2)=XY(sh_[1],sh_[2]),XY(sh_[3],sh_[4]); m+=f'<rect x="{A1:.0f}" y="{B1:.0f}" width="{A2-A1:.0f}" height="{B2-B1:.0f}" fill="#b4c7c4"/><line x1="{A1:.0f}" y1="{B1:.0f}" x2="{A2:.0f}" y2="{B1:.0f}" stroke="#2c2117" stroke-width="2.4"/>'+''.join(f'<path d="M{A1+(A2-A1)*f_:.0f},{(B1+B2)/2:.0f} q4.5,-5 9,0 t9,0" fill="none" stroke="#5d7f86" stroke-width="1.2"/>' for f_ in (0.1,0.3,0.5,0.7,0.9))
     if pre=='f_' and hasattr(H,'FORT'):
         (A1,B1),(A2,B2)=XY(H.FORT[0],H.FORT[1]),XY(H.FORT[2],H.FORT[3])
         m+=f'<rect x="{A1:.0f}" y="{B1:.0f}" width="{A2-A1:.0f}" height="{B2-B1:.0f}" fill="#e6dcc0" stroke="#2c2117" stroke-width="7"/><rect x="{A1:.0f}" y="{B1:.0f}" width="{A2-A1:.0f}" height="{B2-B1:.0f}" fill="none" stroke="#b9a274" stroke-width="3"/>'

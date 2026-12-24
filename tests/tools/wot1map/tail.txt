@@ -1,0 +1,32 @@
+# the Greater Continent's west coast (the Endless Sea to the west), the Island of Tranquil Dreams, and the Sea of the Star
+COAST=[(13.8,33.0),(80.0,33.0),(80.0,-14.0),(17.4,-14.0),(14.6,-6.0),(12.6,-1.0),(11.0,4.0),(11.4,9.0),(10.2,13.6),(10.6,17.4),(10.9,20.4),(10.6,22.0),(11.6,23.4),(12.4,25.6),(12.6,28.0)]
+ISLES=[[(1.2,25.6),(3.4,25.0),(5.0,26.2),(4.8,28.0),(3.2,29.0),(1.4,28.4),(0.8,27.0)]]
+LAKES=[[(33.0,-9.8),(34.4,-6.4),(38.6,-6.0),(35.4,-3.8),(36.8,0.2),(33.4,-1.8),(29.4,-0.4),(31.4,-4.0),(27.8,-6.4),(32.2,-6.2)]]
+RIVERS=[([(28.4,6.0),(28.0,7.8),(27.0,9.6),(26.2,11.2),(25.0,13.6),(23.2,16.2),(21.0,18.2),(18.2,19.8),(16.0,21.4),(14.2,24.2),(12.9,27.4),(12.0,28.6)],0.16)]
+REGIONS=[('hills',[(17.0,6.4),(34.6,5.0),(35.0,7.6),(30.6,9.8),(17.6,9.6)]),
+ ('marsh',[(32.4,2.0),(36.4,1.6),(36.8,4.6),(32.8,4.8)]),('marsh',[(11.2,11.4),(14.4,11.0),(14.4,13.6),(11.0,13.8)]),
+ ('woods',[(11.4,14.8),(15.4,14.2),(16.4,16.6),(11.6,17.4)]),('hills',[(17.4,14.6),(19.4,14.8),(20.0,17.2),(17.6,17.0)]),
+ ('hills',[(21.6,10.2),(24.8,10.4),(24.6,12.0),(21.8,12.0)]),('scrub',[(23.0,12.6),(27.0,14.4),(26.0,17.6),(22.4,17.0)]),
+ ('grass',[(11.4,18.4),(16.0,17.8),(16.8,21.6),(11.6,22.6)]),
+ ('snow',[(14.0,-12.0),(80.0,-12.0),(80.0,-0.6),(26.6,0.8),(22.0,1.6),(13.0,0.8)])]
+REGION_LABELS=[('The Endless Sea',4.0,12.0,0,'temple'),('Island of Tranquil Dreams',6.4,30.2,0,'temple'),('Mountains of Vision',24.2,7.4,0,'causew'),
+ ('Sea of the Star',34.4,-6.4,0,'porp'),('Trollfens',35.0,5.4,0,'fens'),('Plain of Feet',16.8,23.4,0,'feet'),
+ ('the wastelands',26.4,17.0,0,'blind'),('Greenfen',12.6,11.0,0,'swales'),('the Far Snows',20.0,-10.4,0,'farsnow'),('the Wold',24.6,-5.4,0,'shack'),
+ ('Quench-heart Keep: see the plan',25.6,-7.6,0,'shack'),
+ ('river Fortune',20.0,21.2,0,'river'),('the ground floor',66.9,-2.7,0,'q_hall'),('the vaults beneath',60.0,4.0,0,'q_cavern')]
+INSETS=[(41.4,-11.2,56.0,1.6,'Doomover','d_'),(41.4,2.6,56.0,18.0,'The arena of Mortavalon','a_'),(56.6,-11.2,78.6,7.8,'Quench-heart Keep','q_')]
+from coords import SHAPES as INSET_SHAPES
+INSET_WATER={'a_':[('river',[(46.9,9.2),(48.4,8.6),(49.9,9.2),(50.4,10.8),(49.9,12.4),(48.4,13.0),(46.9,12.4),(46.4,10.8),(46.9,9.2)],0.38)]}
+EXTENT=[(-0.6,-11.6),(79.2,31.0)]
+def build_secs(key):
+    import json
+    S=json.load(open(f'/tmp/dm/{key}.spec.json'))
+    secs={k:[str(s) for s in v[4]] for k,v in P.items()}
+    seen={}
+    for k,ss in secs.items():
+        for s in ss:
+            if s in seen: print('TWICE',s,seen[s],k)
+            seen[s]=k
+    miss=[s for s in S['sections'] if s not in seen and s not in S.get('stay',[])]
+    if miss: print('UNPLACED',miss)
+    return secs

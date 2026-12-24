@@ -284,11 +284,11 @@ html[data-play="1"] header{padding-top:10px}html[data-play="1"] h1{font-size:34p
   <div id="app"><p class="hint">Loading your heroes…</p></div>
 </main>
 
-<script>window.__errs=[];window.addEventListener('error',e=>{const t=e.target;window.__errs.push(t&&t.src?'Could not load '+t.src.split('/').pop():(e.message||'error')+(e.filename?' ('+e.filename.split('/').pop()+':'+e.lineno+')':''))},true);</script><script src="rules.js?v=202612231255"></script><script src="guided.js?v=202612231255"></script>
-<script src="books/maps.js?v=202612231255"></script><script src="books/bc.js?v=202612231255"></script><script src="books/bcd.js?v=202612231255"></script><script src="books/ded.js?v=202612231255"></script><script src="books/dedd.js?v=202612231255"></script><script src="books/nd.js?v=202612231255"></script><script src="books/ndd.js?v=202612231255"></script><script src="books/ww.js?v=202612231255"></script><script src="books/wwd.js?v=202612231255"></script><script src="books/gl.js?v=202612231255"></script><script src="books/gld.js?v=202612231255"></script><script src="books/so.js?v=202612231255"></script><script src="books/sod.js?v=202612231255"></script><script src="books/cot.js?v=202612231255"></script><script src="books/cotd.js?v=202612231255"></script><script src="books/ak.js?v=202612231255"></script><script src="books/akd.js?v=202612231255"></script><script src="books/aod.js?v=202612231255"></script><script src="books/rm.js?v=202612231255"></script><script src="books/el.js?v=202612231255"></script><script src="books/vq.js?v=202612231255"></script><script src="sorg.js?v=202612231255"></script><script src="lwg.js?v=202612231255"></script><script src="books/sor1.js?v=202612231255"></script><script src="books/sor2.js?v=202612231255"></script><script src="books/sor3.js?v=202612231255"></script><script src="books/sor4.js?v=202612231255"></script><script src="books/ff1.js?v=202612231255"></script><script src="books/ff3.js?v=202612231255"></script><script src="books/ff5.js?v=202612231255"></script><script src="books/ff6.js?v=202612231255"></script><script src="books/ff7.js?v=202612231255"></script><script src="books/ff24.js?v=202612231255"></script><script src="books/ff10.js?v=202612231255"></script>
-<script src="books/ff2.js?v=202612231255"></script><script src="books/ff9.js?v=202612231255"></script><script src="books/lw1.js?v=202612231255"></script>
-<script src="books/lw2.js?v=202612231255"></script>
-<script src="books/lw3.js?v=202612231255"></script>
+<script>window.__errs=[];window.addEventListener('error',e=>{const t=e.target;window.__errs.push(t&&t.src?'Could not load '+t.src.split('/').pop():(e.message||'error')+(e.filename?' ('+e.filename.split('/').pop()+':'+e.lineno+')':''))},true);</script><script src="rules.js?v=202612231410"></script><script src="guided.js?v=202612231410"></script>
+<script src="books/maps.js?v=202612231410"></script><script src="books/bc.js?v=202612231410"></script><script src="books/bcd.js?v=202612231410"></script><script src="books/ded.js?v=202612231410"></script><script src="books/dedd.js?v=202612231410"></script><script src="books/nd.js?v=202612231410"></script><script src="books/ndd.js?v=202612231410"></script><script src="books/ww.js?v=202612231410"></script><script src="books/wwd.js?v=202612231410"></script><script src="books/gl.js?v=202612231410"></script><script src="books/gld.js?v=202612231410"></script><script src="books/so.js?v=202612231410"></script><script src="books/sod.js?v=202612231410"></script><script src="books/cot.js?v=202612231410"></script><script src="books/cotd.js?v=202612231410"></script><script src="books/ak.js?v=202612231410"></script><script src="books/akd.js?v=202612231410"></script><script src="books/aod.js?v=202612231410"></script><script src="books/rm.js?v=202612231410"></script><script src="books/el.js?v=202612231410"></script><script src="books/vq.js?v=202612231410"></script><script src="sorg.js?v=202612231410"></script><script src="wotg.js?v=202612231410"></script><script src="lwg.js?v=202612231410"></script><script src="books/sor1.js?v=202612231410"></script><script src="books/sor2.js?v=202612231410"></script><script src="books/sor3.js?v=202612231410"></script><script src="books/sor4.js?v=202612231410"></script><script src="books/ff1.js?v=202612231410"></script><script src="books/ff3.js?v=202612231410"></script><script src="books/ff5.js?v=202612231410"></script><script src="books/ff6.js?v=202612231410"></script><script src="books/ff7.js?v=202612231410"></script><script src="books/ff24.js?v=202612231410"></script><script src="books/ff10.js?v=202612231410"></script>
+<script src="books/ff2.js?v=202612231410"></script><script src="books/ff9.js?v=202612231410"></script><script src="books/lw1.js?v=202612231410"></script>
+<script src="books/lw2.js?v=202612231410"></script>
+<script src="books/lw3.js?v=202612231410"></script><script src="books/wot1.js?v=202612231410"></script>
 <script>
 {
 const KEY='gamebook-companion.v1';
@@ -301,7 +301,9 @@ const sum=a=>a.reduce((x,y)=>x+y,0);
 const uid=()=>Math.random().toString(36).slice(2,9);
 const sg=n=>(n>=0?'+':'−')+Math.abs(n);
 const num=v=>Number(v)||0;
-const SYS={tt:'Tunnels & Trolls',ff:'Fighting Fantasy',sor:'Sorcery!',lw:'Lone Wolf'};
+const SYS={tt:'Tunnels & Trolls',ff:'Fighting Fantasy',sor:'Sorcery!',lw:'Lone Wolf',wot:'The Way of the Tiger'};
+const WOTSK=['Shurikenjitsu','Arrow Cutting','Acrobatics','Immunity to Poisons','Feigning Death','Escapology','Poison Needles','Picking Locks','Climbing'];
+const WOTTOOLS=['Ninja Costume','Iron Sleeves','Breathing Tube','Garotte','Flash Powder','Flint and Tinder','Spiderfish','Blood of Nil'];
 const KAI=['Camouflage','Hunting','Sixth Sense','Tracking','Healing','Weaponskill','Mindshield','Mindblast','Animal Kinship','Mind Over Matter'];
 const TTA=new Proxy({},{get:(o,k)=>(window.TTR.E[k]||window.TTR.E['5']).attrs});
 const ANAME={ST:'Strength',IQ:'Intelligence',LK:'Luck',CON:'Constitution',DEX:'Dexterity',CHR:'Charisma',SPD:'Speed',WIZ:'Wizardry'};
@@ -320,6 +322,7 @@ function make(sys,name){
   const c=base(sys,name);
   if(sys==='tt')Object.assign(c,{ed:'5',lvl:1,ap:0,kin:'Human',type:'Warrior',wpn:{n:'Bare hands',d:1,a:0},arm:{n:'None',h:0},sh:{n:'None',h:0},spite:false,mon:{n:'',mr:0,mr0:0,h:0},extra:0,srA:'LK',srL:1});
   if(sys==='ff'||sys==='sor')Object.assign(c,{mage:false,prov:sys==='ff'?10:2,heal:4,potion:'',potDoses:2,foes:[],last:null,libra:false,cost:1});
+  if(sys==='wot')Object.assign(c,{endI:20,end:20,ifc:5,fate:0,pm:0,km:0,tm:0,shur:5,skills:['Shurikenjitsu'],inv:WOTTOOLS.slice(),wfoe:{n:'',def:7,end:10,kind:'punch'}});
   if(sys==='lw')Object.assign(c,{disc:[],wpns:['Axe'],special:['Map'],meals:1,foe:{n:'',cs:0,end:0},mods:{mb:false,ws:false,un:false,o:0},fought:false,rn:null});
   rollStats(c);
   if(sys==='sor')c.gold=20;
@@ -362,9 +365,9 @@ const list=(c,k,t,ph)=>`<h3>${t}</h3><ul class="items">${(c[k]||[]).map((x,i)=>`
 const flog=c=>`<ol class="flog">${c.flog.map(l=>`<li>${esc(l)}</li>`).join('')||'<li class="empty">Each round shows up here, newest first.</li>'}</ol>`;
 const die=(v,s)=>s===6&&PIP[v]?`<svg class="die" viewBox="0 0 100 100" role="img" aria-label="${v}"><rect x="4" y="4" width="92" height="92" rx="22" class="ds"/><rect x="4" y="4" width="92" height="84" rx="22" class="db"/>${PIP[v].map(([x,y])=>`<circle cx="${x}" cy="${y-3}" r="8.5" class="pip"/>`).join('')}</svg>`:(window.polyDie?window.polyDie(esc(v),s):`<span class="die num">${esc(v)}</span>`);
 
-const SHEET={tt:'Character card',ff:'Adventure Sheet',sor:'Adventure Sheet',lw:'Action Chart'};
-const DICE={tt:'Dice',ff:'Dice',sor:'Dice',lw:'Random Number Table'};
-const TAG={tt:'Roll 3d6, trust your Luck, and mind the Monster Rating.',ff:'Skill, Stamina and Luck, kept for you while you read.',sor:'One hero across four books, with Stamina to spend on spells.',lw:'Last of the Kai. Your Action Chart, kept for you.'};
+const SHEET={tt:'Character card',ff:'Adventure Sheet',sor:'Adventure Sheet',lw:'Action Chart',wot:'Character Sheet'};
+const DICE={tt:'Dice',ff:'Dice',sor:'Dice',lw:'Random Number Table',wot:'Dice'};
+const TAG={tt:'Roll 3d6, trust your Luck, and mind the Monster Rating.',ff:'Skill, Stamina and Luck, kept for you while you read.',sor:'One hero across four books, with Stamina to spend on spells.',lw:'Last of the Kai. Your Action Chart, kept for you.',wot:'Ninja of Kwon. Kicks, punches, throws and Inner Force, kept for you.'};
 
 const LIB=[
  {s:'tt',name:'Tunnels & Trolls',note:'Flying Buffalo solitaire adventures. The rules first came out in 1975.',books:[
@@ -384,7 +387,7 @@ const LIB=[
  {s:'prot',name:'Proteus magazine',note:'Each issue is a complete solo gamebook adventure.',books:Array.from({length:20},(_,i)=>[i+1,'Proteus issue '+(i+1),'',null])},
  {s:'crc',sys:'oth',name:'The Cretan Chronicles',note:'Stand-alone solo games set in ancient Crete, with rules of their own.',books:[[1,'Bloodfeud of Altheus','John Butterfield, David Honigmann & Philip Parker',1985],[2,'At the Court of King Minos','John Butterfield, David Honigmann & Philip Parker',1985],[3,'Return of the Wanderer','John Butterfield, David Honigmann & Philip Parker',1986]]},
  {s:'fl',sys:'oth',name:"Fabled Lands",note:"Dave Morris and Jamie Thomson’s open-world series: travel anywhere, any order, with codewords carried between books.",books:[[1, "The War-Torn Kingdom", "Dave Morris & Jamie Thomson", 1995], [2, "Cities of Gold and Glory", "Dave Morris & Jamie Thomson", 1995], [3, "Over the Blood-Dark Sea", "Dave Morris & Jamie Thomson", 1995], [4, "The Plains of Howling Darkness", "Dave Morris & Jamie Thomson", 1995], [5, "The Court of Hidden Faces", "Dave Morris & Jamie Thomson", 1996], [6, "Lords of the Rising Sun", "Dave Morris & Jamie Thomson", 1996]]},
- {s:'wot',sys:'oth',name:"The Way of the Tiger",note:"You are Avenger, a ninja monk of Kwon. Your hero carries forward through the six books.",books:[[1, "Avenger", "Mark Smith & Jamie Thomson", 1985], [2, "Assassin", "Mark Smith & Jamie Thomson", 1985], [3, "Usurper", "Mark Smith & Jamie Thomson", 1985], [4, "Overlord", "Mark Smith & Jamie Thomson", 1986], [5, "Warbringer", "Mark Smith & Jamie Thomson", 1986], [6, "Inferno", "Mark Smith & Jamie Thomson", 1987]]},
+ {s:'wot',sys:'wot',name:"The Way of the Tiger",note:"You are Avenger, a ninja monk of Kwon. Your hero carries forward through the six books.",books:[[1, "Avenger", "Mark Smith & Jamie Thomson", 1985], [2, "Assassin", "Mark Smith & Jamie Thomson", 1985], [3, "Usurper", "Mark Smith & Jamie Thomson", 1985], [4, "Overlord", "Mark Smith & Jamie Thomson", 1986], [5, "Warbringer", "Mark Smith & Jamie Thomson", 1986], [6, "Inferno", "Mark Smith & Jamie Thomson", 1987]]},
  {s:'gq',sys:'oth',name:"GrailQuest",note:"J. H. Brennan’s comic Arthurian series. You are Pip, sent on quests by Merlin.",books:[[1, "The Castle of Darkness", "J. H. Brennan", 1984], [2, "The Den of Dragons", "J. H. Brennan", 1984], [3, "The Gateway of Doom", "J. H. Brennan", 1984], [4, "Voyage of Terror", "J. H. Brennan", 1985], [5, "Kingdom of Horror", "J. H. Brennan", 1985], [6, "Realm of Chaos", "J. H. Brennan", 1986], [7, "Tomb of Nightmares", "J. H. Brennan", 1986], [8, "Legion of the Dead", "J. H. Brennan", 1987]]},
  {s:'gd',sys:'oth',name:"Golden Dragon",note:"Six stand-alone fantasy adventures with their own simple rules.",books:[[1, "Crypt of the Vampire", "Dave Morris", 1984], [2, "The Temple of Flame", "Oliver Johnson & Dave Morris", 1984], [3, "The Lord of Shadow Keep", "Oliver Johnson", 1985], [4, "The Eye of the Dragon", "Dave Morris", 1985], [5, "Curse of the Pharaoh", "Oliver Johnson", 1985], [6, "Castle of Lost Souls", "Dave Morris & Yve Newnham", 1985]]},
  {s:'fal',sys:'oth',name:"Falcon",note:"Time-travel series: you are agent Falcon of the Time Guardians.",books:[[1, "The Renegade Lord", "Mark Smith & Jamie Thomson", 1985], [2, "Mechanon", "Mark Smith & Jamie Thomson", 1985], [3, "The Rack of Baal", "Mark Smith & Jamie Thomson", 1985], [4, "Lost in Time", "Mark Smith & Jamie Thomson", 1985], [5, "The Dying Sun", "Mark Smith & Jamie Thomson", 1986], [6, "At the End of Time", "Mark Smith & Jamie Thomson", 1986]]},
@@ -626,6 +629,28 @@ function lwSheet(c){
   ${foot(c)}`;
 }
 
+function wotSheet(c){
+  const sk=c.skills||[];
+  return `${head(c)}
+  <div class="attrs3">${pair(c,'end','endI','Endurance')}${step(c,'ifc','Inner Force','spend before an attack: a hit does double')}${step(c,'fate','Fate Modifier','Fate Roll: 2 dice + this, 7 or more is lucky')}</div>
+  <div class="row3">${step(c,'pm','Punch Modifier')}${step(c,'km','Kick Modifier')}${step(c,'tm','Throw Modifier')}</div>
+  <div class="row3">${step(c,'shur','Shuriken')}${step(c,'gold','Gold')}</div>
+  <h3>Skills (${sk.length})</h3>
+  <div class="chips">${WOTSK.map(k=>`<button class="chip${sk.includes(k)?' on':''}" data-a="wot-skill" data-v="${esc(k)}" aria-pressed="${sk.includes(k)}">${esc(k)}</button>`).join('')}</div>
+  <p class="hint">Shurikenjitsu is always taught; choose three more.</p>
+  <div class="acts"><button data-a="wot-fate">Make a Fate Roll</button></div>
+  </section>`;
+}
+function wotFight(c){
+  const f=c.wfoe||(c.wfoe={n:'',def:7,end:10,kind:'punch'}),m={punch:num(c.pm),kick:num(c.km),throw:num(c.tm),shuriken:0}[f.kind]||0;
+  return `<section class="pn fight"><h2>Combat</h2>
+  <div class="vs"><div><h3>Foe</h3>${txt(c,'wfoe.n','Name','Foe')}<div class="row2">${step(c,'wfoe.def','His Defence')}${step(c,'wfoe.end','His Endurance')}</div></div>
+  <div><h3>Your attack</h3><div class="chips">${['punch','kick','throw','shuriken'].map(k=>`<button class="chip${f.kind===k?' on':''}" data-a="wot-kind" data-v="${k}" aria-pressed="${f.kind===k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div>
+  <p class="calc">Two dice ${sg(m)}: more than ${num(f.def)} hits. ${f.kind==='kick'?'A kick does 1 Die + 2.':f.kind==='throw'?'A throw does no damage but sets up your next attack.':'Damage 1 Die.'}</p></div></div>
+  <div class="acts"><button class="go big" data-a="wot-atk">Roll your attack</button><button data-a="wot-dmg">Roll the damage</button><button data-a="wot-block">Try to block (two dice under your Defence)</button></div>
+  <p class="hint">His attacks: roll two dice against your Defence given in the paragraph; more than it and you are hit. A block costs 2 on your next attack, whether or not it works.</p>
+  ${flog(c)}</section>`;
+}
 function ttFight(c){
   const m=c.mon,mr=num(m.mr),md=window.TTR.monDice(c,mr,num(m.mr0)||mr),ma=window.TTR.monAdds(c,mr,2),pa=num(c.wpn.a)+ttAdds(c)+num(c.extra);
   return `<section class="pn fight"><h2>Combat</h2>
@@ -708,10 +733,10 @@ async function ensureCover(key){if(COV[key]!==undefined)return;COV[key]=null;
 const coverHtml=key=>{const u=COV[key];if(u===undefined){ensureCover(key);return ''}if(!u)return '';const bk=(window.BOOKS||{})[key]||{};return `<figure class="gcover"><img src="${u}" alt="The cover of ${esc(bk.title||'this book')}"></figure>`};
 const GAPI={cover:k=>coverHtml(k),esc,rnd,roll,sum,num,sg,rec,logF,ttAdds,save:()=>save(),lib:()=>S.lib,shared:k=>{S.shared=S.shared||{};S.shared[k]=S.shared[k]||[];return S.shared[k]},saveShared:()=>save(),setup:(c,bk)=>bcSetup(c,bk),between:(c,bk)=>between(c,bk),setupReady:(c,bk)=>num(c.su)>=SUSTEPS(bk).length-1,lastRoll:()=>{if(!S.ui.groll||!S.last)return '';const L=S.last;if(L.vs){const v=L.vs,row=(who,d,a,t,win)=>`<div class="vsrow${win?' win':''}"><span class="vsw">${esc(who)}</span><span class="sudice">${d.map(x=>die(x,6)).join('')}${a?`<span class="gadd">${sg(a)}</span>`:''}</span><span class="sutot">${t}</span></div>`;return `<div class="groll vs">${row('You',L.dice,L.mod,v.you,v.you>v.tot)}${row(v.name,v.dice,v.adds,v.tot,v.tot>v.you)}</div>`}return `<div class="groll"><div class="sudice">${L.dice.map(v=>die(v,6)).join('')}${L.mod?`<span class="gadd">${sg(L.mod)}</span>`:''}<span class="sutot">${L.tot}</span></div><p class="hint">${esc(L.label)}${L.note?' · '+esc(L.note):''}</p></div>`},newHero:c=>{const n=make('tt',c.name),ed=c.ed,kin=c.kin;Object.assign(c,n,{id:c.id,name:c.name,book:c.book,path:[],g:null,bcDone:null,su:0,ri:0,gold:0,ed:ed||'5',kin:kin||'Human',suv:2});resetRoll(c);S.ui.suLast='';rec('Rolled a new hero: '+c.name,[],6,0)},pdfOpen:()=>S.ui.pdf!==false};const GD0=window.GUIDED?window.GUIDED(GAPI):null;
 const SGAPI={cover:k=>coverHtml(k),esc,rnd,roll,sum,num,rec,save:()=>save(),lib:()=>S.lib,mapView:(c,k)=>GD0&&GD0.mapView?GD0.mapView(c,k):'',lastRoll:()=>GAPI.lastRoll(),pdfOpen:()=>GAPI.pdfOpen()};
-const SG=window.SORG?window.SORG(SGAPI):null;const LG=window.LWG?window.LWG(SGAPI):null;if(SG)window.__sorTest=SG.test;window.__mapView=(c,k)=>GD0&&GD0.mapView?GD0.mapView(c,k):"";
-const GX=c=>c&&c.sys==='lw'&&LG?LG:c&&(c.sys==='sor'||c.sys==='ff')&&SG?SG:GD0;
-const GD=GD0&&{...GD0,card:c=>GX(c).card(c),keyFor:c=>GX(c).keyFor(c),label:c=>GX(c).label(c),pageFor:(c,n)=>GX(c).pageFor(c,n),A:Object.assign({},GD0.A,SG?SG.A:{},LG?LG.A:{})};
-const guidedFor=c=>(c.sys==='tt'||((c.sys==='sor'||c.sys==='ff')&&SG)||(c.sys==='lw'&&LG))&&GD&&!!GD.keyFor(c);
+const SG=window.SORG?window.SORG(SGAPI):null;const LG=window.LWG?window.LWG(SGAPI):null;const WG=window.WOTG?window.WOTG(SGAPI):null;if(SG)window.__sorTest=SG.test;window.__mapView=(c,k)=>GD0&&GD0.mapView?GD0.mapView(c,k):"";
+const GX=c=>c&&c.sys==='wot'&&WG?WG:c&&c.sys==='lw'&&LG?LG:c&&(c.sys==='sor'||c.sys==='ff')&&SG?SG:GD0;
+const GD=GD0&&{...GD0,card:c=>GX(c).card(c),keyFor:c=>GX(c).keyFor(c),label:c=>GX(c).label(c),pageFor:(c,n)=>GX(c).pageFor(c,n),A:Object.assign({},GD0.A,SG?SG.A:{},LG?LG.A:{},WG?WG.A:{})};
+const guidedFor=c=>(c.sys==='tt'||((c.sys==='sor'||c.sys==='ff')&&SG)||(c.sys==='lw'&&LG)||(c.sys==='wot'&&WG))&&GD&&!!GD.keyFor(c);
 function tabs(){const c=C(),lv=S.view==='lib',L=S.lib||{},nOwn=[...LIBIDS].filter(isLinked).length;$('#tabs').innerHTML=`<button class="tab${lv?' on':''}" data-a="lib"><b>Library</b><small>${nOwn} linked</small></button>`+S.chars.map(x=>`<button class="tab${!lv&&c&&x.id===c.id?' on':''}" data-a="tab" data-id="${esc(x.id)}" aria-current="${!lv&&!!c&&x.id===c.id}"><b>${esc(x.name)}</b><small>${esc(SYS[x.sys])}${x.book?' · '+esc(x.book):''}</small></button>`).join('')+`<button class="tab add" data-a="newc">+ Add hero</button>`;const on=document.querySelector('#tabs .tab.on');if(on){const t=$('#tabs'),l=on.offsetLeft-t.offsetLeft;if(l<t.scrollLeft||l+on.offsetWidth>t.scrollLeft+t.clientWidth)t.scrollLeft=l-16}}
 document.addEventListener('toggle',e=>{if(e.target.querySelector&&e.target.querySelector('.gmapsvg[data-cx]'))for(const m of e.target.querySelectorAll('.gmapsvg[data-cx]')){if(m.dataset.done||!m.clientWidth)continue;m.dataset.done=1;m.scrollLeft=Math.max(0,+m.dataset.cx-m.clientWidth/2);m.scrollTop=Math.max(0,+m.dataset.cy-m.clientHeight/2);}},true);
 function render(){
@@ -728,8 +753,8 @@ function render(){
   if(lv)document.documentElement.dataset.play='';
   if(lv&&S.ui.read){$('#app').innerHTML=readerView();$('#undo').disabled=!U.length;mountReader();return}
   if(lv){$('#app').innerHTML=library();$('#undo').disabled=!U.length;if(ae){const el=document.getElementById(ae);if(el&&el!==document.activeElement){el.focus({preventScroll:true});if(el.setSelectionRange&&el.type==='text'||el.type==='search'){const n=el.value.length;try{el.setSelectionRange(n,n)}catch(e){}}}}return}
-  const sheet=c.sys==='tt'?ttSheet(c):c.sys==='lw'?lwSheet(c):ffSheet(c);
-  const fight=c.sys==='tt'?ttFight(c):c.sys==='lw'?lwFight(c):ffFight(c);
+  const sheet=c.sys==='tt'?ttSheet(c):c.sys==='lw'?lwSheet(c):c.sys==='wot'?wotSheet(c):ffSheet(c);
+  const fight=c.sys==='tt'?ttFight(c):c.sys==='lw'?lwFight(c):c.sys==='wot'?wotFight(c):ffFight(c);
   const gd=guidedFor(c);document.documentElement.dataset.play=gd&&c.g?'1':'';$('#app').innerHTML=`${gd?(()=>{const bp=c.g&&S.ui.pdf!==false?'<section class="pn pagepn"><div class="ghd"><h2>Your book</h2><span class="ghl"><button class="link" data-a="gpdfchange">Change PDF</button><button class="link" data-a="gpage">Hide</button></span></div><div id="gpdf" class="gpdf" style="min-height:${num(PDF.h)||0}px"></div><div class="acts gtc"><button class="go" data-a="gtochoice">Go to your choices</button></div></section>':'';return bp?`<div class="g gg"><div class="col">${bp}</div><div class="col gch">${GD.card(c)}</div></div>`:`<div class="gsolo">${GD.card(c)}</div>`})():''}${gd?`<details class="manual"${S.ui.manual?' open':''}><summary>Full character card, dice and manual tools</summary><p class="hint">Guided play keeps all of this up to date for you. Open it only if you want to look at or change something by hand.</p>`:''}<div class="g"><div class="col">${sheet}</div><div class="col">${tray()}${trail(c)}</div></div><div class="g"><div class="col">${fight}</div><div class="col">${kit(c)}</div></div>${gd?'</details>':''}`;
   if(!gd&&(c.sys==='sor'||(c.sys==='ff'&&Object.values(window.BOOKS||{}).some(b=>b.sys==='ff')))){const why=[];if(!window.SORG)why.push('the Sorcery engine did not load');if(!SG)why.push('the guide engine did not start');else if(!SG.keyFor(c))why.push('no guide matches the book "'+(c.book||'none')+'"');$('#app').insertAdjacentHTML('afterbegin',`<p class="flash">Guided play could not start: ${esc(why.concat(window.__errs.slice(0,4)).join('; ')||'unknown reason')}. This usually means GitHub was mid-update: wait a minute, then force a reload (Cmd+Shift+R). If it stays, send Claude a screenshot of this line.</p>`)}
   $('#undo').disabled=!U.length;
@@ -746,8 +771,8 @@ const A={
   lib:()=>{S.view='lib';S.ui.read=null;RD.doc=null;RD.id='';S.ui.confirm='';save();render()},
   play:b=>{const id=b.dataset.id,bk=groups().flatMap(g=>g.books).find(x=>x.id===id);if(!bk||!SYS[bk.sys])return;mut(()=>{S.lib=S.lib||{};const r=S.lib[id]=S.lib[id]||{};r.own=true;if(!r.st)r.st='playing';
     let h=S.chars.find(x=>x.book===bk.t&&x.sys===bk.sys);
-    if(!h&&(bk.sys==='lw'||bk.sys==='sor'))h=S.chars.find(x=>x.sys===bk.sys&&x.campaign);
-    if(!h){h=make(bk.sys,bk.sys==='lw'?'Lone Wolf':'New hero');if(bk.sys==='tt'){h.ri=0;h.su=0;h.gold=0;S.ui.suLast=''}if(bk.sys==='lw'||bk.sys==='sor')h.campaign=true;S.chars.push(h)}
+    if(!h&&(bk.sys==='lw'||bk.sys==='sor'||bk.sys==='wot'))h=S.chars.find(x=>x.sys===bk.sys&&x.campaign);
+    if(!h){h=make(bk.sys,bk.sys==='lw'?'Lone Wolf':bk.sys==='wot'?'Avenger':'New hero');if(bk.sys==='tt'){h.ri=0;h.su=0;h.gold=0;S.ui.suLast=''}if(bk.sys==='lw'||bk.sys==='sor'||bk.sys==='wot')h.campaign=true;S.chars.push(h)}
     if(h.book!==bk.t){h.book=bk.t;h.path=[]}S.cur=h.id;S.view='hero';S.sample=false})},
   libopenall:()=>mut(()=>{S.ui.libopen={};groups().forEach(g=>S.ui.libopen[g.key]=1)}),
   libcloseall:()=>mut(()=>{S.ui.libopen={}}),
@@ -835,6 +860,12 @@ const A={
     t+=` Luck now ${c.lk}.`;c.last=null;rec('Test your Luck',r,6,0,ok?'Lucky':'Unlucky');logF(c,t)})},
   'ff-escape':()=>{const c=C();mut(()=>{c.st=num(c.st)-2;c.last=null;logF(c,`You flee, taking 2: Stamina ${c.st}.`)})},
 
+  'wot-skill':b=>{const c=C(),v=b.dataset.v;mut(()=>{c.skills=c.skills||[];if(v==='Shurikenjitsu')return;c.skills=c.skills.includes(v)?c.skills.filter(x=>x!==v):[...c.skills,v]})},
+  'wot-kind':b=>{const c=C();mut(()=>{c.wfoe=c.wfoe||{};c.wfoe.kind=b.dataset.v})},
+  'wot-fate':()=>{const c=C();mut(()=>{const d=roll(2),t=sum(d)+num(c.fate);rec('Fate Roll',d,6,num(c.fate),t>=7?'Fate smiles on you':'Fate turns her back on you');logF(c,`Fate Roll ${t}: ${t>=7?'lucky':'unlucky'}.`)})},
+  'wot-atk':()=>{const c=C(),f=c.wfoe||{};mut(()=>{const m={punch:num(c.pm),kick:num(c.km),throw:num(c.tm),shuriken:0}[f.kind]||0,d=roll(2),t=sum(d)+m;rec('Your '+(f.kind||'attack'),d,6,m,`more than ${num(f.def)} hits`);logF(c,`Your ${f.kind||'attack'} on ${f.n||'your foe'}: ${t} against Defence ${num(f.def)}: ${t>num(f.def)?'a hit':'a miss'}.`)})},
+  'wot-dmg':()=>{const c=C(),f=c.wfoe||{};mut(()=>{const d=roll(1),v=d[0]+(f.kind==='kick'?2:0);rec('Damage',d,6,f.kind==='kick'?2:0,'');f.end=Math.max(0,num(f.end)-v);logF(c,`Damage ${v}: ${f.n||'your foe'} has ${f.end} Endurance left.`)})},
+  'wot-block':()=>{const c=C();mut(()=>{const d=roll(2);rec('Your block',d,6,0,'less than your Defence blocks');logF(c,`Block roll ${sum(d)}: it works if that is less than your Defence. Your next attack is 2 worse.`)})},
   'lw-disc':b=>{const c=C(),v=b.dataset.v;mut(()=>{c.disc=c.disc.includes(v)?c.disc.filter(x=>x!==v):[...c.disc,v]})},
   'lw-adddisc':()=>{const c=C(),v=val('ld-'+c.id);if(!v)return;mut(()=>{if(!c.disc.includes(v))c.disc.push(v.slice(0,40))})},
   'lw-rn':()=>{const c=C();mut(()=>{c.rn=rnd(10)-1;rec('Random number',[c.rn],10,0,'Combat ratio '+sg(lwRatio(c)))})},

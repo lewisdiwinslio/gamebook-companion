@@ -149,3 +149,26 @@ Standard FF; one potion with one measure (potDoses:1); eat any time (eatAny:4); 
 - Map: the surface of Kalte (both routes), the caverns (squared paper) and Ikaya as plans. Deaths reached from many
   places (66, 175, 139, 239) are "stay" sections: shown where you were (engine, checkall and fixmoves support).
   cross.py checks the plan for crossings (0). checkall 0 problems; labels 0 overlaps.
+
+## Avenger! (The Way of the Tiger 1) — 2026-12-23
+- New rules engine wotg.js (sys 'wot'): Endurance 20, Inner Force 5, Fate Modifier, Punch/Kick/Throw Modifiers, five
+  Shuriken, the Ninja tools; Shurikenjitsu plus three chosen skills. Every roll waits for a tap: your attack (two dice
+  plus the modifier against his Defence), the damage (Inner Force doubles it), his attack against your Defence, the
+  damage, then a block (two dice under your Defence: no damage, and −2 on your next attack either way), Fate Rolls.
+  Combat is told section by section as in the book: each foe's Endurance is kept across sections; a throw sets up a
+  follow-up (+2 damage); fights against several foes (pick your target; their defence by how many are left; "block
+  only one"); an ally who strikes too (Runeweaver against Olvar); the Captain's four-attack limit; Yaemon's blow-by-blow
+  fight with Inner Force chosen before each move and spent whether or not it lands; the broken arm (no punches or
+  Acrobatics after 301). A manual sheet and combat panel for the other five books.
+- All 419 sections (there is no 356); built from the scans (no text layer): headers found in the images, two separate
+  OCR passes compared for every "turn to" (xcheck2/xcheck4: all differences explained by OCR noise), every number lost
+  at a line end read from the page image (2, 54, 117, 157, 178, 225, 230, 235, 346, 371, 385, 409), Defence, damage,
+  Endurance and losses compared automatically (xdef, xdmg, xlose).
+- Rulings: Inner Force on a kick's +2; when a Shuriken is crossed off; whether a foe's throw does damage (244); the Elder
+  God's Endurance (22 or 26); the First Reverencer's Endurance (15 or 16); and the misprint at 244 (Dragon's Tail to
+  326, the arena; meant 236).
+- Map: the Endless Sea and the Island of Tranquil Dreams (new: ISLES), the west coast of the Manmarch, the river Fortune,
+  the Mountains of Vision, the Sea of the Star (new: LAKES); Doomover, the arena of Mortavalon (its four sectors, fences
+  and moat) and Quench-heart Keep (moat, walls, the Keep with its ground floor and roof, the vaults) as plans (new:
+  INSET_SHAPES). The only crossing is the book's own: the wilderness route crosses the track north from Mortavalon
+  (341). cross.py 0; checkall 0 problems; labels 0 overlaps. Files: tools/wot1map, tools/wot1book, tools/hand/wot1_place.py.

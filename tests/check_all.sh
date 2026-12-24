@@ -20,6 +20,9 @@ for k in ff1 ff2 ff3 ff9 ff5 ff6 ff7 ff10 ff24 sor1 sor2 sor3 sor4; do [ -f $W/b
 echo "== 3b. Lone Wolf simulations (every section, random play: no errors, no stuck states)"
 for k in lw1 lw2 lw3; do [ -f $W/books/$k.js ] || continue; R=$(cd /tmp/sim && node simlw.js $k $W/books/$k.js 8 2>&1)
   echo "$R" | grep -q "errs 0 {}" && echo "$R" | grep -q "stuck {}" && echo "$R" | grep -q "loops {}" && echo "  ok $k" || { echo "  FAIL $k $(echo $R | tr '\n' ' ' | cut -c1-300)"; FAIL=1; }; done
+echo "== 3c. Way of the Tiger simulations (every section, random play, and again with random rulings: no errors, no stuck states)"
+for k in wot1; do [ -f $W/books/$k.js ] || continue; for rr in "" 1; do R=$(cd /tmp/sim && RUL=$rr node simwot.js $k $W/books/$k.js 6 2>&1)
+  echo "$R" | grep -q "errs 0 {}" && echo "$R" | grep -q "stuck {}" && echo "$R" | grep -q "loops {}" && echo "  ok $k${rr:+ (rulings)}" || { echo "  FAIL $k $(echo $R | tr '\n' ' ' | cut -c1-300)"; FAIL=1; }; done; done
 echo "== 4. every map: every possible move drawn (checkall) and no crowded labels"
 for k in $(node -e "global.window={};require('$W/books/maps.js');console.log(Object.keys(window.BOOKMAPS).join(' '))"); do
   if [ -f /tmp/dm/$k.spec.json ] || [ -f /tmp/dm/$k.items.json ]; then R=$(cd /tmp/dm && python3 checkall.py $k 2>&1 | tail -1); echo "$R" | grep -qE "(^| )0( |$)|fail(ure)?s?: ?0|0 fail" && echo "  ok moves $k" || { echo "  FAIL moves $k: $R"; FAIL=1; }; fi
