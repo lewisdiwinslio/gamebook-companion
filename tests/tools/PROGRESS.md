@@ -4,6 +4,8 @@ ff7: sheets /tmp/rt/ff7/s00..s80; read through s14 (sections 1-75)
 ff7: DONE all 400 read; fixes 68->278, weapons literal + rulings (wpn, charm, helm, sack); map bore fixed
 artifact base_version now 1797818835-d70f; commit fa932dd. Next: ff6 read-through (/tmp/sor/ff6s, /tmp/ffw/ff6)
 
+## Scorpion Swamp (ff8) guide + map
+Fighter only; Spell Gems are inventory items "<Name> Spell" given by the patron wizards (fn gems: Selator 6 Good/Neutral, Grimslade 6 Evil/Neutral, Poomchukker 5 Neutral; Halicar trades items for Neutral gems; one-off gems at 189, 381, 283, 396). Skill/Stamina/Luck Spells are use{} items (half Initial, rounded up, not in battle). No Provisions, no potion, no gold at the start. Clearings: CLEAR(n, before, ...) sets flag cN; "choose again" returns go to the clearing's choices (S[n+'a']) so they do not hit "been here before". "Leave by the path you came in on" tracked with flags (fromN at the bridge, qsW at the Quicksand, e320 Unicorn, e144 Spiders, e28 Slime). Kept foe Stamina for the Bear and the Pool Beast (fight kept: + fn keep). Statue fight tracks Stamina lost (track:'statueSt'). Rulings: magic sword bonus, Ranger's helmet, what the Thief takes. Source PDF image-only: OCR + header alignment in /tmp/ff8 (tools/ff8book); every turn-to and stat line checked on cropped line sheets (lines.py). Golden WAY=371,247,232,389,208,159,175 with EDGES for fn targets. Map built from the clearing graph (graph.js) in tools/ff8map.
 ## Flags tested but never set (found by scan during ff6 read-through) — fix in each book's read-through
 - ff6 a41 (fixing now)
 - ff3 r133: section 133 never sets r133 ("Try on the gold ring" stays offered)

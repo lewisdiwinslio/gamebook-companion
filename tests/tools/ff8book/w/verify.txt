@@ -1,0 +1,5 @@
+VERIFY: 12 giant skill; 79 leader skill; 61 22g->229; 118 lucky 7->70; 22 go->90; 66 clearing 9
+VERIFY: 134 crab grass stamina 160->16; 188 goo->300; 194 9g->99; 197 split; 200 bear 8&; 140 wpn step format
+VERIFY: 235 leader skill & third brigand SKILL5?; 261 spider stamina Q->9?; 255 go->40; 211
+VERIFY: 281 orc1 stamina ?; 312 skill g; 314 go; 304 14g->149
+VERIFY: 341 poom skill g; 355 cutpurse2 skill; 373; 289 half gold
