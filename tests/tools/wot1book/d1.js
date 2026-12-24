@@ -40,7 +40,7 @@ def(35, atk('punch', 'gorobei', 'Gorobei', 7, 14, {label:'The Cobra Strike jab',
   then:[fa('Gorobei', 7, '1D', {id:'gorobei', note:'His Tiger\'s Paw chop.', dead:95}), ch('Your next attack.', ['Feint and kick', 17], ['Feint and throw', 61], ['Punch again', 35])]}));
 def(36, ch('The Seer\'s acolyte reaches to guide you to the slab.', ['Trust them and let her guide you', 50], ['Take your leave hastily', 27]));
 def(37, end('dead', 'Manacled in the dungeons below the cathedral, you are dead within days.'));
-def(38, roll('The Garotte: an Attack Roll; his Defence is 4 (more than 4 succeeds)', 2, [5, 12, 18], [2, 4, 28]));
+def(38, roll('The Garotte: an Attack Roll; his Defense is 4 (more than 4 succeeds)', 2, [5, 12, 18], [2, 4, 28]));
 def(39, atk('throw', 'olvar', 'Olvar the Barbarian', 4, 18, {label:'The Dragon\'s Tail throw',
   hit:[bonus(2, 'he is thrown'), ch('Olvar tries to rise.', ['Punch', 92], ['Kick', 23])],
   miss:[fa('Olvar the Barbarian', 6, '1D+1', {id:'olvar', note:'He tries to cut you in half as you get up.'}), ch('Your next attack.', ['Kick', 23], ['Punch', 92])]}));
@@ -55,10 +55,10 @@ def(47, ch('Runeweaver draws his sword on you for the circlet.', ['Fight him for
 def(48, to(112));
 def(49, ch('The snake-staff becomes a cobra.', ['Ignore it and leap on the Deathmage', 400], ['Grab the snake\'s neck before it strikes', 9]));
 def(50, ep(-2, 'the Seer lets your blood'), to(65));
-def(51, stat('shur', -3, 'three thrown at once'), roll('A Shuriken Roll: Yaemon\'s Defence is 6 (more than 6 hits)', 2, [7, 12, 378], [2, 6, 40]));
+def(51, stat('shur', -3, 'three thrown at once'), roll('A Shuriken Roll: Yaemon\'s Defense is 6 (more than 6 hits)', 2, [7, 12, 378], [2, 6, 40]));
 def(52, drop('Essence of Firenewt'), to(74));
 def(53, to(10));
-def(54, ep(-8, 'Yaemon\'s scissor kick'), iff(ACRO, [to(181)], [roll('You must try to block Yaemon\'s flurry: your Defence is 7 (less than 7 blocks)', 2, [2, 6, 118], [7, 12, 308])]));
+def(54, ep(-8, 'Yaemon\'s scissor kick'), iff(ACRO, [to(181)], [roll('You must try to block Yaemon\'s flurry: your Defense is 7 (less than 7 blocks)', 2, [2, 6, 118], [7, 12, 308])]));
 def(55, item('Amulet'), note('The Amulet: its wearer can withstand the Finger of Death.'), ch('A cave overhung by rock.', ['Go on along the road to Mortavalon', 283], ['Enter the cave', 275]));
 def(56, to(6));
 def(57, fate('Your grappling hook at the castle wall.', 3, 64));
@@ -69,7 +69,7 @@ def(61, to(95));
 def(62, ch('The guard goes to fetch papers.', ['Await his return', 31], ['Leave in case it is a trap', 15]));
 const PR = ['pr1', 'pr2', 'pr3'];
 const PRIESTS = d => [{id:'pr1', n:'First Priest', def:d[0], end:12}, {id:'pr2', n:'Second Priest', def:d[1], end:14}, {id:'pr3', n:'Third Priest', def:d[2], end:13}];
-const PRATK = fa(null, {3:7, 2:8, 1:9}, '1D+1', {ids:PR, blockOne:true, note:'The priests bludgeon you with their maces (your Defence is 7 against three, 8 against two, 9 against one; you may block only one of the attacks).'});
+const PRATK = fa(null, {3:7, 2:8, 1:9}, '1D+1', {ids:PR, blockOne:true, note:'The priests bludgeon you with their maces (your Defense is 7 against three, 8 against two, 9 against one; you may block only one of the attacks).'});
 const PRNEXT = ch('Your next attack.', ['The Cobra Strike punch', 82], ['The Forked Lightning kick', 71]);
 def(63, atk('throw', null, null, null, null, {foes:PRIESTS([4, 5, 5]), label:'The Teeth of the Tiger throw: choose your priest',
   hit:[atk('punch', '$tgt', null, 3, null, {grp:PR, label:'The Tiger\'s Paw chop on the prone priest', note:'He tries to roll aside. A hit adds 2 to the damage.', win:55, then:[PRATK, PRNEXT]})],
@@ -82,7 +82,7 @@ const CAPT = 'Buccaneer Captain', CAPT4 = 'cnt:capt>=4';
 def(67, note('Count your attacks on the Captain: if he still lives after four, you are taken.'), atk('kick', 'capt', CAPT, 6, 12, {label:'The Leaping Tiger kick', win:58,
   then:[iff(CAPT4, [to(45)], [fa(CAPT, 7, '1D+2', {id:'capt', note:'His morning star.'}), ch('Your next attack.', ['The Teeth of the Tiger throw', 87], ['The Cobra Strike', 77], ['Kick again', 67])])]}));
 def(68, note('You must decide now whether or not to use Inner Force.'), fn('ifDecide'), ch('He is too quick for the Teeth of the Tiger.', ['The Whirlpool throw as he runs in', 367], ['The Dragon\'s Tail throw', 319]));
-def(69, iff(ACRO, [to(350)], [roll('Yaemon\'s flying Winged Horse kick, with Inner Force: you must try to block it. Your Defence is 8 (less than 8 blocks)', 2, [2, 7, 411], [8, 12, 24])]));
+def(69, iff(ACRO, [to(350)], [roll('Yaemon\'s flying Winged Horse kick, with Inner Force: you must try to block it. Your Defense is 8 (less than 8 blocks)', 2, [2, 7, 411], [8, 12, 24])]));
 def(70, ep(4, 'sleep in the pass'), ch('A warrior fights a band of Arocs.', ['Help the hard-pressed warrior', 271], ['Hide in the snow until the Arocs leave', 284]));
 const PRNEXT71 = ch('Your next attack.', ['The Teeth of the Tiger throw', 63], ['The Cobra Strike', 82], ['Kick again', 71]);
 def(71, atk('kick', null, null, null, null, {foes:PRIESTS([4, 5, 5]), label:'The Forked Lightning kick: choose your priest', win:55, then:[PRATK, PRNEXT71]}));
@@ -94,14 +94,14 @@ def(76, ep(3, 'a night\'s rest'), iff(SHUR, [item('Enchanted Shuriken'), note('O
   ch('A runaway ox-cart bears down on you.', ['Leap high and somersault over it', 405], ['Dodge to the side: you will be hit but not crushed', 416]));
 def(77, note('Count your attacks on the Captain: if he still lives after four, you are taken.'), atk('punch', 'capt', CAPT, 6, 12, {label:'The Cobra Strike', win:58,
   then:[iff(CAPT4, [to(45)], [fa(CAPT, 8, '1D+2', {id:'capt', note:'His ball and chain.'}), ch('Your next attack.', ['The Teeth of the Tiger throw', 87], ['The Leaping Tiger kick', 67], ['Jab again', 77])])]}));
-def(78, ch('A globe of green energy explodes toward you.', ['Somersault over it and launch yourself at him', 288, ACRO], ['Deflect it with a Shuriken (its Defence is 7)', [{t:'roll', q:'Deflect the globe with a Shuriken: more than 7 hits it', n:2, shur:1, tbl:[[8, 12, A(292)], [2, 7, A(365)]]}], SHUR]));
+def(78, ch('A globe of green energy explodes toward you.', ['Somersault over it and launch yourself at him', 288, ACRO], ['Deflect it with a Shuriken (its Defense is 7)', [{t:'roll', q:'Deflect the globe with a Shuriken: more than 7 hits it', n:2, shur:1, tbl:[[8, 12, A(292)], [2, 7, A(365)]]}], SHUR]));
 def(79, end('dead', 'Honoric sweeps your head from your shoulders.'));
 def(80, bonus(2, 'you surprised him'), note('Add two to the dice for your first attack only.'), ch('You land at Gorobei\'s side.', ['Feint a punch, then the Leaping Tiger kick', 17], ['Pretend to grapple, then the Cobra Strike', 35], ['Feint a kick, sidestep, then the Whirlpool throw', 61]));
 def(81, end('dead', 'The avalanche crushes you.'));
 def(82, atk('punch', null, null, null, null, {foes:PRIESTS([5, 7, 6]), label:'The Cobra Strike: choose your priest', win:55,
   then:[PRATK, ch('Your next attack.', ['The Forked Lightning Strike', 71], ['The Teeth of the Tiger throw', 63], ['Jab again', 82])]}));
 def(83, ep(-4, 'the Rock Hulk\'s blow'), to(66));
-def(84, ep(-6, 'Yaemon\'s throw'), iff(ACRO, [to(350)], [roll('Yaemon\'s flying Winged Horse kick: you must try to block it. Your Defence is 7 (less than 7 blocks)', 2, [2, 6, 411], [7, 12, 24])]));
+def(84, ep(-6, 'Yaemon\'s throw'), iff(ACRO, [to(350)], [roll('Yaemon\'s flying Winged Horse kick: you must try to block it. Your Defense is 7 (less than 7 blocks)', 2, [2, 6, 411], [7, 12, 24])]));
 def(85, ep(-8, 'the lightning bolt'), ch('The Barbarian moves to attack you.', ['The Cobra Strike', 377], ['The Winged Horse kick', 302], ['The Dragon\'s Tail throw', 318], ['A Poison Needle', 8, NEED]));
 def(86, ch('The guard leans against the doorpost.', ['Creep along the wall and garotte him', 116, 'has:Garotte'], ['Send a Shuriken at his throat', 105, SHUR]));
 def(87, note('Count your attacks on the Captain: if he still lives after four, you are taken.'), atk('throw', 'capt', CAPT, 6, 12, {label:'The Teeth of the Tiger throw',
@@ -163,7 +163,7 @@ def(133, ch('A dangerous climb.', ['Go on: you are in the hands of Fate', 173], 
 def(134, ch('The Cobra Man waits to strike.', ['The Tiger\'s Paw chop', 42], ['The Winged Horse kick', 25], ['The Teeth of the Tiger throw', 13]));
 def(135, ch('The priests begin a fell incantation.', ['Run to attack them', 44], ['Hide in the bullrushes, roll a boulder in and crawl away', 123], ['Dive into the river and breathe through your bamboo tube', 4, 'has:Breathing Tube']));
 def(136, ep(-4, 'a crossbow bolt'), iff(ACRO, [to(144)], [to(285)]));
-def(137, stat('ifc', -1, 'the Iron Fist breaks the door'), Object.assign(roll('A Shuriken at the Captain: his Defence is 5 (more than 5 hits)', 2, [6, 12, 164], [2, 5, 175]), {shur:1}));
+def(137, stat('ifc', -1, 'the Iron Fist breaks the door'), Object.assign(roll('A Shuriken at the Captain: his Defense is 5 (more than 5 hits)', 2, [6, 12, 164], [2, 5, 175]), {shur:1}));
 def(138, to(166));
 def(139, to(191));
 def(140, end('dead', 'The Deathmage tears your heart from your chest.'));
@@ -179,9 +179,9 @@ def(146, ep(-6, 'the Snow Giant\'s talons'), atk('punch', 'sgiant', SG, 5, 22, {
 def(147, drop('Essence of Firenewt'), to(120));
 def(148, to(361));
 def(149, ch('The Efreet reaches for you.', ['The Iron Fist punch', 131], ['The Whirlpool throw', 109], ['The Leaping Tiger kick', 119]));
-def(150, ep(-11, 'Yaemon\'s Inner Force chop'), iff(ACRO, [to(181)], [roll('Yaemon\'s flurry: you must try to block. Your Defence is only 6 (less than 6 blocks)', 2, [2, 5, 118], [6, 12, 308])]));
+def(150, ep(-11, 'Yaemon\'s Inner Force chop'), iff(ACRO, [to(181)], [roll('Yaemon\'s flurry: you must try to block. Your Defense is only 6 (less than 6 blocks)', 2, [2, 5, 118], [6, 12, 308])]));
 def(151, to(191));
-def(152, ep(-8, 'the lightning bolt'), flag('runeweaver'), note('Runeweaver fights beside you: whenever you punch, kick or throw Olvar, roll an attack for him too (Olvar\'s Defence against him is 8; his sword does 1 Die + 1).'), OLVNEXT);
+def(152, ep(-8, 'the lightning bolt'), flag('runeweaver'), note('Runeweaver fights beside you: whenever you punch, kick or throw Olvar, roll an attack for him too (Olvar\'s Defense against him is 8; his sword does 1 Die + 1).'), OLVNEXT);
 def(153, to(26));
 def(154, item('Sorcerak'), ch('Which turret now?', ['The Scarlet Mantis turret', 361], ['The Black Whirlpool turret', 141]));
 def(155, note('You must decide now whether or not to use Inner Force.'), fn('ifDecide'), ch('He closes with you.', ['The Cobra Strike punch', 340], ['The Iron Fist punch', 330], ['The Tiger\'s Paw chop', 410]));
@@ -194,13 +194,13 @@ def(161, drop('Enchanted Shuriken'), stat('shur', -1, 'the Enchanted Shuriken is
 def(162, ch('"Where did you last perform?"', ['"Ionalbion"', 104], ['"Mortavalon"', 354], ['"Druath Glennan"', 124]));
 def(163, ch('Three priests dismount and chant.', ['Attack them', 96], ['Run', 103]));
 def(164, to(26));
-def(165, flag('runeweaver'), note('Runeweaver fights beside you: whenever you punch, kick or throw Olvar, roll an attack for him too (Olvar\'s Defence against him is 8; his sword does 1 Die + 1).'), OLVNEXT);
+def(165, flag('runeweaver'), note('Runeweaver fights beside you: whenever you punch, kick or throw Olvar, roll an attack for him too (Olvar\'s Defense against him is 8; his sword does 1 Die + 1).'), OLVNEXT);
 def(166, ch('The stormy night of your attempt.', ['Scale the castle wall', 392, CLIMB], ['The easy climb in through the derelict tower', 156], ['Raise the grille outside the moat and drop to the tunnel', 402]));
 def(167, ch('You take Yaemon by surprise.', ['Punch', 266], ['Kick', 390], ['Throw', 401]));
 def(168, fa('The monk', 6, '1D+2', {note:'His sudden kick.'}), ch('They will take you on one at a time.', ['The Tiger\'s Paw chop', 322], ['The Forked Lightning Strike kick', 335], ['The Teeth of the Tiger throw', 312]));
 def(169, to(221));
 def(170, stat('shur', -1, 'it melts in the Efreet'), hurtFoe('efreet', EFREET, 22, 2), to(149));
-def(171, roll('Block the first mace: your Defence is 8 (less than 8 blocks)', 2, [2, 7, 163], [8, 12, 157]));
+def(171, roll('Block the first mace: your Defense is 8 (less than 8 blocks)', 2, [2, 7, 163], [8, 12, 157]));
 def(172, ch('A Shaggoth seizes the Dark Elf.', ['Go to the aid of the Dark Elf', 98], ['Make a grab for the boat', 121], ['Wade on past into the desert', 134]));
 def(173, fate('The dangerous climb.', 83, 143));
 def(174, ch('The Captain of the Guard warms himself at the brazier.', ['Wait until he is by the battlements and throw him over', 331], ['A Shuriken at his head', 269, SHUR], ['Creep up behind him with your Garotte', 247, 'has:Garotte'], ['A Poison Needle', 230, NEED]));
@@ -217,7 +217,7 @@ def(184, fate('Your footing on the ice as you kick.', [atk('kick', 'sgiant', SG,
   then:[fa(SG, 5, '1D+3', {id:'sgiant', note:'Its taloned claw.'}), ch('Your next attack.', ['Slide beneath its arms: the Dragon\'s Tail throw', 202], ['The Iron Fist punch', 160], ['Kick again', 184])]})], 146));
 def(185, ch('Two Reverencers of Vile torment a puppet-maker.', ['Step in and try to save him', 168], ['Ignore it and leave him to his fate', 299]));
 def(186, ch('A drunken soldier tells you to leave.', ['Stay in your seat', 176], ['Take a room upstairs for the night', 225]));
-def(187, drop('Flash Powder'), hurtFoe('olvar', OLV, 18, 5), roll('Dodge the lightning bolt: your Defence is 6 (more than 6 and it hits you)', 2, [2, 6, 127], [7, 12, 142]));
+def(187, drop('Flash Powder'), hurtFoe('olvar', OLV, 18, 5), roll('Dodge the lightning bolt: your Defense is 6 (more than 6 and it hits you)', 2, [2, 6, 127], [7, 12, 142]));
 def(188, to(399));
 def(189, ch('Which turret will you climb?', ['The Sword of Doom turret', 320], ['The Scarlet Mantis turret', 148], ['The Black Whirlpool turret', 130]));
 def(190, to(179));
@@ -225,7 +225,7 @@ def(191, unflag('noIF'), ep(99, 'sleep restores what you lost to Gorobei'), item
 def(192, to(172));
 def(193, to(83));
 def(194, iff(POIS, [to(214)], [to(206)]));
-def(195, {t:'roll', q:'The Tiger\'s Paw: his Defence is 5 (more than 5 hits)', n:2, stat:'pm', tbl:[[6, 99, A(387)], [-9, 5, A(407)]]});
+def(195, {t:'roll', q:'The Tiger\'s Paw: his Defense is 5 (more than 5 hits)', n:2, stat:'pm', tbl:[[6, 99, A(387)], [-9, 5, A(407)]]});
 def(196, ch('"Which god do you worship?"', ['Kwon', 183], ['The Allmother', 46], ['Béatan', 56], ['Hasten after the old Seer instead', 36]));
 def(197, ch('Which way over the Mountains of Vision?', ['West to the Storm Giant\'s Causeway', 81], ['Up the river Fortune into Fortune Pass', 70]));
 def(198, end('dead', 'A crossbow trap pierces your windpipe.'));
@@ -236,7 +236,7 @@ def(202, atk('throw', 'sgiant', SG, 6, 22, {label:'The Dragon\'s Tail throw',
   hit:[bonus(3, 'it struggles up from the ice'), ch('It is thrown.', ['The Forked Lightning Strike kick', 184], ['The Iron Fist punch', 160])],
   miss:[fa(SG, 7, '1D+3', {id:'sgiant', noBlock:true, note:'It stamps at your head: no time to block.'}), ch('Your next attack.', ['The Forked Lightning Strike kick', 184], ['The Iron Fist punch', 160])]}));
 def(203, ch('Which way over the Mountains of Vision?', ['West to the Storm Giant\'s Causeway', 81], ['Up the river Fortune into Fortune Pass', 70]));
-def(204, gold(-999, 'Olvar takes your money pouch'), roll('Dodge the lightning bolt: your Defence is 5 (more than 5 and it hits you)', 2, [2, 5, 406], [6, 12, 85]));
+def(204, gold(-999, 'Olvar takes your money pouch'), roll('Dodge the lightning bolt: your Defense is 5 (more than 5 and it hits you)', 2, [2, 5, 406], [6, 12, 85]));
 def(205, end('dead', 'The fire consumes you.'));
 def(206, fn('keepGold', {n:5}), iff('has:Opal Ring', [drop('Opal Ring')]), to(65));
 def(207, iff(ARROW, [to(188)], [to(198)]));
@@ -248,7 +248,7 @@ def(212, ep(2, 'berries, nuts and sleep'), ch('A Cobra Man has seized a young bo
 def(213, ch('An Efreet sent by the Deathmage.', ['Leap to attack it', 149], ['A Poison Needle', 180, NEED], ['The Enchanted Shuriken', 161, 'has:Enchanted Shuriken'], ['A normal Shuriken', 170, 'plainShur']));
 def(214, gold(-2, 'a room in the tavern'), ep(1, 'a night\'s sleep'), to(65));
 def(215, to(399));
-def(216, gold(-999, 'Olvar takes your money pouch'), roll('Leap above the lightning bolt: your Defence is 6 (more than 6 and it hits you)', 2, [2, 6, 406], [7, 12, 85]));
+def(216, gold(-999, 'Olvar takes your money pouch'), roll('Leap above the lightning bolt: your Defense is 6 (more than 6 and it hits you)', 2, [2, 6, 406], [7, 12, 85]));
 def(217, to(397));
 def(218, stat('shur', -1, 'it lands outside the castle walls'), ch('The Captain has not noticed.', ['Wait until he is at the edge and throw him over', 331], ['A Poison Needle', 230, NEED], ['Steal up behind and garotte him', 247, 'has:Garotte'],
   ['Wait until he comes closer and throw another Shuriken', [{t:'roll', q:'Another Shuriken: an Attack Roll (7 to 12 succeeds)', n:2, shur:1, tbl:[[7, 99, A(189)], [-9, 6, A(199)]]}], SHUR]));
@@ -259,7 +259,7 @@ def(222, to(289));
 def(223, ep(2, 'berries, nuts and sleep'), ch('The caravan guards charge you with their maces.', ['Dodge aside and leap up behind one', 195, ACRO], ['Block the first blow and topple him from the saddle', 171], ['Duck to the ground', 182]));
 def(224, to(270));
 def(225, gold(-2, 'a room upstairs'), ep(1, 'what little sleep you get'), to(254));
-def(226, roll('Dodge the lightning bolt: your Defence is 6 (more than 6 and it hits you)', 2, [2, 6, 406], [7, 12, 85]));
+def(226, roll('Dodge the lightning bolt: your Defense is 6 (more than 6 and it hits you)', 2, [2, 6, 406], [7, 12, 85]));
 def(227, ch('A dark cave overhung with rock.', ['Overtake the ox-cart and go straight to Mortavalon', 283], ['Enter the cave', 275]));
 const YAE = 'Yaemon';
 def(228, hurtFoe('yaemon', YAE, 20, 2), iff('foe:yaemon<=0', [to(420)], [ch('You still have the initiative.', ['The Dragon\'s Tail throw again', 245], ['The Whirlpool throw', 367], ['Punch', 266], ['Kick', 390])]));
@@ -272,16 +272,16 @@ def(234, ch('The sign of the Volunteer.', ['Take the old hermit\'s advice and go
 def(235, ep(2, 'a restful night'), ch('Through the wilderness.', ['Go on and pass north of Mortavalon', 341], ['Rejoin the road near Mortavalon', 212]));
 const M2 = 'Second Reverencer of Vile';
 const M2HIT = [bonus(1, 'he is down'), ch('He is on the ground.', ['Kick', 264], ['Punch', 244])], M2MISS = [fa(M2, 7, '1D', {id:'monk2', note:'He lands and double-punches you.'}), ch('Your next attack.', ['Kick', 264], ['Punch', 244])];
-def(236, iff('cnt:monk2<1', [note('Your first throw at him: his Defence is only 5.'), atk('throw', 'monk2', M2, 5, 12, {label:'The Dragon\'s Tail throw', hit:M2HIT, miss:M2MISS})],
+def(236, iff('cnt:monk2<1', [note('Your first throw at him: his Defense is only 5.'), atk('throw', 'monk2', M2, 5, 12, {label:'The Dragon\'s Tail throw', hit:M2HIT, miss:M2MISS})],
   [atk('throw', 'monk2', M2, 6, 12, {label:'The Dragon\'s Tail throw', hit:M2HIT, miss:M2MISS})]));
 const SOLD = ['ycapt', 'sold1', 'sold2'];
 const SOLDIERS = d => [{id:'ycapt', n:'Young Captain', def:d[0], end:12}, {id:'sold1', n:'First Soldier', def:d[1], end:9}, {id:'sold2', n:'Second Soldier', def:d[2], end:10}];
-const SOLDATK = (dm) => fa(null, {3:7, 2:8, 1:9}, '1D+1', {ids:SOLD, dmgs:dm, blockOne:true, note:'Each of them attacks you (your Defence is 7 against three, 8 against two, 9 against one); you may block only one.'});
+const SOLDATK = (dm) => fa(null, {3:7, 2:8, 1:9}, '1D+1', {ids:SOLD, dmgs:dm, blockOne:true, note:'Each of them attacks you (your Defense is 7 against three, 8 against two, 9 against one); you may block only one.'});
 def(237, atk('throw', null, null, null, null, {foes:SOLDIERS([5, 5, 5]), label:'The Whirlpool throw: choose your attacker', hit:296,
   miss:[SOLDATK(), ch('Your next attack.', ['The Winged Horse kick', 256], ['The Iron Fist punch', 248])]}));
 const TORT = 'Torturer';
 def(238, atk('punch', 'tort', TORT, 6, 15, {label:'The Tiger\'s Paw chop', win:224, then:[fa(TORT, 7, '1D', {id:'tort', note:'He feints with the axe and tries a roundhouse punch.'}), ch('Your next attack.', ['The Leaping Tiger kick', 249], ['The Teeth of the Tiger throw', 259], ['Punch again', 238])]}));
-def(239, roll('Leap above the lightning bolt: your Defence is 5 (more than 5 and it hits you)', 2, [2, 5, 165], [6, 12, 152]));
+def(239, roll('Leap above the lightning bolt: your Defense is 5 (more than 5 and it hits you)', 2, [2, 5, 165], [6, 12, 152]));
 /* Yaemon's fight is told blow by blow: you decide on Inner Force before the move (sections 68 and 155 say so), and a move that lands takes a set amount from him */
 const yhit = (n, more) => [iff('f:ifNow', [hurtFoe('yaemon', YAE, 20, 2 * n), note(`Inner Force doubles it: ${2 * n}.`)], [hurtFoe('yaemon', YAE, 20, n)]), unflag('ifNow'), iff('foe:yaemon<=0', [to(420)], A(more))];
 def(240, yhit(8, [ch('Yaemon comes to a halt; attack again.', ['Kwon\'s Flail again', 54], ['The Forked Lightning Strike kick', 306], ['The Winged Horse kick', 84], ['A punch', 266], ['A throw', 401])]));
@@ -339,10 +339,10 @@ def(284, to(262));
 def(285, end('dead', 'A guard\'s sword in your back. Your adventure ends here.'));
 const MK = ['mk1', 'mk2'];
 const MONKS = d => [{id:'mk1', n:'First Monk', def:d, end:14}, {id:'mk2', n:'Second Monk', def:d, end:13}];
-const MKATK = fa(null, {2:5, 1:7}, '1D+1', {ids:MK, blockOne:true, note:'You land at a disadvantage: your Defence is 5 against two (block only one), 7 against one.'});
+const MKATK = fa(null, {2:5, 1:7}, '1D+1', {ids:MK, blockOne:true, note:'You land at a disadvantage: your Defense is 5 against two (block only one), 7 against one.'});
 const T286 = d => atk('throw', null, null, null, null, {foes:MONKS(d), label:'The Teeth of the Tiger throw: choose your monk',
   hit:[bonus(1, 'he is thrown'), ch('He is thrown.', ['Punch', 353], ['Kick', 374])], miss:[MKATK, ch('Your next attack.', ['The Winged Horse kick', 374], ['The Tiger\'s Paw chop', 353])]});
-def(286, iff('n:t286<1', [note('The first time you try this move they are taken by surprise: Defence 5.'), {t:'count', k:'t286'}, T286(5)], [T286(6)]));
+def(286, iff('n:t286<1', [note('The first time you try this move they are taken by surprise: Defense 5.'), {t:'count', k:'t286'}, T286(5)], [T286(6)]));
 def(287, end('dead', 'You fall from the Hall of Webs and break your neck. You have failed.'));
 def(288, to(276));
 def(289, iff('has:Opal Ring', [to(203)], [to(213)]));
@@ -357,7 +357,7 @@ def(297, item('Potion of Healing'), note('The Potion of Healing: use it once, at
 def(298, to(254));
 def(299, to(289));
 def(300, gold(-2, 'left for the old woman'), to(179));
-def(301, ep(-8, 'Yaemon breaks your arm'), flag('brokenArm'), note('Your arm is broken: you may not punch again, nor use Acrobatics.'), roll('Yaemon\'s flying Winged Horse kick: you must try to block it. Your Defence is 7 (less than 7 blocks)', 2, [2, 6, 411], [7, 12, 24]));
+def(301, ep(-8, 'Yaemon breaks your arm'), flag('brokenArm'), note('Your arm is broken: you may not punch again, nor use Acrobatics.'), roll('Yaemon\'s flying Winged Horse kick: you must try to block it. Your Defense is 7 (less than 7 blocks)', 2, [2, 6, 411], [7, 12, 24]));
 def(302, note('Olvar is berserk: subtract one from any damage you do to him.'), atk('kick', 'olvar', OLV, 7, 18, {label:'The Winged Horse kick', dmg:'1D+1', win:344,
   then:[fa(OLV, 8, '1D+1', {id:'olvar'}), ch('Your next attack.', ['Punch', 377], ['Throw', 318], ['Kick again', 302])]}));
 def(303, end('dead', 'Trapped in the monastery\'s web. Your adventure ends here.'));
@@ -374,7 +374,7 @@ def(312, atk('throw', 'monk1', M1, 6, 15, {label:'The Teeth of the Tiger throw',
   miss:[fa(M1, 6, '1D+1', {id:'monk1', note:'He kicks at your back as you land.'}), ch('Your next attack.', ['The Tiger\'s Paw chop', 322], ['The Forked Lightning Strike kick', 335])]}));
 def(313, end('fail', 'The eternal darkness has come and Kwon is imprisoned in Inferno. You have failed.'));
 def(314, ch('A monk comes down the street and senses danger.', ['A Poison Needle', 329, NEED], ['Otherwise', 334]));
-def(315, {t:'roll', q:'The Leaping Tiger kick at the Cobra Man: his Defence is 6 (more than 6 hits)', n:2, stat:'km', tbl:[[7, 99, A(227)], [-9, 6, A(iff(POIS, [note('His venom cannot harm you.'), to(227)], [end('dead', 'The Cobra Man\'s venom kills you.')]))]]});
+def(315, {t:'roll', q:'The Leaping Tiger kick at the Cobra Man: his Defense is 6 (more than 6 hits)', n:2, stat:'km', tbl:[[7, 99, A(227)], [-9, 6, A(iff(POIS, [note('His venom cannot harm you.'), to(227)], [end('dead', 'The Cobra Man\'s venom kills you.')]))]]});
 const TWO = 'Two-headed Giant';
 def(316, atk('kick', 'giant2', TWO, 4, 25, {label:'The Leaping Tiger kick', win:336, then:[fa(TWO, 8, '2D+1', {id:'giant2', noBlock:true, note:'Its tree-trunk club: too heavy to block, but you can dodge.'}), ch('Your next attack.', ['The Iron Fist punch', 325], ['The Whirlpool throw', 295], ['Kick again', 316])]}));
 def(317, end('dead', 'Honoric and Yaemon kill you in his chamber.'));
@@ -389,7 +389,7 @@ def(323, ch('The Hall of Webs has only one trap: the witch\'s webs.', ['Climb in
 def(324, to(289));
 const GIANT2NEXT = (a, self) => ch('Your next attack.', a, ['The Whirlpool throw', 295], self);
 def(325, atk('punch', 'giant2', TWO, 3, 25, {label:'The Iron Fist punch', win:336, then:[fa(TWO, 8, '2D+1', {id:'giant2', noBlock:true, note:'Its colossal club: too heavy to block, but you can dodge.'}), ch('Your next attack.', ['The Leaping Tiger kick', 316], ['The Whirlpool throw', 295], ['Punch again', 325])]}));
-def(326, {t:'roll', q:'Your punch at the magician through his field of force: his Defence is 6 (more than 6 hits)', n:2, stat:'pm', tbl:[[7, 99, A(253)], [-9, 6, A(311)]]});
+def(326, {t:'roll', q:'Your punch at the magician through his field of force: his Defense is 6 (more than 6 hits)', n:2, stat:'pm', tbl:[[7, 99, A(253)], [-9, 6, A(311)]]});
 def(327, end('dead', 'The Shaggoth drags you down into the swamp.'));
 def(328, ch('Honoric sleeps below, his mouth open.', ['Pour the Blood of Nil down a waxed string into his mouth', 158, 'has:Blood of Nil'], ['Go back down, oil the hinges and go in by the door', 274]));
 def(329, to(368));
@@ -418,7 +418,7 @@ def(350, ch('You have the chance to attack.', ['Punch', 266], ['Throw', 401], ['
 def(351, ch('The magician begins to chant a spell.', ['A Poison Needle', 389, NEED], ['The Iron Fist punch', 326]));
 def(352, fate('Did a Reaver spot you jumping onto their ship?', 107, 97));
 def(353, atk('punch', null, null, null, null, {foes:MONKS(7), label:'The Tiger\'s Paw: choose your monk', win:324,
-  then:[fa(null, {2:6, 1:8}, '1D+1', {ids:MK, note:'They attack you (your Defence is 6 against both, 8 against one).'}), ch('Your next attack.', ['The Winged Horse kick', 374], ['The Teeth of the Tiger throw', 286], ['Punch again', 353])]}));
+  then:[fa(null, {2:6, 1:8}, '1D+1', {ids:MK, note:'They attack you (your Defense is 6 against both, 8 against one).'}), ch('Your next attack.', ['The Winged Horse kick', 374], ['The Teeth of the Tiger throw', 286], ['Punch again', 353])]}));
 def(354, ch('The guard goes to fetch papers.', ['Await his return', 31], ['Leave in case it is a trap', 15]));
 def(355, ch('A small locked gate into the Keep.', ['Pick the lock', 346, LOCK], ['Leave the lock alone', 381]));
 def(357, ch('A cave overhung by rock above you.', ['Go on along the road', 283], ['Investigate the cave', 275]));
@@ -431,7 +431,7 @@ def(363, ep(-7, 'a shock from his hand'), ch('The Hobgoblin whirls round in his 
 def(364, end('dead', 'Yaemon and the guards pin you to the floor. You have failed your mission.'));
 def(365, ep(-6, 'the exploding globe'), to(276));
 def(366, ep(3, 'a night in the hut'), gold(5, 'from Olvar'), ch('Down from Fortune Pass.', ['North east to the Sea of the Star and Druath Glennan', 219], ['Due north toward the City of Far Snows', 313], ['East through the Trollfens to Ionalbion and a ship', 59]));
-def(367, ep(-10, 'Yaemon\'s Inner Force kick'), iff(ACRO, [to(181)], [roll('Yaemon\'s flurry: you must try to block. Your Defence is 7 (less than 7 blocks)', 2, [2, 6, 118], [7, 12, 308])]));
+def(367, ep(-10, 'Yaemon\'s Inner Force kick'), iff(ACRO, [to(181)], [roll('Yaemon\'s flurry: you must try to block. Your Defense is 7 (less than 7 blocks)', 2, [2, 6, 118], [7, 12, 308])]));
 def(368, stat('pm', 1, 'the Way of the Mantis scroll'), flag('mantisFLS'), note('The monks of Vile have no knowledge of the Forked Lightning Strike.'), to(65));
 def(369, stat('ifc', -1, 'Inner Force breaks the lock'), to(399));
 def(370, iff('f:usedNil', [to(305)], [to(348)]));
@@ -439,7 +439,7 @@ def(371, fn('takeTools'), to(19));
 def(372, ch('The magician offers his hand.', ['Accept his hand: to throw him into the moat, or to join him', 363], ['Attack him some other way', 351]));
 def(373, ch('The great hairless ape-thing lumbers toward you.', ['The Winged Horse kick', 333], ['The Iron Fist', 321], ['The Dragon\'s Tail throw', 349]));
 def(374, atk('kick', null, null, null, null, {foes:[{id:'mk1', n:'First Monk', def:6, end:14}, {id:'mk2', n:'Second Monk', def:7, end:13}], label:'The Winged Horse: choose your monk', win:324,
-  then:[fa(null, {2:6, 1:8}, '1D+1', {ids:MK, note:'Their flying kicks (your Defence is 6 against both, 8 against one).'}), ch('Your next attack.', ['The Teeth of the Tiger throw', 286], ['The Tiger\'s Paw chop', 353], ['The Winged Horse again', 374])]}));
+  then:[fa(null, {2:6, 1:8}, '1D+1', {ids:MK, note:'Their flying kicks (your Defense is 6 against both, 8 against one).'}), ch('Your next attack.', ['The Teeth of the Tiger throw', 286], ['The Tiger\'s Paw chop', 353], ['The Winged Horse again', 374])]}));
 def(375, stat('tm', 1, 'the Way of the Mantis scroll'), flag('mantisFLS'), note('The monks of Vile have no knowledge of the Forked Lightning Strike.'), to(65));
 def(376, ch('A cave in the hillside above you.', ['Go on along the road to Mortavalon', 283], ['Enter the cave', 275]));
 def(377, note('Olvar is berserk: subtract one from any damage you do to him.'), atk('punch', 'olvar', OLV, 6, 18, {label:'The Cobra Strike', dmg:'1D-1', win:344,
@@ -455,13 +455,13 @@ def(385, iff('ifc>=1', [to(343)], [to(327)]));
 def(386, end('dead', 'Shrunk inside the green gem: a miniature madman on the Deathmage\'s hand.'));
 def(387, ch('The riders chant a fell incantation.', ['Spur your horse on faster', 129], ['Vault off and run into the cave', 275]));
 def(388, to(398));
-def(389, {t:'roll', q:'A Poison Needle at the magician: his Defence is 4 (more than 4 hits)', n:2, tbl:[[5, 12, A(338)], [2, 4, A(311)]]});
+def(389, {t:'roll', q:'A Poison Needle at the magician: his Defense is 4 (more than 4 hits)', n:2, tbl:[[5, 12, A(338)], [2, 4, A(311)]]});
 def(390, note('You must decide now whether to use Inner Force.'), fn('ifDecide'), ch('Which kick?', ['The Winged Horse', 84], ['The Forked Lightning Strike', 306], ['The Leaping Tiger', 278], ['Kwon\'s Flail', 240, 'f:kwonsFlail']));
 def(391, end('dead', 'The cobra\'s venom kills you.'));
 def(392, iff('has:Essence of Firenewt', [to(52)], [to(91)]));
 def(393, iff(POIS, [to(388)], [end('dead', 'The poison trap locks your muscles, and a guard runs you through. You have failed your mission.')]));
 def(394, to(372));
-def(395, {t:'roll', q:'The Winged Horse kick with Inner Force: his Defence is 6 (more than 6 hits)', n:2, stat:'km', tbl:[[7, 99, A(384)], [-9, 6, A(403)]]});
+def(395, {t:'roll', q:'The Winged Horse kick with Inner Force: his Defense is 6 (more than 6 hits)', n:2, stat:'km', tbl:[[7, 99, A(384)], [-9, 6, A(403)]]});
 def(396, ep(-4, 'an arrow in your thigh'), stat('km', -1, 'the torn muscle'), ch('The Ogre raises its spiked hammer.', ['The Winged Horse kick', 332], ['The Iron Fist punch', 310], ['Slide across the deck: the Dragon\'s Tail throw', 345]));
 def(397, ch('A red eye at the top of the turret.', ['Listen at the chamber door', 386], ['Cross to the Black Whirlpool turret', 130]));
 def(398, ch('Something roars in the cavern ahead.', ['Go on along the tunnel toward it', 383], ['Leave the tunnel and scale the castle wall', 392, [CLIMB, '!seen:392']]));

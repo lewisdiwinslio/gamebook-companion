@@ -1,0 +1,23 @@
+# Moves the road-finder would light the wrong way: the slip into the crevasse in the maze (195) lands on the ledge of the other route (21): a fall, so a jump.
+import json,sys,math
+sys.path.insert(0,'/tmp/gd1/map'); from assign import A
+D=json.load(open('/tmp/dm/gd1.items.json')); items=D['items']; loc=D['loc']
+PL={str(s):k for k,(n,kd,ss) in A.items() for s in ss}
+JUMP=['256>146','85>109']; ROUTE={}
+def pair(it):
+    a=PL.get(it['a'][0]) if it.get('a') else None; b=PL.get(it['b'][0]) if it.get('b') else None; return a,b
+for it in items:
+    if it.get('k')=='t' and it.get('e'):
+        it['e']=[e for e in it['e'] if e not in JUMP and e not in ROUTE]
+for mv,segs in ROUTE.items():
+    n=0
+    for it in items:
+        if it.get('k')!='t' or not it.get('a') or not it.get('b'): continue
+        a,b=pair(it)
+        if (a,b) in segs or (b,a) in segs: it.setdefault('e',[]).append(mv); n+=1
+    print(mv,'lit on',n,'road pieces')
+for mv in JUMP:
+    s,t=mv.split('>'); (ax,ay),(bx,by)=loc[s],loc[t]
+    mx,my=(ax+bx)/2,(ay+by)/2; nx,ny=-(by-ay),(bx-ax); L=math.hypot(nx,ny)+1e-6; mx+=nx/L*min(50,L*.18); my+=ny/L*min(50,L*.18)
+    items.append({'k':'j','z':5,'e':[mv],'m':f'<path d="M{ax:.0f},{ay:.0f} Q{mx:.0f},{my:.0f} {bx:.0f},{by:.0f}" class="lm-jump" fill="none" stroke="#7a2e1f" stroke-width="1.6" stroke-dasharray="2 4"/>'})
+D['items']=sorted(items,key=lambda i:i.get('z',0)); json.dump(D,open('/tmp/dm/gd1.items.json','w'))

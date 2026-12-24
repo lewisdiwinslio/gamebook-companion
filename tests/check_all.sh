@@ -4,8 +4,8 @@
 REPO=$(cd "$(dirname "$0")/.." && pwd); T=$REPO/tests/tools; W=/home/claude/gamebook
 [ -d $W ] || { mkdir -p $W/books; cp $REPO/*.js $REPO/index.html $W/; cp $REPO/books/*.js $W/books/; }
 mkdir -p /tmp/sim /tmp/dm /tmp/mx /tmp/rt/golden /tmp/gt
-cp -n $T/sim/* /tmp/sim/ 2>/dev/null; cp -n $T/maps/*.py $T/maps/*.js $T/maps/*.sh /tmp/dm/ 2>/dev/null; cp -n $T/maps/data/* /tmp/dm/ 2>/dev/null
-cp -n $REPO/tests/maps/* /tmp/mx/ 2>/dev/null; cp -n $REPO/tests/golden/*.json /tmp/rt/golden/ 2>/dev/null; cp -n $REPO/tests/golden_check.sh /tmp/rt/ 2>/dev/null
+cp $T/sim/* /tmp/sim/ 2>/dev/null; cp -n $T/maps/*.py $T/maps/*.js $T/maps/*.sh /tmp/dm/ 2>/dev/null; cp -n $T/maps/data/* /tmp/dm/ 2>/dev/null
+cp -n $REPO/tests/maps/* /tmp/mx/ 2>/dev/null; cp $REPO/tests/golden/*.json /tmp/rt/golden/ 2>/dev/null; cp $REPO/tests/golden_check.sh /tmp/rt/ 2>/dev/null
 FAIL=0
 echo "== 1. recorded winning paths"; OUT=$(bash /tmp/rt/golden_check.sh | tail -1); echo "$OUT"; echo "$OUT" | grep -q "pass" && ! echo "$OUT" | grep -qv "\([0-9]*\) of \1 pass" || FAIL=1
 echo "== 2. Tunnels & Trolls simulations (no errors; stuck only where listed as a known harness limit)"
@@ -25,6 +25,12 @@ for k in wot1; do [ -f $W/books/$k.js ] || continue; for rr in "" 1; do R=$(cd /
   echo "$R" | grep -q "errs 0 {}" && echo "$R" | grep -q "stuck {}" && echo "$R" | grep -q "loops {}" && echo "  ok $k${rr:+ (rulings)}" || { echo "  FAIL $k $(echo $R | tr '\n' ' ' | cut -c1-300)"; FAIL=1; }; done; done
 echo "== 3d. Fabled Lands simulations (every section, random play, and again with random rulings and long walks from 1: no errors, no stuck states, every section reached)"
 for k in fl1; do [ -f $W/books/$k.js ] || continue; for rr in "" 1; do R=$(cd /tmp/sim && RUL=$rr LONG=${rr:+30} SEED=${rr:-99}${rr:+7} node simfl.js $k $W/books/$k.js 3 all 80 2>&1)
+  echo "$R" | grep -q "errs 0 {}" && echo "$R" | grep -q "stuck {}" && echo "$R" | grep -q "unseen 0" && echo "  ok $k${rr:+ (rulings)}" || { echo "  FAIL $k $(echo $R | tr '\n' ' ' | cut -c1-300)"; FAIL=1; }; done; done
+echo "== 3e. GrailQuest simulations (every section, random play, and again with random rulings and long walks from the start: no errors, no stuck states, every section reached)"
+for k in gq1; do [ -f $W/books/$k.js ] || continue; for rr in "" 1; do R=$(cd /tmp/sim && RUL=$rr LONG=${rr:+30} SEED=${rr:-99}${rr:+7} node simgq.js $k $W/books/$k.js 4 all 150 2>&1)
+  echo "$R" | grep -q "errs 0 {}" && echo "$R" | grep -q "stuck {}" && echo "$R" | grep -q "unseen 0" && echo "  ok $k${rr:+ (rulings)}" || { echo "  FAIL $k $(echo $R | tr '\n' ' ' | cut -c1-300)"; FAIL=1; }; done; done
+echo "== 3f. Golden Dragon simulations (every section, random play, and again with random rulings and long walks from 1: no errors, no stuck states, every section reached)"
+for k in gd1; do [ -f $W/books/$k.js ] || continue; for rr in "" 1; do R=$(cd /tmp/sim && RUL=$rr LONG=${rr:+40} SEED=${rr:-99}${rr:+7} node simgd.js $k $W/books/$k.js 4 all 150 2>&1)
   echo "$R" | grep -q "errs 0 {}" && echo "$R" | grep -q "stuck {}" && echo "$R" | grep -q "unseen 0" && echo "  ok $k${rr:+ (rulings)}" || { echo "  FAIL $k $(echo $R | tr '\n' ' ' | cut -c1-300)"; FAIL=1; }; done; done
 echo "== 4. every map: every possible move drawn (checkall) and no crowded labels"
 for k in $(node -e "global.window={};require('$W/books/maps.js');console.log(Object.keys(window.BOOKMAPS).join(' '))"); do

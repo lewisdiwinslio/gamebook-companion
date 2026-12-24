@@ -570,6 +570,8 @@ for (ax_,ay_,bx_,by_,ttl,pre) in getattr(H,'INSETS',[]):
             elif kd=='keep': m+=f'<rect x="{A1:.0f}" y="{B1:.0f}" width="{A2-A1:.0f}" height="{B2-B1:.0f}" fill="#e6dcc0" stroke="#2c2117" stroke-width="5"/>'
             else: m+=f'<rect x="{A1:.0f}" y="{B1:.0f}" width="{A2-A1:.0f}" height="{B2-B1:.0f}" fill="none" stroke="#2c2117" stroke-width="1.4" stroke-dasharray="6 4"/>'
             if len(sh_)>5 and isinstance(sh_[5],str): m+=f'<text x="{A1+10:.0f}" y="{B1+20:.0f}" class="lm-lb" style="font-style:italic">{esc(sh_[5])}</text>'
+        elif kd=='isle':
+            P_=[XY(*q) for q in sh_[1]]; m+=f'<path d="{smooth(P_)}" fill="#e6d8b0" stroke="#2c2117" stroke-width="2"/>'
         elif kd=='blocks':
             (A1,B1),(A2,B2)=XY(sh_[1],sh_[2]),XY(sh_[3],sh_[4]); GB=24
             for gx_ in range(int(A1)+6,int(A2)-14,GB):
@@ -595,6 +597,15 @@ for (ax_,ay_,bx_,by_,ttl,pre) in getattr(H,'INSETS',[]):
         m+=f'<rect x="{A1:.0f}" y="{B1:.0f}" width="{A2-A1:.0f}" height="{B2-B1:.0f}" fill="#e6dcc0" stroke="#2c2117" stroke-width="7"/><rect x="{A1:.0f}" y="{B1:.0f}" width="{A2-A1:.0f}" height="{B2-B1:.0f}" fill="none" stroke="#b9a274" stroke-width="3"/>'
         for cx_,cy_ in [(A1,B1),(A2,B1),(A1,B2),(A2,B2)]: m+=f'<rect x="{cx_-13:.0f}" y="{cy_-13:.0f}" width="26" height="26" class="lm-towr"/>'
         gx_=PXY('f_court')[0] if 'f_court' in H.PLACES else (A1+A2)/2; m+=f'<rect x="{gx_-22:.0f}" y="{B2-6:.0f}" width="44" height="12" fill="#f1e6c9"/><rect x="{gx_-30:.0f}" y="{B2-9:.0f}" width="9" height="18" class="lm-towr"/><rect x="{gx_+21:.0f}" y="{B2-9:.0f}" width="9" height="18" class="lm-towr"/><text x="{gx_:.0f}" y="{B2+26:.0f}" text-anchor="middle" class="lm-lb">the gates</text>'
+    if pre=='f_' and hasattr(H,'FORT_INNER'):
+        for (wx1,wy1,wx2,wy2,gap) in H.FORT_INNER:
+            (A1,B1),(A2,B2)=XY(wx1,wy1),XY(wx2,wy2)
+            segs_=[((A1,B1),(A2,B2))]
+            if gap:
+                gx_,gw_=XY(gap[0],wy1)[0],gap[1]*U/2; segs_=[((A1,B1),(gx_-gw_,B1)),((gx_+gw_,B1),(A2,B2))]
+                m+=f'<rect x="{gx_-gw_-4:.0f}" y="{B1-8:.0f}" width="8" height="16" class="lm-towr"/><rect x="{gx_+gw_-4:.0f}" y="{B1-8:.0f}" width="8" height="16" class="lm-towr"/>'
+            for (p1,p2) in segs_:
+                m+=f'<line x1="{p1[0]:.0f}" y1="{p1[1]:.0f}" x2="{p2[0]:.0f}" y2="{p2[1]:.0f}" stroke="#2c2117" stroke-width="7"/><line x1="{p1[0]:.0f}" y1="{p1[1]:.0f}" x2="{p2[0]:.0f}" y2="{p2[1]:.0f}" stroke="#b9a274" stroke-width="3"/>'
     if pre=='m_' and getattr(H,'MINE_MOUTH',None):
         mx_,my_=PXY(H.MINE_MOUTH); m+=f'<path d="M{mx_-16:.0f},{my_+14:.0f} Q{mx_-14:.0f},{my_-4:.0f} {mx_:.0f},{my_-5:.0f} Q{mx_+14:.0f},{my_-4:.0f} {mx_+16:.0f},{my_+14:.0f} Z" fill="#f6efd6" stroke="#2c2117" stroke-width="1.6"/><text x="{mx_:.0f}" y="{my_+32:.0f}" text-anchor="middle" class="lm-lb">out to the huts</text>'
     items.append({'k':'x','z':0,'s':ss,'m':m})

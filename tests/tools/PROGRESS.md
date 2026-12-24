@@ -186,3 +186,26 @@ Standard FF; one potion with one measure (potDoses:1); eat any time (eatAny:4); 
 - Map: Sokara, its roads, rivers, hills, peaks and coast, with Yellowport, Marlock City and Caran Baru as street-and-wall
   plans (new: 'peaks', 'spire', INSET_SHAPES 'blocks', CITY_ICONS); cross.py 0; checkall 0 problems; labels 0 overlaps.
   Files: tools/fl1map, tools/fl1book, tools/hand/fl1_place.py.
+
+## The Castle of Darkness (GrailQuest 1) — 2026-12-24
+- New engine gqg.js (sys 'gq', actions q*): LIFE POINTS (two dice times four, best of three), Excalibur Junior, the
+  dragonskin jacket, Lightning Bolts and Fireballs, potions and salve, Friendly Reactions and Bribery, EXPERIENCE and
+  PERMANENT LIFE POINTS, the Luckstone, Sleep and the Dreamtime, spells, the magic duck. Death sends Pip back to the forest;
+  foes killed stay dead as ghosts.
+- All 156 sections from the text layer; every number and turn-to compared with a second OCR pass (xocr), plus xcheck/xnum/xrev.
+- Rulings (9): what hits (card vs Merlin), knock-outs at 5, Friendly Reaction throws, EXPERIENCE for friendly/bribed foes,
+  the bolt at 7, 47's target, the missing 4 at 53, 77's retreat, and what the magic duck does.
+- Tests: simgq (plain and with rulings and long walks), golden path to 135, browser walks at desktop and phone widths.
+- Map: Avalon and the forest; plans of the courtyards (walls, dividing wall with the double doors, battlements walk),
+  the caves and the underground lake with its island, Ansalom's lair, and the Dreamtime as separate chambers.
+  cross 0, checkall 0, labels 0. Files: tools/gq1map, tools/gq1book, hand/gq1_place.py (new shape: 'isle'; FORT_INNER).
+
+## Crypt of the Vampire (Golden Dragon 1) — 2026-12-24
+- New engine gdg.js (sys 'gd', actions k*): VIGOR/AGILITY/PSI with normal scores, fights by each section's own table, two
+  foes at once, the Hellhound's changing table, FLEE (standard, free, the Hobgoblin's one die, the crucifix, the curse),
+  broken and ancient swords, four ready-made heroes or your own with a random name.
+- All 290 sections; turn-to targets (xcheck), choice order (xorder), numbers both ways (xnum and reverse) and a second OCR
+  pass (xocr): all explained. Rulings (4): the oil-lamp as a lantern, the candlestick and sword penalties, 63's PSI, 85's scores.
+- Tests: simgd (plain, rulings, long walks), golden path to 290, browser walks at desktop and phone widths.
+- Map: Wistren Wood and the grounds; plans of Tenebron Hall and the crypt (squared paper). cross 0, checkall 0, labels 0.
+  Files: tools/gd1map, tools/gd1book, hand/gd1_place.py.

@@ -18,9 +18,9 @@ const iff = (c, y, n) => ({t:'if', c, y:A(y), n:A(n)});
 const fate = (q, y, n) => ({t:'fate', q, y:A(y), n:A(n)});
 /* a roll of the dice: rows [lo, hi, steps] */
 const roll = (q, n, ...rows) => ({t:'roll', q, n, tbl:rows.map(r => [r[0], r[1], A(r[2])])});
-/* your attack: kind punch | kick | throw | shuriken | other; the foe's Defence against it and Endurance (kept from section to section by id) */
+/* your attack: kind punch | kick | throw | shuriken | other; the foe's Defense against it and Endurance (kept from section to section by id) */
 const atk = (kind, id, n, def, end, o) => { const s = Object.assign({t:'atk', kind, id, n, def, end}, o||{}); for(const k of ['win','miss','hit','then']) if(s[k]!=null) s[k] = A(s[k]); return s; };
-/* his attack on you: your Defence, his damage */
+/* his attack on you: your Defense, his damage */
 const fa = (n, def, dmg, o) => { const s = Object.assign({t:'fa', n, def, dmg}, o||{}); for(const k of ['dead','miss','hit','then']) if(s[k]!=null) s[k] = A(s[k]); return s; };
 const hurtFoe = (id, n, end, hurt) => ({t:'foeSet', id, n, end, hurt});
 const bonus = (n, why) => ({t:'bonus', n, why});

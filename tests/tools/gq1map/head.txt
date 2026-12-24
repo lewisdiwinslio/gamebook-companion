@@ -1,0 +1,15 @@
+# The Castle of Darkness (GrailQuest 1): from Pip's farm and Merlin's log castle through the forest to the Wizard Ansalom's
+# Dark Castle. Laid out from the book's own directions. The courtyards, the caves and lake below them, Ansalom's lair and the
+# Dreamtime are plans beside the map; falls through trapdoors, the Lady of the Lake's magic and moves into and out of the plans
+# are dotted jumps.
+COAST=[(-0.6,-0.6),(62.8,-0.6),(62.8,50.6),(-0.6,50.6)]
+RIVERS=[]
+REGIONS=[('woods',[(5.0,7.4),(24.4,7.4),(24.4,22.6),(9.4,22.6),(9.0,16.0),(5.0,11.0)]),('grass',[(-0.6,14.6),(9.0,14.6),(9.4,24.6),(-0.6,24.6)])]
+REGION_LABELS=[('Avalon',3.0,24.2,0,'farm'),('The forest',20.6,21.4,0,'fork'),('Ansalom\u2019s demesne',19.4,1.6,0,'castle')]
+INSETS=[(25.0,0.0,46.6,23.6,'The courtyards of the Dark Castle','f_'),(0.0,25.0,24.0,50.0,'The caves and the lake below','u_'),
+ (25.0,25.0,48.0,50.0,'Ansalom\u2019s lair','a_'),(47.6,0.0,62.2,50.0,'The Dreamtime','d_')]
+INSET_WATER={'u_':[('poly',[(1.8,27.4),(22.0,27.4),(22.4,30.2),(16.6,30.6),(8.0,31.0),(1.6,30.8)],0)]}
+INSET_SHAPES={'u_':[('isle',[(8.6,27.4),(14.8,27.0),(17.2,28.4),(15.0,30.0),(9.6,30.2)])]}
+FORT=(27.0,1.2,42.8,21.0)
+FORT_INNER=[(27.0,11.2,42.8,11.2,(35.0,1.2))]
+EXTENT=[(-0.6,-0.9)]

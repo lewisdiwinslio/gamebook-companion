@@ -1,6 +1,6 @@
 /* Guided play for The Way of the Tiger (Mark Smith and Jamie Thomson). You are Avenger, a ninja monk of Kwon.
    The rules: Endurance 20; Punch, Kick and Throw Modifiers; Fate Modifier (a Fate Roll is two dice plus it: 7-12 Fate
-   smiles); Inner Force (spend a point before an attack: a hit does double damage); blocking (two dice under your Defence:
+   smiles); Inner Force (spend a point before an attack: a hit does double damage); blocking (two dice under your Defense:
    no damage, but -2 on your next attack); Shuriken; the skills of the Way of the Tiger. Book files (books/wot1.js ...)
    hold the mechanics of each section; no text from the books is reproduced here. */
 window.WOTG = function(api){
@@ -167,7 +167,7 @@ function atkMod(c, st){ const k = KIND[st.kind] || KIND.other, P = [];
 function atkView(c, st){
   const A = c.g.atk, T = tgtOf(c, st), x = T.x, def = T.def, k = KIND[st.kind] || KIND.other, P = atkMod(c, st), m = P.reduce((a, p) => a + p[1], 0);
   const D = st.dmg || (st.kind === 'kick' ? '1D+2' : st.kind === 'throw' ? null : '1D');
-  const one = !st.foes && !st.grp, fr = (y, d) => `<div class="bfoe${y.end <= 0 ? ' out' : ''}"><span class="bn">${one ? 'Endurance' : esc(y.n)} <small>Defence ${d}</small></span>${barH(Math.max(0, y.end), y.end0)}<span class="bv">${Math.max(0, y.end)}<small>/${y.end0}</small></span></div>`;
+  const one = !st.foes && !st.grp, fr = (y, d) => `<div class="bfoe${y.end <= 0 ? ' out' : ''}"><span class="bn">${one ? 'Endurance' : esc(y.n)} <small>Defense ${d}</small></span>${barH(Math.max(0, y.end), y.end0)}<span class="bv">${Math.max(0, y.end)}<small>/${y.end0}</small></span></div>`;
   const rowsF = st.foes ? st.foes.map(y => fr(foe(c, y.id), y.def)).join('') : st.grp ? st.grp.filter(id => foe(c, id)).map(id => fr(foe(c, id), id === T.id ? def : '·')).join('') : fr(x, def);
   const pickT = st.foes && A.ph === 'roll' && st.foes.filter(y => foe(c, y.id).end > 0).length > 1 ? `<div class="acts"><span class="hint" style="margin:0">Attack:</span>${st.foes.filter(y => foe(c, y.id).end > 0).map(y => `<button class="chip${y.id === T.id ? ' on' : ''}" data-a="wtgt" data-v="${esc(y.id)}" aria-pressed="${y.id === T.id}">${esc(foe(c, y.id).n)}</button>`).join('')}</div>` : '';
   const bar = `<div class="bcard"><div class="bside"><div class="bhead">${st.foes || st.grp ? 'Your foes' : esc(x.n)}</div>${rowsF}</div><div class="bvs">vs</div><div class="bside"><div class="bhead">${esc(c.name || 'Avenger')}</div><div class="bfoe"><span class="bn">Endurance <small>Inner Force ${num(c.ifc)}${c.g.blockPen ? ' · −2 after your block' : ''}</small></span>${barH(num(c.end), num(c.endI) || 20, 'you')}<span class="bv">${num(c.end)}<small>/${num(c.endI)}</small></span></div></div></div>`;
@@ -191,7 +191,7 @@ function atkRoll(c){ const st = c.g.q[0], A = c.g.atk; if(!st || st.t !== 'atk' 
   if(st.kind === 'shuriken' && (st.lose || rul(c, 'rShur') === 'b')){ c.shur = Math.max(0, num(c.shur) - 1); if(A.ench){ const i = inList(inv(c), 'Enchanted Shuriken'); if(i >= 0) inv(c).splice(i, 1); } }
   c.g.bonus = 0; c.g.blockPen = 0; const thr = c.g.thrown; c.g.thrown = 0;
   const hit = tot > num(T.def);
-  say(c, `Your ${k[0].toLowerCase()} on ${x.n}: ${d.join(' + ')}${m ? ` ${m > 0 ? '+' : '−'} ${Math.abs(m)}` : ''} = ${tot} against Defence ${T.def}: ${hit ? 'a hit' : 'a miss'}${A.useIF ? ` (Inner Force: ${num(c.ifc)} left)` : ''}${st.kind === 'shuriken' && (st.lose || rul(c, 'rShur') === 'b') ? ` (that Shuriken is lost: ${num(c.shur)} left)` : ''}.`);
+  say(c, `Your ${k[0].toLowerCase()} on ${x.n}: ${d.join(' + ')}${m ? ` ${m > 0 ? '+' : '−'} ${Math.abs(m)}` : ''} = ${tot} against Defense ${T.def}: ${hit ? 'a hit' : 'a miss'}${A.useIF ? ` (Inner Force: ${num(c.ifc)} left)` : ''}${st.kind === 'shuriken' && (st.lose || rul(c, 'rShur') === 'b') ? ` (that Shuriken is lost: ${num(c.shur)} left)` : ''}.`);
   if(!hit){ c.g.atk = null; c.g.q.shift(); cont(c, st, clone(st.miss || st.then || []), T.id); return run(c); }
   if(st.kind === 'throw' || st.noDmg){ c.g.atk = null; c.g.q.shift(); if(st.kind === 'throw') c.g.thrown = 1; cont(c, st, clone(st.hit || st.then || []), T.id); return run(c); }
   A.ph = 'dmg'; A.thr = thr; }
@@ -208,27 +208,27 @@ function dmgRoll(c){ const st = c.g.q[0], A = c.g.atk; if(!st || st.t !== 'atk' 
 function cont(c, st, steps, id){ const bk = book(c) || {}, al = bk.ally && bk.ally(c, st, id), x = foe(c, id);
   if(al && x && x.end > 0){ c.g.q.unshift({t:'ally', id, n:al.n, def:al.def, dmg:al.dmg, win:clone(st.win || []), then:steps}); } else c.g.q.unshift(...steps); }
 function allyView(c, st){ const x = foe(c, st.id), A = c.g.al || {ph:'roll'};
-  return `<div class="gfight"><p class="gfoe"><b>${esc(st.n)} attacks ${esc(x.n)}</b></p><p class="hint">${esc(x.n)} has ${Math.max(0, x.end)} Endurance; his Defence against ${esc(st.n)} is ${st.def}. A hit does ${dlabel(st.dmg)}.</p>${A.ph === 'roll' ? diceBtn('wally', `Roll ${st.n}'s attack`, 2, null, `More than ${st.def} hits`) : diceBtn('wallyd', 'Roll the damage', parseD(st.dmg).n)}</div>`; }
+  return `<div class="gfight"><p class="gfoe"><b>${esc(st.n)} attacks ${esc(x.n)}</b></p><p class="hint">${esc(x.n)} has ${Math.max(0, x.end)} Endurance; his Defense against ${esc(st.n)} is ${st.def}. A hit does ${dlabel(st.dmg)}.</p>${A.ph === 'roll' ? diceBtn('wally', `Roll ${st.n}'s attack`, 2, null, `More than ${st.def} hits`) : diceBtn('wallyd', 'Roll the damage', parseD(st.dmg).n)}</div>`; }
 function allyRoll(c){ const st = c.g.q[0]; if(!st || st.t !== 'ally') return; const A = c.g.al = c.g.al || {ph:'roll'}, x = foe(c, st.id);
-  if(A.ph === 'roll'){ const d = roll(2), t = sum(d); rec(`${st.n} attacks`, d, 6, 0, `more than ${st.def} hits`); if(t > num(st.def)){ say(c, `${st.n}: ${t} against Defence ${st.def}: a hit.`); A.ph = 'dmg'; return; }
-    say(c, `${st.n}: ${t} against Defence ${st.def}: a miss.`); c.g.al = null; c.g.q.shift(); c.g.q.unshift(...st.then); return run(c); }
+  if(A.ph === 'roll'){ const d = roll(2), t = sum(d); rec(`${st.n} attacks`, d, 6, 0, `more than ${st.def} hits`); if(t > num(st.def)){ say(c, `${st.n}: ${t} against Defense ${st.def}: a hit.`); A.ph = 'dmg'; return; }
+    say(c, `${st.n}: ${t} against Defense ${st.def}: a miss.`); c.g.al = null; c.g.q.shift(); c.g.q.unshift(...st.then); return run(c); }
   const D = parseD(st.dmg), d = roll(D.n), v = Math.max(0, sum(d) + D.a); rec(`${st.n}'s damage`, d, 6, D.a, ''); x.end = Math.max(0, x.end - v);
   say(c, `${st.n} does ${v} damage: ${x.n} ${x.end > 0 ? `has ${x.end} Endurance left` : 'is beaten'}.`); c.g.al = null; c.g.q.shift();
   if(x.end <= 0 && st.win.length){ markK(c, 'fight'); c.g.bonus = 0; c.g.blockPen = 0; c.g.thrown = 0; c.g.q.unshift(...st.win); } else c.g.q.unshift(...st.then); run(c); }
 
 /* ---------- combat: his attack on you ---------- */
 function faView(c, st){ const A = c.g.fa, x = st.id ? foe(c, st.id) : null, nm = st.n || (x && x.n) || 'Your foe';
-  const head = `<div class="gfight"><p class="gfoe"><b>${esc(nm)} attacks</b></p><p class="hint">${esc(st.note || '')} Your Defence is ${st.def}: two dice more than that and you are hit, for ${dlabel(st.dmg)}.</p>`;
+  const head = `<div class="gfight"><p class="gfoe"><b>${esc(nm)} attacks</b></p><p class="hint">${esc(st.note || '')} Your Defense is ${st.def}: two dice more than that and you are hit, for ${dlabel(st.dmg)}.</p>`;
   if(A.ph === 'roll') return `${head}${diceBtn('wfa', `Roll for ${nm}'s attack`, 2, null, `More than ${st.def} and you are hit`)}</div>`;
   if(A.ph === 'dmg') return `${head}<p class="hint">You are hit. Roll the damage.</p>${diceBtn('wfad', 'Roll the damage', parseD(st.dmg).n)}</div>`;
   if(A.ph === 'block') return `${head}<p class="hint">The blow would cost you ${A.v} Endurance. ${st.noBlock ? 'This one cannot be blocked.' : st.blockOne && c.g.blockUsed ? 'You have already blocked one of these attacks.' : `You may try to block it: two dice under ${st.def} and you take nothing. Either way your next attack is 2 worse.`}</p><div class="gopts"><button data-a="wtake"><span>Take the blow (−${A.v} Endurance)</span></button></div>${st.noBlock || (st.blockOne && c.g.blockUsed) ? '' : diceBtn('wblock', 'Try to block', 2, null, `Less than ${st.def} blocks it`)}</div>`;
   return head + '</div>'; }
 function faRoll(c){ const st = c.g.q[0], A = c.g.fa; if(!st || st.t !== 'fa' || !A || A.ph !== 'roll') return; const d = roll(2), t = sum(d), nm = st.n || 'Your foe';
   rec(`${nm} attacks`, d, 6, 0, `more than ${st.def} hits you`);
-  if(t > num(st.def)){ say(c, `${nm} attacks: ${t} against your Defence ${st.def}: you are hit.`);
+  if(t > num(st.def)){ say(c, `${nm} attacks: ${t} against your Defense ${st.def}: you are hit.`);
     if(st.throwOnly && rul(c, 'rThrow') !== 'b'){ say(c, 'His throw does no damage of itself.'); c.g.fa = null; c.g.q.shift(); c.g.q.unshift(...clone(st.hit || st.then || [])); return run(c); }
     A.ph = 'dmg'; return; }
-  say(c, `${nm} attacks: ${t} against your Defence ${st.def}: a miss.`); c.g.fa = null; c.g.q.shift(); c.g.q.unshift(...clone(st.miss || st.then || [])); run(c); }
+  say(c, `${nm} attacks: ${t} against your Defense ${st.def}: a miss.`); c.g.fa = null; c.g.q.shift(); c.g.q.unshift(...clone(st.miss || st.then || [])); run(c); }
 function faDmg(c){ const st = c.g.q[0], A = c.g.fa; if(!st || st.t !== 'fa' || !A || A.ph !== 'dmg') return; const D = parseD(st.dmg), d = roll(D.n), v = Math.max(0, sum(d) + D.a);
   rec('His damage', d, 6, D.a, ''); A.v = v; say(c, `The blow would do ${v} damage.`); if(st.noBlock) return faTake(c); A.ph = 'block'; }
 function faTake(c, blocked){ const st = c.g.q[0], A = c.g.fa; if(!st || st.t !== 'fa' || !A) return;
