@@ -21,7 +21,7 @@ echo "== 3b. Lone Wolf simulations (every section, random play: no errors, no st
 for k in lw1 lw2 lw3; do [ -f $W/books/$k.js ] || continue; R=$(cd /tmp/sim && node simlw.js $k $W/books/$k.js 8 2>&1)
   echo "$R" | grep -q "errs 0 {}" && echo "$R" | grep -q "stuck {}" && echo "$R" | grep -q "loops {}" && echo "  ok $k" || { echo "  FAIL $k $(echo $R | tr '\n' ' ' | cut -c1-300)"; FAIL=1; }; done
 echo "== 3c. Way of the Tiger simulations (every section, random play, and again with random rulings: no errors, no stuck states)"
-for k in wot1 wot2 wot3; do [ -f $W/books/$k.js ] || continue; for rr in "" 1; do R=$(cd /tmp/sim && RUL=$rr node simwot.js $k $W/books/$k.js 6 2>&1)
+for k in wot1 wot2 wot3 wot4; do [ -f $W/books/$k.js ] || continue; for rr in "" 1; do R=$(cd /tmp/sim && RUL=$rr node simwot.js $k $W/books/$k.js 6 2>&1)
   echo "$R" | grep -q "errs 0 {}" && echo "$R" | grep -q "stuck {}" && echo "$R" | grep -q "loops {}" && echo "  ok $k${rr:+ (rulings)}" || { echo "  FAIL $k $(echo $R | tr '\n' ' ' | cut -c1-300)"; FAIL=1; }; done; done
 echo "== 3d. Fabled Lands simulations (every section, random play, and again with random rulings and long walks from 1: no errors, no stuck states, every section reached)"
 for k in fl1; do [ -f $W/books/$k.js ] || continue; for rr in "" 1; do R=$(cd /tmp/sim && RUL=$rr LONG=${rr:+30} SEED=${rr:-99}${rr:+7} node simfl.js $k $W/books/$k.js 3 all 80 2>&1)

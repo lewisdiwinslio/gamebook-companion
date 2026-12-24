@@ -66,7 +66,7 @@ def(11, ch('Doré le Jeune of the Paladin Knights.', ['Trust him and tell him wh
 def(12, hurtFoe('ww', WW, 14, 4), note('The werewolf has lost 4 Endurance to the Poison Needle.'), to('12.5'));
 S['12.5'] = {s:[ch('The werewolf leaps at you.', ['Leap above its charge', 341, ACRO], ['Throw a silver Shuriken', 200, 'has:Silver Shuriken'], ['The Iron Fist punch', 67], ['The Forked Lightning Strike', 219], ['The Teeth of the Tiger throw', 364])]};
 def(13, to(27));
-def(14, ch('The Grandmaster of the Dawn will teach you a skill.', ['ShinRen, the Training of the Heart', 26], ['Yubi-Jutsu, Nerve-Striking', 39], ['Another skill of the Way of the Tiger', 50]));
+def(14, ch('The Grandmaster of the Dawn will teach you a skill.', ['Shin-Ren, the Training of the Heart', 26], ['Yubi-Jutsu, Nerve-Striking', 39], ['Another skill of the Way of the Tiger', 50]));
 def(15, iff('jikkyuDead', [to(271)], [to(304)]));
 def(16, iff(SHIN, [to(37)], [to(242)]));
 def(17, {t:'pick', from:'skills', q:'Choose your new skill of the Way of the Tiger.', not:['Immunity to Poisons']}, to(291));
@@ -78,7 +78,7 @@ def(22, ep(-4, 'Aiguchi is too quick for your drop kick.'), aigNext(['The Tiger\
 def(23, end('dead', 'The monster\'s knobbled fists close on your throat.'));
 def(24, item('Yellow China Flower'), to(269));
 def(25, flag('fateCurse', 3), note('Fate has cursed you: you will fail the next three Fate Rolls.'), to(416));
-def(26, skill('ShinRen'), to(291));
+def(26, skill('Shin-Ren'), to(291));
 def(27, to(40));
 def(28, ch('Three Cave Trolls in the Usurper\'s livery sit about the fire.', ['Climb up into the shadows and round to the exit', 94, CLIMB], ['Throw Flash Powder on the fire and spring for the exit', 102]));
 def(29, end('dead', 'You plunge down the precipice.'));
@@ -113,7 +113,7 @@ def(56, atk('kick', 'aig', AIG, 6, 15, {label:'The Leaping Tiger kick', winAt:4,
 def(57, iff('f:hurtByWW', [to(87)], [to(71)]));
 def(58, ch('A crossroads in the Duelwood.', ['Straight on towards the Victor\'s Gate', 250], ['North', 266], ['South', 82]));
 def(59, ch('The crowd is on its feet for the Usurper\'s death, and you must speak.', ['You will restore their birthright: they have nothing to lose but their chains', 51], ['The Usurper must be punished and, with their help, you will be the new Overlord', 41]));
-def(60, ch('There is no time to learn Immunity to Poisons.', ['ShinRen', 26], ['Yubi-Jutsu', 39], ['Another skill of the Way of the Tiger', 17]));
+def(60, ch('There is no time to learn Immunity to Poisons.', ['Shin-Ren', 26], ['Yubi-Jutsu', 39], ['Another skill of the Way of the Tiger', 17]));
 def(61, to(44));
 def(62, flag('inn62'), to(6));
 def(63, iff('rul:rArrow=b', [roll('Block the arrow: two dice under 8.', 2, [2, 7, 103], [8, 12, 113])], [roll('Block the arrow: two dice under 8.', 2, [2, 7, 113], [8, 12, 103])]));
@@ -547,6 +547,7 @@ const ASTIDS = /^(ast|as30|as198|sc30|sc198|sc251)$/;
 const book = {id:'wot:3', sys:'wot', title:'Usurper', series:'The Way of the Tiger', start:'start', S, fn:fnx,
   startLine:'On the Island of Tranquil Dreams, as the Grandmaster of the Dawn tells you who you are.',
   prev:'wot2', next:'wot4',
+  carryFlags:['hadDama', 'dama', 'samurai', 'samuraiManmarch', 'samuraiValley', 'rabble', 'time', 'merchants', 'temple', 'lycanthropy', 'aigDead', 'grizell'],
   hero:{shur:5, tools:TOOLS3, inv:[], note:'You begin with five Shuriken and the Ninja tools; the Blood of Nil was used in Assassin!'},
   carryIn(c, H){ c.end = num(c.endI) || 20; c.ifc = Math.max(5, num(c.ifcI)); const r = ((c.sf || {}).rul || {}).rShur3 || 'a';
     c.shur = r === 'b' ? num(c.shur) + 5 : Math.max(5, num(c.shur)); c.inv = (c.inv || []).filter(x => nk(x) !== 'blood of nil'); (c.sf = c.sf || {}).exp3 = 1;

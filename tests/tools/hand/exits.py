@@ -376,5 +376,13 @@ WALK_EXITS={
 ["downs",
 "r_victor"],
 ["i_green",
-"walls"]]
+"walls"]],
+"wot4": [["i_wall",
+"deep"],
+["r_door",
+"valley"],
+["r_shadow",
+"westsh"],
+["r_shadow",
+"eastsh"]]
 }

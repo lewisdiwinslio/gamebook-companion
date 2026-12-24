@@ -44,7 +44,7 @@ function chg(c, a, n, o){ o = o || {}; const b = num(c[a]); let v = b + n;
   if(o.init && a === 'end'){ c.endI = num(c.endI) + n; }
   c[a] = a === 'fate' || a === 'pm' || a === 'km' || a === 'tm' ? v : Math.max(0, v);
   if(a === 'shur' && c.shur <= 0){ const i = inList(inv(c), 'Enchanted Shuriken'); if(i >= 0) inv(c).splice(i, 1); }
-  if(c[a] !== b) say(c, `${STAT[a] || a} ${b} → ${c[a]}${o.why ? ' · ' + o.why : ''}.`); else if(n > 0 && a === 'end') say(c, `Endurance is already at its full ${b}.`); }
+  if(c[a] !== b) say(c, `${STAT[a] || a} ${b} → ${c[a]}${o.why ? ' · ' + String(o.why).replace(/[.!]+$/, '') : ''}.`); else if(n > 0 && a === 'end') say(c, `Endurance is already at its full ${b}.`); }
 const dead = c => num(c.end) <= 0;
 /* what a ninja carries from one book into the next: skills learnt and the rulings chosen */
 const CARRYF = ['kwonsFlail', 'litany', 'killedTorturer', 'rul'];
@@ -106,7 +106,7 @@ function finish(c, kind, why){
   c.done = c.done || {}; c.done[c.g.book] = kind;
   const L = api.lib(), lid = bk.id; L[lid] = L[lid] || {}; L[lid].own = true; L[lid].st = kind === 'win' ? 'done' : 'dead';
   if(kind === 'win'){ mark(c, 'end of the book'); say(c, why || `You have come through ${bk.title}.`);
-    const f = F(c), keep = {}; for(const k of CARRYF) if(f[k] !== undefined) keep[k] = clone(f[k]);
+    const f = F(c), keep = {}; for(const k of CARRYF.concat(bk.carryFlags || [])) if(f[k] !== undefined) keep[k] = clone(f[k]);
     c.carry = {from:c.g.book, endI:num(c.endI), ifc:num(c.ifc), ifcI:num(c.ifcI) || 5, fate:num(c.fate), pm:num(c.pm), km:num(c.km), tm:num(c.tm), shur:num(c.shur), gold:num(c.gold), skills:clone(sk(c)), inv:clone(inv(c)), sf:keep}; }
   else if(kind === 'fail'){ mark(c, 'mission failed'); say(c, why || 'Your mission has failed.'); }
   else { mark(c, 'died here'); markK(c, 'dead'); say(c, why || 'Your adventure ends here.'); }

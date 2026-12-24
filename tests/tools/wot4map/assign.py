@@ -1,0 +1,46 @@
+# Overlord! (The Way of the Tiger 4): places, each with the sections that happen there. key: (name, kind, [sections])
+A = {
+ # Irsmuncast nigh Edge and the Palace (a plan)
+ 'i_bed':   ('The royal bedroom','hbed',['start',1]),
+ 'i_throne':('The Throne Room','hhall',[11,41,31,51,61,81,91,101,111,121,131,141,151,161,171,181,71,211,221,231,241,261,271,281,291,251,301,311,321,351,361,371,381,331,391,401,23,43,53,63,73,83,93,103,113,123,133,143,153,173,411,13,213,169,417,39,49,219,229,239,249,259,269,47,69,279,289,89,359,299,129]),
+ 'i_star':  ('The Star Chamber','htable',[3,163,203,223,233,243,253,263,273,283,293,303,313,323,333,343,373,383,393,403,413,5,15,25,35,45,55,353,75,145,175,185,195,205,215,225,235,245,255,265,275,285,240,21,295,305,115,155,165,7,19,37,183,193,67,77,87,97,107,117,127,137,147,157,167,187,197,365,375,385,395,415,207,217,227,237,247,257,267,277,287,297,317,327,337,347,357,367,377,387,307,407,149,209,159,309]),
+ 'i_hall':  ('The Banqueting Hall','hfood',[363,65,85,105,358,125,135,405,17,27,57]),
+ 'i_study': ('Your study','hbooks',[325,335,345,397,179,189,199]),
+ 'i_kwon':  ('The Temple to Kwon: evensong and the confessional','temple',[59,139,389,319,329,339,349,369,379,419]),
+ 'i_city':  ('The streets of Irsmuncast','plaza',[315]),
+ 'i_hunt':  ('The woods above the River of Beasts: the royal hunt','copse',[177]),
+ 'i_wall':  ('The Edgeside wall, facing the Rift','fortbattle',[162,201,99,355,109,341,119,399]),
+ # the journey east, to the Mountains of Undying Solitude
+ 'deep':    ('The Deeping Woods, past Segesvar and Pest','copse',[409]),
+ 'foot':    ('The chasm before the Crags of Abandoned Hope','hill',[10]),
+ 'bridge':  ('The thin bridge over the chasm','bridge',[22,46,58,82,94,118,310]),
+ 'cliff':   ('Climbing the rock-face above the chasm','hill',[34,382]),
+ 'ledge':   ('The ledge beyond the bridge: the Horned Cyclops','beast',[106,142,322,334,346,70]),
+ 'cave':    ('The Cyclops\'s cave','cave',[130,154,166,178,190,202,214,226,238,250,262,298,95,274]),
+ 'path':    ('The path above the cave','mark',[370]),
+ 'crags':   ('The clearing below the Crags of Abandoned Hope','stones',[286,4,16,88,136,394,406,28,40,112,52,64,76,160,172,184]),
+ 'vista':   ('The goat track down into the valley','mark',[100,148]),
+ 'valley':  ('The Valley of Scorpions','village',[124,196,208,220,328,340,352,364,418,232,244,256,268,280,292,304]),
+ # the Ryu of the Scorpion (a plan)
+ 'r_door':  ('The scorpion door at the tunnel\'s end','arch',[316,376,388,400]),
+ 'r_corr':  ('The corridor of the sentry','roomx',[412,8,20,32]),
+ 'r_mirror':('The corridor of the mirror: the priest of Nemesis','mirror',[44,56,68,80,92,104,116,128]),
+ 'r_shadow':('The chamber of the Grandmaster of Shadows','idol',[140,152,164,176,188,200,212,224,236,248,260,272,284,296,308,320,332,344,356,368,380,392,404,416,6,18,30,42]),
+ # down to the Inner Sea
+ 'westsh':  ('A fishing village on the shore of the Inner Sea','village',[2]),
+ 'sloop':   ('Aboard the fishing sloop','boat',[24,60,72,86,414]),
+ 'eastsh':  ('A beach with a boat drawn up on it','shore',[12]),
+ 'thport':  ('The port of the Isle of Thieves','village',[96,110,386,398,408,50,66,114,78,134]),
+ 'thtemple':('The Temple to Nullaq','temple',[122,146,156,170,182,206,218,191,230,254,266,278,290,300,336,350,362,372]),
+ 'thelf':   ('The temple to Tanajla: Lithuel','garden',[342,312,326]),
+ 'tor':     ('The Haven of Tor: the dragon attack','village',[102,194,33,288,9,84,144,396,222,98,168,192,198,228,348,294,330,270,384,374,180,126,360,410,158,402]),
+ 'isea':    ('The islands of the Inner Sea','sail',[79]),
+ 'storm':   ('The storm off the coast','whirl',[38]),
+ # the Forest of Fables, the Fangs of Nadir and the Elemental Sea
+ 'unicorn': ('The Unicorn\'s clearing in the Forest of Fables','glen',[26,36,108]),
+ 'elves':   ('The tree-houses of the Wood-Elves on the river Greenfen','bigtree',[132,174,234]),
+ 'eshore':  ('The shore of the Elemental Sea','shore',[14,216,306]),
+ 'fangs':   ('The Fangs of Nadir','rocks',[252,48,62]),
+ 'esea':    ('The Elemental Sea: the Kraken','whirl',[54,74,29,282,258,186,210,120,150,242,318,204]),
+ 'isle':    ('The misty island: the Devil-Beast','skull',[90,138,246,302,264,276,314,324,338,354,366,378,390,420]),
+}
