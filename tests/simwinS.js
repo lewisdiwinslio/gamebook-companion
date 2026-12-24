@@ -20,7 +20,7 @@ const MODE=process.env.MODE||'find', GOLD='/tmp/rt/golden/'+key+(process.env.TAG
 function play(seed0, acts){ wayI=0; s=seed0; const L=api.lib(); for(const k in L) delete L[k]; Math.random=R;
   const c = {name: 'Sim', book: bk.title, sys: bk.sys, inv: [], sf: {}}; const rec=[];
   if(process.env.WIZ) G.A.sgtype(c,'wiz'); G.A.sgroll(c); if(process.env.STRONG){ c.skI=c.sk=12; c.stI=c.st=24; c.lkI=c.lk=12; } G.A.sgpotpick(c, ['skill','strength','fortune'][seed0 % 3]); G.A.sgstart(c);
-  if(process.env.START){ for(const it of (process.env.INV||'').split('|').filter(Boolean)) c.inv.push(it); for(const f of (process.env.FLAGS||'').split('|').filter(Boolean)) c.sf[f]=1; G.enter(c, process.env.START); }
+  if(process.env.START){ for(const it of (process.env.INV||'').split('|').filter(Boolean)) c.inv.push(it); for(const f of (process.env.FLAGS||'').split('|').filter(Boolean)){ const [fk, fv] = f.split('='); c.sf[fk] = fv==null ? 1 : +fv; } G.enter(c, process.env.START); }
   let steps = 0;
   while (c.g && !c.g.over && steps < 4000) {
     const h = G.card(c); const btn = [...h.matchAll(/data-a="(sg[a-z]+)"(?: data-v="([^"]*)")?/g)].map(m => [m[1], m[2]]).filter(([a]) => !['sgquit','sgagain','sglibra','sgwield','sgkeepcard','sgpregen','sgtype','sgroll','sgnext','sgrule'].includes(a) && !(a==='sguse' && R() < 0.9) && !(a==='sgflee' && R() < 0.8) && !(a==='sgluck' && process.env.NOFLUCK && c.g.fight) && (a!=='sgeatany' || acts || (process.env.EAT && +c.st <= +c.stI-4)) && (a!=='sgany' || acts || !process.env.EDGES || HINT[c.g.sec]));
