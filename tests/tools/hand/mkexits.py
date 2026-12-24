@@ -25,6 +25,7 @@ out['wot3']=json.load(open('/tmp/wot3/map/xpairs.json'))  # walks into the Ring,
 out['wot4']=json.load(open('/tmp/wot4/map/xpairs.json'))    # walks out of the city, into the Ryu and down from it to the shores of the Inner Sea
 out['wot5']=json.load(open('/tmp/wot5/map/xpairs.json'))  # every move between a plan and the map is a walk or a journey; the misprint at 213, 263 and 283 is a jump
 out['wot6']=json.load(open('/tmp/wot6/map/xpairs.json'))  # every move between a plan and the map is a walk, a ride or a journey on foot
+out['gq2']=json.load(open('/tmp/gq2/map/xpairs.json'))  # the tunnel from the ruined tower, the back doors into the fog, and the way into the Cavern are walks; Merlin's magic, the shimmering doorway and the machine are jumps
 with open('/tmp/hand/exits.py','w') as f:
     f.write('# Moves into and out of a plan that are walks (drawn as roads to the edge of the plan, with an arrow).\n# Every other move between places with no road is a real jump, drawn dotted.\nWALK_EXITS='+json.dumps(out,indent=0).replace('[\n','[').replace('\n]',']')+'\n')
 print(sum(len(v) for v in out.values()))

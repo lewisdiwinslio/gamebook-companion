@@ -56,7 +56,7 @@ function test(c, t){
 
 /* ---------- sections ---------- */
 function keyFor(c){ const b = B(), n = norm(c.book); if(!n) return null; for(const k in b){ if(b[k].sys !== 'gq') continue; const t = norm(b[k].title); if(t && (n === t || n.includes(t) || t.includes(n))) return k; } return null; }
-function kit(c, bk, full){ const K = full ? bk.kit : bk.kit0 || bk.kit; c.inv = (K.inv || []).slice(); c.gold = 0; c.ff = num(K.ff); c.fb = num(K.fb); c.pot = num(K.pot); c.salve = num(K.salve); c.buf = 0; c.glob = 0; }
+function kit(c, bk, full){ const K = full ? bk.kit : bk.kit0 || bk.kit; c.inv = (K.inv || []).slice(); c.gold = 0; c.ff = num(K.ff); c.fb = num(K.fb); c.pot = num(K.pot); c.salve = num(K.salve); c.buf = 0; c.glob = 0;  c.sp = 0; c.lolly = 0; if(bk.spells){ c.spl = {}; for(const z of bk.spells) c.spl[z.k] = z.max || 3; } }
 function start(c, key, at){
   const bk = B()[key];
   c.g = {book:key, sec:null, q:[], log:[], over:null};
@@ -91,12 +91,14 @@ function enter(c, id){
 function finish(c, kind, why){
   const bk = book(c); c.g.over = kind; c.g.q = []; c.g.fight = null;
   c.done = c.done || {}; c.done[c.g.book] = kind;
+  /* what Pip takes on into the next book */
+  if(kind === 'win') c.gqCarry = {from:c.g.book, inv:clone(inv(c)), ff:num(c.ff), fb:num(c.fb), perm:num(c.perm), exp:num(c.exp), glob:num(c.glob), gold:num(c.gold), lpS:num(c.lpS)};
   const Lb = api.lib(), lid = bk.id; Lb[lid] = Lb[lid] || {}; Lb[lid].own = true; Lb[lid].st = kind === 'win' ? 'done' : 'dead';
   if(kind === 'dead'){ mark(c, 'died here'); markK(c, 'dead'); }
   say(c, why || (kind === 'dead' ? 'You are dead.' : 'Your adventure ends here.'));
 }
 function die(c, why){ const bk = book(c); if(why) say(c, why); markK(c, 'dead'); c.g.q = []; c.g.fight = null; return enter(c, bk.death || '14'); }
-const WAITS = ['choose','roll','fight','num','pick','fr','bribe','secret','poem','lose','luck'];
+const WAITS = ['choose','roll','fight','num','pick','fr','bribe','secret','poem','lose','luck','cast','shop','tele'];
 function run(c){
   let guard = 0;
   while(c.g && !c.g.over && c.g.q.length && guard++ < 400){
@@ -146,17 +148,32 @@ function rollApply(c, v){ const st = c.g.q[0]; c.g.rr = null; c.g.lastRoll = v; 
    first: 'you' | 'foe' | 'roll' (one die each, highest first) | 'die1' (one die: more than 1 and you strike first)
    you: {hit, add (extra on your rolls), noArmour, noWeapons}; seq: 'zombie' (two strikes of yours, then each foe), 'each' (you, then each foe)
    poison: 'spider' | 'vampire' | 'snake'; bolts: the foe's own Lightning Bolts; magic: the magic duck works here */
-const wpnOf = c => { const W = F(c).wpn || 'ej'; return W === 'ej' && !has(c, 'Excalibur Junior') ? (has(c, 'Dagger') ? 'dagger' : 'fist') : W === 'dagger' && !has(c, 'Dagger') ? 'fist' : W; };
+/* a book may sell weapons and armour (bk.weapons {name: extra damage}, bk.armour {name: points taken off}) */
+const WPN = c => (book(c) || {}).weapons || null;
+const wpnOf = c => { const W = F(c).wpn || 'ej', T = WPN(c);
+  if(T){ const st = c.g && c.g.q[0], only = st && st.t === 'fight' && (st.you || {}).only; if(only) return has(c, 'Excalibur Junior') ? 'ej' : 'fist';
+    if(W === 'ej') return has(c, 'Excalibur Junior') ? 'ej' : (Object.keys(T).find(k => has(c, k)) || 'fist'); if(W === 'fist') return 'fist'; return T[W] != null && has(c, W) ? W : (has(c, 'Excalibur Junior') ? 'ej' : 'fist'); }
+  return W === 'ej' && !has(c, 'Excalibur Junior') ? (has(c, 'Dagger') ? 'dagger' : 'fist') : W === 'dagger' && !has(c, 'Dagger') ? 'fist' : W; };
+const wpnList = c => { const T = WPN(c), L_ = []; if(has(c, 'Excalibur Junior')) L_.push(['ej', 'Excalibur Junior']);
+  if(T){ for(const k of Object.keys(T)) if(has(c, k)) L_.push([k, `${k} (+${T[k]})`]); }
+  else if(has(c, 'Dagger')) L_.push(['dagger', 'the dagger']);
+  L_.push(['fist', 'your fists']); return L_; };
+const armOf = c => { const T = (book(c) || {}).armour; if(!T) return 0; return Math.max(0, ...Object.keys(T).filter(k => has(c, k)).map(k => T[k])); };
+/* spells (bk.spells): each may be thrown three times; a throw costs LIFE POINTS and works on 7 or more */
+const SPL = c => (book(c) || {}).spells || null;
+const spLeft = (c, k) => num((c.spl || {})[k]);
 const myNeed = (c, st) => { const W = wpnOf(c), base = num((st.you || {}).hit) || (W === 'ej' && !(st.you || {}).noWeapons ? 4 : rul(c, 'rHit') === 'b' ? 7 : 6);
   return Math.max(base, num(F(c).headache) > 0 ? 8 : 0); };
-const myBonus = (c, st) => { if((st.you || {}).noWeapons) return num((st.you || {}).dmg); const W = wpnOf(c); return (W === 'ej' ? 5 : W === 'dagger' ? 2 : 0) + num((st.you || {}).dmg); };
-const myArmour = (c, st) => (st.you || {}).noArmour || !has(c, 'Dragonskin jacket') ? num((st.you || {}).arm) : 4 + num((st.you || {}).arm);
+const myBonus = (c, st, x) => { if((st.you || {}).noWeapons) return num((st.you || {}).dmg); const W = wpnOf(c), T = WPN(c);
+  return (W === 'ej' ? 5 + (x && x.dragon && P(c).ejDragon ? 10 : 0) : W === 'dagger' && !T ? 2 : T && T[W] != null ? T[W] : 0) + num((st.you || {}).dmg); };
+const myArmour = (c, st) => { const y = st.you || {}, f = c.g && c.g.fight, pan = f && f.panic ? 4 : 0; if(y.noArmour) return num(y.arm) + pan; return (has(c, 'Dragonskin jacket') ? 4 : 0) + armOf(c) + num(y.arm) + pan; };
 function initFight(c, st){
   const list = st.foes.map((x, i) => Object.assign({lp0:x.lp, i, hit:x.hit || (rul(c, 'rHit') === 'b' ? 7 : 6), dmg:0, arm:0, hits:0, row:0}, clone(x)));
   /* foes killed on an earlier journey are only ghosts now */
   const ghosts = list.filter(x => x.id && (P(c).killed || {})[x.id]);
   if(ghosts.length === list.length && list.length){ say(c, `${list.map(x => x.n).join(', ')}: only harmless ghosts now, since you killed ${list.length > 1 ? 'them' : 'it'} before.`); c.g.q.shift(); const s = clone(st.ghost || st.win || []); markWait(s); c.g.q.unshift(...s); return false; }
-  c.g.fight = {list, ph:'pre', rnd:0, last:null, queue:[], strikes:0, lp0me:num(c.lp)};
+  const FL = F(c).flp || {}; for(const x of list) if(x.keep && FL[x.keep] != null) x.lp = FL[x.keep];
+  c.g.fight = {list, ph:'pre', rnd:0, last:null, queue:[], strikes:0, lp0me:num(c.lp), row:0};
   if(st.fr === false && !st.bribe) startBlows(c, st);
   return true; }
 function startBlows(c, st){ const f = c.g.fight; f.ph = 'order';
@@ -166,13 +183,18 @@ function startBlows(c, st){ const f = c.g.fight; f.ph = 'order';
   else if(first === 'foe'){ f.order = 'foe'; buildRound(c, st, true); }
   else f.ph = first; }
 function buildRound(c, st, firstRound){ const f = c.g.fight, alive = f.list.filter(x => x.lp > 0 || (x.kill && !x.dead)).map(x => x.i); const q = [];
+  if(st.rounds && f.rnd >= st.rounds.n && live(f).length){ say(c, st.rounds.why || `${st.rounds.n} rounds are gone.`); return breakOff(c, st, st.rounds.then); }
   if(st.seq === 'zombie'){ q.push('you', 'you'); alive.forEach(i => q.push('foe:' + i)); }
   else if(f.order === 'foe' && firstRound){ alive.forEach(i => q.push('foe:' + i)); q.push('you'); }
   else { q.push('you'); alive.forEach(i => q.push('foe:' + i)); }
   if(f.order === 'foe' && firstRound && st.seq !== 'zombie') f.order = 'you';
+  if(firstRound && st.free){ const n = num(F(c)[st.free]); for(let i = 1; i < n; i++) q.unshift('you'); if(n > 1) say(c, `You strike ${n} times before they can strike back.`); }
+  if(f.pir){ for(let i = q.length - 1; i >= 0; i--) if(q[i] === 'you') q.splice(i, 0, 'you'); }
   f.queue = q; f.ph = 'go'; f.rnd++; nextTurn(c, st); }
+/* a fight the book breaks off (three bites in a row, the air runs out): the foe's LIFE POINTS are kept for when it goes on */
+function breakOff(c, st, steps){ const f = c.g.fight; for(const x of f.list) if(x.keep){ const FL = F(c).flp = F(c).flp || {}; FL[x.keep] = x.lp; } c.g.fight = null; c.g.q.shift(); const s2 = clone(Array.isArray(steps) ? steps : [{t:'goto', to:String(steps)}]); markWait(s2); c.g.q.unshift(...s2); return run(c); }
 function nextTurn(c, st){ const f = c.g.fight;
-  while(f.queue.length){ const t = f.queue[0]; if(t === 'you') return; const x = f.list[+t.split(':')[1]]; if(x && !x.dead && (x.lp > 0 || x.kill) && !x.held) return; if(x && x.held){ x.held--; f.last = `${x.n} is stuck fast in the globule.`; } f.queue.shift(); }
+  while(f.queue.length){ const t = f.queue[0]; if(t === 'you') return; const x = f.list[+t.split(':')[1]]; if(x && !x.dead && (x.lp > 0 || x.kill) && !x.held) return; if(x && x.held){ x.held--; f.last = x.laugh ? `${x.n} is helpless with laughter.` : `${x.n} is stuck fast in the globule.`; if(!x.held) x.laugh = false; } f.queue.shift(); }
   buildRound(c, st, false); }
 const live = f => f.list.filter(x => !x.dead && (x.kill ? true : x.lp > (x.koAt != null ? x.koAt : 5)));
 function fightView(c, st){ const f = c.g.fight;
@@ -188,10 +210,12 @@ function fightView(c, st){ const f = c.g.fight;
   if(f.ph === 'die1') return `${head}${diceBtn('qinit', 'Who strikes first?', 1, null, 'More than 1 and you strike first')}</div>`;
   const t = f.queue[0];
   if(t === 'you'){ const tg = live(f); const tsel = tg.length > 1 ? `<p class="hint">Strike at: ${tg.map(x => `<button class="chip${(f.tgt ?? tg[0].i) === x.i ? ' on' : ''}" data-a="qtgt" data-v="${x.i}" aria-pressed="${(f.tgt ?? tg[0].i) === x.i}">${esc(x.n)}</button>`).join(' ')}</p>` : '';
-    const W = wpnOf(c), wsel = (st.you || {}).noWeapons ? '' : `<p class="hint">Weapon: ${[['ej','Excalibur Junior'],['dagger','the dagger'],['fist','your fists']].filter(([k]) => (k !== 'dagger' || has(c, 'Dagger')) && (k !== 'ej' || has(c, 'Excalibur Junior'))).map(([k, n]) => `<button class="chip${W === k ? ' on' : ''}" data-a="qwpn" data-v="${k}" aria-pressed="${W === k}">${n}</button>`).join(' ')}</p>`;
+    const W = wpnOf(c), wsel = (st.you || {}).noWeapons || (st.you || {}).only ? '' : `<p class="hint">Weapon: ${wpnList(c).map(([k, n]) => `<button class="chip${W === k ? ' on' : ''}" data-a="qwpn" data-v="${k}" aria-pressed="${W === k}">${n}</button>`).join(' ')}</p>`;
     const mag = (st.you || {}).noWeapons ? [] : [num(c.ff) > 0 ? `<button data-a="qff"><span>Firefinger: a Lightning Bolt, 10 damage (${num(c.ff)} left)</span></button>` : '', num(c.fb) > 0 ? `<button data-a="qfb"><span>Fireball Away! (${num(c.fb)} left)</span></button>` : '',
       has(c, 'Death Spell scroll') ? `<button data-a="qspell" data-v="death"><span>Read the Death Spell</span></button>` : '', has(c, 'Hypnotism Spell scroll') ? `<button data-a="qspell" data-v="hyp"><span>Read the Hypnotism Spell</span></button>` : '',
-      num(c.glob) > 0 ? `<button data-a="qglob"><span>Fire a globule (${num(c.glob)} left)</span></button>` : '', st.magic && has(c, 'magic duck') && !F(c).duck ? `<button data-a="qduck"><span>Call the magic duck</span></button>` : ''].join('');
+      num(c.glob) > 0 ? `<button data-a="qglob"><span>Fire a globule (${num(c.glob)} left)</span></button>` : '',
+      ...(SPL(c) || []).filter(z => z.fight && spLeft(c, z.k) > 0 && (z.k !== 'invis' || st.invis) && !(z.k === 'pir' && f.pir) && !(z.k === 'panic' && f.panic) && !(z.k === 'invis' && f.invis)).map(z => `<button data-a="qcast" data-v="${z.k}"><span>Throw ${esc(z.n)}: ${esc(z.d)} (costs ${z.cost} LIFE POINTS; ${spLeft(c, z.k)} ${spLeft(c, z.k) === 1 ? 'throw' : 'throws'} left)</span></button>`),
+      has(c, 'magic lollipop') && num(c.lolly) > 0 && num(c.lp) < cap(c) ? `<button data-a="qlolly"><span>Lick the magic lollipop (${num(c.lolly)} ${num(c.lolly) === 1 ? 'lick' : 'licks'} left)</span></button>` : '', st.magic && has(c, 'magic duck') && !F(c).duck ? `<button data-a="qduck"><span>Call the magic duck</span></button>` : ''].join('');
     const aim = st.aim ? `<p class="hint"><button class="chip${F(c).aim ? ' on' : ''}" data-a="qaim" aria-pressed="${!!F(c).aim}">${esc(st.aim.label)}</button></p>` : '';
     return `${head}${tsel}${wsel}${aim}${diceBtn('qatk', 'Your strike', 2, null, `Two dice: ${need} or more hits${luck(c) ? '; your Luckstone can add 3' : ''}`)}${mag ? `<div class="gopts">${mag}</div>` : ''}${st.flee ? `<div class="gopts"><button data-a="qflee"><span>${esc(st.flee[0])}</span></button></div>` : ''}</div>`; }
   if(f.luckAsk) return `${head}<div class="gopts"><button data-a="qfluck" data-v="3"><span>Use the Luckstone: add 3</span></button><button data-a="qfluck" data-v="0"><span>Keep the roll</span></button></div></div>`;
@@ -200,25 +224,35 @@ function fightView(c, st){ const f = c.g.fight;
 function strikeAt(c, st, x, d, extra){ const f = c.g.fight, tot = sum(d) + num((st.you || {}).add) + num(extra), A_ = st.aim && F(c).aim ? st.aim : null, need = A_ ? Math.max(myNeed(c, st), A_.need) : myNeed(c, st);
   if(x.kill){ if(tot >= x.kill){ x.dead = true; f.last = `You roll ${tot}: ${x.n} is destroyed.`; } else f.last = `You roll ${tot}: nothing short of a straight ${x.kill} will stop ${x.n}.`; return; }
   if(x.undead && tot < x.undead){ f.last = `You roll ${tot}: only ${x.undead} or more harms ${x.n}.`; return; }
+  if(x.spellOnly){ f.last = `You roll ${tot}: no weapon harms ${x.n}; only spells will do.`; return; }
   if(tot < need){ f.last = `You roll ${tot}: a miss (you need ${need}).`; return; }
-  const raw = (tot - (A_ ? myNeed(c, st) : need) + (rul(c, 'rHit') === 'b' && myNeed(c, st) === 7 ? 1 : 0) + myBonus(c, st)) * (A_ ? A_.mult : 1), dm = Math.max(0, raw - num(x.arm));
+  const pow = f.pow ? 10 : 0; f.pow = false;
+  const raw = (tot - (A_ ? myNeed(c, st) : need) + (rul(c, 'rHit') === 'b' && myNeed(c, st) === 7 ? 1 : 0) + myBonus(c, st, x) + pow) * (A_ ? A_.mult : 1), dm = Math.max(0, raw - num(x.arm));
+  if(pow) f.lastPow = true;
   x.lp = Math.max(0, x.lp - dm); f.last = `You roll ${tot}: a hit for ${raw}${x.arm ? `, less ${x.arm} for armor` : ''}: ${x.n} loses ${dm} (${x.lp} left)${x.lp <= (x.koAt != null ? x.koAt : 5) ? (x.lp <= 0 ? ', dead' : ', knocked out') : ''}.`; }
-function afterYou(c, st){ const f = c.g.fight; say(c, f.last); f.queue.shift(); if(!live(f).length || (st.lossTo && f.list.some(x => x.lp0 - x.lp >= st.lossTo))) return fightEnd(c, st, true); nextTurn(c, st); }
+function afterYou(c, st){ const f = c.g.fight; say(c, f.last); f.queue.shift(); if(!live(f).length || (st.winLeft != null && live(f).length <= st.winLeft) || (st.lossTo && f.list.some(x => x.lp0 - x.lp >= st.lossTo))) return fightEnd(c, st, true); nextTurn(c, st); }
 function target(c){ const f = c.g.fight, L_ = live(f); return L_.find(x => x.i === f.tgt) || L_[0]; }
 function foeStrike(c, st, x, d){ const f = c.g.fight, tot = sum(d);
   if(x.auto){ f.last = `${x.n}: you lose ${x.auto}.`; return hurtMe(c, st, x.auto, x); }
   if(st.bolts && num(f.bolts ?? st.bolts) > 0 && !F(c).duck){ f.bolts = num(f.bolts ?? st.bolts) - 1;
     if(tot >= 5){ f.last = `${x.n} hurls a Lightning Bolt (${tot}): 10 damage (${f.bolts} bolts left).`; return hurtMe(c, st, 10, x, true); } f.last = `${x.n}'s Lightning Bolt misses (${tot}; ${f.bolts} left).`; return; }
-  if(tot < x.hit){ f.last = `${x.n} rolls ${tot}: a miss.`; if(st.poison === 'vampire') x.row = 0; return; }
-  const raw = tot - x.hit + (rul(c, 'rHit') === 'b' && x.hit === 7 ? 1 : 0) + num(x.dmg), dm = Math.max(0, raw - myArmour(c, st));
-  x.hits++; f.last = `${x.n} rolls ${tot}: a hit for ${raw}${myArmour(c, st) ? `, less ${myArmour(c, st)} for armor` : ''}: you lose ${dm}.`;
+  const need = f.invis && st.invis && st.invis.hit ? Math.max(x.hit, st.invis.hit) : x.hit;
+  if(tot < need){ f.last = `${x.n} rolls ${tot}: a miss.`; if(st.poison === 'vampire') x.row = 0; f.row = 0; return; }
+  if(st.oneHit){ f.last = `${x.n} rolls ${tot}: a hit. ${st.oneHit}`; c.lp = 0; return; }
+  f.row = num(f.row) + 1; const rowN = st.row ? (f.invis && st.row.invis ? st.row.invis : st.row.n) : 0;
+  const br = x.breath && (x.hits + 1) % 3 === 0 ? x.breath : 0;
+  const raw = tot - need + (rul(c, 'rHit') === 'b' && need === 7 ? 1 : 0) + num(x.dmg) + br, dm = Math.max(0, raw - myArmour(c, st));
+  if(st.disease) F(c)[st.disease] = 1;
+  x.hits++; f.last = `${x.n} rolls ${tot}: a hit${br ? ', and a plume of fire' : ''} for ${raw}${myArmour(c, st) ? `, less ${myArmour(c, st)} for armor` : ''}: you lose ${dm}.`;
   if(st.poison === 'snake'){ f.last += ' The Snake\u2019s bite is deadly.'; return poisonDeath(c, st); }
   if(st.poison === 'vampire'){ x.row = num(x.row) + 1; if(x.row >= 2){ f.last += ' A second bite in a row: the poison kills you.'; return poisonDeath(c, st); } }
+  if(st.row && f.row >= rowN){ f.last += ` That is ${rowN} hits in a row. ${st.row.why || ''}`; if(st.row.to != null){ f.rowTo = true; hurtMe(c, st, dm, x); return; } c.lp = 0; return; }
   hurtMe(c, st, dm, x); if(x.bp && dm > 0) F(c).bloodp = 1;
   if(st.poison === 'spider' && x.hits % 3 === 0 && num(c.lp) > 0){ f.venom = true; } }
 function poisonDeath(c, st){ const f = c.g.fight; if(has(c, 'Antidote Spell scroll')){ f.antidote = true; return; } c.lp = 0; }
 function hurtMe(c, st, dm, x, magic){ chgLP(c, -dm, {why:x.n}); if(magic) F(c).magicHurt = num(F(c).magicHurt) + dm; }
 function afterFoe(c, st){ const f = c.g.fight; say(c, f.last); f.queue.shift();
+  if(f.rowTo && num(c.lp) > 0){ f.rowTo = false; return breakOff(c, st, st.row.to); }
   if(num(c.lp) <= 0) return fightEnd(c, st, false);
   if(st.lossTo && num(f.lp0me) - num(c.lp) >= st.lossTo) return fightEnd(c, st, 'ko');
   if(num(c.lp) <= 5 && rul(c, 'rKO') === 'a' && !st.noKO){ say(c, 'You fall unconscious.'); return fightEnd(c, st, 'ko'); }
@@ -231,6 +265,13 @@ function fightEnd(c, st, won){ const f = c.g.fight; c.g.fight = null; c.g.q.shif
   if(won === 'ko' && st.lose){ const s = clone(st.lose); markWait(s); c.g.q.unshift(...s); return run(c); }
   die(c, won === 'ko' ? 'Knocked out, you are at your foe\u2019s mercy, and it has none.' : 'You are killed.'); }
 
+/* throwing a spell: it costs its LIFE POINTS whether it works or not, and works on 7 or more */
+function castRoll(c, k){ const z = (SPL(c) || []).find(y => y.k === k); if(!z || spLeft(c, k) < 1) return null;
+  c.spl[k]--; chgLP(c, -z.cost, {why:`throwing ${z.n}`}); if(num(c.lp) <= 0) return 'dead';
+  const d = roll(2), v = sum(d); rec(z.n, d, 6, 0, '7 or more works'); const ok = v >= 7; say(c, `${z.n}: you roll ${v}, ${ok ? 'it works' : 'it fails'}.`);
+  if(ok && z.once) c.spl[k] = 0; return ok; }
+function spellOut(c, k){ if(k === 'pip'){ F(c).pip = 1; say(c, 'You are immune to the next poison you take.'); } if(k === 'ffs'){ c.ff = num(c.ff) + 10; say(c, `Ten Firefinger Bolts are yours (${c.ff}).`); } if(k === 'fbs'){ c.fb = num(c.fb) + 2; say(c, `Two Fireballs are yours (${c.fb}).`); } }
+
 /* Friendly Reaction: one die for the foe, one die three times for you; Bribery: two dice, 8 or more */
 function frView(c, st){ return `${L(esc(st.q || 'Test for a Friendly Reaction'), rul(c, 'rFR') === 'a' ? 'One die for your foe, then one die three times for you: if any of your throws is lower than his, he is Friendly.' : 'One die for your foe, then one die three times for you: if your three throws added together are lower than his, he is Friendly.')}${diceBtn('qfrroll', 'Roll for the Friendly Reaction', 4, null, 'One die for your foe and three for you')}`; }
 function frRoll(c){ const d = roll(4), foe = d[0], me = d.slice(1), ok = rul(c, 'rFR') === 'a' ? me.some(v => v < foe) : sum(me) < foe;
@@ -239,7 +280,8 @@ function frRoll(c){ const d = roll(4), foe = d[0], me = d.slice(1), ok = rul(c, 
 /* ---------- views ---------- */
 function stepView(c){
   const g = c.g, st = g.q[0];
-  if(g.over){ return `<p class="gover ${g.over === 'win' ? 'won' : ''}">${esc(g.log[0] || '')}</p>${g.over !== 'win' ? recap(c) : ''}<div class="acts">${g.over !== 'win' ? '<button class="go big" data-a="qagain">Start again</button>' : ''}<button data-a="qquit">Leave the guide</button></div>`; }
+  if(g.over){ const bk0 = book(c) || {}, nx = g.over === 'win' && bk0.next && B()[bk0.next] && B()[bk0.next].carryFrom === g.book ? B()[bk0.next] : null;
+    return `<p class="gover ${g.over === 'win' ? 'won' : ''}">${esc(g.log[0] || '')}</p>${g.over !== 'win' ? recap(c) : ''}<div class="acts">${nx ? `<button class="go big" data-a="qnext">Go on to ${esc(nx.title)}</button>` : ''}${g.over !== 'win' ? '<button class="go big" data-a="qagain">Start again</button>' : ''}<button data-a="qquit">Leave the guide</button></div>`; }
   if(!st) return '<p class="hint">Nothing to do here.</p>';
   switch(st.t){
     case 'choose': { const ok = st.o.map((o, i) => [o, i]).filter(([o]) => !o[2] || test(c, o[2]));
@@ -252,10 +294,26 @@ function stepView(c){
     case 'num': return `${L(esc(st.q), st.hint ? esc(st.hint) : '')}<div class="acts"><input type="number" inputmode="numeric" id="qnum" min="${st.min||0}" max="${st.max||999}" style="max-width:9em"><button class="go big" data-a="qnum">${esc(st.btn || 'OK')}</button></div>`;
     case 'secret': return `${L(esc(st.q), 'If you have worked it out, enter the number of the Section it gives.')}<div class="acts"><input type="number" inputmode="numeric" id="qsecret" style="max-width:9em"><button class="go big" data-a="qsecret">Turn there</button><button data-a="qsecretno">Leave it</button></div>`;
     case 'poem': return `${L(esc(st.q || 'Write your poem'), 'Every second line should rhyme with the one before. The Fiend pays a Gold Piece for every line.')}<div class="acts" style="display:block"><textarea id="qpoem" rows="8" style="width:100%;font:inherit" aria-label="Your poem">${esc(F(c).poem || '')}</textarea></div><div class="acts"><button class="go big" data-a="qpoem">Hand the Fiend your poem</button></div>`;
+    case 'cast': { const z = (SPL(c) || []).find(y => y.k === st.k) || {}; const left = spLeft(c, st.k);
+      return `${L(esc(st.q || 'Throw ' + (z.n || 'the spell')), `It costs ${z.cost} LIFE POINTS whether it works or not, and works on 7 or more on two dice. ${left ? `${left} ${left === 1 ? 'throw' : 'throws'} left.` : 'You have no throws of it left.'}`)}${left ? diceBtn('qcasts', 'Throw ' + (z.n || 'the spell'), 2, null, '7 or more works') : ''}${st.no ? `<div class="gopts"><button data-a="qcastno"><span>${esc(st.noq || 'Do something else')}</span></button></div>` : ''}`; }
+    case 'shop': return shopView(c, st);
+    case 'tele': { const seen = Object.keys(((c.maps||{})[c.g.book]||{n:{}}).n).filter(x => x !== 'start' && !/^d/.test(x) && x !== c.g.sec).sort((a, b) => num(a) - num(b));
+      return `${L('The Teleportation Spell: to which Section you have visited?')}<div class="gopts">${seen.map(x => `<button data-a="qtelego" data-v="${esc(x)}"><span>Section ${esc(x)}</span></button>`).join('')}<button data-a="qtelego" data-v=""><span>Keep the scroll for later</span></button></div>`; }
     case 'pick': return `${L(esc(st.q || 'Choose'))}<div class="gopts">${st.o.map((x, i) => `<button data-a="qpick" data-v="${i}"><span>${esc(x[0])}</span></button>`).join('')}</div>`;
   }
   return '';
 }
+/* Merlin's lists: everything priced in Silver Pieces (10 to the Gold Piece); you may take back what you bought here */
+const money = c => num(c.gold) * 10 + num(c.sp);
+function setMoney(c, sp){ sp = Math.round(sp * 2) / 2; c.gold = Math.floor(sp / 10); c.sp = Math.round((sp - c.gold * 10) * 2) / 2; }
+const sv = v => (v % 1 ? (v >= 1 ? Math.floor(v) + '½' : '½') : String(v));
+function shopView(c, st){ const bk = book(c), b = c.g.bought = c.g.bought || {};
+  const row = (it, i, grp) => { const [n, pr, o] = it, k = grp + ':' + i, got = num(b[k]), can = money(c) >= pr && !(o && o.one && got);
+    return `<div class="crow"><span class="ck">${esc(n)}${o && o.note ? ` <small>${esc(o.note)}</small>` : ''}</span><span class="cv">${sv(pr)} SP ${got ? `· <b>${got} bought</b> <button class="chip" data-a="qsell" data-v="${grp}:${i}">Take one back</button>` : ''} <button class="chip"${can ? '' : ' disabled'} data-a="qbuy" data-v="${grp}:${i}">Buy</button></span></div>`; };
+  return `${L(esc(st.q || 'Equip yourself'), `You have ${num(c.gold)} Gold Pieces and ${sv(num(c.sp))} Silver Pieces (${sv(money(c))} Silver in all). Prices are in Silver Pieces.`)}
+  ${(bk.shop || []).map(([title, list], g) => `<h4>${esc(title)}</h4><div class="gsum">${list.map((it, i) => row(it, i, g)).join('')}</div>`).join('')}
+  <div class="acts"><button class="go big" data-a="qshopdone">${esc(st.done || 'That is all I need')}</button></div>`; }
+function shopItem(c, g, i){ const L_ = ((book(c).shop || [])[g] || [])[1] || []; return L_[i]; }
 const SNAPS = 6;
 function snapTake(c, id){ const g = c.g; if(!g) return; const Ls = g.snaps || [];
   if(Ls.length && Ls[Ls.length-1].sec === String(id) && Ls[Ls.length-1].n === (c.path||[]).length) return;
@@ -270,9 +328,11 @@ function rulingsPanel(c){ const R = (book(c) || B()[keyFor(c)] || {}).rulings ||
   return `<details class="grules"><summary>Rulings (${R.length}): where the book can be read two ways</summary>${R.map(r => { const v = cur[r.k] || 'a'; return `<div class="grule"><p class="gq" style="font-size:16px">${esc(r.q)}</p>${r.why ? `<p class="hint">${esc(r.why)}</p>` : ''}<div class="chips">${['a','b'].map(o => `<button class="chip${v === o ? ' on' : ''}" data-a="qrule" data-v="${r.k}:${o}" aria-pressed="${v === o}">${esc(r[o])}</button>`).join('')}</div></div>`; }).join('')}</details>`; }
 const busy = c => !c.g || c.g.over || c.g.fight || (c.g.q[0] && !['choose','goto'].includes(c.g.q[0].t)) || /^d/.test(String(c.g.sec));
 function sheet(c){ const fi = c.g && c.g.fight;
-  const rows = [['LIFE POINTS', `${num(c.lp)} of ${cap(c)}${num(c.buf) ? ` (and ${num(c.buf)} from the Lady's draught)` : ''}`], ['EXPERIENCE', `${num(c.exp)}${num(c.perm) ? ` · ${num(c.perm)} PERMANENT LIFE POINTS` : ''}`], ['Gold Pieces', num(c.gold)],
+  const rows = [['LIFE POINTS', `${num(c.lp)} of ${cap(c)}${num(c.buf) ? ` (and ${num(c.buf)} from the Lady's draught)` : ''}`], ['EXPERIENCE', `${num(c.exp)}${num(c.perm) ? ` · ${num(c.perm)} PERMANENT LIFE POINTS` : ''}`], ['Gold Pieces', (book(c) || B()[keyFor(c)] || {}).silver ? `${num(c.gold)} and ${sv(num(c.sp))} Silver Pieces` : num(c.gold)],
     ['Lightning Bolts', num(c.ff)], ['Fireballs', num(c.fb)], ['Healing Potion doses', num(c.pot)], ['Salve', `${num(c.salve)} applications`], ['Equipment', inv(c).map(esc).join(', ') || 'nothing']];
   if(num(c.glob)) rows.push(['Globule wand', `${num(c.glob)} globules`]);
+  if(SPL(c)) rows.push(['Spells', SPL(c).map(z => `${esc(z.n)} ${spLeft(c, z.k)}`).join(' · ') + (F(c).pip ? ' · immune to the next poison' : '')]);
+  if(F(c).disease) rows.push(['Disease', 'the Wolfrat\u2019s bite: be healed before you leave the village']);
   if(num(F(c).headache) > 0) rows.push(['Headache', `you need 8 to hit for ${F(c).headache} more Sections`]);
   if(P(c).halfZombie) rows.push(['Half a Zombie', 'you never get the first strike']);
   const acts = [];
@@ -280,6 +340,9 @@ function sheet(c){ const fi = c.g && c.g.fight;
     if(num(c.pot) > 0 && num(c.lp) < cap(c)) acts.push(`<button data-a="qpot">Drink a dose of Healing Potion (two dice)</button>`);
     if(num(c.salve) > 0 && num(c.lp) < cap(c)) acts.push(`<button data-a="qsalve">Use the salve (+3)</button>`);
     if(has(c, 'Healing Spell scroll') && num(c.lp) < cap(c)) acts.push(`<button data-a="qheal">Read the Healing Spell</button>`);
+    if(has(c, 'snuffbox of healing snuff') && num(c.lp) < cap(c)) acts.push(`<button data-a="qsnuff">Take a pinch of the healing snuff (two dice twice; only once in a Section)</button>`);
+    if(has(c, 'bowl of Residenter stew') && (num(c.lp) < cap(c) || F(c).disease)) acts.push(`<button data-a="qstew">Eat the bowl of Residenter stew (back to full; cures any illness)</button>`);
+    if(!fi) for(const z of (SPL(c) || []).filter(y => y.out && spLeft(c, y.k) > 0 && !(y.k === 'pip' && F(c).pip))) acts.push(`<button data-a="qcast" data-v="${z.k}">Throw ${esc(z.n)} now (costs ${z.cost} LIFE POINTS; ${spLeft(c, z.k)} left)</button>`);
     if(has(c, 'magic ring') && !F(c).ringUsed) acts.push(`<button data-a="qring" data-v="r">Wear the ring on your right hand (+1 Lightning Bolt)</button><button data-a="qring" data-v="l">Wear the ring on your left hand (+25 LIFE POINTS)</button>`);
     if(!fi && canSleep(c)){ acts.push(`<button data-a="qsleep">Sleep (one die: 5 or 6 to rest safely)</button>`);
       if(has(c, 'Teleportation Spell scroll')) acts.push(`<button data-a="qtele">Read the Teleportation Spell</button>`); }
@@ -287,7 +350,10 @@ function sheet(c){ const fi = c.g && c.g.fight;
   return `<details class="gstat"${c.g && c.g.sec === 'start' ? ' open' : ''}><summary>Your Quest Journal</summary><div class="gsum">${rows.map(([k, v]) => `<div class="crow"><span class="ck">${esc(k)}</span><span class="cv">${v}</span></div>`).join('')}</div>${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}</details>`; }
 /* you may sleep when the book is waiting on a choice, and not while you are already in the Dreamtime */
 const canSleep = c => !!(c.g && !c.g.over && !c.g.fight && !F(c).sleptAt && c.g.q[0] && c.g.q[0].t === 'choose' && c.g.sec !== 'start');
+const canCarry = (c, key) => { const bk = B()[key] || {}, p = bk.carryFrom; return !!(p && c.gqCarry && c.gqCarry.from === p && (c.done || {})[p] === 'win'); };
 function setupView(c, key){ const bk = B()[key];
+  if((!c.gqReady || c.gqFor !== key) && canCarry(c, key)){ const k = c.gqCarry, keep = (bk.carryItems || []).filter(([from]) => k.inv.includes(from)).map(x => x[1]);
+    return `${L('Pip, as you left the end of ' + esc(B()[k.from].title), `You keep Excalibur Junior and the dragonskin jacket; ${keep.length ? 'from the Castle you bring ' + esc(keep.join(', ')) : 'you found nothing in the Castle that you may bring'}${k.ff ? `; ${k.ff} Lightning Bolts` : ''}${k.fb ? `; ${k.fb} Fireballs` : ''}; ${Math.min(10, k.perm)} PERMANENT LIFE POINTS. You roll your LIFE POINTS afresh.`)}${L('A new Pip', 'Two dice times four, the best of three tries. Merlin gives you Excalibur Junior and money to equip yourself.')}<div class="acts"><button class="go big" data-a="qcarry">Carry on as this Pip</button><button data-a="qnew">Begin with a new Pip</button></div>`; }
   if(!c.gqReady || c.gqFor !== key) return `${L('Pip\u2019s LIFE POINTS', 'Two dice times four, the best of three tries. Merlin gives you the rest of your equipment in the story.')}<div class="acts"><button class="go big" data-a="qnew">Roll Pip\u2019s LIFE POINTS</button></div>`;
   return `${L(`LIFE POINTS: ${num(c.lpS)}`, `Your three tries: ${(c.lpTries || []).join(', ')}; the best is kept.${num(c.perm) ? ` Your ${num(c.perm)} PERMANENT LIFE POINTS are added.` : ''}`)}<div class="acts"><button class="go big" data-a="qstart">Begin the adventure</button></div>`; }
 function card(c){
@@ -307,8 +373,12 @@ const cur = c => c.g && c.g.q[0];
 const nxt = (c, steps) => { c.g.q.shift(); const s = clone(steps || []); markWait(s); c.g.q.unshift(...s); run(c); };
 function rollLP(c){ const tries = [0, 1, 2].map(() => sum(roll(2)) * 4); c.lpTries = tries; c.lpS = Math.max(...tries); c.lp = c.lpS + num(c.perm); }
 const Acts = {
-  qnew(c){ const key = keyFor(c), bk = B()[key]; if(!bk || c.g) return; rollLP(c); c.gqReady = true; c.gqFor = key; c.exp = num(c.exp); kit(c, bk); if(!c.name || c.name === 'New hero') c.name = 'Pip'; },
-  qstart(c){ const key = keyFor(c), bk = B()[key]; if(!bk || c.g || !c.gqReady) return; start(c, key); },
+  qcarry(c){ const key = keyFor(c), bk = B()[key]; if(!bk || c.g || !canCarry(c, key)) return; const k = clone(c.gqCarry);
+    kit(c, bk); c.perm = Math.min(10, num(k.perm)); c.permE = 0; c.exp = 0; rollLP(c); c.gqReady = true; c.gqFor = key; if(!c.name || c.name === 'New hero') c.name = 'Pip';
+    for(const [from, to] of bk.carryItems || []) if(k.inv.includes(from)) inv(c).push(to); c.ff = num(c.ff) + num(k.ff); c.fb = num(c.fb) + num(k.fb);
+    c.sf = {carried:true}; c.pp = {}; c.gqCarried = key; },
+  qnew(c){ const key = keyFor(c), bk = B()[key]; if(!bk || c.g) return; if(bk.carryFrom){ c.perm = 0; c.permE = 0; c.exp = 0; c.sf = {}; c.pp = {}; c.gqCarried = null; } rollLP(c); c.gqReady = true; c.gqFor = key; c.exp = num(c.exp); kit(c, bk); if(!c.name || c.name === 'New hero') c.name = 'Pip'; },
+  qstart(c){ const key = keyFor(c), bk = B()[key]; if(!bk || c.g || !c.gqReady) return; const keep = c.gqCarried === key ? clone(c.sf || {}) : null; start(c, key); if(keep) Object.assign(F(c), keep); },
   qchoose(c, i){ const st = cur(c); if(!st || st.t !== 'choose') return; const o = st.o[num(i)]; if(!o || (o[2] && !test(c, o[2]))) return; nxt(c, o[1]); },
   qgoto(c){ const st = cur(c); if(!st || st.t !== 'goto') return; st.go = 1; run(c); },
   qroll(c){ rollDo(c); },
@@ -332,7 +402,7 @@ const Acts = {
     buildRound(c, st, true); },
   qaim(c){ F(c).aim = !F(c).aim; },
   qtgt(c, i){ const f = c.g && c.g.fight; if(f) f.tgt = num(i); },
-  qwpn(c, v){ if(['ej','dagger','fist'].includes(v)) F(c).wpn = v; },
+  qwpn(c, v){ const T = WPN(c); if(['ej','dagger','fist'].includes(v) || (T && T[v] != null && has(c, v))) F(c).wpn = v; },
   qatk(c){ const st = cur(c), f = c.g && c.g.fight; if(!st || !f || f.queue[0] !== 'you') return; const x = target(c); if(!x) return; const d = roll(2); rec('Your strike', d, 6, 0, `${myNeed(c, st)} or more hits`);
     if(luck(c) && !f.luckAsk){ const need = myNeed(c, st), tot = sum(d); f.luckDice = d; f.luckAsk = true; f.last = `You roll ${tot}${tot < need ? ` (a miss: ${need} needed)` : ''}.`; return; }
     strikeAt(c, st, x, d); afterYou(c, st); },
@@ -356,20 +426,48 @@ const Acts = {
     if(f.antidote){ f.antidote = false; inv(c).splice(inv(c).indexOf('Antidote Spell scroll'), 1); f.last += ' Your Antidote Spell saves you.'; }
     if(f.venom){ f.venom = false; const v = roll(2); rec('Spider venom', v, 6, 0, '6 or more and you live'); if(sum(v) < 6){ if(has(c, 'Antidote Spell scroll')){ inv(c).splice(inv(c).indexOf('Antidote Spell scroll'), 1); f.last += ` The venom (${sum(v)}) would kill you, but your Antidote Spell saves you.`; } else { f.last += ` The venom (${sum(v)}) kills you.`; c.lp = 0; } } else f.last += ` You throw off the venom (${sum(v)}).`; }
     afterFoe(c, st); },
+  qcast(c, k){ const st = cur(c), f = c.g && c.g.fight;
+    if(f){ if(f.queue[0] !== 'you') return; const z = (SPL(c) || []).find(y => y.k === k); if(!z || !z.fight || (k === 'invis' && !st.invis)) return; const x = target(c);
+      const ok = castRoll(c, k); if(ok === null) return; if(ok === 'dead'){ c.g.fight = null; return die(c, 'The spell costs your last LIFE POINTS.'); }
+      if(!ok){ f.last = `${z.n} fails.`; return afterYou(c, st); }
+      if(k === 'panic'){ f.panic = 1; f.last = 'P.A.N.I.C.: a spinning wall of light takes 4 more off every blow.'; }
+      else if(k === 'pow'){ f.pow = 1; f.last = 'P.O.W.: your next blow does 10 more.'; }
+      else if(k === 'pill'){ x.held = 3; x.laugh = true; f.last = `P.I.L.L.: ${x.n} falls about laughing and misses three turns.`; }
+      else if(k === 'pad'){ if(x.kill) x.dead = true; else x.lp = Math.max(0, x.lp - 10); f.last = `P.A.D.: the dart hits ${x.n} for 10 (${x.lp} left).`; }
+      else if(k === 'pir'){ f.pir = 1; f.last = 'Pi R Squared: from now on you strike twice each turn.'; }
+      else if(k === 'invis'){ f.invis = 1; f.last = st.invis.why || 'You are invisible.'; }
+      else { spellOut(c, k); f.last = z.n + ' works.'; }
+      return afterYou(c, st); }
+    const z = (SPL(c) || []).find(y => y.k === k); if(!z || !z.out || busy(c)) return; const ok = castRoll(c, k); if(ok === 'dead') return die(c, 'The spell costs your last LIFE POINTS.'); if(ok) spellOut(c, k); },
+  qcasts(c){ const st = cur(c); if(!st || st.t !== 'cast') return; const ok = castRoll(c, st.k); if(ok === null) return; if(ok === 'dead') return die(c, 'The spell costs your last LIFE POINTS.'); if(ok) spellOut(c, st.k); nxt(c, ok ? st.y : st.n); },
+  qcastno(c){ const st = cur(c); if(!st || st.t !== 'cast' || !st.no) return; nxt(c, st.no); },
+  qbuy(c, v){ const st = cur(c); if(!st || st.t !== 'shop') return; const [g, i] = String(v).split(':').map(Number), it = shopItem(c, g, i); if(!it) return; const [n, pr, o] = it, b = c.g.bought = c.g.bought || {};
+    if(money(c) < pr || (o && o.one && b[g + ':' + i])) return; setMoney(c, money(c) - pr); b[g + ':' + i] = num(b[g + ':' + i]) + 1;
+    if(o && o.k) c[o.k] = num(c[o.k]) + num(o.n); else inv(c).push(n); say(c, `You buy ${n} for ${sv(pr)} Silver Pieces.`); },
+  qsell(c, v){ const st = cur(c); if(!st || st.t !== 'shop') return; const [g, i] = String(v).split(':').map(Number), it = shopItem(c, g, i); if(!it) return; const [n, pr, o] = it, b = c.g.bought || {};
+    if(!num(b[g + ':' + i])) return; if(o && o.k){ if(num(c[o.k]) < num(o.n)) return; c[o.k] = num(c[o.k]) - num(o.n); } else { const j = inv(c).lastIndexOf(n); if(j < 0) return; inv(c).splice(j, 1); }
+    b[g + ':' + i]--; setMoney(c, money(c) + pr); say(c, `You take back ${n}.`); },
+  qshopdone(c){ const st = cur(c); if(!st || st.t !== 'shop') return; c.g.bought = {}; nxt(c, []); },
+  qtelego(c, v){ const st = cur(c); if(!st || st.t !== 'tele') return; if(!v){ nxt(c, []); return; } const i = inv(c).indexOf('Teleportation Spell scroll'); if(i < 0) return; inv(c).splice(i, 1); say(c, `The Teleportation Spell takes you back to Section ${v}.`); c.g.q = []; enter(c, String(v)); },
+  qlolly(c){ const st = cur(c), f = c.g && c.g.fight; if(!f || !has(c, 'magic lollipop') || num(c.lolly) < 1) return; const x = target(c), n = cap(c) - num(c.lp); if(n <= 0) return; c.lolly--; chgLP(c, n, {why:'a lick of the magic lollipop'}); if(x){ x.lp = Math.max(0, x.lp - n); f.last = `The lollipop: you gain ${n} and ${x.n} loses ${n} (${x.lp} left).`; say(c, f.last); } if(!num(c.lolly)){ const j = inv(c).indexOf('magic lollipop'); if(j >= 0) inv(c).splice(j, 1); } if(!live(f).length) return fightEnd(c, st, true); },
   qflee(c){ const st = cur(c); if(!st || st.t !== 'fight' || !st.flee) return; c.g.fight = null; nxt(c, st.flee[1]); },
   qfrroll(c){ const st = cur(c); if(!st || st.t !== 'fr') return; const ok = frRoll(c); nxt(c, ok ? st.y : st.n); },
   qbrroll(c){ const st = cur(c); if(!st || st.t !== 'bribe') return; const d = roll(2), ok = sum(d) >= 8; rec('Bribery', d, 6, 0, '8 or more'); c.gold = Math.max(0, num(c.gold) - st.cost); say(c, `Bribe: ${sum(d)}, ${ok ? 'accepted' : 'refused'}.`); nxt(c, ok ? st.y : st.n); },
-  qpot(c){ if(!c.g || c.g.over || num(c.pot) < 1) return; const d = roll(2); rec('Healing Potion', d, 6, 0, ''); c.pot--; chgLP(c, sum(d), {why:'a dose of Healing Potion'}); },
+  qpot(c){ if(!c.g || c.g.over || num(c.pot) < 1) return; const d = roll(2); rec('Healing Potion', d, 6, 0, ''); c.pot--; chgLP(c, sum(d), {why:'a dose of Healing Potion'}); if(F(c).disease){ delete F(c).disease; say(c, 'The potion cures the disease.'); } },
   qsalve(c){ if(!c.g || c.g.over || num(c.salve) < 1) return; c.salve--; chgLP(c, 3, {why:'the salve'}); },
-  qheal(c){ if(!has(c, 'Healing Spell scroll')) return; inv(c).splice(inv(c).indexOf('Healing Spell scroll'), 1); chgLP(c, cap(c) - num(c.lp), {why:'the Healing Spell'}); },
+  qheal(c){ if(!has(c, 'Healing Spell scroll')) return; inv(c).splice(inv(c).indexOf('Healing Spell scroll'), 1); chgLP(c, cap(c) - num(c.lp), {why:'the Healing Spell'}); if(F(c).disease){ delete F(c).disease; say(c, 'The spell cures the disease.'); } },
   qring(c, v){ if(!has(c, 'magic ring') || F(c).ringUsed) return; F(c).ringUsed = true; if(v === 'r'){ c.ff = num(c.ff) + 1; say(c, 'On your right hand, the ring gives you one more Lightning Bolt.'); } else chgLP(c, 25, {why:'the ring on your left hand', over:true}); },
   qsleep(c){ if(!c.g || busy(c) || !canSleep(c)) return; const bk = book(c), d = roll(1); rec('Sleep', d, 6, 0, '5 or 6 to rest safely');
     if(d[0] >= 5){ say(c, `You roll ${d[0]}: a safe sleep.`); c.g.q.unshift({t:'roll', q:'A safe sleep: two dice of LIFE POINTS back', n:2, heal:true, why:'a safe sleep', luck:false}); return; }
     say(c, `You roll ${d[0]}: you are headed for the Dreamtime.`); F(c).sleptAt = c.g.sec; F(c).dreamQ = clone(c.g.q); c.g.q = [{t:'roll', q:'Enter the Dreamtime: two dice', n:2, luck:false, tbl:[[2, 12, [{t:'fn', f:'dreamGo'}]]]}]; },
-  qtele(c){ if(!has(c, 'Teleportation Spell scroll') || !c.g || c.g.over) return; inv(c).splice(inv(c).indexOf('Teleportation Spell scroll'), 1); const bk = book(c); say(c, 'The Teleportation Spell takes you back to the start of the adventure, alive, with all you carry.'); c.g.q = []; enter(c, bk.restart || 'forest'); },
+  qsnuff(c){ if(!c.g || c.g.over || !has(c, 'snuffbox of healing snuff')) return; if(F(c).snuffAt === c.g.sec + ':' + (c.path || []).length){ say(c, 'A second pinch in the same Section: the snuff sends you to 14.'); return die(c); }
+    F(c).snuffAt = c.g.sec + ':' + (c.path || []).length; const d = roll(4); rec('Healing snuff', d, 6, 0, ''); chgLP(c, sum(d), {why:'a pinch of the healing snuff'}); },
+  qstew(c){ if(!c.g || c.g.over) return; const j = inv(c).indexOf('bowl of Residenter stew'); if(j < 0) return; inv(c).splice(j, 1); chgLP(c, cap(c) - num(c.lp), {why:'the Residenter stew'}); if(F(c).disease){ delete F(c).disease; say(c, 'The stew cures the disease.'); } },
+  qtele(c){ if(!has(c, 'Teleportation Spell scroll') || !c.g || c.g.over) return; if((book(c) || {}).teleAny){ if(busy(c)) return; c.g.q.unshift({t:'tele'}); return; } inv(c).splice(inv(c).indexOf('Teleportation Spell scroll'), 1); const bk = book(c); say(c, 'The Teleportation Spell takes you back to the start of the adventure, alive, with all you carry.'); c.g.q = []; enter(c, bk.restart || 'forest'); },
   qrule(c, v){ const [k, o] = String(v).split(':'); const R = (book(c) || B()[keyFor(c)] || {}).rulings || []; if(!R.some(r => r.k === k) || !['a','b'].includes(o)) return; const f = F(c); f.rul = f.rul || {}; f.rul[k] = o; if(c.g) say(c, `Ruling: ${R.find(r => r.k === k)[o]}.`); },
   qrewind(c, i){ if(!c.g || !c.g.over) return; snapBack(c, i); },
   qagain(c){ c.g = null; c.gqReady = false; },
+  qnext(c){ const bk = book(c); if(!bk || !c.g || c.g.over !== 'win' || !bk.next || !B()[bk.next]) return; const nb = B()[bk.next]; c.book = nb.title; c.g = null; c.path = []; c.gqFor = bk.next; c.gqReady = false; },
   qquit(c){ c.g = null; }
 };
 return {card, A:Acts, keyFor, start, enter, run, test, stepView, rollLP, kit,

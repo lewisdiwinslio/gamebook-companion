@@ -573,6 +573,16 @@ for (ax_,ay_,bx_,by_,ttl,pre) in getattr(H,'INSETS',[]):
             elif kd=='keep': m+=f'<rect x="{A1:.0f}" y="{B1:.0f}" width="{A2-A1:.0f}" height="{B2-B1:.0f}" fill="#e6dcc0" stroke="#2c2117" stroke-width="5"/>'
             else: m+=f'<rect x="{A1:.0f}" y="{B1:.0f}" width="{A2-A1:.0f}" height="{B2-B1:.0f}" fill="none" stroke="#2c2117" stroke-width="1.4" stroke-dasharray="6 4"/>'
             if len(sh_)>5 and isinstance(sh_[5],str): m+=f'<text x="{A1+10:.0f}" y="{B1+20:.0f}" class="lm-lb" style="font-style:italic">{esc(sh_[5])}</text>'
+        elif kd=='ring':
+            # a village stockade drawn as an oval of upright stakes
+            (A1,B1),(A2,B2)=XY(sh_[1],sh_[2]),XY(sh_[3],sh_[4]); cx_,cy_,rx_,ry_=(A1+A2)/2,(B1+B2)/2,(A2-A1)/2,(B2-B1)/2
+            m+=f'<ellipse cx="{cx_:.0f}" cy="{cy_:.0f}" rx="{rx_:.0f}" ry="{ry_:.0f}" fill="#efe3c6" stroke="#2c2117" stroke-width="5"/><ellipse cx="{cx_:.0f}" cy="{cy_:.0f}" rx="{rx_:.0f}" ry="{ry_:.0f}" fill="none" stroke="#b9a274" stroke-width="2"/>'
+            for i_ in range(72):
+                t_=i_*math.pi/36; px_,py_=cx_+rx_*math.cos(t_),cy_+ry_*math.sin(t_); m+=f'<line x1="{px_:.0f}" y1="{py_-4:.0f}" x2="{px_:.0f}" y2="{py_+4:.0f}" stroke="#2c2117" stroke-width="1.2"/>'
+        elif kd=='track':
+            # a street or lane drawn on the book's own map, shown in full with the plan
+            P_=[XY(*q) for q in sh_[1]]; d_='M'+' L'.join(f'{px_:.0f},{py_:.0f}' for px_,py_ in P_)
+            m+=f'<path d="{d_}" fill="none" stroke="#8c7a56" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/><path d="{d_}" fill="none" stroke="#efe3c6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'
         elif kd=='void':
             # the open chasm of a canyon drawn in section: a dark wash with ragged hatching, and its name down the middle
             P_=[XY(*q) for q in sh_[1]]; m+=f'<path d="M'+' L'.join(f'{px_:.0f},{py_:.0f}' for px_,py_ in P_)+' Z" fill="#4a3d2c" opacity=".62" stroke="#2c2117" stroke-width="1.6"/>'

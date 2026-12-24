@@ -1,0 +1,5 @@
+# The Den of Dragons (GrailQuest 2): Merlin's Route Map from the back field, the dark wood and the chasm, the valley of fog,
+# the mirage road to Stonemarten Village, and the volcanic wasteland before Dragon Cavern. Plans: Stonemarten Village from
+# the book's own map, Dragon Cavern from the book's directions, and the Dreamtime.
+import sys; sys.path.insert(0,'/tmp/gq2/map')
+from coords import VO,CO,DO

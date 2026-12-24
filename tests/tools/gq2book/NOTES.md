@@ -1,0 +1,9 @@
+# GQ2 Den of Dragons notes (read from page images)
+- PDF: /tmp/gq2/z/grailquest2.pdf (2 book pages per PDF page). Text: /tmp/gq2/secs.json (173 sections), pg.json (pdf page, half, y).
+- Prelude: Merlin intro pages; "If you have read Castle of Darkness turn to 1, otherwise 2". 1/2 -> EJ+jacket (or EJ given), 3 = carry list (items 1-13), 4 = rules, gold roll (2 dice = GP), shopping, spells, map.
+- Shopping list (silver): Backpack 1, Carpentry Hammer 1, Axe 1, Rope (15m) 2, Torches (doz) 1, Waterbag 1, Tent 10, Sack (six) 1/2, Blanket 1, Lamp 2, Container of oil 1, Climbing spikes (doz) 1/2, Fish-hooks (doz) 1, Harp 5, Lute 4, Horn 3, Bandages (15m) 1/2, Knife 1, Tinderbox 1/2, Stakes (doz) 1/2, Change of clothes 10, Change of boots 5, Parchment (sheet) 1/2, Quill & ink 1, Food pack (5 days) 5, Cooking utensils 10, Healing Potion (1 doz) 3.
+- Weapons (damage, silver): Battleaxe +4 20; Dagger +2 5; Flail +2 5; War Hammer +3 15; Lance +5 40; Mace +4 20; Sword +3 20. Armour: Chainmail -3 100; Leather -2 50; Plate -4 120. 10 silver = 1 gold.
+- Spells (3 LP each cast, max 3 casts each, 7+ on 2d): PANIC (-4 dmg taken), POW (+10 next blow), PILL (foe misses 3 turns), PAD (10 dmg at range, no strike back unless missile), PIP (poison immunity if cast before), PIN (neutralise spell on object), Pi R Squared (two blows per turn this combat), INVISIBILITY (once, 15 LP, only in marked sections), Firefingers (once success -> 10 bolts x10), Fireballs (once success -> 2 x 75). Unused bolts/balls carry.
+- Route map (pdf p23): start X -> 21, 65, 58, 155 (four dotted routes).
+- Village map (pdf p3): Stonemarten Village: 79 (W gate), 20, 28, 61, 52, 44, 50, 39, 40, 66, 30, 34, 47, 60, 54, 72, 38 (E gate), 51, 63, 69, 33, 43, 45; "You enter village here" by 79.
+- Experience 1/fight or puzzle; 20 = 1 PERM LP; up to 10 PERM carry.

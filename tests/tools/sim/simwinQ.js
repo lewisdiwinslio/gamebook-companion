@@ -8,18 +8,28 @@ let s = 99; const R = () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return 
 let s2 = 7; const R2 = () => { s2 = (s2 * 1103515245 + 12345) & 0x7fffffff; return s2 / 0x80000000; };
 const api = {esc: x => String(x).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[m]), rnd: n => 1 + Math.floor(R() * n), roll: n => Array.from({length: n}, () => 1 + Math.floor(R() * 6)), sum: a => a.reduce((x, y) => x + y, 0), num: x => +x || 0, rec: () => {}, lib: () => ({}), mapView: () => '', lastRoll: () => '', cover: () => ''};
 const G = window.GQG(api), bk = BOOKS[key];
+/* CARRY=1: first replay the previous book's golden with the same hero, then carry that Pip on (golden KEY.carry.json) */
+const CARRY = process.env.CARRY ? JSON.parse(fs.readFileSync('/tmp/rt/golden/' + bk.carryFrom + '.json')) : null;
+if(CARRY) require('/home/claude/gamebook/books/' + bk.carryFrom + '.js');
+function heroFromPrev(){ const pk = bk.carryFrom, pb = BOOKS[pk], g = CARRY; s = g.seed; s2 = g.seed * 3 + 1; const c = {name:'Pip', book:pb.title, sys:'gq'}; G.A.qnew(c); G.A.qstart(c);
+  let i = 0; for(const [a, v] of g.acts){ c._num = '61'; c._poem = Array.from({length: 12}, (_, j) => 'line ' + j).join('\n'); if(c.g && c.g.q[0] && c.g.q[0].t === 'secret' && c.g.sec === '101') c._num = '102'; G.A[a](c, v); i++; }
+  if(!(c.g && c.g.sec === g.goal)) throw new Error('previous golden did not reach its goal');
+  /* play on to the end of the previous book */
+  let n = 0; while(c.g && !c.g.over && n++ < 50){ const h = G.card(c); const m = h.match(/data-a="(qchoose|qgoto|qroll)"(?: data-v="([^"]*)")?/); if(!m) break; G.A[m[1]](c, m[2]); }
+  if(!(c.g && c.g.over === 'win')) throw new Error('previous book not won: ' + (c.g && c.g.sec));
+  c.g = null; c.book = bk.title; c.gqReady = false; return c; }
 const tgts = (x, o) => { if(!x || typeof x !== 'object') return o; if(Array.isArray(x)){ x.forEach(y => tgts(y, o)); return o; } if(x.t === 'goto' && x.to != null) o.add(String(x.to)); for(const k in x) if(k !== 't') tgts(x[k], o); return o; };
 const E = {}; for(const [id, sec] of Object.entries(bk.S)) E[id] = [...tgts(sec.s, new Set())];
 const distTo = goal => { const D = {[goal]:0}; let ch = true; while(ch){ ch = false; for(const [id, ts] of Object.entries(E)){ let m = Infinity; for(const t of ts) if(D[t] != null) m = Math.min(m, D[t] + 1); if(m < Infinity && (D[id] == null || m < D[id])){ D[id] = m; ch = true; } } } return D; };
-const MODE = process.env.MODE || 'find', GOLD = '/tmp/rt/golden/' + key + '.json';
+const MODE = process.env.MODE || 'find', GOLD = '/tmp/rt/golden/' + key + (process.env.CARRY ? '.carry' : '') + '.json';
 const gold0 = MODE === 'check' ? JSON.parse(fs.readFileSync(GOLD)) : null;
 const GOAL = gold0 ? gold0.goal : process.env.GOAL || '135', PRE = 0;
 let WAY = (gold0 ? gold0.way : process.env.WAY || '').split(',').filter(Boolean).concat([GOAL]), WD = WAY.map(distTo), wayI = 0;
 const skip = ['qquit','qagain','qrewind','qrule','qnew','qstart','qaim','qtgt','qsleep','qtele','qsecretno','qflee'];
 const st0c = c => (c.g && c.g.q[0] || {}).t;
 function play(seed0, acts){ s = seed0; s2 = seed0 * 3 + 1; wayI = 0;
-  const c = {name: 'Pip', book: bk.title, sys: 'gq'}; const rec = [];
-  G.A.qnew(c); G.A.qstart(c);
+  const c = CARRY ? heroFromPrev() : {name: 'Pip', book: bk.title, sys: 'gq'}; const rec = [];
+  s = seed0; s2 = seed0 * 3 + 1; if(CARRY) G.A.qcarry(c); else G.A.qnew(c); G.A.qstart(c); if(CARRY && !(c.sf || {}).carried) throw new Error('not carried');
   let steps = 0, reached = false;
   while(c.g && !c.g.over && steps < 6000){
     if(c.g.sec === GOAL){ reached = true; break; }

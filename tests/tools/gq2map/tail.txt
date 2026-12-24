@@ -1,0 +1,28 @@
+COAST=[(-3.0,-4.0),(73.0,-4.0),(73.0,53.0),(-3.0,53.0)]
+ISLES=[]
+LAKES=[]
+RIVERS=[([(6.0,0.4),(8.0,4.4),(10.0,9.0),(12.2,11.0),(15.6,12.4),(20.4,14.6)],0.22)]
+REGIONS=[('woods',[(10.4,10.6),(16.6,9.6),(22.6,17.0),(22.6,24.2),(18.6,27.2),(11.8,27.6),(10.4,20.0)]),
+ ('hills',[(8.6,0.6),(16.0,0.4),(16.6,5.4),(9.0,5.8)]),
+ ('grass',[(21.8,18.8),(30.0,18.4),(30.6,28.4),(22.0,28.8)]),
+ ('peaks',[(18.4,29.4),(28.6,29.2),(29.0,35.2),(18.6,35.4)])]
+REGION_LABELS=[('The dark wood',19.4,12.6,0,'w_wood'),('The valley of fog',13.2,1.4,0,'w_valley'),('Stonemarten: see the plan',25.0,15.4,0,'v_x'),
+ ('The volcanic wasteland',23.4,35.0,0,'w_waste'),('Merlin\u2019s Route Map',6.0,34.6,0,'w_field')]
+INSETS=[(VO[0],VO[1]-0.2,VO[0]+33.4,VO[1]+15.8,'Stonemarten Village, from the map at the front of the book','v_'),
+ (CO[0],CO[1]-0.2,CO[0]+33.4,CO[1]+32.6,'Dragon Cavern','c_'),(DO[0],DO[1]-0.2,DO[0]+33.0,DO[1]+8.4,'The Dreamtime: the chambers of your dreams','d_')]
+from coords import SHAPES as INSET_SHAPES
+INSET_WATER={'c_':[('poly',[(CO[0]+22.2,CO[1]+15.2),(CO[0]+27.3,CO[1]+12.4),(CO[0]+29.4,CO[1]+13.4),(CO[0]+26.8,CO[1]+17.8),(CO[0]+22.4,CO[1]+17.8)],0)]}
+CITY_ICONS=[(25.4,16.6,'v_','village'),(3.0,36.6,'d_','fly')]
+EXTENT=[(-1.4,-2.4),(71.0,51.6)]
+def build_secs(key):
+    import json
+    S=json.load(open(f'/tmp/dm/{key}.spec.json'))
+    secs={k:[str(s) for s in v[4]] for k,v in P.items()}
+    seen={}
+    for k,ss in secs.items():
+        for s in ss:
+            if s in seen: print('TWICE',s,seen[s],k)
+            seen[s]=k
+    miss=[s for s in S['sections'] if s not in seen and s not in S.get('stay',[])]
+    if miss: print('UNPLACED',miss)
+    return secs

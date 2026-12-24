@@ -1,0 +1,14 @@
+const DREAM = {noArmour:true, noWeapons:true};
+const WAKE = [fn('dreamBack')];
+def('d2', fight([{n:'Brain Teaser', lp:15, auto:5}], {first:'foe', fr:false, you:DREAM, note:'Each pass it makes costs you 5 LIFE POINTS. Fight quickly!', win:WAKE}));
+def('d3', roll('The Vampire\u2019s STRENGTH', 2, [], {k:'vstr', luck:false}), roll('Your STRENGTH', 2, [], {k:'mstr'}), fn('vampChase'));
+def('d4', roll('Which chalice? More than 6 and you choose the wine', 2, [[2, 6, [roll('The poison', 2, [], {hurt:true, why:'the poison'}), ...WAKE]], [7, 12, WAKE]]));
+def('d5', roll('Do you fall? Under 6 and down you go', 2, [[2, 5, [roll('Solid ground or the moat? Under 6 is solid ground', 2, [[2, 5, [lp(-10, 'the fall'), ...WAKE]], [6, 12, [roll('Can you swim? Under 6 and you drown', 2, [[2, 5, [die('You drown in the moat.')]], [6, 12, WAKE]])]]])]], [6, 12, WAKE]]));
+def('d6', roll('How many bees sting you?', 1, [], {hurt:true, why:'bee stings'}), ...WAKE);
+def('d7', roll('Does the goat like celery? Under 6 and he does', 1, [[1, 5, [lp(-5, 'the goat'), ...WAKE]], [6, 6, WAKE]]));
+const JOUST = first => fight([{n:'the Black Knight', lp:25, arm:6, dmg:10}], {first, fr:false, you:{noWeapons:true, dmg:12, arm:5, noArmour:true}, note:'Your armor takes 5 off his damage; his takes 6 off yours. His lance adds 10, yours 12.', win:WAKE});
+def('d8', roll('King Arthur decides who strikes first: 2 to 6, the Black Knight', 2, [[2, 6, [JOUST('foe')]], [7, 12, [JOUST('you')]]], {luck:false}));
+def('d9', roll('Which casket do you open?', 1, [[1, 3, [note('A magical dagger dispatches the Sleep Monster.'), ...WAKE]], [4, 6, [note('Sleep gas: you must Sleep again.'), fn('sleepAgain')]]]));
+def('d10', fn('ogre'));
+def('d11', roll('How many days in the dungeon?', 1, [], {hurt:true, why:'days without food or water'}), ...WAKE);
+def('d12', roll('Waves of blue fire left to the Sorcerer', 1, [], {k:'swaves', luck:false}), roll('Waves left to you', 1, [], {k:'mwaves'}), fn('waves'));

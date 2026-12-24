@@ -430,5 +430,13 @@ WALK_EXITS={
 ["r_road",
 "w_edge"],
 ["r_stair",
-"w_edge"]]
+"w_edge"]],
+"gq2": [["c_bones",
+"w_mouth"],
+["v_30",
+"w_waste"],
+["v_38",
+"w_valley"],
+["v_43",
+"w_valley"]]
 }

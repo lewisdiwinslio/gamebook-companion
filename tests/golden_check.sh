@@ -5,7 +5,7 @@ for g in /tmp/rt/golden/*.json; do b=$(basename $g .json); k=${b%%.*}; tag=${b#*
   if grep -q '"fl": *1' $g; then out=$(MODE=check node simwinF.js $k /home/claude/gamebook/books/$k.js 1 2>&1 | tail -1)
   elif grep -q '"gd": *1' $g; then out=$(MODE=check node simwinK.js $k /home/claude/gamebook/books/$k.js 1 2>&1 | tail -1)
   elif grep -q '"cr": *1' $g; then out=$(MODE=check TAG=$tag node simwinX.js $k /home/claude/gamebook/books/$k.js 1 2>&1 | tail -1)
-  elif grep -q '"gq": *1' $g; then out=$(MODE=check node simwinQ.js $k /home/claude/gamebook/books/$k.js 1 2>&1 | tail -1)
+  elif grep -q '"gq": *1' $g; then out=$(MODE=check CARRY=${tag:+1} node simwinQ.js $k /home/claude/gamebook/books/$k.js 1 2>&1 | tail -1)
   elif grep -q '"wot": *1' $g; then out=$(MODE=check TAG=$tag node simwinW.js $k /home/claude/gamebook/books/$k.js 1 2>&1 | tail -1)
   elif grep -q '"lw": *1' $g; then out=$(MODE=check node simwinL.js $k /home/claude/gamebook/books/$k.js 1 2>&1 | tail -1)
   elif grep -q '"sor": *1' $g; then out=$(MODE=check TAG=$tag node simwinS.js $k /home/claude/gamebook/books/$k.js 1 2>&1 | tail -1)
