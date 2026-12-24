@@ -1,0 +1,20 @@
+def(601, ch('The greybeard will not defend himself.', ['Leave him, with a threat', 430], ['Kill him before he can do harm', 530]));
+def(602, weapon('sharp knife', 1, 0), ch('Face the serpent with the knife.', ['Dive in to attack', 361], ['Strike from the ship', 484]));
+def(603, nohint(0, 1, 158, 'knowing Knossos before you get there'));
+def(604, to(234));
+def(605, iff('hon>=5', [ch('Sacrifice 2 Honor to your patron and 3 to Hecate?', ['Sacrifice them', [hon(-5), to(458)]], ['No', 585])], [to(585)])); /* hint from 585 */
+def(606, to(517));
+def(607, to(120));
+def(608, ch('A wild old man runs at you.', ['Attack him', 601], ['Stay and try to understand him', 418]));
+def(609, nohint(0, 1, 589, 'fearing crowds and the sea'));
+def(610, drop('corn-ear brooch'), flag('betBlue'), to(391));
+def(611, to(475));
+def(612, to(337));
+def(613, strip('weapons'), hon(-1), to(320));
+def(614, sh(1), to(575));
+def(615, hon(6), weapon('Crommyon spear', 3, 1), to(378));
+def(616, fight([['the bear', 6, 13]], {win:[to(526)], retreat:210, zeus:362}));
+def(617, hon(8), to(384));
+def(618, to(474));
+def(619, fn('storm619'), to(363));
+def(620, nohint(0, 1, 216, 'bothering the gods'));

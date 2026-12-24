@@ -32,6 +32,9 @@ for k in gq1; do [ -f $W/books/$k.js ] || continue; for rr in "" 1; do R=$(cd /t
 echo "== 3f. Golden Dragon simulations (every section, random play, and again with random rulings and long walks from 1: no errors, no stuck states, every section reached)"
 for k in gd1; do [ -f $W/books/$k.js ] || continue; for rr in "" 1; do R=$(cd /tmp/sim && RUL=$rr LONG=${rr:+40} SEED=${rr:-99}${rr:+7} node simgd.js $k $W/books/$k.js 4 all 150 2>&1)
   echo "$R" | grep -q "errs 0 {}" && echo "$R" | grep -q "stuck {}" && echo "$R" | grep -q "unseen 0" && echo "  ok $k${rr:+ (rulings)}" || { echo "  FAIL $k $(echo $R | tr '\n' ' ' | cut -c1-300)"; FAIL=1; }; done; done
+echo "== 3g. Cretan Chronicles simulations (every paragraph, random play, and again with random rulings and long walks from 1: no errors, no stuck states, every paragraph reached)"
+for k in cr1; do [ -f $W/books/$k.js ] || continue; for rr in "" 1; do R=$(cd /tmp/sim && RUL=$rr LONG=${rr:+40} SEED=${rr:-99}${rr:+7} node simcr.js $k $W/books/$k.js 4 all 150 2>&1)
+  echo "$R" | grep -q "errs 0 {}" && echo "$R" | grep -q "stuck {}" && echo "$R" | grep -q "unseen 0" && echo "  ok $k${rr:+ (rulings)}" || { echo "  FAIL $k $(echo $R | tr '\n' ' ' | cut -c1-300)"; FAIL=1; }; done; done
 echo "== 4. every map: every possible move drawn (checkall) and no crowded labels"
 for k in $(node -e "global.window={};require('$W/books/maps.js');console.log(Object.keys(window.BOOKMAPS).join(' '))"); do
   if [ -f /tmp/dm/$k.spec.json ] || [ -f /tmp/dm/$k.items.json ]; then R=$(cd /tmp/dm && python3 checkall.py $k 2>&1 | tail -1); echo "$R" | grep -qE "(^| )0( |$)|fail(ure)?s?: ?0|0 fail" && echo "  ok moves $k" || { echo "  FAIL moves $k: $R"; FAIL=1; }; fi

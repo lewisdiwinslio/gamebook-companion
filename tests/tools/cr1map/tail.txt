@@ -1,0 +1,12 @@
+def build_secs(key):
+    import json
+    S=json.load(open(f'/tmp/dm/{key}.spec.json'))
+    secs={k:[str(s) for s in v[4]] for k,v in P.items()}
+    seen={}
+    for k,ss in secs.items():
+        for s in ss:
+            if s in seen: print('TWICE',s,seen[s],k)
+            seen[s]=k
+    miss=[s for s in S['sections'] if s not in seen and s not in S.get('stay',[])]
+    if miss: print('UNPLACED',miss)
+    return secs

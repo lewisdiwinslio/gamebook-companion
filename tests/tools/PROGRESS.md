@@ -209,3 +209,18 @@ Standard FF; one potion with one measure (potDoses:1); eat any time (eatAny:4); 
 - Tests: simgd (plain, rulings, long walks), golden path to 290, browser walks at desktop and phone widths.
 - Map: Wistren Wood and the grounds; plans of Tenebron Hall and the crypt (squared paper). cross 0, checkall 0, labels 0.
   Files: tools/gd1map, tools/gd1book, hand/gd1_place.py.
+
+## Bloodfeud of Altheus (Cretan Chronicles 1) — 2026-12-24
+- New engine crg.js (sys 'cr', actions x*): Might and Protection with weapons and armor (helmet, breastplate, shield,
+  Hephaestus' divine arms), Honor and Shame (Zeus strikes when Shame passes Honor), the gods' Favor and Disfavor and your
+  patron's aid, one prayer to Zeus per adventure (and the extra ones the book grants), wounds, retreat and surrender,
+  javelins, the twig-spear and the ruby amulet, hints at the italic paragraphs (+20), and the chariot races at Acharnae.
+- All 620 paragraphs re-read by cropping each one from the page images; every turn-to target checked on the page.
+  The 74 italic paragraphs found from the unreferenced hint paragraphs and checked by eye. 311 and 421 cannot be reached.
+- Rulings (2): keeping Hecate's effigy at 260, and the food offering at 418 without carrying food.
+- Tests: simcr (plain, and with rulings and long walks): no errors, no stuck states, every paragraph seen; golden path to
+  336 (196 taps); browser walks at desktop and phone widths.
+- Map: Greece from Delphi and Thebes to Troezen, the Gulf of Corinth, the Saronic Gulf and the islands of the voyage
+  (Ceos, Cythnos, Melos, Delos, Thera, Cythera) to the coast of Crete; plans of the city of Athens (walls and streets),
+  the palace of Aegeus with the plain outside the walls, and Hecate's chamber. cross 0, checkall 0, labels 0.
+  Files: tools/cr1map, tools/cr1book, hand/cr1_place.py, browser/walkcr1.py.

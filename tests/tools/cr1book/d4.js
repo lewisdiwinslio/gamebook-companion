@@ -1,0 +1,35 @@
+def(201, fight([['the Marathonian bull', 10, 16]], {win:[to(225)], retreat:515, zeus:47, mMod:-2, note:'You hurt your sword-arm: your Might is 2 less in this fight.'}));
+def(202, nohint(1, 0, 182, 'a mystery even to your patron'));
+def(203, patron('Hera'), to(2));
+def(204, to(16));
+def(205, nohint(1, 0, 185, 'fear of the dark'));
+def(206, iff('god:Asclepius=F', [to(187)], [to(369)]));
+def(207, ch('You cannot match their wagers.', ['Offer a gift instead', 113], ['Just watch the races', 9]));
+def(208, fight([['the wolf', 2, 12]], {win:[to(400)], zeus:277, note:'An animal: it will not surrender, and it is too late to retreat.'}));
+def(209, to(588));
+def(210, wound(1, 'the bear\u2019s blow'), to(616));
+def(211, ch('Corinth: where next?', ['Through Pagae to Delphi', 302], ['To Crommyon', 189], ['Stay in Corinth for the night', 204]));
+def(212, ch('Now the water.', ['Drink it', 607], ['Quench the fire with it', 356], ['Sprinkle it on the seed', 101]));
+def(213, god('Athena', 'F'), to(51));
+def(214, die('Stoned by the mob.', 394));
+def(215, fn('lastCoins'), to(92));
+def(216, ch('Two bandits step forward from the gloom.', ['Retreat now (you may not later)', 145], ['Attack', 388]));
+def(217, nohint(1, 0, 197, 'wine connoisseurship ahead of its time'));
+def(218, item('golden amulet'), to(597));
+def(219, roll('Roll one die: has anyone noticed?', 1, [[1, 4, [to(38)]], [5, 6, [to(460)]]]));
+def(220, to(272)); /* hint from 200 */
+def(221, hon(-1, 'attacking from behind'), flag('brigandWd'), to(462));
+def(222, ch('Antiope\u2019s speaker sees you.', ['Attack her before she calls for aid', 544], ['Escape out of the other end of the tent', 343]));
+def(223, to(263));
+def(224, nohint(0, 0, 331, 'avoiding the alley')); /* hint from 204: a real action */
+def(225, item('piece of the bull\u2019s horn'), hon(7), to(456));
+def(226, sh(2), strip('weapons'), to(185));
+def(227, sh(1, 'clumsiness'), to(170));
+def(228, god('Asclepius', 'D'), to(536));
+def(229, nohint(1, 1, 588, 'distrust'));
+def(230, to(49));
+def(231, fight([['Tisiphone', 4, 18, {divine:true}], ['Alecto', 4, 18, {divine:true}], ['Megaera', 4, 18, {divine:true}]], {atSW1:83, surrender:153, retreat:520, zeus:463}));
+def(232, sh(2), god('Dionysus', 'F'), to(13));
+def(233, fn('lastCoins'), hon(1, 'your pity'), to(536));
+def(234, sh(3, 'serving in your father\u2019s house'), to(383));
+def(235, flag('talosEast'), to(583));
