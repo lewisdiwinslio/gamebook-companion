@@ -10,7 +10,7 @@ const G = window.CRG(api), bk = BOOKS[key];
 const tgts = (x, o) => { if(!x || typeof x !== 'object') return o; if(Array.isArray(x)){ x.forEach(y => tgts(y, o)); return o; } if(x.t === 'goto' && x.to != null) o.add(String(x.to)); for(const k in x) if(k !== 't') tgts(x[k], o); return o; };
 const E = {}; for(const [id, sec] of Object.entries(bk.S)) E[id] = [...tgts(sec.s, new Set())]; for(const i of bk.italic || []) (E[i] = E[i] || []).push(String(+i + 20));
 const distTo = goal => { const D = {[goal]:0}; let ch = true; while(ch){ ch = false; for(const [id, ts] of Object.entries(E)){ let m = Infinity; for(const t of ts) if(D[t] != null) m = Math.min(m, D[t] + 1); if(m < Infinity && (D[id] == null || m < D[id])){ D[id] = m; ch = true; } } } return D; };
-const MODE = process.env.MODE || 'find', GOLD = '/tmp/rt/golden/' + key + '.json';
+const MODE = process.env.MODE || 'find', GOLD = '/tmp/rt/golden/' + key + (process.env.TAG ? '.' + process.env.TAG : '') + '.json';
 const gold0 = MODE === 'check' ? JSON.parse(fs.readFileSync(GOLD)) : null;
 const GOAL = gold0 ? gold0.goal : process.env.GOAL || '336', PRE = gold0 ? gold0.pre : +(process.env.PRE || 0);
 let WAY = (gold0 ? gold0.way : process.env.WAY || '').split(',').filter(Boolean).concat([GOAL]), WD = WAY.map(distTo), wayI = 0;

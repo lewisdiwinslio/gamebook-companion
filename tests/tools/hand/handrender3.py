@@ -323,6 +323,7 @@ if WALL:
         if sea and cx_>sea-20: continue
         wallsvg+=f'<rect x="{cx_-9:.0f}" y="{cy_-9:.0f}" width="18" height="18" class="lm-towr"/>'
     for gx,gy in gates: wallsvg+=f'<rect x="{gx-26:.0f}" y="{gy-7:.0f}" width="8" height="14" class="lm-towr"/><rect x="{gx+18:.0f}" y="{gy-7:.0f}" width="8" height="14" class="lm-towr"/>' if any(abs(gy-y_)<2 for y_ in (T,B)) else f'<rect x="{gx-7:.0f}" y="{gy-26:.0f}" width="14" height="8" class="lm-towr"/><rect x="{gx-7:.0f}" y="{gy+18:.0f}" width="14" height="8" class="lm-towr"/>'
+SNB=[]
 # ---- roads, one piece per stretch between two places, shown once you have walked it
 for name,seq,kind in H.ROADS:
     # nearest real place backwards/forwards for each node
@@ -357,6 +358,8 @@ for name,seq,kind in H.ROADS:
         ang=math.degrees(math.atan2(by-ay,bx-ax)); mx,my=(ax+bx)/2,(ay+by)/2
         a=next((k for k in seq[best::-1] if k in H.PLACES),None); b=next((k for k in seq[best+1:] if k in H.PLACES),None)
         items.append({'k':'t','z':5,'s':[],'a':secs.get(a,[]),'b':secs.get(b,[]),'m':f'<text transform="translate({mx:.0f},{my:.0f}) rotate({ang:.1f})" y="4" text-anchor="middle" class="lm-sname">{esc(name.upper())}</text>'})
+        _w=len(name)*9.5/2+6; _ca,_sa=abs(math.cos(math.radians(ang))),abs(math.sin(math.radians(ang)))
+        SNB.append((mx-_w*_ca-8,my-_w*_sa-8,mx+_w*_ca+8,my+_w*_sa+8))
 # ---- places
 def bld(x,y,kind):
     x=round(x); y=round(y)
@@ -630,6 +633,7 @@ boxes=[(a-10,b-10,a+10,b+10) for a,b,_ in road_pts]
 for pts_,w_ in RIVS:
     for (ax,ay),(bx,by) in zip(pts_,pts_[1:]):
         for i in range(8): px_,py_=ax+(bx-ax)*i/8,ay+(by-ay)*i/8; boxes.append((px_-w_/2-4,py_-w_/2-4,px_+w_/2+4,py_+w_/2+4))
+NB0=len(boxes)
 for k,x,y,kind,nm in LABS: boxes.append((x-30,y-30,x+30,y+20))
 for k,x,y,kind,nm in LABS:
     LO=getattr(H,'LABEL_OFF',36)
@@ -677,6 +681,147 @@ for a,b in S['edges']:
     if A and B and A!=B:
         adj=False if not H.ROADS else (any((A in seq and B in seq and abs(seq.index(A)-seq.index(B))<=3) for _,seq,_ in H.ROADS) or reach(A,B))
         if not adj: J.setdefault(tuple(sorted((A,B))),[]).append(f'{a}>{b}')
+# Walks into and out of a plan (WALK_EXITS): a solid road from the place to the edge of its plan, and from the place on
+# the other side a short road pointing the way, each ending in an arrow with the name of the place it leads to.
+# Every other move between places with no road is a real jump (carried off, fallen, dreamt, by magic): dotted.
+try:
+    _sp=importlib.util.spec_from_file_location('ex','/tmp/hand/exits.py'); _EM=importlib.util.module_from_spec(_sp); _sp.loader.exec_module(_EM); _EXL=_EM.WALK_EXITS.get(key,[])
+except FileNotFoundError: _EXL=[]
+EXW=set(frozenset(p) for p in getattr(H,'WALK_EXITS',_EXL))
+INS=[(XY(a,b),XY(c,d),t,pre) for (a,b,c,d,t,pre) in getattr(H,'INSETS',[])]
+def regof(k):
+    for (p1,p2,t,pre) in INS:
+        if k.startswith(pre): return (p1,p2,t,pre)
+    return None
+RSEG=[]
+for _n,seq,_k in H.ROADS:
+    pts=[(PXY(k),k) for k in seq]
+    for (pa,ka),(pb,kb) in zip(pts,pts[1:]): RSEG.append((pa,pb,ka,kb))
+PLP=[(PXY(k),k) for k in H.PLACES]
+def _ccw(a,b,c): return (c[1]-a[1])*(b[0]-a[0])-(b[1]-a[1])*(c[0]-a[0])
+def _xing(a,b,c,d): return (_ccw(a,c,d)*_ccw(b,c,d)<0) and (_ccw(a,b,c)*_ccw(a,b,d)<0)
+def _segd(p,a,b):
+    dx,dy=b[0]-a[0],b[1]-a[1]; t=max(0,min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy+1e-9))); return math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)
+EXSEG=[]
+for (p1,p2,t,pre) in INS: boxes.append((p1[0],p1[1],p1[0]+30+len(t)*10.5,p1[1]+40))
+def _ok(a,b,X,box_out=True):
+    for pa,pb,ka,kb in RSEG+EXSEG:
+        if X in (ka,kb): continue
+        if _xing(a,b,pa,pb): return False
+    for pp,k in PLP:
+        if k!=X and _segd(pp,a,b)<0.45*U: return False
+    if box_out:
+        for (p1,p2,t,pre) in INS:
+            if p1[0]-6<b[0]<p2[0]+6 and p1[1]-6<b[1]<p2[1]+6: return False
+    return True
+def ename(k):
+    n=H.PLACES[k][0]; return 'to '+lc(n)
+def ekind(k):
+    ks=[kind for _n,seq,kind in H.ROADS if k in seq]
+    return 'lane' if any(x in ('lane','door','stair') for x in ks) else 'trail'
+def stub_svg(a,b,kind,label,dry=False):
+    dx,dy=b[0]-a[0],b[1]-a[1]; L=math.hypot(dx,dy)+1e-9; ux,uy=dx/L,dy/L
+    e=(b[0]-ux*9,b[1]-uy*9)
+    # one look on every map: a plain solid way out with an arrow, unlike the dotted line of a jump
+    ln=f'<line x1="{a[0]:.0f}" y1="{a[1]:.0f}" x2="{e[0]:.0f}" y2="{e[1]:.0f}" class="lm-exit"/>'
+    ah=f'<path d="M{b[0]:.0f},{b[1]:.0f} L{b[0]-ux*15-uy*8:.0f},{b[1]-uy*15+ux*8:.0f} L{b[0]-ux*15+uy*8:.0f},{b[1]-uy*15-ux*8:.0f} Z" class="lm-inkf"/>'
+    # the name goes beside the arrow, on whichever side has room
+    w=len(label)*6.9+8; best=None
+    for ox,oy,an in ((-uy*16,ux*16,None),(uy*16,-ux*16,None),(ux*12,uy*12+4,None),(0,-14,'middle'),(0,22,'middle'),(14,6,'start'),(-14,6,'end')):
+        tx,ty=b[0]+ox,b[1]+oy+4
+        an=an or ('start' if ux>0.35 else 'end' if ux<-0.35 else 'middle')
+        bx0=tx if an=='start' else tx-w if an=='end' else tx-w/2; bb=(bx0-3,ty-14,bx0+w+3,ty+6)
+        hit=lambda q: not (bb[2]<q[0] or bb[0]>q[2] or bb[3]<q[1] or bb[1]>q[3])
+        ov=sum(40 for q in boxes[NB0:]+SNB if hit(q))+sum(1 for q in boxes[:NB0] if hit(q))
+        ov+=sum(50 for (p1,p2,t,pre) in INS if not (bb[2]<p1[0] or bb[0]>p2[0] or bb[3]<p1[1] or bb[1]>p2[1]) and not (p1[0]<a[0]<p2[0] and p1[1]<a[1]<p2[1]))
+        if bb[0]<4 or bb[2]>W-4: ov+=100
+        if best is None or ov<best[0]: best=(ov,tx,ty,an,bb)
+    if dry: return best[0]
+    _,tx,ty,an,bb=best; boxes.append(bb)
+    return ln+ah+f'<text x="{tx:.0f}" y="{ty:.0f}" text-anchor="{an}" class="lm-exl">{esc(label)}</text>'
+def exit_end(X,Y,label,free=False):
+    xa=PXY(X); yb=PXY(Y); rg=regof(X); used=[s for s in EXSEG if X in (s[2],s[3])]
+    def angpen(a,b):
+        pen=0; d=math.atan2(b[1]-a[1],b[0]-a[0])
+        for pa,pb,ka,kb in used:
+            d2=math.atan2(pb[1]-pa[1],pb[0]-pa[0]); dd=abs((d-d2+math.pi)%(2*math.pi)-math.pi)
+            if dd<math.radians(35): pen+=10**6
+        return pen
+    tgt=yb; ry=regof(Y)
+    if ry and not rg:
+        ci=[(cx,cy) for cx,cy,pk in getattr(H,'CITY_ICONS',[]) if pk==ry[3]]
+        tgt=XY(*ci[0]) if ci else ((ry[0][0]+ry[1][0])/2,(ry[0][1]+ry[1][1])/2)
+    want=math.atan2(tgt[1]-xa[1],tgt[0]-xa[0]); cands=[]
+    if rg:
+        (x1,y1),(x2,y2)=rg[0],rg[1]; m=14
+        for th in [i*math.pi/24 for i in range(48)]:
+            ux,uy=math.cos(th),math.sin(th); ts=[]
+            if ux>1e-6: ts.append((x2-m-xa[0])/ux)
+            if ux<-1e-6: ts.append((x1+m-xa[0])/ux)
+            if uy>1e-6: ts.append((y2-m-xa[1])/uy)
+            if uy<-1e-6: ts.append((y1+60-xa[1])/uy)
+            t=min(ts); b=(xa[0]+ux*t,xa[1]+uy*t)
+            if t<0.6*U or t>3.2*U or not _ok(xa,b,X,False): continue
+            dd=0 if free else abs((th-want+math.pi)%(2*math.pi)-math.pi)
+            cands.append((t+dd*1.2*U+angpen(xa,b),b))
+    else:
+        for lim in (4,8):
+            for i in range(-lim,lim+1):
+                for ln_ in (1.5,1.2,1.9):
+                    th=want+i*math.pi/24; b=(xa[0]+math.cos(th)*ln_*U,xa[1]+math.sin(th)*ln_*U)
+                    if not _ok(xa,b,X): continue
+                    cands.append((abs(i)*U*0.3+abs(ln_-1.5)*U+angpen(xa,b),b))
+            if cands: break
+    if rg and not cands:
+        # shut in by its own streets: a short way out pointing towards the other plan
+        (x1,y1),(x2,y2)=rg[0],rg[1]
+        for i in range(48):
+            th=i*math.pi/24
+            for ln_ in (1.4,1.1):
+                b=(xa[0]+math.cos(th)*ln_*U,xa[1]+math.sin(th)*ln_*U)
+                if not (x1+10<b[0]<x2-10 and y1+36<b[1]<y2-10) or not _ok(xa,b,X,False): continue
+                dd=abs((th-want+math.pi)%(2*math.pi)-math.pi)
+                cands.append((dd*U+angpen(xa,b)+(0 if ln_==1.4 else 5),b)); break
+    if not cands: print('  NO ROOM for exit',X,'->',Y); return None
+    cands.sort(key=lambda c:c[0]); b=cands[0][1]; bo=None
+    for c_ in cands[:24]:
+        o_=stub_svg(xa,c_[1],ekind(X),label,dry=True)
+        if o_<40: b=c_[1]; break
+        if bo is None or o_<bo[0]: bo=(o_,c_[1])
+    else:
+        if bo: b=bo[1]
+    EXSEG.append((xa,b,X,'__x'))
+    return stub_svg(xa,b,ekind(X),label)
+GRP={}
+for (A,B),ev in list(J.items()):
+    if frozenset((A,B)) in EXW and regof(A)!=regof(B):
+        for X,Y in ((A,B),(B,A)):
+            ry=regof(Y); gk=('plan',ry[3]) if ry else ('place',Y)
+            g=GRP.setdefault((X,gk),{'Y':[],'e':[]}); g['Y'].append(Y); g['e']+=ev
+        del J[(A,B)]
+def lc(t):
+    w=t.split(' ')[0]
+    return t[0].lower()+t[1:] if w in LOWER_FIRST else t
+LOWER_FIRST={'The','A','An','Your','Where','Three','Two','Four','Top','Behind','Inside','Outside','Under','Near','At','By','In','On','Deep','Off','Beyond','Above','Below','Across','Plan'}
+# a place in a plan with three or more ways out onto the map gets one arrow, 'out of' the plan
+_cnt={}
+for (X,gk) in GRP:
+    if gk[0]=='place' and regof(X): _cnt[X]=_cnt.get(X,0)+1
+for X,n in _cnt.items():
+    if n<3: continue
+    m={'Y':[],'e':[]}
+    for key_ in [k_ for k_ in list(GRP) if k_[0]==X and k_[1][0]=='place']:
+        g=GRP.pop(key_); m['Y']+=g['Y']; m['e']+=g['e']
+    GRP[(X,('out',regof(X)[3]))]=m
+for (X,gk),g in sorted(GRP.items(),key=lambda kv:(-len(kv[1]['Y']),kv[0][0])):
+    Y=g['Y'][0]
+    if gk[0] in ('plan','out'):
+        t=[ttl for (p1,p2,ttl,pre) in INS if pre==gk[1]][0]
+        t=re.sub(r'^Plan of (the )?','',t); label=('to ' if gk[0]=='plan' else 'out of ')+lc(t)
+    else: label=ename(Y)
+    sv=exit_end(X,Y,label,free=(gk[0]=='out'))
+    if sv: items.append({'k':'j','z':5,'e':sorted(set(g['e'])),'m':'<g class="lm-ex">'+sv+'</g>'})
+nw=[p for p in EXW if not any(frozenset(k)==p for k in list(J.keys()))]
 for (A,B),ev in J.items():
     (ax,ay),(bx,by)=PXY(A),PXY(B); mx,my=(ax+bx)/2,(ay+by)/2; nx,ny=-(by-ay),(bx-ax); L=math.hypot(nx,ny)+1e-6
     mx+=nx/L*min(50,L*.18); my+=ny/L*min(50,L*.18)
@@ -692,6 +837,7 @@ CSS='''<style>.lm-ink{fill:none;stroke:#2c2117;stroke-width:1.3}.lm-ink2{stroke:
 .lm-raft{stroke:#7a2e1f;stroke-width:3;stroke-dasharray:1 6;stroke-linecap:round}.lm-bore{stroke:#2c2117;stroke-width:8;stroke-linecap:round;stroke-dasharray:9 3}.lm-bore2{stroke:#9c8a64;stroke-width:4;stroke-linecap:round}
 .lm-inset{font:bold 15px "DejaVu Serif",serif;fill:#2c2117;letter-spacing:1.5px}.lm-region{font:italic 16px "DejaVu Serif",Georgia,serif;fill:#5a4530;letter-spacing:4px;opacity:.85}
 .lm-jump{fill:none;stroke:#7a2e1f;stroke-width:1.6;stroke-dasharray:2 4}
+.lm-exit{fill:none;stroke:#5a4530;stroke-width:2.6;stroke-linecap:round}.lm-exl{font:italic 11.5px "DejaVu Serif",Georgia,serif;fill:#2c2117;paint-order:stroke;stroke:#efe3c6;stroke-width:3.5px;stroke-linejoin:round}
 .lm-sname{font:bold 10.5px "DejaVu Serif",Georgia,serif;letter-spacing:2px;fill:#5a4530}
 .lm-lb{font:italic 13.5px "DejaVu Serif",Georgia,serif;fill:#2c2117;paint-order:stroke;stroke:#efe3c6;stroke-width:4px;stroke-linejoin:round}
 .lm-title{font:bold 26px "DejaVu Serif",serif;fill:#2c2117;letter-spacing:3px}</style>'''

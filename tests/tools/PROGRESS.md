@@ -224,3 +224,15 @@ Standard FF; one potion with one measure (potDoses:1); eat any time (eatAny:4); 
   (Ceos, Cythnos, Melos, Delos, Thera, Cythera) to the coast of Crete; plans of the city of Athens (walls and streets),
   the palace of Aegeus with the plain outside the walls, and Hecate's chamber. cross 0, checkall 0, labels 0.
   Files: tools/cr1map, tools/cr1book, hand/cr1_place.py, browser/walkcr1.py.
+
+## Fixes after Bloodfeud of Altheus — 2026-12-24
+- Italics: every paragraph number of Bloodfeud of Altheus checked on the page images; exactly the 74 listed are italic.
+- Athens plan redrawn so every turn reads as the book says it: left to the stoning and on into the city, right to the
+  bard; past the bard, left to the poor dwellings, right to the grand houses; at the crossroads, right deeper in, the
+  narrow street straight on. The palace plan laid out so the ways out to Marathon and the Piraeus reach the edge.
+- Plan exits on every map with plans (13): walks into and out of a plan are solid lines with an arrow and "to ..."
+  (one "out of ..." arrow for three or more ways onto the map); only real jumps stay dotted. Each of 154 moves judged
+  from the book's words: 114 walks (tools/hand/exits.py). The map key in the app explains arrows and dotted lines.
+  Label checks (fixlab/overlap) now also catch two labels with the same words overlapping.
+- Winning paths for every patron god (Aphrodite, Ares, Poseidon, Athena, Hera, as well as Apollo), each replayed in
+  the browser tap by tap with the same dice (browser/goldcr1.py) at desktop and phone widths: all reach 336.

@@ -1,0 +1,23 @@
+import json
+X=json.load(open('/tmp/xp.json'))
+# which moves between a plan and the map (or between two plans) are walks, by the book's own words; the rest are real
+# jumps (captured, knocked out, fallen, swept away, dreamt, by magic or a misprint) and stay dotted
+WALK={
+ 'cr1':[0,2,3,4,5,7,9],
+ 'ff10':[0,1,2,3,4,6,7,8,9,10,11,12,13,15,16,18,20,21,22],
+ 'ff24':[0,1,2,3,6,7,9],
+ 'ff2':[0,5,7,9],
+ 'ff7':[0,1,2],
+ 'ff9':[0,1,2],
+ 'fl1':[0,1,2,3,4,5,6,7,8,12,14,15,16,17,18,19,21,22,23,25,27,28,29,30,31,33,34,35,37,44,45],
+ 'gd1':[0,1,2,3,4,6],
+ 'gq1':[1,2,4],
+ 'lw1':[0,3,4],
+ 'lw2':[0,1,2,3,4,5,6,7,8,9,10,11,12],
+ 'lw3':[1,2],
+ 'wot1':[0,1,2,3,4,5,6,7,9,10,12,13,14],
+}
+out={k:[(X[k][i][0],X[k][i][1]) for i in v] for k,v in WALK.items()}
+with open('/tmp/hand/exits.py','w') as f:
+    f.write('# Moves into and out of a plan that are walks (drawn as roads to the edge of the plan, with an arrow).\n# Every other move between places with no road is a real jump, drawn dotted.\nWALK_EXITS='+json.dumps(out,indent=0).replace('[\n','[').replace('\n]',']')+'\n')
+print(sum(len(v) for v in out.values()))

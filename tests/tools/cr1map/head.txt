@@ -19,9 +19,9 @@ RIVERS=[([(-1.0,23.2),(2.0,23.3),(4.2,23.5),(6.0,23.6),(8.4,23.1),(10.6,22.7),(1
 REGIONS=[('peaks',[(-1.0,-1.0),(12.0,-1.0),(12.0,4.2),(8.0,4.4),(4.0,4.8),(-1.0,5.0)]),('hills',[(-1.0,24.0),(13.0,24.0),(13.0,40.8),(-1.0,40.8)]),
  ('woods',[(13.0,-1.0),(21.0,-1.0),(21.0,8.4),(13.0,8.4)]),('grass',[(21.0,-1.0),(44.6,-1.0),(44.6,22.0),(21.0,22.0)])]
 REGION_LABELS=[('Phocis',3.2,9.0,0,'cirrha'),('Boeotia',21.4,8.4,0,'thebes'),('Attica',24.6,17.6,0,'olive'),('The Argolid',4.4,39.6,0,'path'),
- ('The Gulf of Corinth',2.6,12.0,0,'pagae'),('The Saronic Gulf',20.0,26.0,0,'storm1'),('The Aegean Sea',39.6,20.0,0,'ceos'),
+ ('The Gulf of Corinth',2.2,11.2,0,'pagae'),('The Saronic Gulf',20.0,26.0,0,'storm1'),('The Aegean Sea',39.6,20.0,0,'ceos'),
  ('The Sea of Crete',28.0,39.4,0,'thera'),('Crete',38.4,46.8,0,'crete'),('Athens',32.6,15.6,0,'a_gate')]
-CITY_ICONS=[(32.6,13.8,'a_')]
+CITY_ICONS=[(32.6,13.8,'a_'),(32.6,13.8,'p_')]
 INSETS=[(45.0,0.0,69.0,24.8,'The city of Athens','a_'),(45.0,25.4,62.8,47.4,'The palace of Aegeus, and beyond the walls','p_'),
  (63.4,25.4,69.0,37.4,'Hecate\u2019s chamber','d_')]
 INSET_SHAPES={'p_':[('hline',45.4,37.6,62.4,37.6,'the palace','outside the walls')],'a_':[('wall',46.0,1.4,68.0,23.0),('blocks',46.4,1.8,67.6,22.6)]}

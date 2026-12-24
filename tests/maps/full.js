@@ -12,5 +12,5 @@ for(const it of R.items) for(const x of (it.e||[])) e[x]=1;
 const bkKey=Object.keys(window.BOOKS).find(k=>k===key)||key;
 const c={name:'X',sys:'tt',maps:{[key]:{n,e}},g:null,book:(window.BOOKS[key]||{}).title};
 let html=GD.mapView(c,key);
-fs.writeFileSync(`/tmp/mx/${key}.html`,`<html><body style="margin:0;background:#fff">${html.match(/<div class="gmapsvg[\s\S]*?<\/svg><\/div>/)[0]}</body></html>`);
+fs.writeFileSync(`/tmp/mx/${key}.html`,`<html><head><meta charset="utf-8"></head><body style="margin:0;background:#fff">${html.match(/<div class="gmapsvg[\s\S]*?<\/svg><\/div>/)[0]}</body></html>`);
 console.log(key, R.W, R.H);

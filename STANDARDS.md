@@ -82,6 +82,10 @@ The browser walk-through on a computer screen and the full page-by-page read-thr
 - The map fills in as you travel: places when visited, roads when walked, stubs for ways seen but not taken, dotted
   lines only for jumps actually taken (magic, trapdoors, being carried off). A red ring marks where you are, and the
   map scrolls to it. Unexplored ground stays covered (trees or blocks over hidden trails).
+- Walking into or out of a plan drawn beside the map (a city, a floor, a palace) is a walk, not a jump: a solid line
+  with an arrow from the place, labeled with where it leads ("to the city of Athens", "to the Cellars"); three or
+  more ways out onto the map from one place become one arrow, "out of" the plan. Each such move is judged walk or jump
+  from the book's own words and listed in tools/hand/exits.py; the arrows cross no road and no label.
 - Check every possible move in the book: after each step you are on the map, the place is drawn, and the way you
   went is shown. Zero failures before it ships. Then look at it full size and in play on a computer screen.
 - Labels: each name once, readable, clear of lines; long corridor descriptions left off.
