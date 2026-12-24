@@ -151,7 +151,7 @@ if COASTP:
         bg+=f'<path d="{d_}" fill="#eadcb4" stroke="#2c2117" stroke-width="2.6" stroke-linejoin="round"/>'
     cd=cd+''.join(' '+d_ for d_ in ISLD)
     # terrain washes
-    WASH={'woods':'#e1d7a8','marsh':'#cad3b4','jungle':'#dcd6a8','hills':'#e2d1a2','valley':'#d8dcaa','sand':'#efe0b4','slope':'#d9c8a4','scrub':'#e6d5a8','grass':'#e3dbaa','snow':'#f4f2ea','ice':'#e1ebec'}
+    WASH={'peaks':'#ddd0b0','woods':'#e1d7a8','marsh':'#cad3b4','jungle':'#dcd6a8','hills':'#e2d1a2','valley':'#d8dcaa','sand':'#efe0b4','slope':'#d9c8a4','scrub':'#e6d5a8','grass':'#e3dbaa','snow':'#f4f2ea','ice':'#e1ebec'}
     bg+=f'<clipPath id="lm-isl"><path d="{cd}"/></clipPath><g clip-path="url(#lm-isl)" opacity=".75">'
     for k,P_ in REGS: bg+=f'<path d="{smooth(P_)}" fill="{WASH.get(k,"#e3dbaa")}"/>'
     bg+='</g>'
@@ -211,6 +211,12 @@ if COASTP:
                 if r<0.12: wild+=f'<ellipse cx="{x:.0f}" cy="{y:.0f}" rx="{R.uniform(8,13):.0f}" ry="{R.uniform(3,5):.0f}" fill="#a9bdb9" opacity=".8"/>'
                 elif r<0.45: wild+=f'<path d="M{x-6:.0f},{y+2:.0f} L{x-5:.0f},{y-6:.0f} M{x-1:.0f},{y+2:.0f} L{x:.0f},{y-9:.0f} M{x+4:.0f},{y+2:.0f} L{x+5:.0f},{y-6:.0f}" stroke="#4d5a3a" stroke-width="1.1" fill="none"/>'
                 elif r<0.7: wild+=f'<path d="M{x-8:.0f},{y:.0f} l6,0 m3,0 l7,0" stroke="#5d7f86" stroke-width="1.2"/>'
+            elif k=='peaks':
+                if r<0.5:
+                    s_=R.uniform(11,16); h_=s_*R.uniform(1.1,1.5)
+                    wild+=(f'<path d="M{x-s_:.0f},{y+5:.0f} L{x-s_*.15:.0f},{y-h_:.0f} L{x+s_:.0f},{y+5:.0f}" fill="#efe6cf" stroke="#3b2f22" stroke-width="1.3" stroke-linejoin="round"/>'
+                           f'<path d="M{x-s_*.15:.0f},{y-h_:.0f} L{x+s_:.0f},{y+5:.0f} L{x+s_*.25:.0f},{y+5:.0f} Z" fill="#b9a98a" opacity=".7"/>'
+                           f'<path d="M{x-s_*.15-s_*.32:.0f},{y-h_*.6:.0f} L{x-s_*.15:.0f},{y-h_:.0f} L{x-s_*.15+s_*.36:.0f},{y-h_*.58:.0f} L{x-s_*.05:.0f},{y-h_*.7:.0f} Z" fill="#fbf8ee" stroke="#3b2f22" stroke-width=".8"/>')
             elif k=='hills':
                 if r<0.42: s_=R.uniform(9,13); wild+=f'<path d="M{x-s_:.0f},{y+4:.0f} Q{x:.0f},{y-s_:.0f} {x+s_:.0f},{y+4:.0f}" fill="none" stroke="#3b2f22" stroke-width="1.2"/><path d="M{x+2:.0f},{y-s_/2+2:.0f} l{s_*.5:.0f},{s_*.55:.0f}" stroke="#3b2f22" stroke-width=".7"/>'
             elif k=='slope':
@@ -518,6 +524,9 @@ def extra_bld(x,y,kind):
     if kind=='bell': return f'<path d="M{x-7},{y+6} Q{x-7},{y-9} {x},{y-9} Q{x+7},{y-9} {x+7},{y+6} Z" fill="#a58c63" class="lm-ink2"/><circle cx="{x}" cy="{y+8}" r="2" class="lm-inkf"/>'
     if kind=='poles': return ''.join(f'<line x1="{x-24+i*4.4:.0f}" y1="{y-6}" x2="{x-24+i*4.4:.0f}" y2="{y+6}" class="lm-ink2"/>' for i in range(12))
     if kind=='idol': return f'<rect x="{x-30}" y="{y-24}" width="60" height="48" class="lm-room"/><path d="M{x-8},{y+14} L{x-8},{y-6} Q{x},{y-18} {x+8},{y-6} L{x+8},{y+14} Z" fill="#b8a98a" class="lm-ink2"/><circle cx="{x-3}" cy="{y-6}" r="2" fill="#3f8f4e"/><circle cx="{x+3}" cy="{y-6}" r="2" fill="#3f8f4e"/><path d="M{x-22},{y+6} l6,-8 l6,8 z M{x+16},{y+6} l6,-8 l6,8 z" fill="#8a6a3f" class="lm-ink"/>'
+    if kind=='spire': return (f'<path d="M{x-11},{y+18} L{x-7},{y-30} Q{x},{y-38} {x+7},{y-30} L{x+11},{y+18} Z" fill="#4a4036" stroke="#2c2117" stroke-width="1.6"/>'
+                              f'<path d="M{x-4},{y-24} l3,10 M{x+3},{y-6} l-2,12 M{x-6},{y+4} l4,8" stroke="#8a7a62" stroke-width="1.1"/>'
+                              f'<ellipse cx="{x+2}" cy="{y-40}" rx="16" ry="5" fill="#cfd3d1" stroke="#6b5a3a" stroke-width="1" opacity=".9"/>')
     if kind=='light': return f'<circle cx="{x}" cy="{y}" r="10" fill="#b9cbe8" stroke="#3f6f9a" stroke-width="1.5"/>'
     if kind=='mirror': return f'<rect x="{x-4}" y="{y-14}" width="8" height="28" fill="#cfd9d6" class="lm-ink2"/>'
     if kind=='stairs': return ''.join(f'<line x1="{x-10}" y1="{y-10+i*4}" x2="{x+10}" y2="{y-10+i*4}" class="lm-ink2"/>' for i in range(6))
@@ -561,6 +570,15 @@ for (ax_,ay_,bx_,by_,ttl,pre) in getattr(H,'INSETS',[]):
             elif kd=='keep': m+=f'<rect x="{A1:.0f}" y="{B1:.0f}" width="{A2-A1:.0f}" height="{B2-B1:.0f}" fill="#e6dcc0" stroke="#2c2117" stroke-width="5"/>'
             else: m+=f'<rect x="{A1:.0f}" y="{B1:.0f}" width="{A2-A1:.0f}" height="{B2-B1:.0f}" fill="none" stroke="#2c2117" stroke-width="1.4" stroke-dasharray="6 4"/>'
             if len(sh_)>5 and isinstance(sh_[5],str): m+=f'<text x="{A1+10:.0f}" y="{B1+20:.0f}" class="lm-lb" style="font-style:italic">{esc(sh_[5])}</text>'
+        elif kd=='blocks':
+            (A1,B1),(A2,B2)=XY(sh_[1],sh_[2]),XY(sh_[3],sh_[4]); GB=24
+            for gx_ in range(int(A1)+6,int(A2)-14,GB):
+                for gy_ in range(int(B1)+6,int(B2)-14,GB):
+                    bx_=gx_+GB/2+R.uniform(-2,2); by_=gy_+GB/2+R.uniform(-2,2)
+                    if near_road(bx_,by_,22) or near_place(bx_,by_,36) or R.random()<0.1: continue
+                    w_=R.uniform(13,19); h_=R.uniform(11,17)
+                    m+=f'<rect x="{bx_-w_/2:.0f}" y="{by_-h_/2:.0f}" width="{w_:.0f}" height="{h_:.0f}" class="lm-blk"/>'
+                    if R.random()<.5: m+=f'<line x1="{bx_-w_/2:.0f}" y1="{by_:.0f}" x2="{bx_+w_/2:.0f}" y2="{by_:.0f}" class="lm-roofl"/>'
         elif kd=='circle':
             (cx_,cy_)=XY(sh_[1],sh_[2]); r_=sh_[3]*U
             m+=f'<circle cx="{cx_:.0f}" cy="{cy_:.0f}" r="{r_:.0f}" fill="none" stroke="#2c2117" stroke-width="7"/><circle cx="{cx_:.0f}" cy="{cy_:.0f}" r="{r_:.0f}" fill="none" stroke="#b9a274" stroke-width="3"/><circle cx="{cx_:.0f}" cy="{cy_:.0f}" r="{r_+16:.0f}" fill="none" stroke="#2c2117" stroke-width="1" stroke-dasharray="3 5"/>'
@@ -580,6 +598,9 @@ for (ax_,ay_,bx_,by_,ttl,pre) in getattr(H,'INSETS',[]):
     if pre=='m_' and getattr(H,'MINE_MOUTH',None):
         mx_,my_=PXY(H.MINE_MOUTH); m+=f'<path d="M{mx_-16:.0f},{my_+14:.0f} Q{mx_-14:.0f},{my_-4:.0f} {mx_:.0f},{my_-5:.0f} Q{mx_+14:.0f},{my_-4:.0f} {mx_+16:.0f},{my_+14:.0f} Z" fill="#f6efd6" stroke="#2c2117" stroke-width="1.6"/><text x="{mx_:.0f}" y="{my_+32:.0f}" text-anchor="middle" class="lm-lb">out to the huts</text>'
     items.append({'k':'x','z':0,'s':ss,'m':m})
+for (cx_,cy_,pk) in getattr(H,'CITY_ICONS',[]):
+    X_,Y_=XY(cx_,cy_)
+    items.append({'k':'x','z':4,'s':[x for k_,v in secs.items() if k_.startswith(pk) for x in v],'m':bld(X_,Y_,'village')})
 for (txt,lx,ly,ang,pk) in getattr(H,'REGION_LABELS',[]):
     X_,Y_=XY(lx,ly)
     items.append({'k':'x','z':3,'s':secs.get(pk,[]),'m':f'<text transform="translate({X_:.0f},{Y_:.0f}) rotate({ang})" text-anchor="middle" class="lm-region">{esc(txt.upper())}</text>'})
@@ -618,6 +639,10 @@ for k,x,y,kind,nm in LABS:
         mx_,my_=((bb[0]+bb[2])/2,(bb[1]+bb[3])/2); dn=math.hypot(mx_-x,my_-y)
         if any(math.hypot(mx_-px,my_-py)<dn-8 for kk,px,py,_,_ in LABS if kk!=k): ov+=600
         if bb[0]<2 or bb[2]>W-2: ov+=9000
+        for (iax,iay,ibx,iby,_t,ipre) in getattr(H,'INSETS',[]):
+            if k.startswith(ipre):
+                (IX1,IY1),(IX2,IY2)=XY(iax,iay),XY(ibx,iby)
+                if bb[0]<IX1+8 or bb[2]>IX2-8 or bb[1]<IY1+34 or bb[3]>IY2-8: ov+=9000
         if best is None or ov<best[0]: best=(ov,dx,dy,anc,bb)
     _,dx,dy,anc,bb=best; boxes.append(bb)
     items.append({'k':'l','z':6,'s':secs[k],'m':f'<text x="{x+dx:.0f}" y="{y+dy:.0f}" text-anchor="{anc}" class="lm-lb">{esc(nm)}</text>'})

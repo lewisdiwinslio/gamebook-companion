@@ -172,3 +172,17 @@ Standard FF; one potion with one measure (potDoses:1); eat any time (eatAny:4); 
   and moat) and Quench-heart Keep (moat, walls, the Keep with its ground floor and roof, the vaults) as plans (new:
   INSET_SHAPES). The only crossing is the book's own: the wilderness route crosses the track north from Mortavalon
   (341). cross.py 0; checkall 0 problems; labels 0 overlaps. Files: tools/wot1map, tools/wot1book, tools/hand/wot1_place.py.
+
+## The War-Torn Kingdom (Fabled Lands 1)
+- New engine flg.js (sys 'fl', actions f*): six abilities and Rank, Stamina, Shards, codewords, titles, blessings,
+  resurrection deals, houses, the Merchants' Guild bank and investments, ships with crews and cargo, diseases and
+  poisons, ticks, shops with weapon types and item bonuses; every roll and every "turn to" waits for a tap; the 6
+  pre-made heroes or a profession, with a random name.
+- All 680 sections from the text layer, each checked against the page images: turn-to targets (xcheck), numbers
+  (xnum), Difficulties and foe stats (xpair), codewords (xcw) and the rest (xmisc); every difference explained.
+- Rulings: when a blessing can reroll, and the readings at 166, 310, 473, 574 and 593, and two more (see the book file).
+- Tests: simfl (plain and with every ruling, 80 walks each, long walks of 30): no errors, no stuck states, every section
+  seen; golden path to 384; browser walks at desktop and phone widths.
+- Map: Sokara, its roads, rivers, hills, peaks and coast, with Yellowport, Marlock City and Caran Baru as street-and-wall
+  plans (new: 'peaks', 'spire', INSET_SHAPES 'blocks', CITY_ICONS); cross.py 0; checkall 0 problems; labels 0 overlaps.
+  Files: tools/fl1map, tools/fl1book, tools/hand/fl1_place.py.

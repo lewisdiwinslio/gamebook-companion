@@ -1,0 +1,38 @@
+def(276, ch('The wilderness of north-western Sokara.', ['Visit the castle', 611], ['Head west to the River Grimm', 123], ['Travel north to the mountains', 3], ['Head north-east', 201], ['Head east into the Bronze Hills', 110], ['Go south into the Forest of Larun', 47]));
+def(277, iff(CW('Assassin'), [to(221)], [iff('title:Protector of Sokara', [to(10)], [ch('The militia demand 15 Shards in \u2018taxes\u2019.', ['Hand over 15 Shards', [pay(15, 'the militia\'s taxes'), to(10)], 'gold>=15'], ['Refuse, or you cannot pay', 538])])]));
+def(278, roll('The flinty uplands', 1, [[1, 2, [note('You get lost.'), to(82)]], [3, 4, [note('Nothing happens.')]], [5, 6, [item('wolf pelt')]]]),
+  ch('Open flinty ground.', ['To Venefax', 427], ['West to the Stinking River', 310], ['North to the lake', 135], ['East', 87]));
+def(279, to(400));
+def(280, to(3));
+def(281, ch('The mer-folk leave you.', ['Take the road to Trefoille', 602], ['Take the road to Marlock City', 166]));
+def(282, iff(CW('Armour'), [to(246)], [ch('The temple of Tyrnai.', ['Become an initiate', 636], ['Renounce worship', 514], ['Seek a blessing', 107], ['Make resurrection arrangements', 33], ['Leave the temple', 400])]));
+def(283, ch('The banquet for the ghosts.', ['Stay out at night and watch for the ghosts', 590], ['Follow the river north', 576], ['Follow the river south', 82], ['Head east into the countryside', 278], ['Go west to the main road', 558]));
+def(284, vsRank('Run for your life: one die, less 1, at or under your Rank', 1, 395, 551, {add:-1, addWhy:'less 1'}));
+def(285, rank(), to(244));
+def(286, gold(400, 'a share of the booty'), fn('addCargo', {k:'Spices'}), to(420));
+def(287, to(315));
+def(288, die('Your throat is cut in an alleyway.'));
+def(289, ep(-2, 'the ghoul\'s claws'), flag('ghoulHurt'), to(617));
+def(290, iff(CW('Cutlass'), [to(403)], [iff(CW('Amcha'), [to(512)], [opt('Take up the quest for the head of Amcha One-eye?', ['Take it up', cw('Amcha')]), to(100)])]));
+def(291, fn('initiate', {god:'Elnir', cost:60}), to(316));
+def(292, shop([ROW('Goods', 'Smolder fish', 60, 55), ROW('Goods', 'Silver nugget', 165, 150)], 135, {q:'The market of Cadmium'}));
+def(293, cw('Aid'), to(559));
+def(294, fn('initiate', {god:'Alvir and Valmir', cost:40}), to(220));
+def(295, to(492));
+def(296, AR('MAGIC', 9, 494, 352));
+const KN = (n, a, d, s) => [fn('saveStam'), fight([[n, a, d, s]], {note:'Padded weapons: you get back any Stamina you lose after the fight.', win:[fn('restoreStam'), to(19)], lose:[fn('restoreStam'), to(370)]})];
+def(297, fn('chooseGear'), roll('Which knight do you face?', 1, [[1, 2, KN('Blue Dragon Knight', 3, 8, 6)], [3, 4, KN('Green Dragon Knight', 4, 8, 8)], [5, 6, KN('Red Dragon Knight', 5, 8, 10)]]));
+def(298, drop('amulet of protection'), to(16));
+def(299, roll('Fort Mereth', 1, [[1, 2, [fight([['Drunken soldier', 4, 6, 7]], {win:[opt('Take his axe?', ['Take it', item('axe')])]})]], [3, 4, [note('Nothing happens.')]], [5, 6, [opt('Buy a mandolin (CHARISMA +1) for 100 Shards?', ['Buy it', [pay(100, 'the mandolin'), item('mandolin (CHARISMA +1)')], 'gold>=100'])]]]),
+  ch('Fort Mereth.', ['East into Nerech', [away(PHD, 20, 299)]], ['South-east to Fort Estgard', 472], ['South into the farmlands', 548], ['West on the road to Caran Baru', 458], ['West on the road to the citadel', 518]));
+def(300, fn('houseRoll', {city:'Yellowport'}), {t:'house', city:'Yellowport', then:A(10)});
+def(301, pay(15, 'passage'), to(195));
+def(302, ch('Explore Yellowport by day.', ['The poor quarter', 93], ['The harbor area', 587], ['The area around the palace', 277]));
+def(303, drop('salt and iron filings'), item('ghoul\'s head'), to(100));
+def(304, fight([['Man with eyepatch', 5, 8, 12]], {win:92}));
+def(305, iff('ticked', [to(367)], [tick(), AR('MAGIC', 11, 609, 528)]));
+def(306, item('bag of pearls'), to(85));
+def(307, fn('loseShip', {all:1}), item('silver flute (CHARISMA +2)'), to(10));
+def(308, fn('setStam', {n:1}), {t:'gold', n:0, all:true, why:'taken by the ratmen'}, fn('loseItems'), to(10));
+def(309, iff('wpn1', [to(43)], [to(260)]));
+def(310, iff('ticked', [to(614)], [iff('rul:r310=a', [tick()]), to(283)]));
