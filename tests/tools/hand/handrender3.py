@@ -802,7 +802,7 @@ for (A,B),ev in list(J.items()):
 def lc(t):
     w=t.split(' ')[0]
     return t[0].lower()+t[1:] if w in LOWER_FIRST else t
-LOWER_FIRST={'The','A','An','Your','Where','Three','Two','Four','Top','Behind','Inside','Outside','Under','Near','At','By','In','On','Deep','Off','Beyond','Above','Below','Across','Plan'}
+LOWER_FIRST={'The','A','An','Your','Where','Out','Three','Two','Four','Top','Behind','Inside','Outside','Under','Near','At','By','In','On','Deep','Off','Beyond','Above','Below','Across','Plan'}
 # a place in a plan with three or more ways out onto the map gets one arrow, 'out of' the plan
 _cnt={}
 for (X,gk) in GRP:

@@ -1,0 +1,14 @@
+# At the Court of King Minos (Cretan Chronicles 2): Crete's north coast, the harbor below Knossos and the road south to
+# Pirgos; the palace of Knossos, the labyrinth of Daedalus with its painted halls (laid out by the compass directions the
+# book gives), and the labyrinth after the earthquake are plans beside the map.
+COAST=[(-1.0,3.4),(4.0,3.8),(8.0,3.6),(10.4,4.0),(13.0,3.6),(16.0,3.4),(19.0,3.8),(22.0,4.0),(25.0,3.6),(28.0,3.8),(31.0,3.4),(34.6,3.6),
+ (34.6,23.0),(-1.0,23.0)]
+LAKES=[]
+ISLES=[]
+RIVERS=[]
+REGIONS=[('grass',[(-1.0,4.0),(34.6,4.0),(34.6,15.0),(-1.0,15.0)]),('hills',[(-1.0,15.0),(34.6,15.0),(34.6,23.0),(-1.0,23.0)])]
+REGION_LABELS=[('The Sea of Crete',24.0,1.0,0,'opensea'),('Knossos',15.0,15.4,0,'outside'),('The road to Pirgos',9.0,18.6,0,'pirgos'),('Crete',31.0,20.0,0,'grove')]
+CITY_ICONS=[(15.2,13.2,'k_'),(15.2,13.2,'l_'),(15.2,13.2,'r_')]
+INSETS=[(36.0,0.0,62.2,22.4,'The palace of Knossos','k_'),(0.0,24.0,38.0,55.0,'The labyrinth of Daedalus','l_'),(39.0,25.0,66.0,48.0,'The labyrinth after the earthquake','r_')]
+INSET_SHAPES={}
+EXTENT=[(-1.0,-1.6)]

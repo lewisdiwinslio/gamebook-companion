@@ -1,0 +1,2 @@
+global.window={};require('/home/claude/gamebook/books/cr2.js');const S=window.BOOKS.cr2.S;const D={North:[0,-1],South:[0,1],East:[1,0],West:[-1,0],'Through the doorway':[0,-1]};
+const E=[];for(const [k,s] of Object.entries(S)){for(const st of s.s){if(st.t==='choose')for(const o of st.o){const t=(o[1].find(x=>x.t==='goto')||{}).to;if(D[o[0]]&&t)E.push([k,t,D[o[0]]]);}}}console.log(JSON.stringify(E));

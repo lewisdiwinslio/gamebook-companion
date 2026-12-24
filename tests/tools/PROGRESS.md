@@ -236,3 +236,10 @@ Standard FF; one potion with one measure (potDoses:1); eat any time (eatAny:4); 
   Label checks (fixlab/overlap) now also catch two labels with the same words overlapping.
 - Winning paths for every patron god (Aphrodite, Ares, Poseidon, Athena, Hera, as well as Apollo), each replayed in
   the browser tap by tap with the same dice (browser/goldcr1.py) at desktop and phone widths: all reach 336.
+
+## At the Court of King Minos (Cretan Chronicles 2), 2026-12-24
+- Hero carry-over for the Cretan Chronicles: win Bloodfeud and the next book offers "Carry on as this Altheus" (Honor, Shame, arms, armor, possessions, gods, patron; Zeus once more; unused extra calls and Intelligence carry too). A new Altheus gets the book's own Chronicle Sheet for the patron chosen at 38.
+- All 540 paragraphs written from the page images (OCR read three ways, every "turn to" checked against a cut of the page; 225's west is 122, not 422). The 50 italic paragraphs match the 50 unreferenced hint paragraphs exactly.
+- Book rules: Endurance and Intelligence; the pankration (355) as its own tap-by-tap game; the bluff (445); Crabia's night lessons (subtract 20 at 100 and 171); torch countdown of 40 paragraphs, lamp, or darkness (-2/-2 in labyrinth fights); Hera's sword 8/8 against the divine Minotaur; arms hidden or taken in prison and brought back by Demeter (200). Five rulings.
+- Map: Crete's north coast; the palace of Knossos with a corridor ring round the central court; the painted halls of the labyrinth laid out by the book's compass ways (least squares, then a crossing-free search); the labyrinth after the earthquake from a planar embedding. Every move drawn; walks between plans are arrows; the Minotaur fight and its aftermath are "stay" paragraphs shown where you were.
+- Goldens for every patron that the dice allow, plus a carried hero from the cr1 golden; browser replays of both.

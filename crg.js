@@ -58,6 +58,7 @@ function test(c, t){
   if(t === 'nopatron') return !patron(c);
   if((m = t.match(/^god:(\w+)=([FND])$/))) return godOf(c, m[1]) === m[2];
   if(t === 'zeus') return zeusLeft(c);
+  if(t === 'carried') return !!F(c).carried;
   if(t === 'weapon') return weap(c).length > 0;
   if((m = t.match(/^seen:(.+)$/))) return !!(((c.maps||{})[c.g.book]||{n:{}}).n[m[1]]);
   if((m = t.match(/^rul:(\w+)=(\w)$/))) return rul(c, m[1]) === m[2];
@@ -67,12 +68,15 @@ function test(c, t){
 }
 
 /* ---------- paragraphs ---------- */
+function prevKey(key){ const b = B(), bk = b[key]; if(!bk) return null; const n = +String(bk.id).split(':')[1]; for(const k in b) if(b[k].sys === 'cr' && +String(b[k].id).split(':')[1] === n - 1) return k; return null; }
+const canCarry = (c, key) => { const p = prevKey(key); return !!(p && c.done && c.done[p] === 'win' && c.carry && c.carry.from === p); };
 function keyFor(c){ const b = B(), n = norm(c.book); if(!n) return null; for(const k in b){ if(b[k].sys !== 'cr') continue; const t = norm(b[k].title); if(t && (n === t || n.includes(t) || t.includes(n))) return k; } return null; }
 function newHero(c, bk){ c.mN = 4; c.pN = 10; c.hon = 7; c.sh = 0; c.wd = 0; c.weap = [{n:'club', m:1, p:0}]; c.arm = []; c.inv = (bk.kit || []).slice(); c.gods = {}; c.patron = ''; c.wield = ''; }
-function start(c, key, at){
+function start(c, key, at, carried){
   const bk = B()[key];
   c.g = {book:key, sec:null, q:[], log:[], over:null};
-  c.path = c.path || []; c.sf = {rul:(c.sf || {}).rul};
+  c.path = c.path || []; c.sf = {rul:(c.sf || {}).rul, carried:!!carried};
+  if(carried){ const k = c.carry || {}; if(c.patron === 'Ares') c.sf.ares = true; if(c.patron === 'Athena') c.sf.athena = true; if(k.nohint) c.sf.noHintPen = true; if(num(k.zeusExtra)) c.sf.zeusExtra = num(k.zeusExtra); c.intel = num(k.intel); }
   if(bk.begin) bk.begin(c);
   enter(c, at || bk.start);
 }
@@ -84,6 +88,7 @@ function markWait(a){ if(!Array.isArray(a)) return; for(const x of a){ if(!x || 
 function enter(c, id){
   const bk = book(c), sec = bk.S[id];
   if(typeof globalThis.__enterHook === 'function') globalThis.__enterHook(id);
+  if(bk.onEnter && c.g) bk.onEnter(c, id, H);
   if(!sec){ say(c, `Paragraph ${id} is missing from the guide. Tell Claude about it.`); c.g.q = []; return; }
   const from = c.g.sec; id = String(id);
   if(id !== 'start' && num(c.wd) < 3) snapTake(c, id);
@@ -98,6 +103,7 @@ function enter(c, id){
 function finish(c, kind, why){
   const bk = book(c); c.g.over = kind; c.g.q = []; c.g.fight = null; c.g.zeusTo = null;
   c.done = c.done || {}; c.done[c.g.book] = kind;
+  if(kind === 'win') c.carry = {from:c.g.book, hon:num(c.hon), sh:num(c.sh), weap:clone(weap(c)), arm:clone(c.arm || []), inv:clone(c.inv || []), gods:clone(c.gods || {}), patron:c.patron, wield:c.wield || '', nohint:!!F(c).noHintPen, intel:num(c.intel), zeusExtra:num(F(c).zeusExtra)};
   const Lb = api.lib(), lid = bk.id; Lb[lid] = Lb[lid] || {}; Lb[lid].own = true; Lb[lid].st = kind === 'win' ? 'done' : 'dead';
   if(kind === 'dead'){ mark(c, 'died here'); markK(c, 'dead'); }
   say(c, why || (kind === 'dead' ? 'Altheus is dead.' : 'Your adventure ends here.'));
@@ -107,7 +113,7 @@ function die(c, why, zeusTo){ c.wd = 3; c.g.fight = null; c.g.q = [];
   if(zeusTo && zeusLeft(c)){ c.g.zeus = String(zeusTo); c.g.q = [{t:'zeus'}]; say(c, why || 'You fall, and your life ebbs away.'); return; }
   finish(c, 'dead', why); }
 function shameCheck(c){ if(num(c.sh) > num(c.hon) && c.g && !c.g.over){ finish(c, 'dead', 'Your Shame has risen above your Honor: Zeus strikes you down, and no prayer can save you.'); return true; } return false; }
-const WAITS = ['choose','roll','fight','num','pick','zeus','spend','aid','race','hint'];
+const WAITS = ['choose','roll','fight','num','pick','zeus','spend','aid','race','hint','box','bluff','conceal'];
 function run(c){
   let guard = 0;
   while(c.g && !c.g.over && c.g.q.length && guard++ < 400){
@@ -122,7 +128,7 @@ function run(c){
       case 'wound': c.g.q.shift(); { const b = num(c.wd); wound(c, st.n == null ? 1 : st.n); if(st.set != null) c.wd = st.set; say(c, `You are ${WD[c.wd]}${st.why ? ' · ' + st.why : ''}.`); if(c.wd >= 3) return die(c, 'Your wounds are too many.', st.zeus); } break;
       case 'item': c.g.q.shift(); for(const n of [].concat(st.n)){ inv(c).push(n); say(c, `You take: ${n}.`); mark(c, n); markK(c, 'find'); } break;
       case 'drop': c.g.q.shift(); for(const n of [].concat(st.n)){ const i = inv(c).findIndex(x => nk(x) === nk(n)); if(i >= 0){ inv(c).splice(i, 1); say(c, `${n} is gone.`); } } break;
-      case 'weapon': c.g.q.shift(); weap(c).push({n:st.n, m:num(st.m), p:num(st.p)}); say(c, `You take the ${st.n} (Might ${num(st.m)}, Protection ${num(st.p)}).`); markK(c, 'find'); if(st.wield) c.wield = st.n; break;
+      case 'weapon': c.g.q.shift(); weap(c).push(Object.assign({n:st.n, m:num(st.m), p:num(st.p)}, st.div ? {div:st.div} : {})); say(c, `You take the ${st.n} (Might ${num(st.m)}, Protection ${num(st.p)}).`); markK(c, 'find'); if(st.wield) c.wield = st.n; break;
       case 'armor': c.g.q.shift(); arm(c).push({n:st.n, m:num(st.m), p:num(st.p), k:st.k || nk(st.n)}); say(c, `You take the ${st.n} (Protection ${num(st.p)}${num(st.m) ? ', Might ' + num(st.m) : ''}).`); markK(c, 'find'); break;
       case 'strip': c.g.q.shift(); stripAll(c, st); break;
       case 'god': c.g.q.shift(); { if(patron(c) === st.g && !st.evenPatron){ if(st.ifPatron) { const s = clone(st.ifPatron); markWait(s); c.g.q.unshift(...s); } break; } (c.gods = c.gods || {})[st.g] = st.v; say(c, `${st.g}: ${st.v === 'F' ? 'you are in Favor' : st.v === 'D' ? 'you are in Disfavor' : 'Neutral to you'}.`); } break;
@@ -169,6 +175,8 @@ function initFight(c, st){
   const list = st.foes.map((x, i) => Object.assign({i, wd:0}, clone(x)));
   c.g.fight = {list, rnd:0, last:null, turn:st.first === 'foe' ? 'foe' : 'you', hits:0, kills:0, noRetreat:false, fx:{}};
   if(st.youWd != null) c.wd = Math.max(num(c.wd), st.youWd);
+  if(st.youWdPrev) c.wd = Math.max(num(c.wd), num(F(c)._wdPrev));
+  if(num(F(c).freeHits)){ c.g.fight.fx.free = num(F(c).freeHits) - 1; delete F(c).freeHits; c.g.fight.turn = 'you'; }
   if(F(c).asclepius){ c.g.fight.fx.shield = 1; delete F(c).asclepius; }
   if(F(c).aresOffNext){ F(c).aresOff = true; delete F(c).aresOffNext; c.g.fight.fx.aresBack = true; }
   F(c)._hurt = false; if(st.belly) c.g.fight.fx.belly = 1;
@@ -181,7 +189,8 @@ const alive = f => f.list.filter(x => x.wd < 3 && !(x.out));
 const curFoe = f => f.list.find(x => x.wd < 2 && !x.out) || f.list.find(x => x.wd < 3 && !x.out);
 function foeMight(f, x){ const comp = f.list.filter(y => y !== x && y.wd < 2 && !y.out).length; return num(x.m) + comp; }
 const allSW = (c, f) => num(c.wd) >= 2 && f.list.every(x => x.wd >= 2);
-function fightView(c, st){ const f = c.g.fight, x = curFoe(f), M = might(c, st) + num(st.mMod) + num(f.fx.mMod), P = prot(c, st) + num(st.pMod);
+const bmod = (c, st, k) => { const bk = book(c); const r = bk && bk.fightMod ? bk.fightMod(c, st) : null; return r ? num(r[k]) : 0; };
+function fightView(c, st){ const f = c.g.fight, x = curFoe(f), M = might(c, st) + num(st.mMod) + num(f.fx.mMod) + bmod(c, st, 'm'), P = prot(c, st) + num(st.pMod) + bmod(c, st, 'p');
   const box = y => `<div class="bfoe${y.wd >= 3 || y.out ? ' out' : ''}"><span class="bn">${esc(y.n)} <small>Might ${st.mob ? num(y.m) - f.kills : y === x ? foeMight(f, y) : num(y.m)}, Protection ${num(y.p)}${f.list.length > 1 && y === x ? ' · facing you' : ''}</small></span><span class="bv">${WD[Math.min(3, y.wd)]}</span></div>`;
   const me = `<div class="bfoe"><span class="bn">Might ${M}, Protection ${P}</span><span class="bv">${WD[num(c.wd)]}</span></div>`;
   const card = `<div class="bcard"><div class="bside"><div class="bhead">${f.list.length > 1 ? 'Your foes' : esc(f.list[0].n)}</div>${f.list.map(box).join('')}</div><div class="bvs">vs</div><div class="bside"><div class="bhead">Altheus</div>${me}<div class="hint">Honor ${num(c.hon)} · Shame ${num(c.sh)}</div></div></div>`;
@@ -202,12 +211,13 @@ function fightView(c, st){ const f = c.g.fight, x = curFoe(f), M = might(c, st) 
 function spent(c){ const el = typeof document !== 'undefined' && document.getElementById('xspend'); const v = Math.max(0, Math.min(num(c.hon), num(el ? el.value : c._spend))); if(v){ setHon(c, -v, 'spent in combat'); } c._spend = 0; return v; }
 function hitRoll(n1, d, tot, need){ if(!n1){ const s = sum(d); if(s >= 11) return true; if(s <= 3) return false; return tot >= need; } if(d[0] === 1) return false; return tot >= need; }
 function youStrike(c){ const st = c.g.q[0], f = c.g.fight; if(!st || st.t !== 'fight' || !f || f.turn !== 'you') return; const x = curFoe(f); if(!x) return;
-  const n1 = num(c.wd) >= 2 && !allSW(c, f), sp = spent(c), M = might(c, st) + num(st.mMod) + num(f.fx.mMod) + sp, d = roll(n1 ? 1 : 2), tot = sum(d) + M;
+  const n1 = num(c.wd) >= 2 && !allSW(c, f), sp = spent(c), M = might(c, st) + num(st.mMod) + num(f.fx.mMod) + bmod(c, st, 'm') + sp, d = roll(n1 ? 1 : 2), tot = sum(d) + M;
   const P = st.belly && f.fx.belly ? st.belly : num(x.p) - (st.drain ? num(f.fx.drained) : 0);
   rec('Your thrust', d, 6, M, `${P} or more hits`); f.rnd++;
   const hit = hitRoll(n1, d, tot, P);
   f.last = `You roll ${d.join(' + ')} + ${M} = ${tot}: ${hit ? 'a hit' : 'a miss'}.`; say(c, f.last);
   if(hit) return foeHit(c, st, x);
+  if(num(c.g.fight.fx.free) > 0){ c.g.fight.fx.free--; return endRound(c, st, 'you'); }
   endRound(c, st, 'foe'); }
 function foeHit(c, st, x){ const f = c.g.fight; f.hits++;
   if(st.mob){ f.kills++; say(c, `One of them falls (${f.kills} of ${st.mob.kills}).`); if(f.kills >= st.mob.kills) return fightGo(c, st, st.mob.to); return endRound(c, st, 'foe'); }
@@ -217,22 +227,26 @@ function foeHit(c, st, x){ const f = c.g.fight; f.hits++;
   if(x.wd >= 2 && f.list.length > 1 && x.wd < 3) x.out = !f.list.every(y => y.wd >= 2 || y.out) ? false : x.out;
   if(st.atSW && f.list.every(y => y.wd >= 2)) return fightGo(c, st, st.atSW);
   if(st.atSW1 && x.wd >= 2) return fightGo(c, st, st.atSW1);
+  if(num(c.g.fight.fx.free) > 0){ c.g.fight.fx.free--; return endRound(c, st, 'you'); }
   endRound(c, st, 'foe'); }
 function foeStrike(c){ const st = c.g.q[0], f = c.g.fight; if(!st || st.t !== 'fight' || !f || f.turn !== 'foe') return; const x = curFoe(f); if(!x) return;
-  const fn1 = x.wd >= 2 && !allSW(c, f), sp = spent(c), P = prot(c, st) + num(st.pMod) + sp, fm = st.mob ? Math.max(0, num(x.m) - f.kills) : foeMight(f, x) - (st.drain ? num(f.fx.drained) : 0), d = roll(fn1 ? 1 : 2), tot = sum(d) + fm;
+  const fn1 = x.wd >= 2 && !allSW(c, f), sp = spent(c), P = prot(c, st) + num(st.pMod) + bmod(c, st, 'p') + sp, fm = st.mob ? Math.max(0, num(x.m) - f.kills) : foeMight(f, x) - (st.drain ? num(f.fx.drained) : 0), d = roll(fn1 ? 1 : 2), tot = sum(d) + fm;
   rec(`${x.n} strikes`, d, 6, fm, `${P} or more hits you`);
   const hit = hitRoll(fn1, d, tot, P);
   f.last = `${x.n} rolls ${d.join(' + ')} + ${fm} = ${tot}: ${hit ? 'you are hit' : 'a miss'}.`; say(c, f.last);
   if(hit){ if(f.fx.shield){ delete f.fx.shield; say(c, 'The healer god\u2019s water: this first hit does not wound you.'); }
-    else { wound(c, 1); F(c)._hurt = true; say(c, `You are ${WD[num(c.wd)]}.`); if(num(c.wd) >= 3) return fightLose(c, st); } }
+    else if(st.endHit && test(c, 'rul:rEndHit=b')){ const bk = book(c); bk.fn.endu(c, {n:-st.endHit, why:'a blow'}, H); }
+    else { wound(c, 1); F(c)._hurt = true; say(c, `You are ${WD[num(c.wd)]}.`); if(st.endHit){ const bk = book(c); if(bk.fn && bk.fn.endu) bk.fn.endu(c, {n:-st.endHit, why:'a blow'}, H); }
+      if(st.youSW && num(c.wd) >= 2) return fightGo(c, st, st.youSW);
+      if(num(c.wd) >= 3) return fightLose(c, st); } }
   if(st.drain && f.fx.draining){ f.fx.drained = num(f.fx.drained) + 3; if(num(x.m) - f.fx.drained <= 0 || num(x.p) - f.fx.drained <= 0) return fightGo(c, st, st.drain); }
   if(st.rounds && f.rnd >= st.rounds[0]) return fightGo(c, st, st.rounds[1]);
   endRound(c, st, 'you'); }
 function endRound(c, st, next){ const f = c.g.fight; f.turn = next; }
 function fightCleanupKeep(c){ delete F(c).ruby; const f = c.g.fight; if(f && f.fx.aresBack) delete F(c).aresOff; c.g.fight = null; }
-function fightCleanup(c, st){ if(!F(c).plague) c.wd = 0; else c.wd = Math.max(1, Math.min(num(c.wd), 1)); delete F(c).ruby; const f = c.g.fight; if(f && f.fx.aresBack) delete F(c).aresOff; c.g.fight = null; c.g.q.shift(); }
+function fightCleanup(c, st, handover){ F(c)._wdPrev = num(c.wd); if(handover && (st.keepMe || st.keepWd)){ /* the fight goes on elsewhere: wounds stand */ } else if(!F(c).plague) c.wd = 0; else c.wd = Math.max(1, Math.min(num(c.wd), 1)); delete F(c).ruby; const f = c.g.fight; if(f && f.fx.aresBack) delete F(c).aresOff; c.g.fight = null; c.g.q.shift(); }
 function fightWin(c, st){ if((!st.win || !st.win.length) && (st.atSW1 || st.atSW)) return fightGo(c, st, st.atSW1 || st.atSW); fightCleanup(c, st); markK(c, 'fight'); const s = clone(st.win || []); markWait(s); c.g.q.unshift(...s); if(shameCheck(c)) return; run(c); }
-function fightGo(c, st, to){ fightCleanup(c, st); markK(c, 'fight'); c.g.q.unshift({t:'goto', to:String(to), w:1}); run(c); }
+function fightGo(c, st, to){ saveLast(c); fightCleanup(c, st, true); markK(c, 'fight'); c.g.q.unshift({t:'goto', to:String(to), w:1}); run(c); }
 function fightLose(c, st){ saveLast(c); c.g.fight = null; c.g.q.shift(); if(st.dieTo){ delete F(c)._last; c.wd = 3; c.g.q.unshift({t:'goto', to:String(st.dieTo), w:1}); return run(c); } if(st.noZeus || !st.zeus){ delete F(c)._last; return die(c, st.dieX || 'You are slain.', null); } die(c, st.dieX || 'You are slain.', st.zeus); }
 
 /* ---------- views ---------- */
@@ -244,6 +258,7 @@ function stepView(c){
     case 'choose': { const ok = st.o.map((o, i) => [o, i]).filter(([o]) => !o[2] || test(c, o[2]));
       return `${L(esc(st.q || 'What do you do?'), st.sub ? esc(st.sub) : '')}<div class="gopts">${ok.map(([o, i]) => `<button data-a="xchoose" data-v="${i}"><span>${esc(o[0])}</span>${o[3] ? `<b>${esc(o[3])}</b>` : ''}</button>`).join('')}</div>${hintBtn(c)}`; }
     case 'goto': return `<div class="gopts"><button data-a="xgoto"><span>Turn to ${esc(String(st.to))}</span></button></div>${hintBtn(c)}`;
+    default: { const bk = book(c); if(bk.views && bk.views[st.t]) return bk.views[st.t](c, st, {L, diceBtn, esc, num, might, prot, H}); return '<p class="hint">Nothing to do here.</p>'; }
     case 'roll': return `${L(esc(st.q || 'Roll the dice'), st.hint ? esc(st.hint) : '')}${st.addSpend && num(c.hon) > 0 ? `<div class="acts"><label class="fld" style="max-width:16em"><span>Honor to spend on this roll</span><input type="number" id="xspend" min="0" max="${num(c.hon)}" value="0" inputmode="numeric"></label></div>` : ''}${diceBtn('xroll', `Roll ${st.n || 2} ${(st.n || 2) === 1 ? 'die' : 'dice'}`, st.n || 2)}`;
     case 'fight': return c.g.fight ? fightView(c, st) : '';
     case 'zeus': return `${L('Pray to Zeus?', `Olympian Zeus hears a prayer once in an adventure${num(F(c).zeusExtra) ? ` (you may call on him ${num(F(c).zeusExtra)} more time${num(F(c).zeusExtra) > 1 ? 's' : ''} as well)` : ''}. He will raise you, with all you carry, Shame 0 and Honor 1, at paragraph ${esc(c.g.zeus)}.`)}<div class="gopts"><button class="go" data-a="xzeus"><span>Pray to Zeus</span></button><button data-a="xnozeus"><span>Let death take you</span></button></div>`;
@@ -254,8 +269,8 @@ function stepView(c){
   }
   return '';
 }
-function hintBtn(c){ const bk = book(c); if(!bk || !(bk.italic || []).includes(String(c.g.sec))) return '';
-  return `<p class="hint" style="margin-top:10px">This paragraph's number is printed in italics: you may take a hint.</p><div class="gopts"><button data-a="xhint"><span>Take a hint (turn to ${num(c.g.sec) + 20})</span></button></div>`; }
+function hintBtn(c){ const bk = book(c); const ex = bk && bk.extraBtn ? bk.extraBtn(c) : ''; if(!bk || !(bk.italic || []).includes(String(c.g.sec))) return ex;
+  return `<p class="hint" style="margin-top:10px">This paragraph's number is printed in italics: you may take a hint.</p><div class="gopts"><button data-a="xhint"><span>Take a hint (turn to ${num(c.g.sec) + 20})</span></button></div>${ex}`; }
 const SNAPS = 6;
 function snapTake(c, id){ const g = c.g; if(!g) return; const Ls = g.snaps || [];
   if(Ls.length && Ls[Ls.length-1].sec === String(id) && Ls[Ls.length-1].n === (c.path||[]).length) return;
@@ -273,6 +288,7 @@ function sheet(c){ const w = wield(c), W = weap(c), A_ = arm(c), wo = worn(c);
   const gods = Object.entries(c.gods || {}).filter(([, v]) => v !== 'N').map(([g, v]) => `${g} (${v === 'F' ? 'Favor' : 'Disfavor'})`);
   const rows = [['Might', `${might(c)} (natural ${num(c.mN)}${F(c).ares && !F(c).aresOff ? ' + 2 from Ares' : ''}${w ? ` + ${w.n} ${num(w.m)}` : ''})`], ['Protection', `${prot(c)}`], ['Honor', `${num(c.hon)}${F(c).honLock ? ' (locked at 0)' : ''}`], ['Shame', num(c.sh)],
     ['Wound Record', WD[num(c.wd)] + (F(c).plague ? ' (the plague: Wounded until Athens)' : '')], ['Patron', patron(c) || 'none yet'], ['The gods', gods.join(', ') || 'Neutral'], ['Zeus', zeusLeft(c) ? `a prayer left${num(F(c).zeusExtra) ? ` (+${F(c).zeusExtra} more)` : ''}` : 'already called on'],
+    ...((book(c) || {}).sheetRows ? book(c).sheetRows(c) : []),
     ['Weapons', W.map(x => `${esc(x.n)} ${x.m}/${x.p}`).join(', ') || 'none'], ['Armor', A_.map(x => `${esc(x.n)} ${x.m}/${x.p}${wo.includes(x) ? '' : ' (spare)'}`).join(', ') || 'none'], ['Possessions', inv(c).map(esc).join(', ') || 'nothing']];
   const acts = [];
   if(c.g && !c.g.over && !busy(c)){
@@ -283,9 +299,14 @@ function sheet(c){ const w = wield(c), W = weap(c), A_ = arm(c), wo = worn(c);
   }
   return `<details class="gstat"${c.g && c.g.sec === 'start' ? ' open' : ''}><summary>Your Chronicle Sheet</summary><div class="gsum">${rows.map(([k, v]) => `<div class="crow"><span class="ck">${esc(k)}</span><span class="cv">${v}</span></div>`).join('')}</div>${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}</details>`; }
 function card(c){
+  /* the same Altheus goes from book to book: a game left in another book is closed when this one is opened */
+  if(c.g && keyFor(c) && c.g.book !== keyFor(c)) c.g = null;
   const key = c.g ? c.g.book : keyFor(c), bk = B()[key]; if(!bk) return '';
   const map = api.mapView ? api.mapView(c, key) : '';
-  if(!c.g) return `<section class="pn guide"><h2>Guided play</h2>${api.cover ? api.cover(key) : ''}${L('Altheus of Troezen', 'Might 4, Protection 10, Honor 7, Shame 0, a club (Might 1) and your mother\u2019s gem. Every Altheus begins the same; your patron god is chosen in the story.')}<div class="acts"><button class="go big" data-a="xstart">Begin the adventure</button></div>${map}${rulingsPanel(c)}</section>`;
+  if(!c.g){ const pk = prevKey(key), cc = canCarry(c, key), k = c.carry || {};
+    const carryL = cc ? L('Altheus, as you left him at the end of ' + esc(B()[pk].title), `Honor ${k.hon}, Shame ${k.sh}, patron ${esc(k.patron || 'none')}; ${esc([...(k.weap || []).map(w => w.n), ...(k.arm || []).map(a => a.n)].join(', ') || 'no arms')}${(k.inv || []).length ? '; ' + esc(k.inv.join(', ')) : ''}. Your wounds are healed and Zeus may be called on once more in this adventure.`) : '';
+    const freshL = pk ? L('A new Altheus', cc ? 'Start this book afresh: the book sets your Honor, Shame, arms and the gods in its first paragraphs.' : 'You have not finished ' + esc(B()[pk].title) + ' with this hero, so the book sets your Honor, Shame, arms and the gods in its first paragraphs.') : L('Altheus of Troezen', 'Might 4, Protection 10, Honor 7, Shame 0, a club (Might 1) and your mother\u2019s gem. Every Altheus begins the same; your patron god is chosen in the story.');
+    return `<section class="pn guide"><h2>Guided play</h2>${api.cover ? api.cover(key) : ''}${carryL}${freshL}<div class="acts">${cc ? '<button class="go big" data-a="xcarry">Carry on as this Altheus</button>' : ''}<button class="${cc ? '' : 'go big'}" data-a="xstart">${pk ? (cc ? 'Begin with a new Altheus' : 'Begin the adventure') : 'Begin the adventure'}</button></div>${map}${rulingsPanel(c)}</section>`; }
   const g = c.g, ss = g.sec === 'start' ? 'Before you begin' : 'Paragraph ' + esc(String(g.sec));
   return `<section class="pn guide"><div class="ghd"><h2>${ss}</h2><span class="ghl">${Object.keys(((c.maps||{})[g.book]||{n:{}}).n).length > 1 ? '<button class="link" data-a="gtomap">Map</button>' : ''}${api.pdfOpen && api.pdfOpen() ? '' : '<button class="link" data-a="gpage">Show your book</button>'}</span></div>
   <div class="gstep">${stepView(c)}</div>${api.lastRoll ? api.lastRoll() : ''}
@@ -300,6 +321,10 @@ const nxt = (c, steps) => { c.g.q.shift(); const s = clone(steps || []); markWai
 function useZeus(c){ if(!F(c).zeusUsed) F(c).zeusUsed = true; else F(c).zeusExtra = Math.max(0, num(F(c).zeusExtra) - 1); }
 const Acts = {
   xstart(c){ const key = keyFor(c), bk = B()[key]; if(!bk || c.g) return; newHero(c, bk); if(!c.name || c.name === 'New hero') c.name = 'Altheus'; start(c, key); },
+  /* carry on with the Altheus who won the last book: Honor, Shame, arms, armor, possessions and the gods as they stood; wounds healed, Zeus may be called once more */
+  xcarry(c){ const key = keyFor(c), bk = B()[key]; if(!bk || c.g || !canCarry(c, key)) return; const k = c.carry;
+    c.mN = 4; c.pN = 10; c.hon = k.hon; c.sh = k.sh; c.wd = 0; c.weap = clone(k.weap); c.arm = clone(k.arm); c.inv = clone(k.inv); c.gods = clone(k.gods); c.patron = k.patron; c.wield = k.wield;
+    start(c, key, null, true); },
   xchoose(c, i){ const st = cur(c); if(!st || st.t !== 'choose') return; const o = st.o[num(i)]; if(!o || (o[2] && !test(c, o[2]))) return; nxt(c, o[1]); },
   xgoto(c){ const st = cur(c); if(!st || st.t !== 'goto') return; st.go = 1; run(c); },
   xhint(c){ const bk = book(c); if(!c.g || c.g.over || c.g.fight || !(bk.italic || []).includes(String(c.g.sec))) return; F(c).hintFrom = c.g.sec; say(c, 'You take a hint.'); enter(c, String(num(c.g.sec) + 20)); },
@@ -307,7 +332,7 @@ const Acts = {
   xatk(c){ youStrike(c); },
   xdef(c){ foeStrike(c); },
   xretreat(c){ const st = cur(c), f = c.g && c.g.fight; if(!st || !f || !st.retreat || f.noRetreat || num(c.wd) >= 2) return; setHon(c, -1, 'trying to retreat'); const d = roll(1); rec('Retreat', d, 6, 0, `1 to ${st.retreatOn || 4} succeeds`);
-    if(d[0] <= (st.retreatOn || 4)){ say(c, `You roll ${d[0]}: you get away.`); setSh(c, 1, 'retreating'); return fightGo(c, st, st.retreat); }
+    if(d[0] <= (st.retreatOn || 4)){ say(c, `You roll ${d[0]}: you get away.`); if(!st.retreatNoSh) setSh(c, 1, 'retreating'); return fightGo(c, st, st.retreat); }
     f.noRetreat = true; f.last = `You roll ${d[0]}: you cannot get away, and must fight on.`; say(c, f.last); f.turn = 'foe'; },
   xsurr(c){ const st = cur(c), f = c.g && c.g.fight; if(!st || !f || !st.surrender || num(c.wd) < 2) return; setSh(c, 1, 'surrendering'); if(!st.noStrip) stripAll(c, {k:'best'}); fightGo(c, st, st.surrender); },
   xjav(c){ const st = cur(c), f = c.g && c.g.fight; if(!f || f.fx.jav || !has(c, 'javelin')) return; f.fx.jav = 1; const x = curFoe(f), d = roll(2), M = num(c.mN) + 1, tot = sum(d) + M; rec('The javelin', d, 6, M, `${num(x.p)} or more hits`);
@@ -333,6 +358,7 @@ const Acts = {
   xpick(c, i){ const st = cur(c); if(!st || st.t !== 'pick') return; const x = st.o[num(i)]; if(!x) return; nxt(c, x[1]); },
   xnum(c){ const st = cur(c); if(!st || st.t !== 'num') return; const el = typeof document !== 'undefined' && document.getElementById('xnum'); const raw = el ? el.value : c._num, v = num(raw); if(raw === '' || raw == null || v < num(st.min) || (st.max && v > st.max)) return; F(c)[st.k] = v; nxt(c, []); },
   xrace(c, v){ const bk = book(c); bk.fn.raceAct(c, v, H); },
+  xbook(c, v){ const bk = book(c); if(c.g && bk.fn && bk.fn.bookAct) bk.fn.bookAct(c, String(v), H); },
   xwield(c, v){ if(!c.g || busy(c)) return; const w = weap(c).find(x => x.n === v); if(!w) return; c.wield = w.n; say(c, `You will fight with the ${w.n}.`); },
   xrule(c, v){ const [k, o] = String(v).split(':'); const R = (book(c) || B()[keyFor(c)] || {}).rulings || []; if(!R.some(r => r.k === k) || !['a','b'].includes(o)) return; const f = F(c); f.rul = f.rul || {}; f.rul[k] = o; if(c.g) say(c, `Ruling: ${R.find(r => r.k === k)[o]}.`); },
   xrewind(c, i){ if(!c.g || !c.g.over) return; snapBack(c, i); },

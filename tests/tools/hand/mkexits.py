@@ -18,6 +18,7 @@ WALK={
  'wot1':[0,1,2,3,4,5,6,7,9,10,12,13,14],
 }
 out={k:[(X[k][i][0],X[k][i][1]) for i in v] for k,v in WALK.items()}
+out['cr2']=json.load(open('/tmp/cr2/map/xpairs.json'))+[['l_lair','r_thread'],['l_lair','r_dust']]  # every move between the plans of At the Court of King Minos is a walk
 with open('/tmp/hand/exits.py','w') as f:
     f.write('# Moves into and out of a plan that are walks (drawn as roads to the edge of the plan, with an arrow).\n# Every other move between places with no road is a real jump, drawn dotted.\nWALK_EXITS='+json.dumps(out,indent=0).replace('[\n','[').replace('\n]',']')+'\n')
 print(sum(len(v) for v in out.values()))
