@@ -1,0 +1,13 @@
+const DREAM = {noArmour:true, noWeapons:true};
+const WAKE = [fn('dreamBack')];
+def('d2', roll('Over the edge of the world: 4 to 6 and you fall back safely', 1, [[1, 3, [die('You plunge over the edge of the world.')]], [4, 6, WAKE]]));
+def('d3', fight([{n:'Ragged Rogue', lp:12, dmg:1}], {first:'you', fr:false, you:DREAM, rounds:{n:3, why:'Three strikes, and the Ferryman has gone.', then:[die('The Ferryman has departed: only 14 is left.')]}, note:'Kill him in three strikes or less, or the Ferryman departs.', win:WAKE}));
+def('d4', fight([{n:'very large man', lp:25, dmg:3, twice:true}], {first:'foe', fr:false, you:{noArmour:true, noMagic:true}, note:'You are so drunk he gets two bashes for every strike of yours; you have Excalibur Junior, and no armor or magic.', win:WAKE}));
+def('d5', roll('Open the crystal casket safely: 5 or 6', 1, [[1, 4, [lp(-10, 'the casket shatters'), ...WAKE]], [5, 6, [roll('The gemstone: two dice of LIFE POINTS', 2, [], {heal:true, why:'the blue-green gemstone', luck:false}), ...WAKE]]]));
+def('d6', ch('The Poetic Fiend demands a Limerick beginning \u2018There once was a Poet called Dan\u2026\u2019 Can you finish it in less than fifteen minutes?', ['Yes, I finished it in time', WAKE], ['No', [lp(-5, 'the Fiend fangs you'), ...WAKE]]));
+def('d7', roll('The GNURLBASH spell', 2, [[2, 6, [fight([{n:'Gnurlbash Monster', lp:30, dmg:2}], {first:'foe', fr:false, you:DREAM, note:'Bare hands only.', win:WAKE})]], [7, 10, [note('The Gnurlbash Monster wanders off.'), ...WAKE]], [11, 12, [flag('gnurl'), note('The Gnurlbash Monster comes out of the Dreamtime with you, to fight one monster for you.'), ...WAKE]]]));
+def('d8', roll('A fin approaching across the sago: 1 to 4 is only a cornflake', 1, [[1, 4, WAKE], [5, 6, [fight([{n:'Shark', lp:20, dmg:4}], {fr:false, you:DREAM, win:WAKE})]]]));
+def('d9', roll('Climb down the well for your leg: 9 or more', 2, [[2, 8, [fn('leg')]], [9, 12, WAKE]]));
+def('d10', roll('The strength of your bonds', 2, [], {k:'bonds', luck:false}), roll('Your effort: higher than the bonds and you are free', 2, [], {k:'effort'}), fn('bonds'));
+def('d11', fn('coffin', {n:1}));
+def('d12', roll('Lost in the fog', 1, [[1, 2, [die('You wander into the dreaded 14.')]], [3, 4, WAKE], [5, 6, [roll('Back into the Dreamtime: two dice', 2, [[2, 12, [fn('dreamGo')]]], {luck:false})]]]));

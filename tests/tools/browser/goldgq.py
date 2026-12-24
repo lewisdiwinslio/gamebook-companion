@@ -12,7 +12,10 @@ async def main():
     await pg.goto('file:///tmp/gt/live/index.html'); await pg.wait_for_timeout(500)
     await pg.evaluate("document.querySelectorAll('details.series').forEach(d=>d.open=true)")
     async def replay(GG, tagx):
+      import os
+      STOPS=[int(z) for z in os.environ.get('SHOTS','').split(',') if z]
       for i,x in enumerate(GG['acts']):
+        if i in STOPS and tagx=='this book': await pg.screenshot(path=f'/tmp/gt/gq{BK}_shot{i}_{W}.png', full_page=True)
         a,v=x[0],x[1]
         if a in ('qnum','qsecret'):
           sel=f'.guide [data-a="{a}"]'
@@ -20,7 +23,9 @@ async def main():
         loc=pg.locator(sel+':not([disabled])')
         if not await loc.count():
           h=await pg.locator('.guide h2').first.inner_text(); print('DIVERGED at',tagx,i,a,v,'on',h); await pg.screenshot(path=f'/tmp/gt/gq{BK}_div_{W}.png'); return False
-        if a=='qsecret': await pg.fill('#qsecret','102' if 'Section 101' in await pg.locator('.guide h2').first.inner_text() else '61')
+        if a=='qsecret':
+          hh=await pg.locator('.guide h2').first.inner_text()
+          await pg.fill('#qsecret','102' if 'Section 101' in hh else '44' if BK=='3' and 'Section 37' in hh else '16' if BK=='3' and 'Section 31' in hh else '61')
         if a=='qnum': await pg.fill('#qnum','61')
         if await pg.locator('.gstep textarea').count(): await pg.fill('.gstep textarea','\n'.join(f'line {j}' for j in range(12)))
         await pg.evaluate("document.querySelectorAll('details.gstat').forEach(d=>d.open=true)")

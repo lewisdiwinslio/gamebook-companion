@@ -38,7 +38,7 @@ trail=[it for it in items if it['k']=='t' and it.get('a') and it.get('b')]
 for i,it in enumerate(trail):
     A,B=gid(it['a']),gid(it['b'])
     if A!=B: adj[A].append((B,i)); adj[B].append((A,i))
-def path(A,B,limit=6):
+def path(A,B,limit=40 if key=='gq3' else 6):
     prev={A:None}; q=[A]
     while q:
         u=q.pop(0)

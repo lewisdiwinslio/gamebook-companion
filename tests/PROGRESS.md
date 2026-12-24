@@ -1,4 +1,10 @@
 
+## The Gateway of Doom (GrailQuest 3)
+- Guide: all 201 sections, the crossroads prologue and Dreamtime 2 to 12. The three Levels of the Ghastly Kingdom are walked on the book's four maps: in a corridor you pick a door, and the guide counts the squares and makes the Wandering Monster rolls (every 60, 50 and 40 feet). Also included: SPEED from what you carry, darkness without light, poison by distance, the Second Spell Book, the Djinn of the Tinglering, the Vampire Carrot, Resurrection, the amulet, the Talisman, and carry-over from The Den of Dragons with gold and gems.
+- Rulings (8): knock-out, Friendly Reaction, experience for friendly or bribed foes, what you keep on death, the Vicar's torch, the village misprints (12, 27, 42), the eastern door after the Ghouls (173 or 176), the Talisman's charge.
+- Checks: every "turn to" read on cropped page images (9 sheets), xcheck explained; sims 0 errors, no stuck states, every section reached (also with random rulings); goldens gq3 (230 taps) and gq3.carry (228) pass, also in the browser at 1200 and 420.
+- Map: Avalon, the three Levels drawn on squared paper from Maps 1 to 4 with the corridors shaded, and the Dreamtime; checkall 0 problems, labels 0 overlaps.
+
 ## Assassin! (The Way of the Tiger 2) — wot2
 - Ninja carry-over (wotg.js): win Avenger! and Assassin! offers "Carry on as this ninja" (Endurance, Inner Force, Fate and modifiers, skills, Shuriken, gold, possessions and the flags the next book asks about, such as whether you killed the Keep's torturer). A new ninja gets the book's own start: three Shuriken and the tools listed on its Character Sheet.
 - All 420 sections written from the page images (OCR read twice, every header placed by hand, every "turn to" checked on a cut of its line). Fixes from the images: 372→304, 145→269, 273's win→313, 232→281.

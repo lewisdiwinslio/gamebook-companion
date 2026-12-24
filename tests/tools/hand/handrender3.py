@@ -340,8 +340,8 @@ for name,seq,kind in H.ROADS:
             items.append({'k':'t','z':3,'s':[],'a':secs.get(a,[]),'b':secs.get(b,[]),'m':m,'ma':ma,'mb':mb}); continue
         def ln(p,q,c): return f'<line x1="{p[0]:.0f}" y1="{p[1]:.0f}" x2="{q[0]:.0f}" y2="{q[1]:.0f}" class="{c}"/>'
         q1=(ax+(bx-ax)*.35,ay+(by-ay)*.35); q2=(bx+(ax-bx)*.35,by+(ay-by)*.35)
-        if kind in ('lane','door','jetty','sewer','stair','raft','bore'):
-            cls={'raft':[(2,'lm-raft')],'bore':[(1,'lm-bore'),(2,'lm-bore2')],'lane':[(1,'lm-lwall'),(2,'lm-lane')],'door':[(2,'lm-door')],'jetty':[(1,'lm-jetty'),(2,'lm-jetty2')],'sewer':[(1,'lm-sew'),(2,'lm-sew2')],'stair':[(2,'lm-stair')]}[kind]
+        if kind in ('lane','door','jetty','sewer','stair','raft','bore','pass'):
+            cls={'raft':[(2,'lm-raft')],'bore':[(1,'lm-bore'),(2,'lm-bore2')],'pass':[(2,'lm-pass')],'lane':[(1,'lm-lwall'),(2,'lm-lane')],'door':[(2,'lm-door')],'jetty':[(1,'lm-jetty'),(2,'lm-jetty2')],'sewer':[(1,'lm-sew'),(2,'lm-sew2')],'stair':[(2,'lm-stair')]}[kind]
             for z,c in cls:
                 it={'k':'t','z':z,'s':[],'a':secs.get(a,[]),'b':secs.get(b,[]),'m':ln((ax,ay),(bx,by),c)}
                 if kind not in ('door','stair','raft'): it.update({'ma':ln((ax,ay),q1,c+' lm-stub'),'mb':ln((bx,by),q2,c+' lm-stub')})
@@ -573,6 +573,16 @@ for (ax_,ay_,bx_,by_,ttl,pre) in getattr(H,'INSETS',[]):
             elif kd=='keep': m+=f'<rect x="{A1:.0f}" y="{B1:.0f}" width="{A2-A1:.0f}" height="{B2-B1:.0f}" fill="#e6dcc0" stroke="#2c2117" stroke-width="5"/>'
             else: m+=f'<rect x="{A1:.0f}" y="{B1:.0f}" width="{A2-A1:.0f}" height="{B2-B1:.0f}" fill="none" stroke="#2c2117" stroke-width="1.4" stroke-dasharray="6 4"/>'
             if len(sh_)>5 and isinstance(sh_[5],str): m+=f'<text x="{A1+10:.0f}" y="{B1+20:.0f}" class="lm-lb" style="font-style:italic">{esc(sh_[5])}</text>'
+        elif kd=='cells':
+            # the corridors of a dungeon plan, shaded square by square as on the book's own map
+            for (c0_,r0_,c1_,r1_) in sh_[1]:
+                (A1,B1),(A2,B2)=XY(c0_,r0_),XY(c1_,r1_)
+                m+=f'<rect x="{A1:.1f}" y="{B1:.1f}" width="{A2-A1:.1f}" height="{B2-B1:.1f}" fill="#c9b78c" opacity=".55"/>'
+                for _i in range(5): m+=f'<circle cx="{A1+R.uniform(3,A2-A1-3):.1f}" cy="{B1+R.uniform(3,B2-B1-3):.1f}" r=".9" fill="#5a4a33" opacity=".6"/>'
+        elif kd=='room':
+            (A1,B1),(A2,B2)=XY(sh_[1],sh_[2]),XY(sh_[3],sh_[4])
+            m+=f'<rect x="{A1:.1f}" y="{B1:.1f}" width="{A2-A1:.1f}" height="{B2-B1:.1f}" fill="#f3e9cf" stroke="#2c2117" stroke-width="2.6"/>'
+            if len(sh_)>5 and isinstance(sh_[5],str) and sh_[5]: m+=f'<text x="{(A1+A2)/2:.0f}" y="{B1+14:.0f}" text-anchor="middle" class="lm-lb" style="font-style:italic;font-size:11px">{esc(sh_[5])}</text>'
         elif kd=='ring':
             # a village stockade drawn as an oval of upright stakes
             (A1,B1),(A2,B2)=XY(sh_[1],sh_[2]),XY(sh_[3],sh_[4]); cx_,cy_,rx_,ry_=(A1+A2)/2,(B1+B2)/2,(A2-A1)/2,(B2-B1)/2
@@ -703,7 +713,7 @@ J={}
 RG={}
 for _,seq,_ in H.ROADS:
     for u,v in zip(seq,seq[1:]): RG.setdefault(u,set()).add(v); RG.setdefault(v,set()).add(u)
-def reach(A,B,lim=8):
+def reach(A,B,lim=getattr(H,'REACH_LIM',8)):
     fr={A:0}; q=[A]
     while q:
         u=q.pop(0)
@@ -870,7 +880,7 @@ CSS='''<style>.lm-ink{fill:none;stroke:#2c2117;stroke-width:1.3}.lm-ink2{stroke:
 .lm-cwall{stroke:#2c2117;stroke-width:9}.lm-cwall2{stroke:#b9a274;stroke-width:5}.lm-towr{fill:#b9a274;stroke:#2c2117;stroke-width:2}
 .lm-room{fill:#efe3c6;stroke:#2c2117;stroke-width:3}.lm-bigb{fill:#e6d3a5;stroke:#2c2117;stroke-width:2}.lm-plaza{fill:#e9dcb8;stroke:#2c2117;stroke-width:2;stroke-dasharray:4 3}.lm-quay{fill:#a58c63;stroke:#2c2117;stroke-width:1.5}
 .lm-lwall{stroke:#2c2117;stroke-width:13;stroke-linecap:round}.lm-lane{stroke:#efe3c6;stroke-width:9;stroke-linecap:round}.lm-door{stroke:#2c2117;stroke-width:1.6;stroke-dasharray:3 2}.lm-jetty{stroke:#2c2117;stroke-width:15}.lm-jetty2{stroke:#b98e55;stroke-width:11;stroke-dasharray:3 2}.lm-sew{stroke:#4a5b5d;stroke-width:9;stroke-dasharray:6 3;stroke-linecap:round;opacity:.75}.lm-sew2{stroke:#a9bdb9;stroke-width:5;stroke-dasharray:6 3;opacity:.8}.lm-stair{stroke:#2c2117;stroke-width:2;stroke-dasharray:2 3}
-.lm-raft{stroke:#7a2e1f;stroke-width:3;stroke-dasharray:1 6;stroke-linecap:round}.lm-bore{stroke:#2c2117;stroke-width:8;stroke-linecap:round;stroke-dasharray:9 3}.lm-bore2{stroke:#9c8a64;stroke-width:4;stroke-linecap:round}
+.lm-pass{stroke:#6b3a1f;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}.lm-raft{stroke:#7a2e1f;stroke-width:3;stroke-dasharray:1 6;stroke-linecap:round}.lm-bore{stroke:#2c2117;stroke-width:8;stroke-linecap:round;stroke-dasharray:9 3}.lm-bore2{stroke:#9c8a64;stroke-width:4;stroke-linecap:round}
 .lm-inset{font:bold 15px "DejaVu Serif",serif;fill:#2c2117;letter-spacing:1.5px}.lm-region{font:italic 16px "DejaVu Serif",Georgia,serif;fill:#5a4530;letter-spacing:4px;opacity:.85}
 .lm-jump{fill:none;stroke:#7a2e1f;stroke-width:1.6;stroke-dasharray:2 4}
 .lm-exit{fill:none;stroke:#5a4530;stroke-width:2.6;stroke-linecap:round}.lm-exl{font:italic 11.5px "DejaVu Serif",Georgia,serif;fill:#2c2117;paint-order:stroke;stroke:#efe3c6;stroke-width:3.5px;stroke-linejoin:round}
