@@ -1,0 +1,6 @@
+# Warbringer! (The Way of the Tiger 5): Irsmuncast nigh Edge on the Rift; west to the Spires of Foreshadowing and the march
+# to meet Honoric; past the southern tip of the Rift to the plain of the Inner Sea and Serakub, or south through the Forests
+# of Passing to Greydawn. Laid out from the map of Orb in this book and its own directions; the city and its Palace, and the
+# battlefield in the valley of the River of Beasts (from the map at 342), are plans beside the map.
+import sys; sys.path.insert(0,'/tmp/wot5/map')
+from coords import PO,BO

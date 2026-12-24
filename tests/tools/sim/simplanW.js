@@ -30,7 +30,7 @@ function play(seed0, acts, SK){ s = seed0; s2 = seed0 * 3 + 1; wayI = 0;
     else { const nb = btn.filter(([b]) => !['wuse','wif','wench','wtake','wblock'].includes(b)); [a, v] = (nb.length ? nb : btn)[Math.floor(R2() * (nb.length || btn.length))]; const st0 = c.g.q[0];
       const useI = btn.findIndex(([b]) => b === 'wuse'); const blk = btn.find(([b]) => b === 'wblock'), tk = btn.find(([b]) => b === 'wtake');
       const ifB = btn.find(([b]) => b === 'wif');
-      if(ifB && c.g.atk && !c.g.atk.useIF && R2() < +(process.env.IFP || 0.5)) [a, v] = ifB;
+      if(ifB && c.g.atk && !c.g.atk.useIF && (process.env.IFSECS ? process.env.IFSECS.split(',').includes(String(c.g.sec)) : R2() < +(process.env.IFP || 0.5))) [a, v] = ifB;
       else if(useI >= 0 && +c.end <= +c.endI - 8) [a, v] = btn[useI];
       else if(blk || tk) [a, v] = (blk && c.g.fa && c.g.fa.v >= 3) ? blk : (tk || blk);
       else if(st0 && st0.t === 'choose' && PLAN[c.g.sec] != null && btn.some(([b, w]) => b === 'wchoose' && st0.o[+w] && tgts(st0.o[+w][1], new Set()).has(String(PLAN[c.g.sec])))){ const m = btn.find(([b, w]) => b === 'wchoose' && st0.o[+w] && tgts(st0.o[+w][1], new Set()).has(String(PLAN[c.g.sec]))); [a, v] = m; }

@@ -1,0 +1,38 @@
+import coords as _c
+B=_c.B
+# the land: no sea on this map; the Rift runs north and south east of Irsmuncast
+COAST=[(-3.0,-5.0),(58.6,-5.0),(58.6,42.4),(-3.0,42.4)]
+ISLES=[]
+LAKES=[]
+RIVERS=[]
+REGIONS=[('rift',[(22.6,4.0),(24.2,3.8),(24.8,8.0),(24.6,12.0),(24.0,15.6),(23.2,16.0),(22.8,12.0),(22.4,8.0)]),
+ ('peaks',[(11.0,-2.6),(21.0,-2.6),(20.6,1.4),(17.4,2.2),(13.2,2.0),(11.0,1.2)]),
+ ('grass',[(28.0,17.6),(37.6,16.8),(38.4,27.4),(29.4,27.2)]),
+ ('woods',[(18.6,23.6),(26.4,23.4),(27.2,28.0),(25.0,31.8),(19.6,32.0),(18.4,27.8)]),
+ ('hills',[(14.2,32.4),(25.0,32.6),(25.4,35.4),(14.0,35.4)])]
+REGION_LABELS=[('The Rift, the Bowels of Orb',25.8,9.0,90,'w_rift'),('Irsmuncast nigh Edge: see the plan',20.0,12.4,0,'w_irs'),
+ ('Mountains of Vision',15.6,-1.4,0,'w_wargr'),('Plain of the Inner Sea',33.0,18.8,0,'w_plain'),('Forests of Passing',22.6,29.4,0,'w_pass'),
+ ('Mountains of Horn',19.8,34.4,0,'w_horn'),('The battle: see the plan',6.8,19.0,0,'w_march'),
+ ('The Wickerwood',B(200,120)[0],B(200,120)[1],0,'b_mound'),('Woodnugget Wood',B(370,560)[0],B(370,560)[1],0,'b_ditch'),
+('River of Beasts',B(600,1080)[0],B(600,1080)[1],0,'b_vill'),
+ ('Shadow Forest',B(230,1262)[0],B(230,1262)[1],0,'b_vill'),('Squire\'s Hill',B(150,280)[0],B(150,280)[1],0,'b_camp'),
+ ('Manor Ridge',B(215,400)[0],B(215,400)[1],0,'b_camp'),('Ruric\'s Bridge',B(250,900)[0],B(250,900)[1],0,'b_vill'),
+ ('Old Bridge',B(530,900)[0],B(530,900)[1],0,'b_vill')]
+INSETS=[(PO[0],PO[1]-0.2,PO[0]+22.4,PO[1]+14.2,'Irsmuncast nigh Edge, and the Palace','p_'),(BO[0],BO[1]-0.2,BO[0]+15.4,BO[1]+25.0,'The battle in the valley of the River of Beasts','b_')]
+from coords import SHAPES as INSET_SHAPES
+INSET_WATER={'b_':[('line',[B(70,1040),B(200,1010),B(290,945),B(330,925),B(400,930),B(490,945),B(620,1010),B(770,1060)],0.22),
+                    ('line',[B(300,150),B(320,230),B(330,330),B(372,480),B(380,600),B(380,720),B(400,820),B(430,880),B(470,930)],0.09)]}
+CITY_ICONS=[(18.2,11.8,'p_','village'),(8.4,17.6,'b_','camp')]
+EXTENT=[(-1.4,-3.4),(56.6,40.4)]
+def build_secs(key):
+    import json
+    S=json.load(open(f'/tmp/dm/{key}.spec.json'))
+    secs={k:[str(s) for s in v[4]] for k,v in P.items()}
+    seen={}
+    for k,ss in secs.items():
+        for s in ss:
+            if s in seen: print('TWICE',s,seen[s],k)
+            seen[s]=k
+    miss=[s for s in S['sections'] if s not in seen and s not in S.get('stay',[])]
+    if miss: print('UNPLACED',miss)
+    return secs

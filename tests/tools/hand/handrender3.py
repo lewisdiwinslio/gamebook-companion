@@ -596,6 +596,21 @@ for (ax_,ay_,bx_,by_,ttl,pre) in getattr(H,'INSETS',[]):
         elif kd=='hline':
             (A1,B1),(A2,B2)=XY(sh_[1],sh_[2]),XY(sh_[3],sh_[4]); m+=f'<line x1="{A1:.0f}" y1="{B1:.0f}" x2="{A2:.0f}" y2="{B2:.0f}" stroke="#2c2117" stroke-width="1.2" stroke-dasharray="8 5"/>'
             if len(sh_)>5: m+=f'<text x="{A2-8:.0f}" y="{B1-8:.0f}" text-anchor="end" class="lm-lb" style="font-style:italic">{esc(sh_[5])}</text>'+(f'<text x="{A2-8:.0f}" y="{B1+20:.0f}" text-anchor="end" class="lm-lb" style="font-style:italic">{esc(sh_[6])}</text>' if len(sh_)>6 else '')
+        elif kd=='woods':
+            # a wood in a plan: a light wash and hand-drawn trees, as on the book's own battle map
+            P_=[XY(*q) for q in sh_[1]]; m+=f'<path d="{smooth(P_)}" fill="#e1d7a8" opacity=".8"/>'
+            xs_=[q[0] for q in P_]; ys_=[q[1] for q in P_]
+            for gx_ in range(int(min(xs_)),int(max(xs_)),15):
+                for gy_ in range(int(min(ys_)),int(max(ys_)),14):
+                    tx_=gx_+7+R.uniform(-3,3); ty_=gy_+7+R.uniform(-3,3)
+                    if not inpoly(tx_,ty_,P_) or near_place(tx_,ty_,26) or near_road(tx_,ty_,9): continue
+                    s_=R.uniform(5.5,7.5); m+=f'<g transform="translate({tx_:.0f},{ty_:.0f})"><path d="M0,{s_*.9:.1f} L0,{s_*.2:.1f}" stroke="#3b2f22" stroke-width="1.1"/><path d="M{-s_*.7:.1f},{s_*.25:.1f} A{s_*.36:.1f},{s_*.36:.1f} 0 0 1 {-s_*.45:.1f},{-s_*.6:.1f} A{s_*.42:.1f},{s_*.42:.1f} 0 0 1 {s_*.35:.1f},{-s_*.75:.1f} A{s_*.38:.1f},{s_*.38:.1f} 0 0 1 {s_*.7:.1f},{s_*.25:.1f} Z" fill="#cdbf8c" stroke="#3b2f22" stroke-width="1"/></g>'
+        elif kd=='hillx':
+            # a hill in a plan: the book's ring of hachures
+            (cx_,cy_)=XY(sh_[1],sh_[2]); rx_,ry_=sh_[3]*U,sh_[4]*U
+            m+=f'<ellipse cx="{cx_:.0f}" cy="{cy_:.0f}" rx="{rx_:.0f}" ry="{ry_:.0f}" fill="#e2d1a2" opacity=".7"/>'
+            for f_ in (1.0,0.62):
+                m+=f'<ellipse cx="{cx_:.0f}" cy="{cy_:.0f}" rx="{rx_*f_:.0f}" ry="{ry_*f_:.0f}" fill="none" stroke="#3b2f22" stroke-width="{4.2 if f_==1 else 3.2}" stroke-dasharray="1.4 3.2"/>'
         elif kd=='water':
             (A1,B1),(A2,B2)=XY(sh_[1],sh_[2]),XY(sh_[3],sh_[4]); m+=f'<rect x="{A1:.0f}" y="{B1:.0f}" width="{A2-A1:.0f}" height="{B2-B1:.0f}" fill="#b4c7c4"/><line x1="{A1:.0f}" y1="{B1:.0f}" x2="{A2:.0f}" y2="{B1:.0f}" stroke="#2c2117" stroke-width="2.4"/>'+''.join(f'<path d="M{A1+(A2-A1)*f_:.0f},{(B1+B2)/2:.0f} q4.5,-5 9,0 t9,0" fill="none" stroke="#5d7f86" stroke-width="1.2"/>' for f_ in (0.1,0.3,0.5,0.7,0.9))
     if pre=='f_' and hasattr(H,'FORT'):
