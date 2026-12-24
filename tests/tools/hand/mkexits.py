@@ -19,6 +19,9 @@ WALK={
 }
 out={k:[(X[k][i][0],X[k][i][1]) for i in v] for k,v in WALK.items()}
 out['cr2']=json.load(open('/tmp/cr2/map/xpairs.json'))+[['l_lair','r_thread'],['l_lair','r_dust']]  # every move between the plans of At the Court of King Minos is a walk
+out['cr3']=json.load(open('/tmp/cr3/map/xpairs.json'))  # every move between a plan and the map is a walk or a sail, but for the knock on the head on the road to Thebes
+out['wot2']=json.load(open('/tmp/wot2/map/xpairs.json'))  # every move between a plan and the map is a walk or a swim, but the fall into the goblin tunnel and the whirlpool
+out['wot3']=json.load(open('/tmp/wot3/map/xpairs.json'))  # walks into the Ring, the city and the cemetery; the mind's journeys to the spirit plane are jumps
 with open('/tmp/hand/exits.py','w') as f:
     f.write('# Moves into and out of a plan that are walks (drawn as roads to the edge of the plan, with an arrow).\n# Every other move between places with no road is a real jump, drawn dotted.\nWALK_EXITS='+json.dumps(out,indent=0).replace('[\n','[').replace('\n]',']')+'\n')
 print(sum(len(v) for v in out.values()))

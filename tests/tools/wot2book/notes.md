@@ -1,0 +1,15 @@
+# Assassin! notes
+- 30: Warlord: halve damage; after first strike from 86 (punch) or 74 (kick) go to 30, then resume at the Warlord's attack. Write 30 with 86/74.
+- flags: plague (goblin caves); kwonsFlail from wot1 carry.
+- items: Scrolls of Kettsuin (stolen at 6), Water Crystal (8), Dancing Sword (14,25), Sun-Star Ring (14), Cassandra's Dagger, Spiderfish (tool)
+- engine TODO: fa {fix:n} fixed damage; atk wl:1 -> bk.dmgMul (wlHalf halves, wlThrown doubles once), round down; afterAtk hook for 'cold' (−2 next two rolls); roll opts {stat:'fate'} 5th arg?? (roll signature roll(q,n,...rows) — need opts support).
+- brigand leader id 'bl' end 12 placeholder: fix from 140/154/163. flag leaderDead.
+- monkDead flag must be set where monk killed (sections 125/142/169...).
+- kwonUsed flag; any later "call upon Kwon" must check !f:kwonUsed? (book says may not ask again).
+- 73: rule "8 or more" == more than 7 ok.
+- 203 fa fix 6 noBlock (impact). 'gr1' first goblin rider, end 0 placeholder in hurtFoe -> fix when rider fight known (246).
+- tortDead test: wot1 map n['224'] (torturer killed) or F.killedTorturer.
+- 183/192 plague flag: set in caves (113/127?) -> decide.
+- 232 -> 281 guessed from OCR "Turn to 1." verify on image (075b?).
+- goblins flag: set at 113, 46, 72, 12, 127.
+- GOB foes list (258/273/299); 203 gr1 hurt 3 uses end 0 placeholder -> change hurtFoe end to 7.

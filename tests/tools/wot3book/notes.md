@@ -1,0 +1,12 @@
+# Usurper! notes
+- 30: Scourge and Astaroth fight (with Dama statue) — write with the devils (75, 90, 101, 112, 121, 189, 260, 412).
+- 63 prints success->103 (hit, lose 4) and fail->113 (snatch the arrow): ruling rArrow (a: swapped to fit the text; b: as printed).
+- 57 hurtByWW: set flag whenever you lose Endurance in the werewolf fight (67, 219, 364, 341...).
+- 6 inns: flags inn105, inn78, inn62 (set at 105, 78, 62).
+- factions: met394, met296, met184 (+ rabble 68): set where met; support flags rabble, temple(Time), dama, merchants.
+- Fiend: death-knell count cnt:knell at 86 (third -> 66).
+- devils fate mini-game 101/112: order Hazarbol, Mazarbol, Scourge, Astaroth; -1 on Astaroth; losses 6/6/8/10.
+- 100: Kiyamo's Samurai (Onikaba) flag samurai; route flag (Manmarch vs Valley of the Lich-Kings).
+- carry-in: +5 shuriken, END/IF restored, die table for modifiers (check image of page 19 table); fateCurse fateForce hook.
+- rAst: Astaroth's −1 on Fate: a) whenever you attack Astaroth (101 and 112); b) only after 101.  (devilFate: a → both; b → from101 only)
+- rHalv (187): a) one die each attack, 1–2 you are hit; b) a Fate Roll each attack, a failure and you are hit.

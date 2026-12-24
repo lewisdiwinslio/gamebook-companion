@@ -1,0 +1,39 @@
+from coords import RO,IO,DO,SO
+# the west coast of the Manmarch from Doomover to the estuary of the Greybones (the Endless Sea to the west and south),
+# the Island of Plenty and the Island of Tranquil Dreams
+COAST=[(5.2,-2.4),(5.8,1.0),(6.6,4.4),(5.6,7.2),(6.2,9.6),(5.4,12.6),(4.8,16.0),(5.6,19.4),(5.0,22.6),(6.6,24.6),(5.8,27.2),(8.2,28.6),(13.0,29.4),(20.0,30.2),(28.0,29.8),(36.0,30.4),(44.4,30.0),(44.4,-2.4)]
+ISLES=[[(5.2,32.0),(8.6,31.0),(12.2,32.0),(14.0,34.6),(12.8,37.6),(9.6,39.8),(6.4,39.2),(4.6,36.6),(4.4,33.8)],
+       [(3.4,41.0),(6.0,40.2),(8.4,41.4),(8.2,43.4),(5.8,44.2),(3.4,43.4)]]
+LAKES=[]
+RIVERS=[([(30.4,-2.2),(29.8,1.0),(29.6,3.4),(30.2,6.8),(30.8,10.4)],0.14),([(16.6,11.0),(18.8,13.6),(24.0,12.4),(28.8,13.2),(30.8,10.4)],0.12),
+        ([(6.6,24.6),(9.2,24.6),(13.0,25.8),(17.6,27.4),(22.0,28.6),(26.0,28.0)],0.15),([(23.2,13.2),(23.8,16.0),(24.6,19.6),(25.2,22.4)],0.1)]
+REGIONS=[('rift',[(40.2,-2.6),(41.4,-2.6),(41.0,2.0),(41.8,6.0),(41.2,10.0),(41.8,14.0),(41.0,18.0),(41.4,22.0),(40.6,22.4),(40.0,18.0),(40.6,14.0),(40.0,10.0),(40.6,6.0),(39.8,2.0)]),('hills',[(17.0,6.6),(22.6,6.6),(22.4,10.2),(17.4,10.4)]),('hills',[(22.8,6.0),(26.0,6.2),(26.0,9.4),(22.8,9.4)]),
+ ('peaks',[(28.4,11.2),(36.2,11.0),(36.6,15.0),(28.6,15.2)]),('woods',[(12.6,12.6),(22.8,12.6),(22.8,19.2),(12.6,19.2)]),
+ ('grass',[(25.6,16.0),(30.6,16.2),(30.4,20.6),(25.6,20.8)]),('hills',[(29.6,21.6),(33.4,21.6),(33.4,25.4),(29.6,25.4)]),
+ ('woods',[(33.2,2.2),(36.4,2.2),(36.4,5.0),(33.2,5.0)]),('grass',[(12.6,3.4),(18.6,3.4),(18.6,6.6),(12.6,6.6)]),
+ ('hills',[(7.0,31.8),(11.8,32.6),(12.4,36.4),(8.0,37.6)])]
+REGION_LABELS=[('The Endless Sea',3.0,26.0,0,'shore'),('Island of Plenty',9.4,38.4,0,'lemne'),('Island of Tranquil Dreams',6.0,45.0,0,'home'),
+ ('Doomover',8.6,6.0,0,'shore'),('The Ring of Vasch-Ro: see the plan',10.4,13.4,0,'aig'),('Mortavalon',15.0,2.2,0,'downs'),('Barrow Swales',19.8,9.8,0,'swales'),
+ ('Spires of Foreshadowing',18.4,11.4,0,'swales'),('river Greenblood',22.8,13.8,0,'hills'),('Fortune river',28.8,0.0,90,'fortune'),
+ ('Mountains of Horn',32.6,14.6,0,'horn'),('The Rift, the Bowels of Orb',42.8,12.0,90,'rift'),('Irsmuncast nigh Edge: see the plan',36.6,-0.6,0,'walls'),
+ ('Forest of Arkadan',17.4,19.9,0,'aedge'),('Palisade of Thorns',25.6,15.4,0,'fedge'),('Slave Fields',31.0,21.6,0,'heath'),('Walls of Shadow',25.4,24.4,0,'corn'),
+ ('Valley of the Lich-Kings',20.2,22.6,0,'road'),('river Greybones',14.6,27.6,0,'tor'),('City of the Runes of Doom',21.2,29.4,0,'road'),('Greydawn',36.4,21.6,0,'greyd'),
+ ('Iga',8.6,40.6,0,'home'),('Lemné',6.2,31.4,0,'lemne')]
+INSETS=[(RO[0],RO[1]-0.2,RO[0]+21.4,RO[1]+14.4,'The Ring of Vasch-Ro','r_'),(IO[0],IO[1]-0.2,IO[0]+22.0,IO[1]+14.4,'Irsmuncast nigh Edge','i_'),
+ (DO[0],DO[1]-0.2,DO[0]+22.0,DO[1]+16.8,'Beneath the Palace, and the Palace','d_'),(SO[0],SO[1]-0.2,SO[0]+19.4,SO[1]+10.6,'The spirit plane','s_')]
+from coords import SHAPES as INSET_SHAPES
+INSET_WATER={}
+CITY_ICONS=[(36.8,-0.2,'i_','village'),(11.4,9.6,'r_','arena')]
+EXTENT=[(-0.6,-2.8),(91.4,45.4)]
+def build_secs(key):
+    import json
+    S=json.load(open(f'/tmp/dm/{key}.spec.json'))
+    secs={k:[str(s) for s in v[4]] for k,v in P.items()}
+    seen={}
+    for k,ss in secs.items():
+        for s in ss:
+            if s in seen: print('TWICE',s,seen[s],k)
+            seen[s]=k
+    miss=[s for s in S['sections'] if s not in seen and s not in S.get('stay',[])]
+    if miss: print('UNPLACED',miss)
+    return secs

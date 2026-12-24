@@ -151,7 +151,7 @@ if COASTP:
         bg+=f'<path d="{d_}" fill="#eadcb4" stroke="#2c2117" stroke-width="2.6" stroke-linejoin="round"/>'
     cd=cd+''.join(' '+d_ for d_ in ISLD)
     # terrain washes
-    WASH={'peaks':'#ddd0b0','woods':'#e1d7a8','marsh':'#cad3b4','jungle':'#dcd6a8','hills':'#e2d1a2','valley':'#d8dcaa','sand':'#efe0b4','slope':'#d9c8a4','scrub':'#e6d5a8','grass':'#e3dbaa','snow':'#f4f2ea','ice':'#e1ebec'}
+    WASH={'rift':'#6e5c48','peaks':'#ddd0b0','woods':'#e1d7a8','marsh':'#cad3b4','jungle':'#dcd6a8','hills':'#e2d1a2','valley':'#d8dcaa','sand':'#efe0b4','slope':'#d9c8a4','scrub':'#e6d5a8','grass':'#e3dbaa','snow':'#f4f2ea','ice':'#e1ebec'}
     bg+=f'<clipPath id="lm-isl"><path d="{cd}"/></clipPath><g clip-path="url(#lm-isl)" opacity=".75">'
     for k,P_ in REGS: bg+=f'<path d="{smooth(P_)}" fill="{WASH.get(k,"#e3dbaa")}"/>'
     bg+='</g>'
@@ -587,6 +587,9 @@ for (ax_,ay_,bx_,by_,ttl,pre) in getattr(H,'INSETS',[]):
         elif kd=='circle':
             (cx_,cy_)=XY(sh_[1],sh_[2]); r_=sh_[3]*U
             m+=f'<circle cx="{cx_:.0f}" cy="{cy_:.0f}" r="{r_:.0f}" fill="none" stroke="#2c2117" stroke-width="7"/><circle cx="{cx_:.0f}" cy="{cy_:.0f}" r="{r_:.0f}" fill="none" stroke="#b9a274" stroke-width="3"/><circle cx="{cx_:.0f}" cy="{cy_:.0f}" r="{r_+16:.0f}" fill="none" stroke="#2c2117" stroke-width="1" stroke-dasharray="3 5"/>'
+        elif kd=='stonering':
+            (cx_,cy_)=XY(sh_[1],sh_[2]); rx_,ry_=sh_[3]*U,sh_[4]*U
+            m+=f'<ellipse cx="{cx_:.0f}" cy="{cy_:.0f}" rx="{rx_:.0f}" ry="{ry_:.0f}" fill="none" stroke="#8c7a56" stroke-width="1.2" stroke-dasharray="3 9"/>'+''.join(f'<circle cx="{cx_+rx_*math.cos(t_):.1f}" cy="{cy_+ry_*math.sin(t_):.1f}" r="3.2" fill="#f6efd6" stroke="#2c2117" stroke-width="1.2"/>' for t_ in [i_*math.pi/18 for i_ in range(36)])
         elif kd=='fence':
             (A1,B1),(A2,B2)=XY(sh_[1],sh_[2]),XY(sh_[3],sh_[4]); L_=math.hypot(A2-A1,B2-B1)+1e-6
             m+=f'<line x1="{A1:.0f}" y1="{B1:.0f}" x2="{A2:.0f}" y2="{B2:.0f}" stroke="#2c2117" stroke-width="1.6"/>'+''.join(f'<path d="M{A1+(A2-A1)*t:.1f},{B1+(B2-B1)*t:.1f} l{-(B2-B1)/L_*5:.1f},{(A2-A1)/L_*5:.1f}" stroke="#2c2117" stroke-width="1.2"/>' for t in [i/14 for i in range(1,14)])
@@ -612,9 +615,10 @@ for (ax_,ay_,bx_,by_,ttl,pre) in getattr(H,'INSETS',[]):
     if pre=='m_' and getattr(H,'MINE_MOUTH',None):
         mx_,my_=PXY(H.MINE_MOUTH); m+=f'<path d="M{mx_-16:.0f},{my_+14:.0f} Q{mx_-14:.0f},{my_-4:.0f} {mx_:.0f},{my_-5:.0f} Q{mx_+14:.0f},{my_-4:.0f} {mx_+16:.0f},{my_+14:.0f} Z" fill="#f6efd6" stroke="#2c2117" stroke-width="1.6"/><text x="{mx_:.0f}" y="{my_+32:.0f}" text-anchor="middle" class="lm-lb">out to the huts</text>'
     items.append({'k':'x','z':0,'s':ss,'m':m})
-for (cx_,cy_,pk) in getattr(H,'CITY_ICONS',[]):
+for ci_ in getattr(H,'CITY_ICONS',[]):
+    (cx_,cy_,pk),ck_=ci_[:3],(ci_[3] if len(ci_)>3 else 'village')
     X_,Y_=XY(cx_,cy_)
-    items.append({'k':'x','z':4,'s':[x for k_,v in secs.items() if k_.startswith(pk) for x in v],'m':bld(X_,Y_,'village')})
+    items.append({'k':'x','z':4,'s':[x for k_,v in secs.items() if k_.startswith(pk) for x in v],'m':bld(X_,Y_,ck_)})
 for (txt,lx,ly,ang,pk) in getattr(H,'REGION_LABELS',[]):
     X_,Y_=XY(lx,ly)
     items.append({'k':'x','z':3,'s':secs.get(pk,[]),'m':f'<text transform="translate({X_:.0f},{Y_:.0f}) rotate({ang})" text-anchor="middle" class="lm-region">{esc(txt.upper())}</text>'})
@@ -749,7 +753,7 @@ def exit_end(X,Y,label,free=False):
         return pen
     tgt=yb; ry=regof(Y)
     if ry and not rg:
-        ci=[(cx,cy) for cx,cy,pk in getattr(H,'CITY_ICONS',[]) if pk==ry[3]]
+        ci=[(c_[0],c_[1]) for c_ in getattr(H,'CITY_ICONS',[]) if c_[2]==ry[3]]
         tgt=XY(*ci[0]) if ci else ((ry[0][0]+ry[1][0])/2,(ry[0][1]+ry[1][1])/2)
     want=math.atan2(tgt[1]-xa[1],tgt[0]-xa[0]); cands=[]
     if rg:

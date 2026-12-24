@@ -1,0 +1,40 @@
+const PG = '@@PG@@'.split(' ').map(Number);
+const TOOLS3 = ['Ninja Costume', 'Iron Sleeves', 'Breathing Tube', 'Garotte', 'Flash Powder', 'Flint and Tinder', 'Spiderfish'];
+const ASTIDS = /^(ast|as30|as198|sc30|sc198|sc251)$/;
+const book = {id:'wot:3', sys:'wot', title:'Usurper', series:'The Way of the Tiger', start:'start', S, fn:fnx,
+  startLine:'On the Island of Tranquil Dreams, as the Grandmaster of the Dawn tells you who you are.',
+  prev:'wot2', next:'wot4',
+  hero:{shur:5, tools:TOOLS3, inv:[], note:'You begin with five Shuriken and the Ninja tools; the Blood of Nil was used in Assassin!'},
+  carryIn(c, H){ c.end = num(c.endI) || 20; c.ifc = Math.max(5, num(c.ifcI)); const r = ((c.sf || {}).rul || {}).rShur3 || 'a';
+    c.shur = r === 'b' ? num(c.shur) + 5 : Math.max(5, num(c.shur)); c.inv = (c.inv || []).filter(x => nk(x) !== 'blood of nil'); (c.sf = c.sf || {}).exp3 = 1;
+    return `Your Endurance and Inner Force are restored after your rest at the Temple of the Rock, and you have ${c.shur} Shuriken. Before you begin, roll one die for the experience of your earlier adventures.`; },
+  rulings:[
+    {k:'rIF', q:'Inner Force doubles "the score you roll" for damage. On a kick (1 Die + 2), is the +2 doubled too?', why:'The rules say to double the score you roll when you work out the damage; the kick\'s +2 is added to the dice, not rolled.', a:'No: double the dice, then add the +2', b:'Yes: double the whole damage'},
+    {k:'rShur', q:'When is a Shuriken crossed off your Character Sheet?', why:'The rules say to cross one off each time you lose one, when you cannot retrieve it; most sections do not say whether you pick your throwing star up again.', a:'Only when the book says it is lost', b:'Every time you throw one'},
+    {k:'rShur3', q:'A ninja carried on from Assassin! "will have regained five Shuriken". How many is that?', why:'The Special Rules can be read as five in all, or five more than you had.', a:'Five in all (or more, if you had more)', b:'Five more than you had'},
+    {k:'rArrow', q:'At 63 the book prints: block the arrow and turn to 103 (you are hit), fail and turn to 113 (you snatch it from the air). Which way round?', why:'The two numbers lead to the opposite of what the roll says.', a:'Swap them: a good block snatches the arrow (113)', b:'As printed'},
+    {k:'rAst', q:'Fate cannot fully control Astaroth\'s destiny: 1 off the Fate Roll against him. Only when you banish a devil (101), or every roll against him (112 too)?', why:'Section 101 gives the −1; 112 sends you to "make another Fate Roll" without saying.', a:'Every roll against Astaroth', b:'Only at 101'},
+    {k:'rHalv', q:'At 187: "Every time you attack, you must make a Fate Roll. If you score 1 or 2 on one die, you have been hit." Which roll?', why:'A Fate Roll is two dice; the section then speaks of one die.', a:'One die each attack: 1 or 2 and you are hit', b:'A Fate Roll each attack: if Fate turns her back you are hit'}],
+  test(c, t){ if(t === 'jikkyuDead'){ const M = ((c.maps || {}).wot2 || {n:{}}).n; return !!M['376']; } },
+  dmgMul(c, st, A){ return /^as/.test(String(st.id || '')) ? 0.5 : 1; },
+  faLess(c, st){ const out = []; if(!ASTIDS.test(String(st.id || ''))) return out; const I = (c.inv || []).map(nk);
+    if(I.includes('locket')) out.push(['The locket with the hair of a saint', 3]); if(I.includes('ruby circlet')) out.push(['The ruby circlet', 4]); return out; },
+  fateForce(c){ const F = c.sf || {}; if(num(F.fateCurse) > 0){ F.fateCurse = num(F.fateCurse) - 1; return false; } return null; },
+  fateNote(c){ const F = c.sf || {}; return num(F.fateCurse) > 0 ? `Fate has cursed you: this roll fails (${F.fateCurse} cursed roll${F.fateCurse > 1 ? 's' : ''} left).` : ''; },
+  atkAdj(c, st){ const out = [], F = c.sf || {}; if(F.honFear && st.id === 'hon') out.push(['The fear of Sorcerak', -1]); if(F.eyeHurt && st.kind === 'shuriken') out.push(['Your torn eye', -1]); return out; },
+  use:{'Potion of Healing':{label:'Drink the Potion of Healing (up to 10 Endurance)', ep:10}, 'Healing Potion':{label:'Drink the green Healing Potion (up to 8 Endurance)', ep:8}},
+  statusLines(c){ const F = c.sf || {}, L = [];
+    if(num(F.fateCurse) > 0) L.push(['Cursed by Fate', `your next ${F.fateCurse} Fate Roll${F.fateCurse > 1 ? 's' : ''} will fail`]);
+    if(F.lycanthropy) L.push(['Lycanthropy', 'bitten by a werewolf']);
+    if(num(F.knell) > 0) L.push(['The Death-Knell', `heard ${F.knell} time${F.knell > 1 ? 's' : ''}`]);
+    if(F.samurai) L.push(['Onikaba\'s hundred Samurai', F.samuraiManmarch ? 'marching across the Manmarch' : 'marching through the Valley of the Lich-Kings']);
+    const sup = [['temple', 'the Temple to Kwon'], ['dama', 'the swordswomen of Dama'], ['time', 'the priests of Time'], ['merchants', 'the merchants'], ['rabble', 'the rabble']].filter(x => F[x[0]]).map(x => x[1]);
+    if(sup.length) L.push(['Support in Irsmuncast', sup.join(', ')]);
+    if(F.honFear) L.push(['The fear of Sorcerak', '1 off your attacks on Honoric']);
+    if(F.eyeHurt) L.push(['Your torn eye', '1 off your Shuriken Rolls']);
+    if(F.noSleeves) L.push(['No iron rods in your sleeves', 'you cannot block weapons']);
+    return L; },
+  pdfPage(sec, np){ const n = /^\d+$/.test(String(sec)) ? PG[Number(sec) - 1] : 13; return Math.min(np || 999, n || 13); }
+};
+window.BOOKS.wot3 = book;
+})();

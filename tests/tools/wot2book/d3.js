@@ -1,0 +1,47 @@
+def(101, atk('kick', 'kg', KG, 5, 12, {label:'The Winged Horse kick', win:249, then:[fa(KG, 7, '1D', {id:'kg', note:'He cuts at your leg as you land.'}), ch('Your next attack.', ['The Tiger\'s Paw chop', 233], ['Kick again', 101])]}));
+def(102, ch('The nameless horror contracts.', ['Leap to swing on the plaited vine', 62], ['Your torch', 88]));
+def(103, end('dead', 'The Garotte chokes the life from you.'));
+def(104, to(174));
+def(105, end('dead', 'The barbarians beat you down and the Scrolls of Kettsuin fall to the worshippers of Nemesis. You have failed.'));
+const BL = 'The brigand leader', FLEE = ['Run from this battle', 201];
+def(106, ch('They await your attack like trained soldiers.', ['The Leaping Tiger kick', 154], ['The Tiger\'s Paw chop', 140], ['The Whirlpool throw', 163], FLEE));
+def(107, ch('Kwon will not come again so soon.', ['Plunge into the pool and swim to the back wall', 153], ['Surrender to the torturer', 124]));
+def(108, ch('Your throwing star: at whom?', ['Cassandra', 209], ['Tyutchev', 187], ['Thaum', 198]));
+def(109, iff('!f:kwonUsed', [to(95)], [end('dead', 'Your prayers go unanswered and the slime fills your lungs.')]));
+def(110, ch('Ulrik\'s merchantman, the Sack of the South, returns in twenty days.', ['Journey on towards Wargrave Abbas', 179], ['Rest in Ulrik\'s Haven and wait for the ship', 33]));
+def(111, iff('f:coral', [atk('punch', 'sj', 'The Sea-Jackal', 5, 1, {label:'The Iron Fist punch: bury the coral spikes in its snout', noDmg:true, hit:292,
+    miss:[unflag('coral'), note('The coral is knocked from your grasp.'), ch('Your next attack.', ['The Cobra Strike', 245], ['Poison Needles', 279, NEED])]})],
+  [ch('The Sea-Jackals dart in for the kill.', ['The Cobra Strike', 245])]));
+def(112, drop('Flash Powder'), to(390));
+def(113, to(127));
+def(114, end('dead', 'Akira\'s arrow slams into your eye.'));
+def(115, ch('You can move again.', ['Your torch', 88], ['A Poison Needle', 102, NEED], ['Leap to swing on the plaited vine', 62]));
+def(116, ch('Hidden behind a chest.', ['Stay where you are', 165], ['Steal round to the main doors and step out', 137]));
+def(117, end('dead', 'The nameless horror engulfs you.'));
+def(118, ch('The opal ring on your finger glows.', ['Flee Ulrik\'s Haven now', 93], ['Hesitate', 105]));
+def(119, ep(-8, 'the fall into the chasm'), to(104));
+def(120, to(289));
+const CAS = 'Cassandra';
+def(121, ch('Cassandra crouches, her sword glowing with evil magic.', ['The Dragon\'s Tail throw', 232], ['The Forked Lightning Strike kick', 248], ['The Iron Fist punch', 254]));
+def(122, ch('A pool at the side of the tunnel.', ['Hurry past', 72], ['Wash the grey filth from your clothes', 92]));
+def(123, ep(-3, 'his Shuriken in your shoulder'), iff(ACRO, [to(182)], [to(159)]));
+def(124, iff(ESC, [to(153)], [to(344)]));
+const MONK = 'The shaven-headed monk';
+def(125, atk('throw', 'monk', MONK, 7, 14, {label:'The Dragon\'s Tail throw', hit:169, miss:[stat('km', -1, 'your thigh muscles bleed'), ep(-4, 'he stamps on your leg'), ch('Your next attack.', ['Throw again', 125], ['Punch', 142], ['Kick', 169])]}));
+def(126, end('dead', 'Akira\'s arrow passes through your neck.'));
+def(127, ch('More goblins join the chase.', ['The left fork, heavily worn', 146], ['The right fork', 162]));
+def(128, ep(-9, 'the Sun-Star'), to(204));
+def(129, iff(FEIGN, [to(189)], [to(103)]));
+def(130, ch('The Bailiff\'s bodyguard strides up the stairs.', ['Sprint across the roof and leap for the moat', 34], ['Stay and do battle', 161]));
+def(131, ep(99, 'rest'), stat('ifc', 1, 'prayer in Kwon\'s temple'), to(408));
+def(132, ep(-5, 'the Primordial One'), ch('You are released for a moment.', ['Drive your fist into the mass', 117], ['A Poison Needle', 102, NEED], ['Your torch', 88]));
+def(133, iff('!' + POIS, [to(256)], [iff('f:scorpPois', [to(191)], [flag('scorpPois'), to(263)])]));
+def(134, ep(-3, 'a goblin slashes your thigh'), to(149));
+def(135, ep(99, 'a night in the uplands'), ch('Before the Barbarian Overlord.', ['Bow', 329], ['Stare defiantly', 312]));
+def(136, ch('The Narwhal closes in.', ['Grab its horn and kick its eye', 208], ['Wait to see what it does', 223]));
+def(137, to(129));
+def(138, iff('ifc>=1', [stat('ifc', -1, 'Inner Force'), roll('A flying Forked Lightning Strike: a Kick Roll of 8 or more fells him.', 2, [8, 99, 75], [-9, 7, 58], {stat:'km'})], [to(58)]));
+def(139, ep(-3, 'the beast\'s blow'), to(390));
+const BRIG = (n) => [fa(BL, 7, '1D+2', {id:'bl', blockOne:true, note:'His thrust. You may block only one of these two blows.'}), fa('One of his men', 6, '1D+2', {blockOne:true, note:'The cut of one of his men.'}), fn('unblock'),
+  iff('cnt:bl>=4', [to(337)], [ch('Your next attack.', ...n, FLEE)])];
+def(140, foe0('bl', BL, 15), atk('punch', 'bl', BL, 6, 15, {label:'The Tiger\'s Paw chop at his neck', win:[flag('leaderDead'), to(297)], then:BRIG([['Kick', 154], ['Throw', 163], ['Chop again', 140]])}));

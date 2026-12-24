@@ -1,0 +1,13 @@
+    return [{t:'roll', q:'The halvorcs jab at you: one die, 1 or 2 and you are hit.', n:1, tbl:[[1, 2, hit.concat([back])], [3, 6, [back]]]}]; },
+  /* 408: your double has your Modifiers, Endurance and Inner Force, and answers each attack with the same move */
+  dblStart(c, st, H){ const x = H.foes(c); x.dbl = {n:'Your double', end:num(c.end), end0:num(c.end)}; H.say(c, `Your double has your ${num(c.end)} Endurance.`); },
+  dbl(c, st, H){ const k = st.k, L = {punch:'A punch', kick:'A kick', throw:'A throw'}[k];
+    return [{t:'atk', kind:k, id:'dbl', n:'Your double', def:7, end:num(c.end), noDmg:true, noIF:true, label:L + ' at your double', hit:[{t:'fn', f:'dblHit', k}], miss:[{t:'fn', f:'dblBack', k}]}]; },
+  dblHit(c, st, H){ const k = st.k;
+    if(k === 'throw') return [{t:'bonus', n:1, why:'your double is thrown'}, {t:'fn', f:'dblBack', k}];
+    return [{t:'roll', q:'Your double tries to block: two dice under 7 and it takes nothing.', n:2, tbl:[[2, 6, [{t:'note', x:'Your double blocks the blow.'}, {t:'fn', f:'dblBack', k}]], [7, 12, [{t:'roll', q:`Your ${k} lands: roll the damage${k === 'kick' ? ' (1 Die + 2)' : ' (1 Die)'}.`, n:1, add:k === 'kick' ? 2 : 0, addWhy:'a kick', hurt:{id:'dbl', n:'Your double', end:num(c.end)}, tbl:[[1, 99, [{t:'fn', f:'dblChk', k}]]]}]]]}]; },
+  dblChk(c, st, H){ const x = H.foes(c).dbl; if(x && x.end <= 0) return [g(390)]; return [{t:'fn', f:'dblBack', k:st.k}]; },
+  dblBack(c, st, H){ const k = st.k, m = num(c[{punch:'pm', kick:'km', throw:'tm'}[k]]);
+    if(k === 'throw') return [{t:'roll', q:'Your double tries to throw you: two dice and your Throw Modifier, more than 7 and you are thrown.', n:2, add:m, addWhy:'its Throw Modifier', tbl:[[-99, 7, [g('408.5')]], [8, 99, [{t:'note', x:'You are thrown: its follow-up punch is 1 better.'}, {t:'fa', n:'Your double', def:7, atkAdd:num(c.pm) + 1, dmg:'1D+2'}, g('408.5')]]]}];
+    return [{t:'fa', n:'Your double', def:7, atkAdd:m, dmg:k === 'kick' ? '1D+2' : '1D', note:'It answers with the same move.'}, g('408.5')]; }
+};

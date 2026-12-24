@@ -1,0 +1,75 @@
+def(36, to(66));
+def(37, ch('The priest of Avatar invites you to eat with them.', ['Accept', 25], ['Vanish down the hillside', 172]));
+def(38, to(50));
+def(39, roll('The grille falls: roll two dice.', 2, [4, 12, 2], [2, 3, 18]));
+def(40, ep(-3, 'the O-Bakemono\'s throw'), ch('The O-Bakemono goes back to breaking up wood.', ['Hide in the trees and watch', 29], ['A Poisoned Needle', 185, NEED], ['Kwon\'s Flail with Inner Force', 171, ['f:kwonsFlail', 'ifc>=1']]));
+def(41, ch('At the base of the whirlpool, by the Dead Men\'s Fingers coral.', ['Examine the coral', 68], ['Search for the prince of the Sea-Elves', 81], ['Swim back to the surface', 97]));
+def(42, to(15));
+def(43, ch('Cassandra, Tyutchev and Thaum have trapped you in the cellar.', ['Protest that you have never killed anyone', 82], ['Hurl a Shuriken at one of them', 108, SHUR], ['Use some other item', 147], ['Attack Cassandra', 121]));
+def(44, ch('Six brigands trap you on the deer-path.', ['Somersault over the three ahead and attack', 57, ACRO], ['A Shuriken', 73, SHUR], ['A Poison Needle', 94, NEED], ['Advance on the three ahead', 106]));
+def(45, end('dead', '"Mandrake, Guildmaster of Assassins, at your service." You have failed.'));
+def(46, to(95));
+def(47, ch('The Sun-Star ring: your target?', ['Cassandra', 412], ['Thaum', 418]));
+def(48, ch('Jikkyu\'s pavilion, two guards at its front.', ['Creep round to the back and look in', 98], ['Kill the two guards quickly and quietly', 79], ['Approach them as a messenger', 387]));
+def(49, iff(POIS, [to(78)], [end('dead', 'The bag-like thing suffocates you and the man searches you for the Scrolls. You have failed.')]));
+def(50, ch('You wake from the dream of the white tiger.', ['Go back to sleep', 27], ['Get up and talk to the guards', 63]));
+def(51, end('dead', 'You are burnt, crushed and suffocated in the coils of the Hannya.'));
+def(52, iff(ARROW, [to(167)], [to(295)]));
+const WL = 'Undead Warlord', WLC = [fn('cold')];
+def(53, atk('throw', 'wl', WL, 5, 14, {wl:1, label:'The Teeth of the Tiger throw', hit:[flag('wlThrown'), note('Your next blow strikes the rotted patch in its chest: double its damage.'), ch('Your next attack.', ['Kick', 74], ['Punch', 86])],
+  miss:[fa(WL, 7, '1D+2', {id:'wl', note:'Its chill sword at your groin.', hit:WLC}), ch('Your next attack.', ['Kick', 74], ['Punch', 86])]}));
+def(54, roll('In the Lap of Fate: roll one die.', 1, [1, 1, 26], [6, 6, 26], [2, 5, 12]));
+const NJ = 'The Ninja of the Scorpion';
+def(55, atk('kick', 'scorp', NJ, 7, 19, {label:'The Forked Lightning Strike kick', win:13,
+  then:[fa(NJ, 7, '1D+1', {id:'scorp', note:'He cuts savagely at your extended leg.'}), ch('Your next attack.', ['The Tiger\'s Paw chop', 304], ['The Whirlpool throw', 87], ['Kick again', 55])]}));
+def(56, fa('The shaven-headed monk', 7, '5', {fix:5, note:'His sudden chop at your neck.'}), ch('Reply to his chop.', ['The Dragon\'s Tail throw', 125], ['The Cobra Strike punch', 142], ['The Forked Lightning Strike kick', 169]));
+def(57, ch('You land behind the three brigands.', ['The Tiger\'s Paw chop', 140], ['The Leaping Tiger kick', 154], ['The Whirlpool throw', 163], ['Run from this battle', 201]));
+def(58, iff(ESC, [to(28)], [to(344)]));
+def(59, flag('kwon59'), ch('Kwon cannot hear you here.', ['Attack Cassandra', 121], ['Use an item you have picked up', 147]));
+def(60, to(6));
+def(61, iff(ARROW, [to(342)], [end('dead', '"Mandrake, Guildmaster of Assassins, at your service." You have failed.')]));
+def(62, to(3));
+def(63, to(77));
+def(64, ep(-4, 'his fist in your face'), to(56));
+def(65, ep(-9, 'the Primordial One\'s juices'), to(3));
+def(66, drop('Scrolls of Kettsuin'), note('You hand the Scrolls of Kettsuin to Gorobei.'), ep(5, 'the daimio\'s healers'), to(48));
+def(67, iff(LOCK, [to(184)], [ch('A metal grille slides down behind you.', ['Throw your grappling hook under it', 54, CLIMB], ['Slide under it as in the Dragon\'s Tail throw', 39])]));
+def(68, flag('coral'), note('You arm yourself with a piece of the poisonous coral.'), to(111));
+def(69, iff(ARROW, [to(342)], [end('dead', '"Honoric will be pleased, for he still lives." You have failed.')]));
+const KG = 'Keep Guard';
+def(70, atk('throw', 'kg', KG, 5, 12, {label:'The Dragon\'s Tail throw', hit:130, miss:[fa(KG, 6, '1D', {id:'kg', note:'He drives his sword at your abdomen.'}), to(143)]}));
+def(71, ep(-3, 'the O-Bakemono\'s club'), ch('The O-Bakemono is weakened by the poison.', ['Flash Powder into the fire, then a Winged Horse kick', 112, 'has:Flash Powder'], ['Spit another needle', 139, NEED], ['A Shuriken at the Hannya', 152, SHUR]));
+def(72, ch('The Goblin King, with a long sword.', ['A Poison Needle', 339, NEED], ['A Shuriken', 355, SHUR], ['Run to the attack', 368]));
+def(73, atk('shuriken', 'bl', 'The brigand leader', 7, 15, {label:'Your Shuriken at the leader (8 or more beats his shield)', then:[ch('Attack the brigands.', ['The Tiger\'s Paw chop', 140], ['The Leaping Tiger kick', 154], ['The Whirlpool throw', 163], ['Run from this battle', 201])]}));
+def(74, atk('kick', 'wl', WL, 6, 14, {wl:1, label:'The Leaping Tiger kick', win:37, hit:[iff('!f:wlStruck', [flag('wlStruck'), flag('wlKick'), to(30)], [fa(WL, 8, '1D+2', {id:'wl', note:'A heavy upward swipe at your leg.', hit:WLC}), ch('Your next attack.', ['Punch', 86], ['Throw', 53], ['Kick again', 74])])],
+  miss:[fa(WL, 8, '1D+2', {id:'wl', note:'A heavy upward swipe at your leg.', hit:WLC}), ch('Your next attack.', ['Punch', 86], ['Throw', 53], ['Kick again', 74])]}));
+def(30, flag('wlHalf'), note('Its blows maim nothing: from now on halve any damage you do to the undead Warlord.'),
+  iff('f:wlKick', [unflag('wlKick'), fa(WL, 8, '1D+2', {id:'wl', note:'A heavy upward swipe at your leg.', hit:WLC}), ch('Your next attack.', ['Punch', 86], ['Throw', 53], ['Kick again', 74])],
+    [fa(WL, 9, '1D+2', {id:'wl', note:'It claws and strikes with its glowing sword.', hit:WLC}), ch('Your next attack.', ['Kick', 74], ['Throw', 53], ['Punch again', 86])]));
+def(75, roll('A Fate Roll on one die.', 1, [-9, 4, 80], [5, 19, 332], {stat:'fate'}));
+def(76, to(113));
+def(77, ch('The door jams; a muffled metallic sound outside.', ['Go out and investigate', 129], ['Hide behind a chest', 116], ['Pick the jammed door', 148, LOCK]));
+def(78, iff('f:monkDead', [to(222)], [ep(-7, 'the monk\'s Winged Horse kick'), to(56)]));
+def(79, end('dead', 'Akira\'s arrow spits you through the side.'));
+def(80, to(373));
+def(81, to(111));
+def(82, ch('Tyutchev and Cassandra advance; Thaum mutters a spell.', ['Attack Cassandra', 121], ['Call upon Kwon the Redeemer', 59, '!f:kwon59'], ['Use an item', 147], ['A Poison Needle', 170, NEED]));
+def(83, end('dead', 'They overpower you and throw you into the harbour to drown.'));
+def(84, to(11));
+def(85, atk('punch', 'kg', KG, 6, 12, {label:'The Iron Fist punch', hit:219, miss:[fa(KG, 8, '1D', {id:'kg', note:'He slashes at your legs.'}), ch('Your next attack.', ['The Tiger\'s Paw chop', 233], ['The Winged Horse kick', 101])]}));
+def(86, atk('punch', 'wl', WL, 5, 14, {wl:1, label:'The Iron Fist punch', win:37, hit:[iff('!f:wlStruck', [flag('wlStruck'), to(30)], [fa(WL, 9, '1D+2', {id:'wl', note:'It claws and strikes with its glowing sword.', hit:WLC}), ch('Your next attack.', ['Kick', 74], ['Throw', 53], ['Punch again', 86])])],
+  miss:[fa(WL, 9, '1D+2', {id:'wl', note:'It claws and strikes with its glowing sword.', hit:WLC}), ch('Your next attack.', ['Kick', 74], ['Throw', 53], ['Punch again', 86])]}));
+def(87, atk('throw', 'scorp', NJ, 6, 19, {label:'The Whirlpool throw', hit:[note('He flips in mid-air and lands on his feet.'), bonus(1, 'he is off balance'), ch('Your next attack.', ['The Tiger\'s Paw chop', 304], ['The Forked Lightning Strike kick', 55])], miss:133}));
+def(88, to(65));
+def(89, end('dead', 'Cassandra\'s sword bites into your back. You have failed.'));
+def(90, ch('A side tunnel spirals away.', ['Find what lies at the end of the spiral', 67], ['Go on down the main tunnel', 76]));
+def(91, ch('The Hannya and her O-Bakemono prey on the village.', ['Go to the cave, kill them and free the girl', 402], ['Press on to the palace and send soldiers back', 36]));
+def(92, item('Brass Signet Ring'), to(72));
+def(93, to(131));
+def(94, flag('leaderDead'), to(297));
+def(95, flag('kwonUsed'), note('Kwon has saved you. You may not ask him for salvation again until you reach the Island of Tranquil Dreams.'), to(174));
+def(96, ch('A Shuriken like your own is in the guard\'s neck.', ['Drop down to the main doors', 10], ['Stay on the roof and await events', 123]));
+def(97, ch('A horned whale attacks a merman.', ['Ignore him and swim to the surface', 160], ['Swim to his aid', 136]));
+def(98, ch('Jikkyu and Akira pore over a map.', ['Widen the hole and hurl a Shuriken at Jikkyu', 126, SHUR], ['Blow a Poisoned Needle through your breathing tube', 114, [NEED, 'has:Breathing Tube']], ['Wait for a better chance', 145]));
+def(99, ep(-5, 'the Primordial One\'s juices'), ch('The pain releases you for a moment.', ['Drive your fist into the mass', 117], ['A Poison Needle', 102, NEED], ['Your torch', 88]));
+def(100, end('dead', 'You drown in the murk of the moat around Quench-heart Keep.'));
