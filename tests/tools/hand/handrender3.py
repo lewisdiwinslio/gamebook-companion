@@ -573,6 +573,13 @@ for (ax_,ay_,bx_,by_,ttl,pre) in getattr(H,'INSETS',[]):
             elif kd=='keep': m+=f'<rect x="{A1:.0f}" y="{B1:.0f}" width="{A2-A1:.0f}" height="{B2-B1:.0f}" fill="#e6dcc0" stroke="#2c2117" stroke-width="5"/>'
             else: m+=f'<rect x="{A1:.0f}" y="{B1:.0f}" width="{A2-A1:.0f}" height="{B2-B1:.0f}" fill="none" stroke="#2c2117" stroke-width="1.4" stroke-dasharray="6 4"/>'
             if len(sh_)>5 and isinstance(sh_[5],str): m+=f'<text x="{A1+10:.0f}" y="{B1+20:.0f}" class="lm-lb" style="font-style:italic">{esc(sh_[5])}</text>'
+        elif kd=='void':
+            # the open chasm of a canyon drawn in section: a dark wash with ragged hatching, and its name down the middle
+            P_=[XY(*q) for q in sh_[1]]; m+=f'<path d="M'+' L'.join(f'{px_:.0f},{py_:.0f}' for px_,py_ in P_)+' Z" fill="#4a3d2c" opacity=".62" stroke="#2c2117" stroke-width="1.6"/>'
+            ys_=[q[1] for q in P_]; xs_=[q[0] for q in P_]
+            for hy_ in range(int(min(ys_))+12,int(max(ys_))-6,22):
+                hx_=min(xs_)+R.uniform(4,10); m+=f'<path d="M{hx_:.0f},{hy_:.0f} l{R.uniform(10,18):.0f},{R.uniform(6,10):.0f}" stroke="#2c2117" stroke-width="1" opacity=".7"/>'
+            if len(sh_)>2: cx_=(min(xs_)+max(xs_))/2; cy_=min(ys_)+(max(ys_)-min(ys_))*(sh_[3] if len(sh_)>3 else 0.5); m+=f'<text transform="translate({cx_+4:.0f},{cy_:.0f}) rotate(90)" text-anchor="middle" class="lm-region" style="fill:#f1e6c9">{esc(sh_[2].upper())}</text>'
         elif kd=='isle':
             P_=[XY(*q) for q in sh_[1]]; m+=f'<path d="{smooth(P_)}" fill="#e6d8b0" stroke="#2c2117" stroke-width="2"/>'
         elif kd=='blocks':

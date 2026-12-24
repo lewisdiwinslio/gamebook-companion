@@ -1,0 +1,6 @@
+# Inferno! (The Way of the Tiger 6): Irsmuncast nigh Edge and its farmland; the narrow valley of a tributary of the River of
+# Beasts where Cassandra's Orcs are camped behind earthworks; the road north-east over the last hills and forests to the
+# northern end of the Rift. Plans beside the map: Irsmuncast and its Palace, and the Rift drawn in section, from the canyon
+# road down through the first, second, third and fourth tiers to the lair of the Worldworm.
+import sys; sys.path.insert(0,'/tmp/wot6/map')
+from coords import IO,RO

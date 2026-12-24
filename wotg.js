@@ -47,7 +47,7 @@ function chg(c, a, n, o){ o = o || {}; const b = num(c[a]); let v = b + n;
   if(c[a] !== b) say(c, `${STAT[a] || a} ${b} → ${c[a]}${o.why ? ' · ' + String(o.why).replace(/[.!]+$/, '') : ''}.`); else if(n > 0 && a === 'end') say(c, `Endurance is already at its full ${b}.`); }
 const dead = c => num(c.end) <= 0;
 /* what a ninja carries from one book into the next: skills learnt and the rulings chosen */
-const CARRYF = ['kwonsFlail', 'litany', 'killedTorturer', 'paladin', 'rul'];
+const CARRYF = ['kwonsFlail', 'litany', 'killedTorturer', 'paladin', 'eris', 'rul'];
 const canCarry = (c, key) => { const bk = B()[key] || {}, p = bk.prev; return !!(p && c.carry && c.carry.from === p && (c.done || {})[p] === 'win'); };
 const rul = (c, k) => ((F(c).rul || {})[k]) || 'a';
 const foes = c => (c.g.foes = c.g.foes || {});

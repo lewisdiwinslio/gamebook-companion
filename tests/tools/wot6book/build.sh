@@ -1,0 +1,1 @@
+cd /tmp/wot6/w && cat head0.js head1.js d1.js d2.js d3.js d4.js d5.js d6.js d7.js d8.js tail.js > /home/claude/gamebook/books/wot6.js && node -e "global.window=global;window.BOOKS={};require('/home/claude/gamebook/books/wot6.js');const S=BOOKS.wot6.S;const m=[];for(let i=1;i<=424;i++)if(!S[i])m.push(i);console.log('sections',Object.keys(S).length,'missing',m.join(','))"

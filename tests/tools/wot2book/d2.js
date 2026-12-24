@@ -1,5 +1,5 @@
 def(36, to(66));
-def(37, ch('The priest of Avatar invites you to eat with them.', ['Accept', 25], ['Vanish down the hillside', 172]));
+def(37, flag('eris'), ch('The priest of Avatar invites you to eat with them.', ['Accept', 25], ['Vanish down the hillside', 172]));
 def(38, to(50));
 def(39, roll('The grille falls: roll two dice.', 2, [4, 12, 2], [2, 3, 18]));
 def(40, ep(-3, 'the O-Bakemono\'s throw'), ch('The O-Bakemono goes back to breaking up wood.', ['Hide in the trees and watch', 29], ['A Poisoned Needle', 185, NEED], ['Kwon\'s Flail with Inner Force', 171, ['f:kwonsFlail', 'ifc>=1']]));
