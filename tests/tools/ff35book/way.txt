@@ -1,0 +1,1 @@
+golden found by simwinS with STRONG=1 and no waypoints

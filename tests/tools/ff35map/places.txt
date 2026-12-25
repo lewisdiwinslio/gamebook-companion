@@ -1,0 +1,192 @@
+# key|name|x|y|kind|sections
+n_obel|The obelisk below Drago's Gate|12.6|1.2|stones|start 1 89 233
+n_mound|The steaming snow-covered mound|14.6|0.6|hill|177 58 58b 329 288
+n_cave|The cave in the snow|16.6|2.0|cave|96 201 44
+n_figure|The beggar against the snow|14.2|3.0|person|34 387
+n_hut|The beggar's stone hut|12.2|4.0|hut|253 84 131 301
+n_hwy|The snowy highway and its horse obelisk|10|5|stones|150
+n_bandits|The bandits' ambush|14.6|5.2|camp|18 18b 326 127 279
+n_obelisks|The stallion and Fangtiger obelisks|10.4|7.4|stones|383 203
+n_hoof|The track of hoofbeats in the snow|10|0.4|rocks|120 353 30
+n_stream|The fast-flowing stream|17.6|4.4|water|314 22 22b 105 241
+n_worm|The fanged worm by the boulder|19.6|5.6|beast|115 374
+n_eyrie|The eyrie of the Boulyanthrops|19.6|2.4|fly|172
+n_riders|The circle of Yigenik riders|7.6|0.8|camp|250 211 304 181 290 41
+n_ycamp|The Yigenik camp|5.6|2.8|tent|372 118 118b 11 317 214
+n_ysett|The Yigenik settlement in its valley|3.4|2.4|village|272 346
+n_ycity|The Yigenik town and its tower|4.4|5.6|tower|134 46 46b 212 187 187b 94 218 56 56b
+i_storm|The storm on the mountain track|1.4|4.6|peaks|275 15 169 2
+i_bridge|The bridge across the chasm|0.6|7.6|bridge|370 224
+i_tavern|The Snorting Stallion|2.6|9.6|tavern|62 357 149 210
+k_slaves|The battle-slave camp of Korkut|25|1.2|camp|191 385 31 287
+k_fort|Outside the fortress of Korkut|27.4|2|tower|69 398x
+k_harbor|The harbor of Korkut|29.6|3|anchor|239 128 339 220 14
+k_tavern|The Dead Man's Chest Tavern|27|4|tavern|117 117b 354 354b 198 168 13
+k_road|The road out of Korkut|25|5.4|mark|388 9 108
+k_ship|Aboard the ship to Kazilik|31|9|ship|299 189 204 313 16
+k_coast|The Dragon coast of Kazilik|30|15.4|shore|348
+r_reeds|The reedy landscape|27.6|8.4|marsh|286 309 227 322 104 195 49
+r_bcamp|The camp of Beshbalik's Marauders|25|9.6|camp|200
+r_trolls|The bandit Trolls' village|23|11|hutsmine|138 67 135 251 319 386 151 243 60 10
+r_horde|Where the horde stops|21|12.4|fortbattle|197
+r_knights|The knights' broken cart|19|13|cart|85 180
+r_joust|The tournament outside Sharrabbas|17|12.6|arena|42
+w_valley|The forested valley of the Imp|7|8.6|woods|209 114 114b 33
+w_owl|Owlshriek|3.2|12.4|village|395 48 206 303
+w_mayaka|Mayaka's clearing|5.4|13.4|shaman|130
+w_troll|The Troll in the dark forest|4|11|beast|368 79 263 8 111
+w_oak|The old wizard beneath the oak|7.6|11.2|bigtree|311 266 266b
+w_edge|The edge of the huge forest|17|7.6|copse|161
+w_under|The undergrowth|3.4|10.4|copse|257 86
+w_pools|The black pools|9|12.6|pond|88 270
+w_split|Where the forest path splits|11.4|13.2|mark|167
+w_gim|Honest Gimcrak's Trading Post|8|15|shop|225 12
+p_road|The good road across the grassy plain|11.4|8.2|mark|391 202 192 163
+p_cart|The road-block on the plain|14|8.2|cart|53 300 261 183
+p_bog|The boggy plain|13.4|10|marsh|333
+p_bogomil|The settlement of the Bogomils|16.6|7.6|village|91 123
+p_camp|The sheltered camp|14|11.6|camp|399
+d_toll|The Trolls' toll on the road|14.6|13.4|poles|23 106 274
+d_horse|The road where a horseman offers a ride|14|12.6|mark|4 352
+d_rise|The rise above Sharrabbas|15.4|14.8|hill|155
+s_lane|The lane by the trading-post|13.6|16|shop|343 52 182
+s_square|The square of executions|16|16|plaza|249 6 6b 208
+s_crowd|The procession|13.6|17.4|plaza|318 396
+s_vetch|Vetch's ramshackle building|12.4|18.4|redhouse|68 216 259
+s_three|The meeting of three lanes|14.6|18.6|mark|5
+s_guilds|The Street of the Forty Guilds|16.6|17.4|guild|98 26 246 185 341 129 55 373
+s_thieves|The thieves' quarter|18.2|16.4|ruin|306
+s_stone|The Street of the Stonemasons|15.6|20|store|164 296 350
+s_swords|The Street of the Swordsmiths|13.4|20|keyshop|328
+s_open|The open space below the Fortress|17.4|19.2|square|65
+s_alley|The alley of the A rune|18.8|20.6|sign|276
+s_wings|The Dragon's Wings Tavern|20.4|19.4|tavern|298 338 124
+s_rock|The rock-face below the Fortress|21.6|17.6|cave|361 256 365
+s_stairs|The Fortress staircase and its obelisk|19.6|18|stairs|271 162
+s_cellar|The cellar of the beggars|18.6|21.8|jail|375 80
+s_base|The foot of a Fortress tower|21.8|20.8|tower|381 381b 43 244 83
+s_tower|The top of a Fortress tower|23|19|tower|321
+u_track|The track toward Torrez|4|16.4|mark|278 159 188
+u_block|The Orcs' road-block on the Torrez road|7.6|17|poles|308 92
+u_slope|The mountain slope|9.6|16|hill|397
+u_torrez|The market of Torrez|5.4|18.6|plaza|255 107 125 213 175 175b 175c 344 110
+u_road|The road to Uruz|3.4|19.6|mark|280 364 101 19 90
+u_hut|The hut of the Uruz|1.6|21.4|hut|176 258
+u_gate|The entrance to the Maze of Uruz|3.6|22.6|gate|28 237
+u_out|Outside the town of Uruz|6.4|21.6|mark|217 331 21 148 345 171 78
+m_297|The path toward the high mountains|11.6|21.6|mark|297
+m_climb|The Dwarf's tunnel on the upward path|11|23.6|cave|37 112
+m_draw|The icy chasm and its drawbridge|13.4|24.6|bridge|245 315 315r 315b
+m_rocks|The valley of falling rocks|16|25.4|rocks|145
+m_barabba|Where Barabba dies|18|26.4|skull|7 267
+m_quarry|The fork past the quarry|20|25.4|mark|81
+m_elf|The road-block and Lightfinger|21|23.4|poles|379 323 71 230
+m_river|The rushing river|23.4|25.4|river|122 51 229 32
+m_necro|The house of phials|25.6|23.6|whitehouse|294 174 137 394 242
+m_plain|The bleak flat plain|24.6|21.6|mark|70
+m_snow|The two snow-bridges|9.6|20.6|bridge|116 27 226 310
+m_hut|The Kazanid hut|7.6|23.4|hut|289 178 371 59 336
+m_bank|The grassy bank below the ice chute|9.6|25.6|slope|234
+m_pip|The Orcs spitting pips|5.6|24.6|rocks|252 24 99 99b 320
+m_grave|The graveyard of the Necromancer|3.6|25.6|skull|334 102 146
+g_20|The torchlit junction|0|0|hallx|20
+g_165|The passage carved THE|-1|0|hallx|165
+g_75|The tunnel of the black horse|-2|0|hallx|75 194 39
+g_349|The room of the sealed doors|-2|-1|roomx|349
+g_215|The passage carved TEN|-2|-2|hallx|215
+g_64|The room of the rearing stallions|-2|-3|statue|64
+g_133|The tunnel north of the statues|-2|-4|hallx|133
+g_196|The passage carved GOLD COINS|-3|-3|hallx|196
+g_72|The corridors of the two obelisks|-4|-3|roomx|72
+g_235|The obelisk of galloping horses|-4|-4|statue|235 307 199 291
+g_389|The crumbling obelisk|-5|-3|statue|389
+g_100|The grey stone horse|-5|-2|statue|100
+g_147|The stifling corridor|-3|-1|hallx|147
+g_232|The tunnel of metal spikes|-4|-1|hallx|232 232b
+g_305|The passage of the portcullises|-3|-2|gate|305
+g_273|The wall carved MEDALLION|-1|-1|hallx|273
+g_153|The crossroads of the Maze|-1|-2|hallx|153
+g_240|The passage carved WEIGHS|-1.5|-1.5|hallx|240
+g_221|The tunnels north and west|-1|-3|hallx|221
+g_351|The body of one of the Select|-1|-4|skull|351 139 170
+g_268|The Screecher's passage|-1.5|-3.5|hallx|268
+g_281|The Lifesucker's corridor|1|0|hallx|281
+g_342|The corridors north and west|1|-1.5|hallx|342
+g_36|The corridor of the impaled skeleton|0|-2|hallx|36
+g_87|The Horned Devil's corridor|1|-3|hallx|87
+g_236|The holes of the furry creatures|0|-1|hallx|236 113 362
+g_295|The stone trench beyond the Maze|-3|-5.2|slope|295
+z_366|Inside the great Maze of Uruz|0|0|hallx|366
+z_103|The tunnel of stone bulls|1|0|statue|103
+z_337|Where the stone bulls charge|2.5|0.5|hallx|337
+z_50|The bubbling fountain|1|1|fountain|50 238
+z_136|The Dungeon Delver's door|0|1|hallx|136
+z_292|The tunnels east and south|1|2|hallx|292
+z_25|The Bollema's tunnel|2|2|hallx|25
+z_207|The exits south and east|3|1.5|hallx|207
+z_283|The passage of sapping lights|4|2|light|283
+z_66|The carving of three Medallions|3|3|hallx|66 141
+z_324|The Uruz Minotaur|3|4|beast|324
+z_190|The Treffilli bush|4|4.5|bush|190 248
+z_393|The tunnels east and south (393)|4.5|3.5|hallx|393
+z_205|The long-horned bull|2|3.5|hallx|205
+z_95|The Minotaur of the Maze|2|5|beast|95 179
+z_355|The inscription of the True Path|1|5|sign|355
+z_380|The falling stones|2|6|hallx|380
+z_156|The sparks of Sigismuh|3|5.5|hallx|156
+z_377|The three Medallions between the bulls' heads|4.5|5.5|statue|377 312 184 228
+z_293|The smoky tunnel|4.5|6.5|hallx|293
+z_264|The crumbling Maze|2|7|ruin|264
+c_77|The Chamber of Chance|0|4|chamber|77
+c_160|Start: the chamber of the magic die|0|3|chamber|160
+c_3|Chamber 3|1|3|roomx|3
+c_17|Chamber 17|2|3|roomx|17
+c_35|Chamber 35|3|3|roomx|35
+c_73|Chamber 73|4|3|roomx|73
+c_97|Chamber 97|5|3|roomx|97
+c_119|Chamber 119|6|3|bridge|119
+c_132|Chamber 132|6|2|roomx|132
+c_143|Chamber 143|5|2|pit|143
+c_157|Chamber 157|4|2|htable|157
+c_173|Chamber 173|3|2|garden|173
+c_193|Chamber 193|2|2|roomx|193
+c_219|Chamber 219|1|2|beast|219
+c_231|Chamber 231|1|1|stairs|231
+c_247|Chamber 247|2|1|roomx|247
+c_262|Chamber 262|3|1|skull|262
+c_282|Chamber 282|4|1|roomx|282
+c_302|Chamber 302|5|1|roomx|302
+c_316|Chamber 316|6|1|roomx|316
+c_327|Chamber 327|6|0|mirror|327
+c_340|Chamber 340|5|0|roomx|340
+c_358|Chamber 358|4|0|statue|358 358b
+c_367|Chamber 367|3|0|roomx|367
+c_382|Chamber 382|2|0|store|382
+c_398|Chamber 398|1|0|roomx|398
+f_niche|The panel of six circles|0|0|chamber|332
+f_tunnel|The dusty tunnel of the claws|0|1.5|hallx|76
+f_rathole|The rat's way to the entrance|1.5|1.8|hallx|378
+f_bull|The circular room of the black bull|1|0|beast|61
+f_eagles|The chamber of bird carvings|2|-1|statue|223
+f_tigers|The chamber of Fangtiger sculptures|2|1|statue|152
+f_stallions|The room of stallion statues|3|0|statue|254
+f_snakes|The room of stone blocks and snakes|3|-1.5|roomx|186
+f_dragons|The room of dragon statues|3|1.5|statue|392
+f_tombs|The antique chamber of tombs|4|0|skull|359 126
+f_alchemy|The Chamber of Ancient Magical Spells|5|0.8|table|45 63 93 142 166 284 330 356 376 384
+f_shield|The wall of green smoke|5|-1|light|74
+f_beasts|The room of Dungeon Beasts|6|-1.6|roomx|269 47
+f_orcs|The four Orcs at the door|6|0|roomx|369
+f_zizz|Zizzadek's chamber of carnage|7|-0.6|skull|325
+f_gremlin|The Gremlins' room|8|-1.2|roomx|158 347
+f_segrek|The room of the statue of Segrek|8|0|statue|54
+f_bed|Chingiz's bedchamber|9|-0.6|roomx|363
+f_throne|The Throne of Kazan|10|-0.6|court|285 154 335 400
+f_caul|The passage of the Cauldron|0|3.4|light|265
+f_tomb|Segrek's tomb|1|3.4|casket|360 121 38
+f_ridges|The gloomy chamber of ridges|-1|3.4|roomx|40
+f_rack|The room of the torture rack|0|4.6|jail|390 109 109b 144 277 29 222
+f_fire|The room of the large fireplace|2|4.4|roomx|121b
+f_chimney|The chimney and the rubbish mound|3|4.4|shaft|82 140
+f_stair|The staircase and the window-ledge|2|5.6|stairs|260
+f_banquet|The banqueting room|4|4.4|htable|57
