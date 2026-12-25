@@ -1,0 +1,48 @@
+# Overland, north up. Grimmund in the Forest of Night in the south; the Elf-paths and the River Sardath run north to Lake Sardmere and
+# the town of Sardath; the Freezeblood Mountains rise north of the lake, with Harn Cloud, the huge isolated mountain, to the west and
+# Storm Mountain, the spire-shaped peak, to the north-east; the Fangthane Road runs east from Sardath.
+o_grim|Grimmund|7.4|17.6|village|390 356 32 105 263 130
+o_harbor|Grimmund harbor|6.6|16.8|anchor|269 57 310 87 40
+o_river1|The torn-down rope-bridge|6.0|15.6|bridge|85 174 210 137 342
+o_ashcl|Ash Cleeve, the hidden Elf village|3.6|13.4|tree|332 159 106 204 272 360
+o_forktrail|The Elf-path through the webs|3.8|14.8|copse|8 34 308 140 95 197 258
+o_tomb|Khornu Wych’s mound in the Forest|5.2|14.2|ruin|168 30 241 262 2 225 248 136 321 75 303 364 12 70 330 299 218
+o_ccot|Colrhyn’s cottage|7.2|10.0|hut|267 230 384 192 114 179 83 134
+o_ctrack|Colrhyn’s Track|8.6|9.2|road|9 394 15 194 23 379 61 148 253 84 319 229 301
+o_ftrail|The northern Elf-path|3.2|11.6|copse|45 82 21
+o_bridge2|The second rope-bridge|6.4|12.4|bridge|171 397 361 19 156 219 49 320 188 349 346
+o_marsh|The Slykk marshes|5.6|10.8|pond|64 115 125 88 138 207 297 380 234 55 355 67 52 90 147 294 132 201 371 178 20
+o_beetle|The forest west of the river|4.4|16.4|copse|325 60 46 254 283
+o_gwinir|Gwinir’s Bridge|6.2|8.8|bridge|293 232 165 187
+o_lake|Lake Sardmere and the town of Sardath|4.2|8.2|pond|184 127 154 213 242 334 386 345 265 313 68 305 195 372 41 53 351 255
+o_road|The Fangthane Road|10.8|8.4|road|220 290 43 341 376 266 35 107
+o_svale|The valley in the western Freezeblood|1.8|7.6|glen|104 286
+o_freeze|The Freezeblood Wall|4.8|6.4|hill|16 81 152 251 50 142 276
+o_valley|The trail between the mountains and the ridge|7.8|5.4|road|59 145 298 5 47 357 72 101 240 206 326
+o_tribj|Where the yellow tributary joins the river|4.6|4.6|river|347 93 122 175 224
+o_pass|The pass and the Dwarf mine’s cave|8.0|3.6|cave|108 252 257 4 36 292 133
+o_corrie|The lake in the corrie|5.8|2.8|pond|51 285
+o_harn|Harn Cloud|2.0|3.2|hill|318 198 17 89 339 66 296 221 388 119
+o_spire|Storm Mountain|11.2|3.4|hill|323 33 182 117 315 202 282 259 226 350 80
+# Grimmund's Council Hall
+g_recess|The Council Recess Chamber|0|0|chamber|1 381 196 155 340 212 10 69 118 25 398 249 271 373
+g_council|The Council Chamber|0|0|hall|186 291 231 143 167
+# the Dwarf mine
+d_shaft|The bottom of the mine shaft|0|0|stairs|149 18 189 208 223 264
+d_hall|Lokimur’s chamber|0|0|chamber|306 331 39 97 181 368 385 274
+d_ramparts|The ramparts above the north cliff|0|0|platform|158 284 211 322 344 172 244 28 74
+# Khornu Wych's tomb
+k_crypt|Khornu Wych’s crypt|0|0|casket|387 289 214 316 111 131 183 150 163 336 22 170 44
+k_hoard|The treasure chamber|0|0|chest|92 235 275 120 6 377 393
+# Corianthus's castle on Harn Cloud
+c_roof|The castle roof and the trapdoor|0|0|platform|141 245 365
+c_lib|The Library|0|0|chamber|166 279 375 99 126 185 260 327 352 37 151 227 392
+c_games|The Games Room|0|0|chamber|78 200 304 317
+c_lab|The Laboratory|0|0|chamber|42 190 217 367
+c_obs|The unmarked door|0|0|gate|110 100
+# the Dark Elves' city under Harn Cloud
+u_tunnel|The torch-lit tunnel|0|0|road|102 335 287 277 71 27 199 343 374 91 116 256 363
+u_walk|The walkways of the bottomless cavern|0|0|stairs|353 24 124 395 153 288 112 193 358 77 146 13 177 324 370 280 3 348 302 236
+u_balcony|The balcony above the city|0|0|platform|135 26 281 160 228 48 205 56 180 359 31 58 250 103 203 314 63 86 128 164 261 109 233 191 215 222 79 161 366 121 173 246 94 209 239 312 270 383 38 329 400 309 328
+u_oval|The oval building|0|0|tower|369 216 382 129 238 337 144 65 11 176 311 98 396 268 29 338 391 54 139 354 162 76
+u_slaves|The slavers’ camp and the quarry|0|0|camp|389 169 237 247 295 362 113 273 73 378 333 399 62 123 14 7 300 307
