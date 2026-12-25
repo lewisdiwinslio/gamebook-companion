@@ -1,0 +1,5 @@
+{"a_docks":[0,2],"a_wh":[1.4,1],"a_streets":[3.4,2.6],"a_shops":[5.2,1.2],"a_market":[5.6,2.8],"a_square":[6.4,4.2],"a_arena":[7.6,4.6],"a_gate":[5,0],
+"a_backst":[4.6,4.2],"a_vesper":[2,3.6],"a_oldq":[2.4,5],"a_koyala":[1,6],"a_guursh":[3,6.4],"a_townhouse":[4.6,5.8],"a_stairs":[3.8,7.4],"a_gamble":[1.6,7.6],"a_alley":[0.4,8.6],"a_cemetery":[1.6,9.4],"a_inn":[3.4,9],
+"r_streets":[1,1],"r_inn":[2.4,0.4],"r_family":[2.4,1.8],"r_plague":[0,2],
+"k_ruins":[2,2],"k_senate":[0.4,0.4],"k_sanctum":[0,-0.8],"k_houses":[0,2],"k_cellar":[-1,2.6],"k_temple":[1.2,3.8],"k_maus":[2,4],"k_wh":[3.6,3.4],"k_col":[4,2.6],"k_camp":[3.8,1],
+"p_ledge":[2,2],"p_pit":[2,3.4],"p_weapons":[3.6,2],"p_sludge":[0.4,2],"p_portcullis":[2,0.6],"p_passage":[2,-0.6],"p_hall":[2,-2]}
