@@ -368,3 +368,9 @@ Standard FF; one potion with one measure (potDoses:1); eat any time (eatAny:4); 
 - Map: tools/ff49map. The overland journey from the book's words with plans of the Council Hall, the Dwarf mine, the tomb, Corianthus's castle and the Dark Elves' city. 0 problems, 0 overlaps, 0 crossings.
 - Golden: found by simwinD from section 1, 185 steps to 400. simall4: no errors, no stuck states; one rare loop at 381 (the Morn) is the book's own.
 - Skipped: The Crimson Tide (FF47) needs engine features (age, Ferocity, Permanent/Temporary Stamina).
+
+## Return to Firetop Mountain (Fighting Fantasy 50) — ff50
+- Book: tools/ff50book. All 400 sections written and checked against full-section cuts of the page images; notes in NOTES.md. A ruling covers the misprint at 79 (352 against 209).
+- Book rules as hooks only: no Provisions; golden dragons’ teeth and their numbers; number puzzles; “Z” coins; Deep Sea’s shop; the boat’s crew and the Razorfish; the Harpy; the Doppelganger; the undead Chaos Warrior; the Hunchback; the Gorgon; the Slime Beast; the Death Head; the eyeball contest; the Mummies; losing your sword; Demon’s breath. Ten rulings shown as start notes, plus the 79 switch.
+- Map: tools/ff50map. Overland, a plan of Kaad and a plan of the tunnels inside the mountain. 0 problems, 0 overlaps, 0 crossings.
+- Golden: found by simwinD from section 1, 248 steps to 400. simall4: no errors, no stuck states, no loops.

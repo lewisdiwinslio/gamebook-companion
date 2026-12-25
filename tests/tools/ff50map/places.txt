@@ -1,0 +1,75 @@
+# Return to Firetop Mountain, north up. Anvil in the west; the path runs east to Firetop Mountain with a fork south to Darkwood
+# and Stonebridge; the Red River runs west from Stonebridge to the tributary and Kaad; the giant eagle flies north-east back over
+# the Pagan Plains to the cave in the south face of the mountain.
+o_anvil|Anvil|2.0|6.0|village|1
+o_trackers|Where the Trackers hid|3.2|7.4|copse|341 82 267 72 374 49 196 306 218 106
+o_dan|The dusty path|4.8|6.0|road|161 286
+o_split|Where the path splits|6.6|6.0|road|237
+o_drawing|The drawing on the rock|8.4|5.6|rocks|19 171
+o_ogre|The plain where the Ogre ran|10.2|5.2|grass|64 395 126 157 110 185 199 248 353 319
+o_boulders|The boulders on the open plain|12.0|4.8|rocks|86 263 28 193 98 357 359
+o_wood|The wood in the scrubland|6.6|7.8|woods|120 318
+o_dusk|The path south at dusk|6.6|9.4|road|250 143 350
+o_hut|The ruined hut and its cellar|5.0|9.6|ruin|329 386 33 95 352 370 129 59 17 276
+o_grass|The Sleeping Grass by the rocks|4.6|10.8|grass|180 150 366 229 298
+o_stonebr|Stonebridge|6.8|11.4|village|238
+o_river1|The Red River below Stonebridge|5.6|12.6|water|398 136 112 188 77 175 292 201
+o_river2|Where the boat capsized|3.8|12.9|water|40 258 11 54 101 325
+o_nbank|The north bank of the Red River|3.2|11.8|shore|89 155 223 336
+o_track|The track west along the river|1.9|12.0|road|379 123 29 205 391 301 255 245
+o_jetty|The jetty where the tributary joins|0.9|12.9|jetty|312 271
+o_sky|High above the Pagan Plains|8.8|2.6|fly|131
+o_rock|The boulder on the open plain|11.2|2.2|rocks|240
+k_gate|The outskirts of Kaad|1|1|gate|182 8 159
+k_square|The town square|1|1|plaza|316
+k_store|Deep Sea’s store in Pudding Street|1|1|shop|233 345 116 44
+k_zoot|Zoot Zimmer’s house in Hobnail Street|1|1|house|309 213 361
+k_yard|Zoot’s courtyard|1|1|court|71
+m_cave|The junction inside the cave|1|1|cross|221 166
+m_bottle|The boarded-up door|1|1|chamber|140 321
+m_skel|The skeleton in armor|1|1|bones|281
+m_dining|The old dining room|1|1|chamber|152 210 296 61 119
+m_doors|The tunnel of three doors|1|1|cross|37
+m_bones|The room of bones and dirt|1|1|chamber|389 332 92 178 377 134 235 242
+m_armory|The old armory|1|1|chamber|56 226 289 74 147 348
+m_torture|The torture chamber|1|1|chamber|273 87 5 339 252 215 384 190
+m_cell|The Goblin’s cell|1|1|jail|114 21 84 203 363 327 207 343 164
+m_candle|The low candlelit room|1|1|chamber|51 355
+m_shaft|The dark shaft|1|1|shaft|68 383 303 104 80 278 323
+m_skulls|The room of skulls|1|1|skull|372 47 173 168 261
+m_chair|The room with the oak chair|1|1|chamber|314 269 368 108
+m_gorgon|The Gorgon’s lair|1|1|statue|283 138 381 294 31 393 25 66 15 231 334 145 265 256 79 96
+m_pots|The room of the clay pots|1|1|chamber|209 41 154 397 277 35
+m_orc|The Orc and the Dwarf|1|1|chamber|347 227 243 197 375 132
+m_zoot|The cell of the man in red trousers|1|1|jail|13 118 57 176 287
+m_secret|The end of the secret passage|1|1|cross|387
+m_cross|The portcullis in the cross-tunnel|1|1|gate|23 36
+m_rubble|The cave-in|1|1|rocks|308 253
+m_bench|The bench marked “Rest”|1|1|cross|3 211
+m_sword|The skeleton with the fine sword|1|1|chamber|162 225 93
+m_troll|The richly decorated room|1|1|chamber|121 284 100 274 299
+m_trog|The pear-shaped room|1|1|chamber|149 330 45 70 191 220
+m_ferry|The river in the sand cavern|1|1|jetty|158 399 260 310
+m_crystal|The cavern of giant crystals|1|1|cave|216 364 247 342 12 42 63
+m_pits|The Pitmaster’s pits|1|1|pit|124 291 103 9 195 279 183 76
+m_puzzle|The Inquisitor’s library|1|1|chamber|38 262 50 90 18 53 290 127 141
+m_plate|The room with the breastplate|1|1|chamber|337 317
+m_laugh|The door with the hatch|1|1|cross|170 187 83 300 367 137 234 111
+m_eyes|The eyeball contest|1|1|hall|204 156 43 268 380 326 179 128 351 6 99 135 91 26 122 272
+m_t304|The T-junction|1|1|cross|304
+m_bend|The bend with the trapdoor|1|1|pit|109 172
+m_vamp|The Vampire’s room|1|1|chamber|360 181 254 390
+m_chaos|The Chaos Warrior’s quarters|1|1|chamber|349 194 356 24 206 62 105 313 322 244 78 2 88 388 160 257 217 311
+m_plague|The Plague Bearer’s room|1|1|chamber|151 60 212 241 165 133 81 73 167 320
+m_worms|The pit of Sucker Worms|1|1|pit|32 144 7 307 396 67 251 293 230 39 16
+m_game|The skeletons at their game|1|1|chamber|97 222 333 200 369 58 392 246 139
+m_t373|The second T-junction|1|1|cross|373
+m_iron|The great iron door|1|1|gate|4 142 184 34 130
+m_witch|The Witch’s chamber|1|1|chamber|48 305 30 22 282 338 115 264 362 270 324 146 295 228
+m_meet|The Mindbender’s meeting room|1|1|chamber|371 52 382 224 174 232 376
+m_mummy|The marble hallway of Mummies|1|1|hall|249 328 346 192 85 288 239 10
+m_ante|The antechamber of the “Z” door|1|1|gate|102 69 214 385 202 198 117 331 259 148 75
+m_lords|The Death Lords’ chamber|1|1|chamber|169 340 189 236 358 163
+m_soup|The small side room|1|1|chamber|125 20 107 275 302 266 378
+m_chasm|The circular room and the chasm|1|1|pit|219 46 354 153 394 65 285
+m_hall|Zagor’s hall|1|1|hall|335 113 177 344 55 365 208 94 186 315 297 14 27 400 280
