@@ -1,0 +1,114 @@
+# Overland, north up: the village in the south, the trail of the Sphere north through the pines, Tasrin's valley to the east,
+# the Sphere's valley, then north-east over the Icefinger Mountains and the frozen tundra to the Ice Palace on its plateau.
+o_village|Your burned village|6.0|15.2|village|1 41 366 268 86 188 111
+o_snow|The snowfield of the Polar Worm|6.4|13.8|rocks|224 20 382 73
+o_fork|Pines on either side of the trail|6.6|13.2|cross|282
+o_leftpines|The pines to the left of the trail|4.6|12.2|copse|216 340 50 393 96 244
+o_owlpines|The Snow Owl’s pines|8.4|12.2|copse|299 125
+o_trail|The trail of the Sphere|6.4|11.0|cross|289
+o_cabin|Tasrin the Sage’s log house|11.6|11.4|hut|314 258 206 13 154 233 129
+o_flats|The flat country north-west of the valley|9.6|10.2|cross|354 61
+o_peak|The steep peak above the smoky valley|6.2|9.8|hill|378
+o_scrub|The pine scrub below the slope|4.4|9.4|rocks|31 322 172 190 248 117 90
+o_camp|The Bloodied Eagle camp|2.4|8.0|tent|66 262 7 146 369 280
+o_cave|The cave with the dry wood|7.4|8.6|cave|235 308 387
+o_dragon|Where the White Dragon lands|8.6|7.4|beast|212 250 276 362 318 122 225
+o_burnt|The burned barbarian camp|7.6|6.0|ruin|331
+o_vale|The smoky valley before the Sphere|5.8|5.8|glen|53 106 165
+o_spherefield|The burned ground around the Sphere|6.4|4.6|pit|297 344 398 205
+o_rocks|The rocks where you hide|8.8|4.4|rocks|114 386 121 184 321 68 335
+o_mtn|The foot of the Icefinger Mountains|10.4|3.6|hill|246
+o_highpath|The high mountain path|12.0|2.6|hill|16 132 345 203
+o_valley|The broad mountain valley|10.4|2.2|glen|40 226 174 373 60 155
+o_moose|Where the moose grazes|9.8|1.0|glen|113 34 311 76 329
+o_drycave|The small dry cave|11.2|0.2|cave|291
+o_tundra|The ice tundra|12.6|-1.0|rocks|27 152 177 240
+o_bear|The trapper’s last stand|14.0|-1.8|beast|361 396
+o_icedemon|Where the Ice Demon forms|11.8|-2.2|whirl|105
+o_plateau|The descent to the plateau of ice|13.6|-3.4|cross|306
+o_wall|Outside the walls of the Ice Palace|14.6|-4.2|arch|265 138
+o_gates|Outside the gates of the Ice Palace|15.6|-5.0|arch|309
+o_sky|The sky around the Tower of Destruction|16.6|-6.2|fly|290 328 51 391 307 78 95 215
+o_crash|Where the Tower falls|17.6|-4.6|rocks|330 204 181 151 400
+# Aliades' magical study
+x_study|Aliades’ study|0|0|chamber|294 273
+# the Sphere
+s_junc|The three-way junction|2.0|3.4|hub|379
+s_sphch|The spherical chamber|0.4|2.6|chamber|37 237 71 18
+s_slabs|The room of marble slabs|0.2|1.2|casket|365 135 108 390 254
+s_throne|The chamber of thrones|1.0|0.0|chamber|79 149 8 208 350 133 267 220 199 168 89
+s_cell|The cell behind the heavy door|0.0|-1.0|jail|48 358
+s_golem|The Brimstone Golem’s room|3.8|2.6|chamber|118 219 55
+s_round|The round chamber of black rock|2.0|2.2|stairs|279
+s_landing|The landing with the heavy door|1.8|1.0|stairs|183 313 39 162
+s_demon|The control room|2.6|-0.2|chamber|286 375 232
+s_hot|The hot chamber below|3.4|1.4|chamber|116 324 303 349 93 104
+s_gallery|The gallery of fiery rock spheres|4.6|0.6|pit|26 194 81
+# the Ice Palace grounds: the gatehouse in the middle of the south wall, a tower at each corner, the Great Tower in the middle of the north wall
+p_gate|The gatehouse|5.0|8.0|arch|4 160 292
+p_court|The courtyard of the Ice Palace|5.0|6.6|court|23
+p_shield|The Tower of Shielding|9.0|8.0|tower|84 47 256 316 338 63 144
+p_rainbow|The Tower of Rainbow Ice|1.0|8.0|tower|320 333 368 10 58 157 260
+p_black|The Tower of Black Ice|1.0|0.6|tower|287 317
+p_airy|The Tower of Airy Light|9.0|0.6|tower|381 397 252 274
+p_great|The Great Tower|5.0|0.2|tower|278 124
+p_cath|The doors of the Ice Cathedral|5.0|3.6|temple|5
+p_works|The workshops|7.6|5.0|shop|2
+p_homes|The homes of the Ice Elves|2.4|5.0|whitehouse|371 123 263 357 222
+p_stores|The stores and the ice gates|7.6|2.6|store|163 187 131 347 98
+# the Tower of Shielding
+h_stair|The stairs to the trapdoor|0|0|stairs|196
+h_rooms|The looted rooms|0|0|chamber|229
+h_tomb|The mausoleum|0|0|casket|277 214
+# the Tower of Rainbow Ice
+r_land|The landing|0|0|stairs|57
+r_left|The empty chamber|0|0|chamber|351 170 54
+r_right|The chamber of the Ice Bird|0|0|chamber|200 374
+r_top|The airy dome at the top|0|0|chamber|242 22 394 249
+# the Tower of Black Ice
+b_cellar|The cellars and tombs|0|0|casket|127 97 77 52
+b_dome|The domed chamber above|0|0|chamber|82 32 180
+# the Tower of Airy Light
+a_base|The dim basement|0|0|chamber|15 167 211 109
+a_mid|The middle floor|0|0|light|364
+a_herb|The herbalist’s rooms|0|0|chamber|92
+a_top|The chamber at the top|0|0|light|72 300
+a_gallery|The gallery of sculptures|0|0|statue|150 14 238 80
+# the Great Tower
+g_base|The basement|0|0|chamber|102 45 380 120 110
+g_mid|The room of the ice organ|0|0|chamber|295 156 326 336 59 202 9 186 348 272 384 356 310 392 234
+g_top|The library of the top floor|0|0|chamber|164 360 36 176 301 377 209 323 231 69 255 298 355 159 169
+# the Ice Cathedral
+k_nave|The nave|0|0|temple|140 33 195 288 383 56
+k_organ|The ice organ|0|0|chamber|11 83 137
+k_tombs|The four tombs|0|0|casket|101 201 228 337 112
+# the workshops
+w_armor|The armorer’s workshop|0|0|shop|30 352
+w_jewel|The jeweler’s workshop|0|0|shop|218 389 245 35 70
+w_weapon|The weaponmaker’s workshop|0|0|shop|342 304 284
+w_dark|The dark chamber|0|0|chamber|49 142 192
+# the Ice Crypts
+c_ramp|The ramp of sheer ice|0|0|slide|44 395 261 315
+c_tunnel|The tunnel and the old guardian|0|0|cross|370 74 46 341 166 17
+c_cross|The crossroads|0|0|hub|3
+c_steps|The arched gates down the steps|0|0|stairs|64
+c_elok|Elokinan’s chamber|0|0|light|100 119 327 251 207 343 128 145 175 264 257 285 42
+c_left|The passage of carved bowmen|0|0|cross|148 281 161
+c_ante|The antechamber|0|0|chamber|385 332 115 198 239 253 359 305
+c_anvil|The chamber of the anvil|0|0|chamber|197 217 6 24 173 136 94 43
+c_path|The passage to the right|0|0|cross|189 270
+c_haunt|The chamber of ice sculptures|0|0|chamber|221
+c_grave|The ravaged graveyard|0|0|skull|88 67 213 179 21
+# the Tower of Destruction
+t_door|The entrance of the Tower|0|0|arch|182 153
+t_pass|The passage of black stone|0|0|cross|266 143 25
+t_guard|The guardroom|0|0|chamber|171
+t_open|The bare chamber|0|0|chamber|376
+t_steps|The steps up and down|0|0|stairs|107 126
+t_golem|The Great Golem’s chamber|0|0|chamber|388 296 241 353 227 367
+t_steep|The steep steps and the darkness|0|0|stairs|87 319 103 191 210
+t_webs|The webs|0|0|chamber|12 99 185
+t_heart|The heart of the Tower|0|0|pit|334 65 399 28 85 139 178 283 339 75 372 271 325 158 302 223 236 130 147 269 243 141 275 312 193 346 247 293
+t_golemway|The passage back to the Golem room|0|0|cross|19
+t_race|The long passage|0|0|cross|38 62 91
+t_harness|The chamber of harnesses|0|0|chamber|29 134 230 363 259

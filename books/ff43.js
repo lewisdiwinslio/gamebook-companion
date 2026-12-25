@@ -553,7 +553,7 @@ const fnx = {
   two(c, st, f, h){ const live = f.foes.filter(x => x.st > 0); live.forEach((x, i) => { x.skNow = i < 2 ? null : -50; }); }
 };
 def('start', note('How this guide plays the book:'), RULINGS.map(r => note(r[0] + '. ' + r[1])), fn('setup43'), to(1));
-const book0 = {id:'ff:43', sys:'ff', title:'The Keep of the Lich-Lord', series:'Fighting Fantasy', start:'start', S, fn:fnx, rulings:[], prov0:10, gold0:0, potion:false, kit:['Sword', 'Leather armor', 'Backpack', 'Map of Stayng Island', 'Ring of Communing'],
+const book0 = {id:'ff:43', sys:'ff', title:'The Keep of the Lich-Lord', series:'Fighting Fantasy', start:'start', S, fn:fnx, rulings:[], prov0:10, eatAny:4, gold0:0, potion:false, kit:['Sword', 'Leather armor', 'Backpack', 'Map of Stayng Island', 'Ring of Communing'],
   fnDice:{resT:(c, st) => [num(F0(c).resPot) > 0 ? 'The Potion of Resolve: tap to pass this test' : (st.q || 'Test your Resolve'), 2, ''], alarmRoll:() => ['Roll two dice against your Alarm Value', 2, ''], alarm377:() => ['Roll two dice against your Alarm Value', 2, ''], al355:() => ['Roll one die twice', 2, ''], wrR:() => ['Roll for this round of wrestling', 4, '']},
   kitText:'A sword, leather armor, a backpack with Provisions for ten meals, a map of Stayng Island, and the Ring of Communing with three charges.',
   startLine:'Lord Mortis has risen from his tomb and taken Bloodrise Keep: you must destroy him.',
