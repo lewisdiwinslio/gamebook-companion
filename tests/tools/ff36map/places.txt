@@ -1,0 +1,71 @@
+# key|name|x|y|kind|sections
+f_fang|The east gate of Fang|0|10|arch|start 1
+r_ship|Aboard the Flying Toucan, leaving Fang|1.6|11.4|ship|37 145 346 329 107 179 367 54
+f_road|The open country along the River Kok|2.6|8.6|mark|225 58 185
+f_marsh|The stinking marsh|4|6.6|marsh|274 199 33 392 256
+f_hut|The wooden hut beside the marsh|5.2|5|hut|342 77 154 205 90 387 306 243 5 270 320
+f_round|The edge of the marsh|6.4|7|mark|211
+f_wood|The small wood and its cages|7.4|8.2|copse|115 28 182 143 242
+f_camp|The camp by the river|8.6|9.4|camp|295 16
+f_oak|The dead oak by the north branch|9.4|5.4|bigtree|350 167 229
+f_wyvern|The track towards Claw|10.4|3.6|fly|399 97 207 360 304 344 147 283 109 9 326 24 123 289 135
+f_claw|The village of Claw|11.6|2|village|220 261 86 307 194 67 373 237 355 117 213 340 104
+f_tenmiles|The camp ten miles from Zengis|11.6|9.6|camp|49 128 279
+r_raid|The bend of the River Raiders|3.6|12.2|river|209 286 131 21 74 159 192 380 258
+r_log|The floating log|5.4|12.6|water|309 119 318 94
+r_north|The ragged man on the north bank|7.2|12.4|shore|234 298 30 358 390
+r_anchor|The night anchorage|8.8|12.6|anchor|203 12 246 267 397 170 43 375 337 69 83
+r_pirates|The River Pirates|10.6|12.4|ship|188 277 353 139 215 384 7 313
+z_camp|The army's camp outside Zengis|13.8|10.4|camp|366 113 102 65 149
+k_plain|The watering-hole on the Pagan Plain|14.6|13.6|pondsm|262 296 299
+k_crone|The old woman on the plain|14.2|15.2|person|156
+k_sign|The signpost to Karn|15.6|16.4|sign|38
+k_karn|The village of Karn|14.4|18.2|village|266 357 57 27 144 319 100 19 347 173 212
+k_ruin|The ruined stone building|17.4|17.4|ruin|331 110
+k_mouth|The mouth of the Starstone Caves|18.6|19.6|cave|50
+g_forest|The edge of the Forest of Fiends|17.4|11|copse|84 75 36 158 120
+g_tree|The Tree Men|18.6|9|bigtree|155 290
+g_huts|The village of wooden huts|19.6|12|hutsmine|238 168 365 105 88 259
+g_pool|The stagnant pool|19.8|10.4|pondsm|180 325 210 136
+g_boulder|The clearing of the boulder|21.6|10.6|rocks|68 252 191
+g_path|The path cut through the undergrowth|23|11.4|mark|312
+g_dolls|The clay dolls|24.4|11.2|skull|349 226 134 202 336 244 55
+g_north|The thrashing bushes|23.2|9.4|copse|233 176 196 15 87 275 398 181
+g_spears|The clearing of skull-topped spears|23.2|13.2|skull|6 48 98 184 222 285 25 198 239 345 66 103 362
+g_round|The narrow path round the clearing|22.4|14.6|copse|389 308 162
+g_blowpipe|The hidden blowpipes|24.2|14.6|copse|315 265 73 330 171 2 140 396 82 370 257 29 247 189 169 45
+g_edge|Where the path peters out|25.6|13.4|mark|130
+g_chasm|The long, deep chasm|26.6|12|chasm|114
+g_twisted|The Twisted Bridge|26.6|9.8|bridge|241 248 148 291 391 174
+g_rope|The rope bridge|27.2|14.4|bridge|327 200 34 164
+g_slab|The stone slab bridge|28.4|15.6|bridge|96 138 310 282 186
+g_campE|The camp at the eastern edge of the forest|29.2|12|camp|278 70 374 228 305 364 260 127 51
+p_plain|The new plain|31.2|12|mark|323 4 386
+p_army|Where the Army of Death waits|33|12.4|fortbattle|316 359 118 317 351 91 178 59 13 142 208 106 216 356 269 288 23 62 153 339 379 193 394 236 301 39 254 79 321 400
+d_gate|The main entrance-gates of Zengis|0|3|gate|175 279x
+d_street|The narrow street of old wooden houses|1.6|2|mark|292 126 150 101 302 371 281 64 163 324 271 363 333
+d_dragon|The Black Dragon tavern|3.4|1|tavern|52 197 172 249 61 157 40 71 26 227 378 3 152 276 18 395 35 92 133 264 223 311 322 56 80 231 348 161
+d_jail|The jail of Zengis|2.4|4|jail|78 253 240
+d_pets|The pet shop|5|2|shop|382 112 47 245 369 335
+d_pawn|Bonny's pawnshop|6.4|3|shop|218 287
+d_barn|The barn of the pie-eating competition|7.4|1.6|barn|141 217 14 60 388 165 293 122 190 272
+d_alley|The alleyway of barrels|6.4|4.6|mark|95 352 251 137 328 284 187 72 129 99 201 300 232 31
+d_max|Max's Marauders|8.4|4|redhouse|177 63 124 255 41 195 385
+d_helen|Helen's House|9.6|2.4|whitehouse|314 368 81 183 230 376 146
+d_stable|The stable by the junction|9.4|5.4|kennel|268 338 22 361
+v_junc|The first junction|0|0|hallx|219 17
+v_dark|The slot of the three skulls|0|1|hallx|121 46 334
+v_slab|The stone slab and the next junction|1|1|hallx|93
+v_trap|The trapdoor|0.6|2|pitx|235
+v_libra|The cave of the fountain|2|1|fountain|381 11
+v_box|The box marked Give Generously|3|1|chest|221
+v_mouths|The cave of three mouths|4|1|cave|76
+v_204|The tunnel marked 204|5|0|hallx|204 53
+v_273|The tunnel marked 273|5|1|hallx|273 372
+v_354|The tunnel marked 354|5|2|hallx|354
+v_purple|The chute of purple light|6|1|light|393 160
+v_oracle|The cave of the Oracle|7|1|statue|42 206 44 297 10 20 341 263 32 250 8 224 111 89 303 108 151
+v_tunnel|The tunnel behind the Oracle|8|1|hallx|280 343 125 294
+v_calacorm|The Calacorm's cave|9|1|cave|166 132 332
+v_exit|The last junction|10|1|hallx|377 214 116 383
+v_out|The way out of the caves|11|1|cave|85

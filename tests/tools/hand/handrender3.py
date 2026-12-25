@@ -111,7 +111,7 @@ VOL=getattr(H,'VOLCANO',None)
 REGS=[(k,[XY(*p) for p in poly]) for k,poly in getattr(H,'REGIONS',[])]
 def region(x,y):
     for k,P_ in REGS:
-        if inpoly(x,y,P_): return k
+        if k!='grass' and inpoly(x,y,P_): return k
     return 'grass'
 def smooth(P_,closed=True):
     n=len(P_); d=''

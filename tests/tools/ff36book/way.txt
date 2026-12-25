@@ -1,0 +1,1 @@
+STRONG=1 PREFER="Buy the (Brass Owl|Green Vase)|Give the|Put the gold ring|Chant the rhyme|Use the Crystal|Fight the Axeman" EDGES="42>10|10>20|44>20|111>89|224>111|247>45|166>332|184>222" WAY=292,80,335,287,124,11,42,89,247,45,174,394,400 EPS=0.05 K=1000 (simwinD/simwinS)
