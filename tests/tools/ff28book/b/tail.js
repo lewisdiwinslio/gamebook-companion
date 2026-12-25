@@ -77,8 +77,8 @@ for(const k of [54, 68, 73, 78, 84, 100, 179, 228, 237, 317, 333, 348, 351, 362,
 for(const k of [80, 134, 139, 205, 208, 224, 231, 238]) FLIP[k] = k + 50;
 for(const k in FLIP){ const sec = S[k]; if(!sec || !S[FLIP[k]]) continue; const dream = FLIP[k] < k; const opt = [dream ? `Flip to the dream world (turn to ${FLIP[k]})` : `Flip to the real world (turn to ${FLIP[k]})`, [to(FLIP[k])]];
   const last = sec.s[sec.s.length - 1]; if(last && last.t === 'choose') last.o.push(opt); else if(last && last.t === 'end'){ sec.s[sec.s.length - 1] = ch(last.x, ['Accept your fate', [last]], opt); } else sec.s.push(ch('You may flip between worlds here.', ['Go on', []], opt)); }
-def('start', note('You have your sword Telessa, leather armor and a backpack, no Provisions, and one potion. Roll for your Power. You go back to sleep, to see what the dream holds.'), fn('pwRoll'), to(1));
-const book0 = {id:'ff:28', sys:'ff', title:'Phantoms of Fear', series:'Fighting Fantasy', start:'start', S, fn:Object.assign(fnx, hooks), fnDice:{}, rulings:RULINGS, eatAny:4, potDoses:1,
+def('start', note('How this guide plays the book:'), RULINGS.map(r => note(r[0] + '. ' + r[1])), note('You have your sword Telessa, leather armor and a backpack, no Provisions, and one potion. Roll for your Power. You go back to sleep, to see what the dream holds.'), fn('pwRoll'), to(1));
+const book0 = {id:'ff:28', sys:'ff', title:'Phantoms of Fear', series:'Fighting Fantasy', start:'start', S, fn:Object.assign(fnx, hooks), fnDice:{}, rulings:[], eatAny:4, potDoses:1,
   prov0:0, kit:['Leather Armor', 'Backpack'], kitText:'Your sword Telessa, leather armor and a backpack; no Provisions. Choose one potion. Roll for Power when you begin (two dice plus 6).',
   startLine:'A dream wakes you in your hut deep in Affen Forest: the Demon Prince Ishtra is gathering an army beneath the forest.',
   use:{'Pouch of Herbs':{fight:false, x:'You take one dose of the medicinal herbs', st:3, keep:'Pouch of Herbs (last dose)'}, 'Pouch of Herbs (last dose)':{fight:false, x:'You take the last dose of the herbs', st:3}},

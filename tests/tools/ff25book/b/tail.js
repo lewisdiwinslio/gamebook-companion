@@ -57,8 +57,8 @@ const fnx = {
   gap6(c, st, f, h){ const x = f.foes[0]; if(x.st > 0 && x.st - num(c.st) >= 6) return [to(74)]; }
 };
 const fnDice = {};
-def('start', note('You have your armor, your sword and your backpack, no food and very little money; a jeweled gold ring from Baron Tholdur is hidden in your belt.'), fn('wpRoll'), to(1));
-const book0 = {id:'ff:25', sys:'ff', title:'Beneath Nightmare Castle', series:'Fighting Fantasy', start:'start', S, fn:fnx, fnDice, rulings:RULINGS, eatAny:4, potion:false,
+def('start', note('How this guide plays the book:'), RULINGS.map(r => note(r[0] + '. ' + r[1])), note('You have your armor, your sword and your backpack, no food and very little money; a jeweled gold ring from Baron Tholdur is hidden in your belt.'), fn('wpRoll'), to(1));
+const book0 = {id:'ff:25', sys:'ff', title:'Beneath Nightmare Castle', series:'Fighting Fantasy', start:'start', S, fn:fnx, fnDice, rulings:[], eatAny:4, potion:false,
   prov0:0, gold0:0, kit:['Jeweled Ring'],
   kitText:'Armor, sword and backpack; no food, no potion. A jeweled ring from Baron Tholdur is hidden in your belt. Roll for Willpower when you begin.',
   startLine:'You come down from the hills to Neuburg, where your old friend Baron Tholdur is Margrave.',

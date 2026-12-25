@@ -75,8 +75,8 @@ const fnx = {
   snow(c, st, f, h){ f.foes.forEach(x => { x._skip = x.st < x._pst && x.st > 0; x._pst = x.st; }); }
 };
 const fnDice = {};
-def('start', note('You carry a sword, leather armor, your royal helmet and Provisions for ten meals; choose a potion.'), to(1));
-const book0 = {id:'ff:23', sys:'ff', title:'Masks of Mayhem', series:'Fighting Fantasy', start:'start', S, fn:fnx, fnDice, rulings:RULINGS,
+def('start', note('How this guide plays the book:'), RULINGS.map(r => note(r[0] + '. ' + r[1])), note('You carry a sword, leather armor, your royal helmet and Provisions for ten meals; choose a potion.'), to(1));
+const book0 = {id:'ff:23', sys:'ff', title:'Masks of Mayhem', series:'Fighting Fantasy', start:'start', S, fn:fnx, fnDice, rulings:[],
   get eatAny(){ const F = CUR ? F0(CUR) : {}; return F.badFlask || F.cold ? 3 : 4; },
   prov0:10, kit:[HELM],
   kitText:'Sword, leather armor, a backpack with Provisions for ten meals, and your royal helmet. Choose one potion: Skill, Strength or Fortune.',
