@@ -1,0 +1,111 @@
+o_citadel|The Citadel of Zamarra|3|22.6|fortbattle|start 1 400
+o_tunnel|The dark tunnels beneath the walls|4.8|22.2|cave|260 54 353 199
+o_breach|The breach by the battering-ram|2.2|21|ruin|118 378 250 289 49 318
+o_wagon|The prison wagon|1|19.4|cart|5 83 263 308 391 321 286 43 382 151
+o_irreg|Knuclers Irregulars' field|3.2|19.8|camp|189 101 148 328 19 218 153
+o_battle|The battlefield before the Citadel|5|20|glen|72 123 184 355 243 77 136 371 280 7 335 150 249 113 24
+o_dunes|The sand dunes east of the Citadel|6.6|21.6|shore|70 278 124 333 17 291 192
+o_bushes|The bushes beyond the traps|8.4|20.6|copse|41 127
+o_cove|The sandy cove below the cliffs|10.6|20.2|shore|12 312 86 144 15 240 302 66 90
+o_cliff|The clifftop above the siege camp|8.6|18.4|rocks|207 175 338 22 384 223
+o_karakum|The harbour on Karakum|13.4|22.4|anchor|188 179 45 10 108 236 267 4 120 227 394 139 215 283 80 173 369 28 256 38 160 305
+o_kforest|The forest on Karakum|15.6|21.4|copse|111 331 88 205 293 224 177 358 56 197 397 35 265 97 346
+o_ship|The ship out of Karakum|16.4|17.4|ship|132 230 306 106 297
+o_elves|The Battleground of the Giants|16.4|12.4|glen|244 6 128 145 37 294
+o_village|The rice village|11|15.4|village|3 60 269 347 182 287 158 82 102 314 343 247
+o_teriyakit|Teriyakit|12.6|12.4|village|392 169 110 340 242 225 23 301 171 237 95 141 122 363 213 2 167
+o_woods|The magic wood|15|11.4|copse|210 48 295
+o_marsh|The marshes and the Goblins' chest|18.4|9|pondsm|234 159 320 33
+o_bridge|The Potamos bridge|3|12.6|bridge|112 221 46
+o_river|The river and the Dwarfs' boat|6.6|15.6|shore|20 208 109
+o_plain|The reedy plain|8.8|10.4|pondsm|137 356
+o_tower|The derelict tower in the desert|6.6|8.4|tower|117
+o_pegleg|Peg-Leg's village|5.4|6.2|village|98 147 370 359 204 399 32
+o_mill|The great cobbled road|7|7.2|sign|133 376 163 345
+o_fort|The Wazarri Bastion|9.2|5.2|fortbattle|64 239 119 315 174 389 288
+o_dwarf|The Dwarf's Hammer|6.6|4.4|hut|131 214 58 181
+o_mount|The flat-topped mountain|9.4|3.2|hill|194 339
+o_pass|The pass through the rock wall|8|3.6|rocks|99 116 326 258 368 44 261 385 73 36 304 373
+o_valley|The smoking mountain valley|7.4|2.6|rocks|220 21 129 325
+o_fangs|The Fangs of Fury|9|0.4|sulph|228
+m_gate|The monastery courtyard|0|2|court|178 300 51 251
+m_kitchen|The monastery kitchen|1.6|2|roomx|337 27 180
+m_stairs|The gallery of doors|1.6|0.6|hallx|193 319 87
+m_left|The burnt room with a window|3.2|0|roomx|266
+m_right|Jinxana's door|3.2|1.2|roomx|152
+m_lib|The library with the plaque|4.8|0.6|roomx|330 143 374 209 9 138
+t_hall|Jaxartes' throne room|0|0|hallx|156
+t_down|The corridor below the stairs|0|1.4|hallx|380
+t_den|The Wizard's den|-1.4|1.4|roomx|69 69b
+t_lib|The library of drawings|1.4|1.4|roomx|202 254
+t_top|The top of the tower|1.4|0|roomx|351 271
+d_mouth|The cave mouth in the Dragonlands|0|0|cave|100 140
+d_chasm|The deep chasm|1.6|0|cave|157 268
+d_eggs|The chamber of eggs|1.6|-1.2|cave|114 170
+d_bats|The dark tunnel of fire-Bats|3.2|-1.2|cave|362
+d_young|The tunnel of small Dragonmen|0|1.2|cave|248 11 354
+d_feast|The Dragonmen's feasting cavern|1.6|1.2|cave|226 390 89 211
+d_hoard|The Dragonmen's Hoard|3.2|0|cave|259 103
+h_76|The cave of the plaque|2|0|roomx|76
+h_107|The cave of Triangle blocks|0|0|roomx|107
+h_162|The cave of the key|0|-1.4|roomx|162 183 94
+h_201|The cave of Mushroom blocks|1.6|-2|roomx|201
+h_241|The cave of the illegible plaque|3.2|-1.4|roomx|241
+h_262|The cave of the broken phial|0|1.4|roomx|262
+h_245|The cave of Crescent Moon blocks|1.4|2.4|roomx|245
+h_366|The cave of Circle blocks|3.2|-0.4|roomx|366
+h_342|The cave of Mushroom blocks with the glow|4.6|-1.4|roomx|342 342b
+h_395|The cave of Cross blocks|2.4|1.4|roomx|395 395b
+h_135|The cave of Box blocks|4.2|1|roomx|135
+h_187|The cave of chalk marks|3.2|2.6|roomx|187
+h_233|The cave of the drop|4.8|2.4|roomx|233
+h_40|The empty chamber|5.8|0|roomx|40
+h_349|The room of phials|6.6|1.4|roomx|349 377
+h_55|The metal door|7.6|0|roomx|55
+f_entry|The torchlit entry chambers|0|1|hallx|285 92 379 383
+f_bodies|The pile of dead bodies|1.6|-0.6|roomx|360
+f_beast|The trail of bones|0.4|-0.8|roomx|142
+f_drop|The tunnels and the sheer drop|1.4|2.8|roomx|274 222 364 42 336
+f_stair|The Mage Warrior's staircase|2.8|1|hallx|246
+f_cavern|The cavern of the Seven Levels|4|1|roomx|39
+f_lv1|Level 1: the fiery chasm|5.6|-2|roomx|299 310
+f_lv2|Level 2|5.6|-1|roomx|57
+f_lv3|Level 3|5.6|0|roomx|79 311
+f_gaps|The gaps over the fire|7.2|-1.6|roomx|387
+f_lv4|Level 4|5.6|1|roomx|165
+f_lv5|Level 5|5.6|2|roomx|191
+f_lv6|Level 6|5.6|3|roomx|357 332
+f_lv7|Level 7|5.6|4|roomx|396
+f_room|The square room|8.6|1|roomx|231
+f_sheets|The sheets of fire|10.2|0|hallx|168 393
+f_jax|Jaxartes with his sword|10.2|2.2|hallx|61
+f_tombs|The Tombs of the Dead|11.6|1|roomx|229
+f_books|The chamber of books|13|0|roomx|375 235
+f_coll|The collapsing tunnel|13|2.2|hallx|34
+f_furnace|The Furnace|14.4|1|roomx|381 18 273
+o_dvalley|The smoky valley of the young Dragonmen|19|11.6|rocks|212 29 115
+o_giant|The Giant's cave by the river|15.8|12.6|cave|50 186 323 31 272 166 63 134 13 327
+o_muck|The muck-shoveller's tunnel under Teriyakit|13.4|13.6|cave|279 238 334 75
+o_well|The roofed well on the road|4.6|14.6|well|365 130 284 68
+o_crag|The rocky crag below the chalk cliffs|18.6|14.2|rocks|361 81 195 53
+o_mound|Across the river: the dark path by the smooth mound|11.6|7|hill|270 185 176 232 275
+o_dry|The dry river channel|9|1.6|mark|317 126 67 200
+o_campfire|The bridge and the camp-fire|10|2.6|bridge|309 8 276 25 71 372
+o_fist|The hill of the fist of flame|10.4|4.2|hill|104
+o_tree|The tall inscribed tree|11.4|10.4|bigtree|74 322 322b 298 96 350 105 47
+o_camp|The Orc camp by the road|1.2|8|camp|303 26 149 84 348 296
+o_stream|The stream and the waterfall|7.2|12.2|shore|62 196 344 219
+o_steps|The stepping-stones in the swamp|8.8|8.6|pondsm|65 146
+o_pillar|The pillar of rock with the chained boy|7.4|5.6|rocks|290 52
+o_patrol|The northern patrol road|6|17.2|sign|154 85 255 206
+o_heiokji|The Wazarri monastery of Hei-okji|11.6|0.4|temple|91
+o_copse|The clump of woods by the repair yard|6.6|19|copse|203 161 277
+o_oldtower|The old tower near the shore|9.4|22.2|tower|386 252 93
+o_field|The fields north of the village|7.4|13.6|glen|164 316
+o_outcrop|The rocky outcrop|18|12.8|rocks|264
+o_gplain|The grassy plain and the defaced statue|14.8|13.8|glen|282
+o_hill|The small grassy hill|16.6|9.6|hill|292
+o_giantriver|Up-river, where the Giant straddles the water|8.6|16|shore|313 388
+o_forest|The forest trails and the carved warriors|9.4|12.4|copse|367 398 16 216 307 217 198 30 329 341 125
+o_saliks|Salik's Way|3|9.4|sign|172 253 78 190 59 14 352 121 155 257 324
+o_below|The soft turf below the fortress|12|7.6|glen|281

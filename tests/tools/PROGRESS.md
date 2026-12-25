@@ -317,3 +317,9 @@ Standard FF; one potion with one measure (potDoses:1); eat any time (eatAny:4); 
 - Golden: found by simwinD with a strong hero (way.txt). simall4: no stuck states, loops or errors.
 - Map: tools/ff38map (run.sh). Leverhelven, the forest trail, the Gnome's ferry and the river, the forester's cottage and the night road to Castle Heydrich; the ground floor, the upper floor and the Crypt as plans (moves across the courtyard and along the main corridors are drawn through them). Every move drawn, no crossings, no label overlaps.
 - Skipped: FF37 Portal of Evil — the only scan is missing pages (sections 124–125 and 277–280).
+
+## Fangs of Fury (Fighting Fantasy 39) — ff39
+- Book: tools/ff39book. All 400 sections (and the split sections 69b, 322b, 342b, 395b) written and checked against full-section cuts of the page images (fs/), target by target.
+- Book rules as hooks only: the Wall counter, Black and White Cubes (the White Cube question asked at each pictured section), gems and their values, the ransom, the block caves of the Homrath and their numbers, the number puzzles (79, 232, 330, the lock at 381), the Elven game, matching dice, the climb at 368, half valuables rounded down, and Jaxartes. Twelve rulings, shown as start notes.
+- Golden: found by simwinD with a strong hero (way.txt). simall4: no stuck states, loops or errors.
+- Map: tools/ff39map (run.sh). The overland from the Northern Mountains and the Fangs down past the Potamos to Zamarra and Karakum, with the monastery, Jaxartes' tower, the Dragonlands caves, the Homrath caves and the inside of the Fangs as plans. Places merged where the book walks the same ground (Salik's Way; the forest fork with its bottle and riverpath sections; the mound), and moves that carry or drop you read as jumps (jumps.txt). Every move drawn, no crossings, no label overlaps.
