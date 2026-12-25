@@ -1,0 +1,131 @@
+# Ziggurat World (overland): lowest tier south, the topmost tier north
+o_meadow|The meadow where you fall|7.2|15.0|bush|234 29
+o_clearing|The Wood Elves’ clearing|8.6|14.4|glen|370 294 246 150 142 287 50 110 238 313 125
+o_woods|The cover of the trees|8.9|13.0|copse|37
+o_peak|The lone wooded peak|6.6|12.2|hill|190 2
+o_forest|The forest above the sea|4.6|13.0|copse|92
+o_shore|The shore|3.0|12.6|shore|230 104 261 60 194
+o_dome|The Vaskind’s city under the sea|0.9|13.9|circle|138 345
+o_sea|The cold sea|1.4|12.4|whirl|357 19 84
+o_cliffwalk|The foot of the great cliff|9.6|11.2|road|116
+o_plains|The grassy plains of the Colepods|11.8|13.2|beast|276 160 364 75 242 349 210 374 256 174 41 33 170 270 223 88 304 266 388 120 309 252
+o_ledge|The ledge on the cliff path|6.2|9.8|stairs|12 333
+o_crags|The craggy clifftop|8.4|8.4|rocks|130
+o_smalltower|The tower on the pinnacle|10.4|7.4|tower|353 80 46 381 112 178 7
+o_lithogen|The Lithogen’s channel|7.4|6.8|pit|214 281 154 165 341
+o_valley|The dark valleys|6.4|5.6|chasm|272 14
+o_escarp|The escarpments|3.6|8.2|rocks|146
+o_gully|The gully of the snared Serpent|2.8|6.8|boulder|184 229 94 240 306 327 359 114 35 133
+o_ophwall|The Ophidians’ rock face|1.8|5.6|slide|369 22 86 299 399
+o_eyrie|The Ophidians’ cave|1.4|4.4|cave|218 43 53 152
+o_cliff3|The climb to the topmost tier|5.0|3.2|stairs|4 254 102
+o_parapet|The parapet of the Crystal Garden|5.6|2.2|ruin|321
+o_serpent|The chained Silica Serpent|4.0|0.9|beast|162 288 343 176 264 123 17
+o_flowers|The beds of glass flowers|7.6|1.6|crystal|77 390 208 62
+o_moat|The moat and the tongue-bridge|6.0|0.8|bridge|336 378 232 362 31 279 311 67 136 226
+# the Grand Tower and the tunnel beneath it
+t_top|The turret at the top|0|0|platform|318 296 291 56 205
+t_stair|The open stair round the tower|0|0|stairs|70 28 64 106 394
+t_door|The dark chamber inside the door|0|0|gate|199
+t_crypt|The vaulted crypt|0|0|chamber|192
+t_tunnel|The tunnel under the trapdoor|0|0|road|140
+t_fungus|The room of fungus|0|0|fungus|347 48 181 274 90
+t_doors|The chamber of two doors|0|0|chamber|148
+t_necro|Necromon’s dungeon|0|0|necro|324 108 249 73 284 9 383
+t_bats|The cave of the Shadowlings|0|0|cave|202 351 167 293 244 196
+t_monster|The patchwork monster’s room|0|0|hbed|366 158 39
+t_steps|The trapped stairway|0|0|stairs|258 98 221 315
+# the Vitreous Citadel
+v_cellar|The cellar of jars|0|0|hstore|355 58 128
+v_hall|The entrance hall|0|0|hall|189
+v_cube|The room of the ice cube|0|0|crystal|302 376
+v_dark|The dark doorway|0|0|gate|118
+v_throne|Globus’s throne room|0|0|htable|392 237 143 330 212 372 386 25 172 338 82 268 396 400
+# Khul, near Neuburg
+k_road|The road to the forest|0|0|road|1
+k_fall|The forest’s edge|0|0|copse|207 129
+k_dell|The leafy dell|0|0|glen|44
+# Khul, four hundred years later
+n_road|The broken bridge over the Gibelvatter|0|0|bridge|51
+n_door|The door of the Inn of the Ghostly Visitors|0|0|inn|319 278 97 5
+n_hall|The deserted taproom|0|0|hall|40
+n_room|The room over the river|0|0|bed|222 113 159 79 312 195 271 344 239 89
+# the Library in Limbo
+l_desk|The Enquiries desk|0|0|bell|316 6 395 93 340
+l_cross|The crossroads of four corridors|0|0|cross|275
+l_lost|The Lost Property notice|0|0|sign|164
+l_cellar|Lost Property’s cellar|0|0|hstore|127 225
+l_wiz|The Directory of Wizards|0|0|hbooks|373 259
+l_office|The door of the Artefacts Specialist|0|0|gate|243 198 286
+l_wayland|Wayland’s workshop|0|0|hlab|147 59 103 356 175 267
+l_class|The Classification Department door|0|0|sign|298
+l_rang|The Classification Department|0|0|hbooks|11 328 74
+l_exit|The EXIT door|0|0|gate|27
+l_vault|The vaulted corridor of hatstands|0|0|hall|185
+# Semeion's maze (the seven courtyards)
+m_cliff|The cliff below the maze|0|0|boulder|354 397 305
+m_tunnel|The tunnel under the circle and triangle|0|0|road|149
+m_fork|The three doorways|0|0|cross|15
+m_spider|The courtyard of the web|0|0|court|206 69 153
+m_bats|The courtyard of the bats|0|0|court|367
+m_boulder|The chamber of the glowing boulder|0|0|chamber|26
+m_junction|The two open doorways|0|0|cross|101
+m_vault|The vaulted chamber|0|0|chamber|317
+m_tree|The courtyard of the tree|0|0|court|285
+m_statues|The courtyard of the metal statues|0|0|court|257
+m_camp|The chamber of the camp fire|0|0|chamber|78
+m_fountain|The courtyard of the fountain|0|0|court|122 277 20
+m_cocoon|The room of the cocoon|0|0|chamber|329 200 339 45
+m_flint|The courtyard of flints|0|0|court|224
+m_arrow|The chamber of the arrow|0|0|chamber|187 297
+m_end|The chamber of The End|0|0|chamber|247
+m_skeleton|The passage of the skeleton|0|0|bones|186 385
+m_deadend|The dead end and the face in the wall|0|0|chamber|335 168 290 95
+m_dog|The Logic Dog’s garden|0|0|garden|216 320 72 197 163
+m_court|Semeion’s courtyard garden|0|0|court|282 23 182
+m_seat|Semeion’s balcony|0|0|htable|260 65 235 132 179 220 360
+m_library|Semeion’s library|0|0|hbooks|308
+m_telop|The Telopticon|0|0|mirror|332 99 203 250 380 227
+# Metron's study
+s_rods|The chamber of rods|0|0|chamber|145 42
+s_study|Metron’s study|0|0|hlab|253 49 173 346 375 269 107 217
+# the survey ship
+g_bay|The Transporter Bay|0|0|platform|248 151 352 201 96 280 389 371 55
+# the Feliti's world
+f_garden|The walled garden|0|0|garden|36 251 52 334
+f_plain|The plains outside the garden|0|0|bush|323 68 109 169 219
+f_castle|The Tyrant’s castle|0|0|tower|379 134 16
+# the Hunt of the Gods
+h_park|The silent park|0|0|glen|126 76 161 387 183 358 209
+h_cave|The crone’s cave|0|0|cave|273 314 111
+h_town|The market town|0|0|village|83
+# the desert
+d_market|The empty market|0|0|shop|180
+d_dunes|The dunes|0|0|quick|117
+d_avenue|The avenue of clay statues|0|0|statue|66 13 131 141 204 337 255 188
+d_cave|Mayrek’s cave|0|0|cave|263 100 368
+# the haunted castle
+c_gorge|The path along the gorge|0|0|road|156
+c_court|The hall of the gatehouse|0|0|hall|391 34
+c_stair|The spiral staircase|0|0|stairs|262
+c_room|The nursery at the top of the tower|0|0|bed|38 87 241 350 322
+# the Conjuror's town
+w_stage|The stage of the wagon|0|0|platform|105 310 236 361 47
+w_wagon|The back room of the wagon|0|0|cart|24 137 231 382
+w_square|The town square|0|0|square|177
+w_road|The stony road|0|0|road|289
+# Glund's battlefield
+b_skull|The hall of the stone skull|0|0|skull|21 139 85
+b_mouth|The mouth of the skull|0|0|cave|348
+b_pit|The fire-pit|0|0|pit|121
+b_maze|The Chief Priestess’s study|0|0|hfire|292
+b_chariot|Syzuk’s war-chariot|0|0|cart|215 191 155 384
+# the Elves' underground city
+e_court|The courtyard of Vacavon|0|0|idol|115 331 3 301 71 144 166 245 18
+# Zwinia
+z_forest|The forest road|0|0|copse|135 233 265 363 157
+z_road|The road away|0|0|road|342 393
+z_pass|The neck between two crags|0|0|tower|57
+z_citadel|The Keep of the Zwinian citadel|0|0|tower|213 119 8 193
+# the game of pawns
+q_field|The meadow of forty-nine squares|0|0|poles|171 81 326 303 295 228 10 398 32
