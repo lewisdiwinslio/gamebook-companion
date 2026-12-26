@@ -421,3 +421,9 @@ Standard FF; one potion with one measure (potDoses:1); eat any time (eatAny:4); 
 - Book rules as hooks only: POISON (18 kills), the markets and Cranno's trade, the hidden-number rules (Khunam +30, the Fangs halve, hieroglyphs −20, the hidden room −100, Lopar ×30) and the typed answers, fire against the Mummies and animals, the Mummy hordes, the game of Tenet, Akharis's damage carried between fights, and the special fights.
 - Map: tools/ff59map. The lands round the Desert of Skulls with plans of Rimon, the tomb's three levels and the Necropolis. 0 problems, 0 overlaps, 0 crossings.
 - Golden: from 347 with gear, 78 steps to 400. simall4: no errors, no stuck states, no loops.
+
+## Eye of the Dragon (Fighting Fantasy, Wizard Books 21) — ffe21
+- Book: tools/ffe21book. All 407 sections written from the OCR and checked against full-section cuts of the page images; notes in NOTES.md. Three rulings (39, 135/247, 313).
+- Book rules as hooks only: Littlebig fighting beside you, the five keys and the wall of weapons, the shops, the Flesh Grubs and the Plague Rats, the teleports, the Vampire's escape, the kris knife and the Black Dragon's gas.
+- Map: tools/ffe21map. The labyrinth under the woodcutter's hut. 0 problems, 0 overlaps, 0 crossings.
+- Golden: from 1, 213 steps to 400. simall4: no errors, no stuck states, no loops.

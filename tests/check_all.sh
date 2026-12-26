@@ -15,7 +15,7 @@ for k in $(cd $W/books && ls *.js | sed 's/\.js$//' | grep -E '^(bc|bcd|ded|dedd
   case $k in ak|akd) R=$(cd /tmp/sim && ONLY=start node simo2.js $k 300 2>&1);; *) R=$(cd /tmp/sim && node simo2.js $k 50 2>&1);; esac; E=$(echo "$R" | grep -c "ERR"); S=$(echo "$R" | grep -o "stuck [^']*" | sed "s/stuck //" | while read s; do echo "$KNOWN" | grep -qw "$k:$s" || echo $s; done | tr '\n' ' ')
   [ "$E" != "0" -o -n "$S" ] && { echo "  FAIL $k errors=$E stuck=$S"; FAIL=1; } || echo "  ok $k"; done
 echo "== 3. Fighting Fantasy and Sorcery! simulations"
-for k in ff1 ff2 ff3 ff8 ff11 ff14 ff19 ff20 ff21 ff23 ff25 ff28 ff29 ff30 ff31 ff32 ff34 ff35 ff36 ff38 ff39 ff41 ff16 ff43 ff44 ff45 ff46 ff49 ff50 ff51 ff52 ff53 ff54 ff55 ff56 ff57 ff59 ff9 ff5 ff6 ff7 ff10 ff24 sor1 sor2 sor3 sor4; do [ -f $W/books/$k.js ] || continue; R=$(cd /tmp/sim && node simall4.js $k $W/books/$k.js 15 2>&1 | tail -1)
+for k in ff1 ff2 ff3 ff8 ff11 ff14 ff19 ff20 ff21 ff23 ff25 ff28 ff29 ff30 ff31 ff32 ff34 ff35 ff36 ff38 ff39 ff41 ff16 ff43 ff44 ff45 ff46 ff49 ff50 ff51 ff52 ff53 ff54 ff55 ff56 ff57 ff59 ffe21 ff9 ff5 ff6 ff7 ff10 ff24 sor1 sor2 sor3 sor4; do [ -f $W/books/$k.js ] || continue; R=$(cd /tmp/sim && node simall4.js $k $W/books/$k.js 15 2>&1 | tail -1)
   echo "$R" | grep -q "errs 0 {}" && echo "  ok $k" || { echo "  FAIL $k $R"; FAIL=1; }; done
 echo "== 3b. Lone Wolf simulations (every section, random play: no errors, no stuck states)"
 for k in lw1 lw2 lw3; do [ -f $W/books/$k.js ] || continue; R=$(cd /tmp/sim && node simlw.js $k $W/books/$k.js 8 2>&1)
