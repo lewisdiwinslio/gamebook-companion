@@ -17,7 +17,7 @@ let WAY = (process.env.WAY || '').split(',').filter(Boolean), WD = WAY.map(distT
 const skip = ['lwquit','lwagain','lwrewind','lwnext','lwrule','lwroll','lwdisc','lwstart','lwloseskip'];
 function play(seed0, acts, DISC){ s = seed0; s2 = seed0 * 3 + 1; wayI = 0;
   const c = {name: 'Sim', book: bk.title, sys: 'lw', sf: {}}; const rec = [];
-  G.A.lwroll(c); if(process.env.STRONG){ c.csI = c.cs = 19; c.endI = c.end = 29; } for(const d of DISC) G.A.lwdisc(c, d); if(bk.armoury){ const A=bk.armoury.items.map((_,i)=>i).sort(()=>R()-0.5); for(const i of A.slice(0,bk.armoury.pick||2)) G.A.lwarm(c,String(i)); } G.A.lwstart(c);
+  G.A.lwroll(c); if(process.env.STRONG){ c.csI = c.cs = 19; c.endI = c.end = 29; } for(const d of DISC) G.A.lwdisc(c, d); if(bk.armoury){ const A=bk.armoury.items.map((_,i)=>i).sort(()=>R()-0.5); let nW=0,nP=0;for(const i of A){ if(nP>=(bk.armoury.pick||2)) break; if(bk.armoury.items[i][1]==='weapon'){ if(nW>=2) continue; nW++; } nP++; G.A.lwarm(c,String(i)); } } G.A.lwstart(c);
   let steps = 0;
   while(c.g && !c.g.over && steps < 4000){
     const h = G.card(c); const btn = [...h.matchAll(/<button[^>]*data-a="(lw[a-z]+)"(?: data-v="([^"]*)")?[^>]*>/g)].filter(m => !/ disabled/.test(m[0])).map(m => [m[1], (m[2] || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"')]).filter(([a]) => !skip.includes(a) && a !== 'lwevade' && a !== 'lwwield');

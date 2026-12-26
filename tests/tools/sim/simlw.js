@@ -14,7 +14,7 @@ const skip = ['lwquit','lwagain','lwrewind','lwnext','lwrule','lwwield','lwroll'
 for (const sec of S) for (let r = 0; r < K; r++) {
   const c = {name: 'Sim', book: bk.title, sys: 'lw', sf: {}};
   try {
-    G.A.lwroll(c); const D = KAI.slice().sort(() => R() - 0.5).slice(0, bk.discCount || 5); for (const d of D) G.A.lwdisc(c, d); if(bk.armoury){ const A=bk.armoury.items.map((_,i)=>i).sort(()=>R()-0.5); for(const i of A.slice(0,bk.armoury.pick||2)) G.A.lwarm(c,String(i)); } G.A.lwstart(c);
+    G.A.lwroll(c); const D = KAI.slice().sort(() => R() - 0.5).slice(0, bk.discCount || 5); for (const d of D) G.A.lwdisc(c, d); if(bk.armoury){ const A=bk.armoury.items.map((_,i)=>i).sort(()=>R()-0.5); let nW=0,nP=0;for(const i of A){ if(nP>=(bk.armoury.pick||2)) break; if(bk.armoury.items[i][1]==='weapon'){ if(nW>=2) continue; nW++; } nP++; G.A.lwarm(c,String(i)); } } G.A.lwstart(c);
     if (!c.g) throw new Error('did not start');
     if (sec !== 'start') G.enter(c, sec);
     let steps = 0;

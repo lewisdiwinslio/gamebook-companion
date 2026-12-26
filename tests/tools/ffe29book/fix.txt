@@ -1,0 +1,108 @@
+9: cobweb -> 415
+10: -> 350
+18: Shuck 7/7, win 113; shuckWeak fightStart
+27: n -> 84
+29: forest -> 508
+31: triangular -> 142
+32: BW 7/7
+38: 6 -> sk+1
+40: settlements -> 132 (not 192)
+44: left door -> 356
+46: -> 490 / 438
+50: 338,119,340,146
+54: Elixir of Expertise; Iron Padlock
+51: Call of the Wild foe AS -1 (not magic/construct/undead)
+61: Wulfen -> 283
+63: check y=92 n=78
+65: Crone 6/6
+70: daylight -> 331 (not 338)
+72: investigate -> 429, stay -> 13
+75: drink -> 91
+83: -> 143; grinnygogs construct
+86: Cadaver sk 8
+87: y -> 363
+90: meal optional
+92: -> 281
+7: first floor 187, fourth 284 (ruling: misprint)
+94: maggotHalf halves sk and st
+95: beetles 6/5,5/5,6/6,7/6 front 2 all
+97: pit -> 31
+103: threaten -> 218
+107: woundCh(2)
+112: else -> 206; test crossbow+quarrels or pistol+bullets
+118: threaten -> 218
+121: st-3
+122: stalactite -> 442 gated !web442
+124: BW 7/7
+125: flag web442; remove swarm405 web442 reset
+147: BW 7/8, first win
+154: Malice 8/9
+158: left -> 428
+160: check Enirhs
+162/365: silverHurt on Aranaea and Maggot
+169: late -> 184
+170: rope 3
+171: vodka: skill test +1 next, AS+1 next battle
+172: Werewargs 7/8, 8/7, woundCh(2)
+176: windmill -> 235
+182: Rapier weapon atk+1; pistol+6 silver bullets
+186: neither -> 90
+180: far wall -> 321
+194: left -> 242
+196: Werewarg 7/8 woundCh(2)
+206: wound 6 -> 351 (tail beast206)
+203: Shield: foe AS -1
+211: left -> 242
+215: Havoc Horse 9/9, farmhouse -> 324
+218: Ice Sprite 11/6
+231/277: other potions -> 337 (as printed)
+234: music -> 288
+240: -> 350
+244: -> 334, check woundCh(2)
+248: ab_claw: no unarmed penalty (noWeapon 0; 198 unarmed/458 skMod ignore)
+250: Nethcir -> 391
+253: other -> 337
+259: luck -> 410/489; Night -> 410
+264: map room -> 321
+266: Potion of Fortune drinkable (Luck to Initial)
+271: st-2
+272: Fog Devils 8/6, 7/6
+274: HH 8/8
+277: hue 1-2 sk, 3-4 st, 5-6 lk
+278: Mace atk-1 dmg3; Armour 8/8
+281: check Rellik->418, 2d6+2
+282: win -> 362
+276: Spectral Wolf 7/8
+289: else -> 326
+295: HH 8/8
+296: quit -> 350
+306: brides 7/7,6/7,7/8 woundCh(3)
+308: HH 8/8
+310: Brass Key -> 452, else 428 / right 496 (printed 459; ruling)
+316: Puppets 6/12
+325: remove extra silverDagger K (pick handles)
+127: flag castleDagger
+260: option cadre328 -> 210 (less 50), !v210
+338: other passage -> 340
+353: vodka tot +3, sets vodkaSk and vodkaAS
+364: 2d6+12
+367: st+3
+375: gold 10
+391: pass -> 350
+412: fail -> 350 (PZF too)
+415: Tangleweb 9/7
+416: Lunatic 7/9 (486 check)
+426: acid 3 (extra +1); maggotHalf sk3 st8
+433: Wolf Spider 8/7
+439: y -> 491
+448: third Tenebrae 8/7
+452: Automaton 9/9
+471: luck 42 / 110
+480: note 140
+486: Lunatic 7/9
+489: -> 151
+492: right -> 181
+500: services -> 82
+501: HH 8/8
+505: unlucky -> 95
+511: shrine -> 87

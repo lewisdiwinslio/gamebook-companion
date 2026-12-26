@@ -433,3 +433,9 @@ Standard FF; one potion with one measure (potDoses:1); eat any time (eatAny:4); 
 - Book rules as hooks only: Time Elapsed, the words and the noted number, the shops and the Gambling Pits, the typed puzzles, the jungle table, the ape and the lizard, the Usai tests, the spells, Nightdeath, Cinnabar's parrot and Quezkari's wards.
 - Map: tools/ffe26map. Bone Island and the sea round it, with plans of the Port of Crabs, Mallan's Point, the tunnels under the cemetery, the Virago, the Sea Maiden, Blackscar's caves and the Temple of Quezkari. 0 problems, 0 overlaps, 0 crossings.
 - Golden: from 300 with gear, 200 steps to 400. simall4: no errors, no stuck states, no loops.
+
+## Howl of the Werewolf (Fighting Fantasy, Wizard Books 29) — ffe29
+- Book: tools/ffe29book. All 515 sections written from the OCR and checked against full-section cuts of the page images; notes in NOTES.md, fixes in fix.txt. Rulings include the two printed numbers at 7 and 310.
+- Book rules as hooks only: the CHANGE score and the six werewolf abilities, the noted numbers, the shops, the alarm, Van Richten fighting beside you, the cottage defense against the wolves, the pistol and crossbow, silver and magic weapons, Unnatural Vigour, the vodka, the lantern and the wet tinder.
+- Map: tools/ffe29map. Lupravia, with plans of the Carnivale, the Gibbet Tree, Vereticus, the ruins, the windmill, the Tower of Maun, the Abbey, the caves and Castle Wulfen. 0 problems, 0 overlaps; one crossing, in the caves, where the book's tunnels pass over each other.
+- Golden: from 1 with gear, 223 steps to 515. simall4: no errors, no stuck states, no loops.
