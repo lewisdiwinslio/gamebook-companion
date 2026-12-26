@@ -30,7 +30,7 @@ echo "== 3e. GrailQuest simulations (every section, random play, and again with 
 for k in gq1 gq2 gq3; do [ -f $W/books/$k.js ] || continue; for rr in "" 1; do R=$(cd /tmp/sim && RUL=$rr LONG=${rr:+30} SEED=${rr:-99}${rr:+7} node simgq.js $k $W/books/$k.js 4 all 150 2>&1)
   echo "$R" | grep -q "errs 0 {}" && echo "$R" | grep -q "stuck {}" && echo "$R" | grep -q "unseen 0" && echo "  ok $k${rr:+ (rulings)}" || { echo "  FAIL $k $(echo $R | tr '\n' ' ' | cut -c1-300)"; FAIL=1; }; done; done
 echo "== 3f. Golden Dragon simulations (every section, random play, and again with random rulings and long walks from 1: no errors, no stuck states, every section reached)"
-for k in gd1; do [ -f $W/books/$k.js ] || continue; for rr in "" 1; do R=$(cd /tmp/sim && RUL=$rr LONG=${rr:+40} SEED=${rr:-99}${rr:+7} node simgd.js $k $W/books/$k.js 4 all 150 2>&1)
+for k in gd1 gd3; do [ -f $W/books/$k.js ] || continue; for rr in "" 1; do R=$(cd /tmp/sim && RUL=$rr LONG=${rr:+40} SEED=${rr:-99}${rr:+7} node simgd.js $k $W/books/$k.js 4 all 150 2>&1)
   echo "$R" | grep -q "errs 0 {}" && echo "$R" | grep -q "stuck {}" && echo "$R" | grep -q "unseen 0" && echo "  ok $k${rr:+ (rulings)}" || { echo "  FAIL $k $(echo $R | tr '\n' ' ' | cut -c1-300)"; FAIL=1; }; done; done
 echo "== 3g. Cretan Chronicles simulations (every paragraph, random play, and again with random rulings and long walks from 1: no errors, no stuck states, every paragraph reached)"
 for k in cr1 cr2 cr3; do [ -f $W/books/$k.js ] || continue; for rr in "" 1; do R=$(cd /tmp/sim && RUL=$rr LONG=${rr:+40} SEED=${rr:-99}${rr:+7} node simcr.js $k $W/books/$k.js 4 all 150 2>&1)

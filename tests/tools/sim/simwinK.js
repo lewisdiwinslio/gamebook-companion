@@ -14,7 +14,7 @@ const MODE = process.env.MODE || 'find', GOLD = '/tmp/rt/golden/' + key + '.json
 const gold0 = MODE === 'check' ? JSON.parse(fs.readFileSync(GOLD)) : null;
 const GOAL = gold0 ? gold0.goal : process.env.GOAL || '290', PRE = gold0 ? gold0.pre : +(process.env.PRE || 0);
 let WAY = (gold0 ? gold0.way : process.env.WAY || '').split(',').filter(Boolean).concat([GOAL]), WD = WAY.map(distTo), wayI = 0;
-const skip = ['kquit','kagain','krewind','krule','knew','kstart','kpre','krandname','kflee','kwield','kazure'];
+const skip = ['kquit','kagain','krewind','krule','knew','kstart','kpre','krandname','kflee','kwield','kazure','kuse'];
 const st0c = c => (c.g && c.g.q[0] || {}).t;
 function play(seed0, acts){ s = seed0; s2 = seed0 * 3 + 1; wayI = 0;
   const c = {name: 'Sim', book: bk.title, sys: 'gd'}; const rec = [];

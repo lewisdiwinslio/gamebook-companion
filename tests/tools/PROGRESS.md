@@ -464,3 +464,12 @@ Standard FF; one potion with one measure (potDoses:1); eat any time (eatAny:4); 
 - Book rules as hooks only: four Special Skills of nine chosen before paragraph 1 (lost at 46, 242, 321; one gained from the Mask of Belthegor); the Hours from Harbour Row (nine or more → 75); the manhunt's choices of places with the noted paragraphs (Priestsgate 64, Weathern Mill 93, the sewer 378); Belthegor's Curse; the Blood of Baron Milescu's free Luck test after every battle won, with the call to 49 and back; the Skull of Mora Tao's hunger; the Combat skill wounding every weaker foe; the Jai-Hulud's three dice; the Corpse Master's rats and Luck curse; the Chain of Argolis; Gruul's Notura and his six spells; the plague after each Fogwalker and the bell of Penkhull.
 - Map: tools/ff48map. The Badlands with the Border River, plans of Blackhaven's streets (a street grid; every move runs along the streets), the Last Octopus and its temple, the Rohmer Theatre, Craven Asylum, Meinster Cemetery and the tomb, Weathern Mill, Penkhull and Hope's End. 0 problems, 0 overlaps, 0 crossings. The Baron Milescu paragraphs (24, 49, 136, 187, 209, 312, 352) are "stay" sections shown where you were.
 - Golden: strong hero from the start with Acrobatics, Con, Sneak and Lock Picking, 127 steps to 99. simall4 and simff48 (random skills, items, words and rulings): no errors, no stuck states. unit.js: skill choice, Hours, Gruul's spells, the Blood and 49, the Jai-Hulud, Combat, the Chain, the Corpse Master, the river losses, the hungry skull. Browser walks at 1280 and 390: no errors; map in play checked at both widths.
+
+## gd3 The Lord of Shadow Keep (Golden Dragon 3)
+- Guide: all 300 sections from the text layer (a re-typeset PDF, so the text is the page); hooks for the dice game,
+  the toll box, Charon, the golden egg, the password, the Giant Rat's poison, the Bronze Warrior's shock, the
+  Basilisk's asps and the Ghoul's paralysis; Darkrobe's two-round fights carry his VIGOR; two rulings (136, 199).
+- Engine (gdg.js): row kinds die and fn, PSI loss on a row, rounds/after fights, book.fmod, book.uses.
+- Map: the land, the courtyard and lower Keep, the upper Keep; 0 problems, crossings and overlaps.
+- Checks: simgd clean, golden win at 300, unit tests all OK, browser walks at 1280 and 390 clean.
+- GD2 Temple of Flame is blocked: both copies lack page 26 (sections 62 to 64).

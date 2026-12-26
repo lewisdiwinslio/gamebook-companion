@@ -11,13 +11,13 @@ const bk = BOOKS[key];
 const stuck = {}, errs = {}, ends = {}, seen = new Set();
 const S = process.argv[5] && process.argv[5] !== 'all' ? process.argv[5].split(',') : Object.keys(bk.S);
 const skip = ['kquit','kagain','krewind','krule','knew','kstart','kpre','krandname'];
-const rare = {kflee:0.6, kwield:0.7, kazure:0.7};
+const rare = {kflee:0.6, kwield:0.7, kazure:0.7, kuse:0.7};
 function walk(sec, n){
   const c = {name: 'Sim', book: bk.title, sys: 'gd'};
   if (R() < 0.5) G.A.knew(c); else G.A.kpre(c, Math.floor(R() * 4));
   if (process.env.RUL) { c.sf = c.sf || {}; c.sf.rul = {}; for (const r of bk.rulings || []) c.sf.rul[r.k] = R() < 0.5 ? 'a' : 'b'; }
   const rr = (c.sf || {}).rul; G.A.kstart(c); if (!c.g) throw new Error('did not start'); if (rr) c.sf.rul = rr;
-  if (sec !== '1') { const POOL = ['lantern', 'lantern', 'oil-lamp', 'silver candlestick', 'crucifix', 'silver crucifix', 'Potion of Iron Will', 'cloves of garlic', 'golden flute', 'jar of black pepper', 'marble bone', 'moldy cheese', 'Moebius Ring', 'golden helmet', 'Unicorn shield', 'copper key', 'silver key', 'blue sword', 'Ganelon\u2019s sword', 'topaz (worth 8 Gold Pieces)', 'cobra idol (worth 120 Gold Pieces)', 'silver bat amulet', 'golden wristband (worth 80 Gold Pieces)', 'bottle of azure liquid'];
+  if (sec !== '1') { const POOL = bk.simPool || ['lantern', 'lantern', 'oil-lamp', 'silver candlestick', 'crucifix', 'silver crucifix', 'Potion of Iron Will', 'cloves of garlic', 'golden flute', 'jar of black pepper', 'marble bone', 'moldy cheese', 'Moebius Ring', 'golden helmet', 'Unicorn shield', 'copper key', 'silver key', 'blue sword', 'Ganelon\u2019s sword', 'topaz (worth 8 Gold Pieces)', 'cobra idol (worth 120 Gold Pieces)', 'silver bat amulet', 'golden wristband (worth 80 Gold Pieces)', 'bottle of azure liquid'];
     for (const x of POOL) if (R() < 0.3) c.inv.push(x); if (R() < 0.3) c.wield = c.inv.filter(x => /sword/.test(x))[Math.floor(R() * 2)] || 'sword'; if (R() < 0.15) c.sf.cursed = true; G.enter(c, sec); }
   let steps = 0;
   while (c.g && !c.g.over && steps < n) {
