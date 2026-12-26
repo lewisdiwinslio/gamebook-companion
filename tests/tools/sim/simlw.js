@@ -21,7 +21,8 @@ for (const sec of S) for (let r = 0; r < K; r++) {
     while (c.g && !c.g.over && steps < 3000) {
       steps++;
       const h = G.card(c); const btn = [...h.matchAll(/<button[^>]*data-a="(lw[a-z]+)"(?: data-v="([^"]*)")?[^>]*>/g)].filter(m => !/ disabled/.test(m[0])).map(m => [m[1], m[2]]).filter(([a]) => !skip.includes(a) && !(a === 'lwuse' && R() < 0.9) && !(a === 'lwevade' && R() < 0.7) && !(a === 'lwloseskip'));
-      if (!btn.length) { stuck[c.g.sec] = (stuck[c.g.sec] || 0) + 1; break; }
+      if (!btn.length && /data-a="lwloseskip"/.test(h)) btn.push(['lwloseskip', undefined]);
+      if (!btn.length) { stuck[c.g.sec] = (stuck[c.g.sec] || 0) + 1; if(process.env.DBG) console.log("STUCK", c.g.log.slice(-6).join(" | "), c.g.sec, JSON.stringify(c.g.q[0]).slice(0,300), JSON.stringify({inv:c.inv,meals:c.meals,w:c.wpns,sp:c.special})); break; }
       const [a, v] = btn[Math.floor(R() * btn.length)]; if(a === 'lwnum'){ const q = c.g.q[0] || {}; const lo = +q.min || 0, hi = +q.max || lo + 9; c._num = String(lo + Math.floor(R() * (hi - lo + 1))); } G.A[a](c, v && v.replace(/&amp;/g, '&').replace(/&quot;/g, '"'));
     }
     if (c.g && c.g.over) ends[c.g.over] = (ends[c.g.over] || 0) + 1;

@@ -1,0 +1,1 @@
+cd /tmp/lw4/w && cat head.js d1.js d2.js d3.js d4.js tail.js > /home/claude/gamebook/books/lw4.js && node -e "global.window=global;require('/home/claude/gamebook/books/lw4.js');const b=BOOKS.lw4;let miss=[];for(let i=1;i<=350;i++)if(!b.S[i])miss.push(i);console.log('defs',Object.keys(b.S).length,'missing',miss.join(' '))"

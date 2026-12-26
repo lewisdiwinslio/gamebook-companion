@@ -18,7 +18,7 @@ echo "== 3. Fighting Fantasy and Sorcery! simulations"
 for k in ff1 ff2 ff3 ff8 ff11 ff14 ff19 ff20 ff21 ff23 ff25 ff28 ff29 ff30 ff31 ff32 ff34 ff35 ff36 ff38 ff39 ff41 ff16 ff43 ff44 ff45 ff46 ff49 ff50 ff51 ff52 ff53 ff54 ff55 ff56 ff57 ff59 ffe21 ffe26 ffe29 ff9 ff5 ff6 ff7 ff10 ff24 sor1 sor2 sor3 sor4; do [ -f $W/books/$k.js ] || continue; R=$(cd /tmp/sim && node simall4.js $k $W/books/$k.js 15 2>&1 | tail -1)
   echo "$R" | grep -q "errs 0 {}" && echo "  ok $k" || { echo "  FAIL $k $R"; FAIL=1; }; done
 echo "== 3b. Lone Wolf simulations (every section, random play: no errors, no stuck states)"
-for k in lw1 lw2 lw3; do [ -f $W/books/$k.js ] || continue; R=$(cd /tmp/sim && node simlw.js $k $W/books/$k.js 8 2>&1)
+for k in lw1 lw2 lw3 lw4 lw5; do [ -f $W/books/$k.js ] || continue; R=$(cd /tmp/sim && node simlw.js $k $W/books/$k.js 8 2>&1)
   echo "$R" | grep -q "errs 0 {}" && echo "$R" | grep -q "stuck {}" && echo "$R" | grep -q "loops {}" && echo "  ok $k" || { echo "  FAIL $k $(echo $R | tr '\n' ' ' | cut -c1-300)"; FAIL=1; }; done
 echo "== 3c. Way of the Tiger simulations (every section, random play, and again with random rulings: no errors, no stuck states)"
 for k in wot1 wot2 wot3 wot4 wot5 wot6; do [ -f $W/books/$k.js ] || continue; for rr in "" 1; do R=$(cd /tmp/sim && RUL=$rr node simwot.js $k $W/books/$k.js 6 2>&1)
