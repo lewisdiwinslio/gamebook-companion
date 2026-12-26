@@ -427,3 +427,9 @@ Standard FF; one potion with one measure (potDoses:1); eat any time (eatAny:4); 
 - Book rules as hooks only: Littlebig fighting beside you, the five keys and the wall of weapons, the shops, the Flesh Grubs and the Plague Rats, the teleports, the Vampire's escape, the kris knife and the Black Dragon's gas.
 - Map: tools/ffe21map. The labyrinth under the woodcutter's hut. 0 problems, 0 overlaps, 0 crossings.
 - Golden: from 1, 213 steps to 400. simall4: no errors, no stuck states, no loops.
+
+## Bloodbones (Fighting Fantasy, Wizard Books 26) — ffe26
+- Book: tools/ffe26book. All 400 sections written from the OCR and checked against full-section cuts of the page images; notes in NOTES.md. Five rulings (193, 346, 139, 52, 215/337); the scan cuts off the Sewer Snake's Stamina at 193.
+- Book rules as hooks only: Time Elapsed, the words and the noted number, the shops and the Gambling Pits, the typed puzzles, the jungle table, the ape and the lizard, the Usai tests, the spells, Nightdeath, Cinnabar's parrot and Quezkari's wards.
+- Map: tools/ffe26map. Bone Island and the sea round it, with plans of the Port of Crabs, Mallan's Point, the tunnels under the cemetery, the Virago, the Sea Maiden, Blackscar's caves and the Temple of Quezkari. 0 problems, 0 overlaps, 0 crossings.
+- Golden: from 300 with gear, 200 steps to 400. simall4: no errors, no stuck states, no loops.
