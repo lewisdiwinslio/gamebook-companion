@@ -398,3 +398,13 @@ Standard FF; one potion with one measure (potDoses:1); eat any time (eatAny:4); 
 - Book rules as hooks only: four heroes, Magic Points and the Grimoire, Tower Chests, plagues, the timed race, shops, and the special fights.
 - Map: tools/ff54map. Tower Island with six plans. 0 problems, 0 overlaps, 0 crossings.
 - Golden: from section 1, 419 steps to 400. simall4: no errors, no stuck states, no loops.
+## Deathmoor (Fighting Fantasy 55) — ff55
+- Book: tools/ff55book. All 400 sections written and checked against full-section cuts of the page images; notes in NOTES.md. One ruling (351).
+- Book rules as hooks only: eating, the shield, darkness, the fire in the Baron's house, the six jumps, the platforms, the lava cavern, the market, the Hopeless Hills and the special fights.
+- Map: tools/ff55map. The lands west of Arion with seven plans. 0 problems, 0 overlaps, 0 crossings.
+- Golden: from section 1, 291 steps to 84. simall4: no errors, no stuck states, no loops.
+## Knights of Doom (Fighting Fantasy 56) — ff56
+- Book: tools/ff56book. All 400 sections written and checked against full-section cuts of the page images; notes in NOTES.md. One ruling (64).
+- Book rules as hooks only: Special Skills, Honor and days, weapons, armor and shields, fight actions (Holy Strike, Holy Oil, crossbow, lance, grenades), Engage in Battle, Dragon’s Hoard and the special fights.
+- Map: tools/ff56map. Ruddlestone with seven plans. 0 problems, 0 overlaps, 0 crossings.
+- Golden: from 23, 194 steps to 400. simall4: no errors, no stuck states, no loops.

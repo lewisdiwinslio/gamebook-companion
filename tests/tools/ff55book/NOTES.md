@@ -1,0 +1,9 @@
+# Deathmoor (FF55): build notes
+- Scan: two book pages per pdf page; section 1 is on p-026 and 400 on p-210; pdf page = (p+1)//2. Sections were placed from running headers and number bands, with a few by hand (46, 83–85, 117–119); every heading was checked on contact sheets.
+- Every section was written while reading its full-section cut of the page images (fs/ sheets made by full.py); the rules (pages 10–18) were read in full. Standard rules: one die + 6 Skill, two dice + 12 Stamina, one die + 6 Luck, 10 meals, 20 Gold Pieces, a scarlet pearl and one single-dose potion.
+- Numbers you work out, checked against the book: the guard's room 56 (90), the royal seal 88 (317), the stand of oaks 216+50 = 266 (12), the half-giants' secret 66+312 = 378 (312), the whistle 333 (267), the three keys 55+112+158 = 325, Otus' age 84 (298: x/6 + x/12 + x/7 + 5 + (x−8)/2 + 8 = x).
+- Hidden-page joins found while reading: 287's text runs on under the 288 page number (the Hopeless Hills); 325's under 326 (the goat statues); 359's under 360. The real 288, 326 and 360 follow.
+- Ruling: 351 never says how many dice to roll against Stamina (three by default, two as the alternative).
+- Book rules as hooks in b/tail.js, sorg.js unchanged: eating any time, the shield, darkness, the fire in the Baron's house (seven sections), the six jumps (tussocks, huts), the platforms, the lava cavern's three dice, the market, the Hopeless Hills, and the special fights.
+- Map: the lands west of Arion with plans of Arion, the Baron's mansion, the marsh, the ruined town, the Flintskin village, the tunnel in the cliff and the hide-out. 0 problems, 0 overlaps, 0 crossings.
+- Golden: found by simwinD82 from section 1, strong, carrying the market's 2-Gold-Piece wares (rope, oil, tinderbox, needle and thread, lodestone, throwing-knife, gilded arrow); 291 steps to 84. Waypoints in way.txt. Puzzle answers in the sim only count when the hero has learned them (need: flags).
