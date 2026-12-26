@@ -149,7 +149,7 @@ function initFight(c, st){
   if(st.from && F(c)[st.from]){ const S_ = F(c)[st.from]; list = list.map((x, i) => Object.assign(x, {vig:S_.v[i] ?? x.vig, vig0:S_.v0[i] ?? x.vig0})); }
   c.g.fight = {list, rnd:st.from && F(c)[st.from] ? num(F(c)[st.from].rnd) : 0, last:null}; }
 const liveFoes = f => f.list.filter(x => x.vig > 0);
-const fmod = (c, st) => (st.weapon && rul(c, 'rCandle') === 'a' ? 0 : swordMod(c)) + (book(c).fmod ? num(book(c).fmod(c, st)) : 0);
+const fmod = (c, st) => (st.weapon && rul(c, 'rCandle') === 'a' ? 0 : swordMod(c)) + (book(c).fmod ? num(book(c).fmod(c, st)) : 0) + (st.plusRound && c.g.fight ? st.plusRound * num(c.g.fight.rnd) : 0) + (st.firstMod && c.g.fight && !num(c.g.fight.rnd) ? st.firstMod : 0) + (c.g.fight && c.g.fight.plus ? num(c.g.fight.plus) : 0);
 /* book actions: spells or powers usable at a step (where = 'fight', 'pend', 'test', 'flee') */
 function bActs(c, where, st, f){ const bk_ = book(c); if(!bk_ || !bk_.acts) return ''; const L_ = bk_.acts(c, where, st, f) || [];
   return L_.length ? `<div class="gopts">${L_.map(a => `<button data-a="kbact" data-v="${esc(where + ':' + a.id)}"><span>${esc(a.label)}${a.hint ? `<br><small class="hint">${esc(a.hint)}</small>` : ''}</span></button>`).join('')}</div>` : ''; }
@@ -166,12 +166,12 @@ function fightView(c, st){ const f = c.g.fight;
     if(p.dice) return `${head}${L('Several blows', `Roll ${p.dice} dice: you lose that many VIGOR.`)}${diceBtn('kdmg', 'Roll for the wounds', p.dice)}</div>`;
     if(p.sh && !p.sr) return `${head}${L(`You are hit for ${p.n} VIGOR`, 'Your shield: one die, and a 6 deflects the blow.')}${diceBtn('kshield', 'Roll for your shield', 1)}</div>`;
     return `${head}${L(`You are hit for ${p.n} VIGOR${num(c.vig) - p.n <= 0 ? ': it would kill you' : ''}`)}${bActs(c, 'pend', st, f)}<div class="gopts"><button data-a="kpend"><span>Take the wound</span></button></div></div>`; }
-  if(f.chk){ const k = st.check; return `${head}${L(esc(k.q || 'A roll each round'), `${k.n === 1 ? 'One die' : 'Two dice'}: ${num(c[k.k])} or less (your current ${STAT[k.k]}).`)}${diceBtn('kchk', 'Roll', k.n || 1)}</div>`; }
+  if(f.chk){ const k = f.chk === 'hit' ? st.hitCheck : st.check; return `${head}${L(esc(k.q || 'A roll each round'), `${k.n === 1 ? 'One die' : 'Two dice'}: ${num(c[k.k])} or less (your current ${STAT[k.k]}).`)}${diceBtn('kchk', 'Roll', k.n || 1)}</div>`; }
   const canFlee = st.flee && !F(c).cursed && (!st.flee.after || f.rnd >= st.flee.after);
   const fl = canFlee ? `<div class="gopts"><button data-a="kflee"><span>${esc(st.flee.label || 'FLEE')}<br><small class="hint">${st.flee.how === 'free' || F(c).crossFlee ? 'no FLEE roll here: the next section says what happens' : 'two dice against your AGILITY for the blow at your back'}</small></span></button></div>` : st.flee && F(c).cursed ? '<p class="hint">The Hobgoblin\u2019s curse: you may never FLEE.</p>' : '';
   return `${head}${diceBtn('katk', 'Roll the dice', 2, null, m ? `Two dice ${m > 0 ? '+' + m : m} on your rolls` : 'Two dice')}${bActs(c, 'fight', st, f)}${fl}</div>`; }
-function fightRoll(c){ const st = c.g.q[0], f = c.g.fight; if(!st || st.t !== 'fight' || !f || f.pick || f.pend || f.chk) return; f.undo = null;
-  const d = roll(2), m = fmod(c, st), v = Math.max(2, sum(d) + m); rec('Combat', d, 6, m, ''); f.rnd++;
+function fightRoll(c, force){ const st = c.g.q[0], f = c.g.fight; if(!st || st.t !== 'fight' || !f || f.pick || f.pend || f.chk) return; f.undo = null;
+  const d = force != null ? [Math.ceil(force / 2), Math.floor(force / 2)] : roll(2), m = force != null ? 0 : fmod(c, st), v = Math.max(2, sum(d) + m); rec('Combat', d, 6, m, ''); f.rnd++;
   const row = st.rows.find(r => v >= r[0] && v <= r[1]) || (v < st.rows[0][0] ? st.rows[0] : st.rows[st.rows.length - 1]), e = row[2];
   const tot = `${d.join(' + ')}${m ? ' ' + (m > 0 ? '+' + m : m) : ''} = ${v}`;
   if(d[0] === 6 && d[1] === 6 && book(c).dbl6 && book(c).dbl6(c)){ const L0 = liveFoes(f); f.last = `You roll a double 6: you strike right through the guard.`; say(c, f.last); if(L0.length > 1){ f.pick = {n:999, tot}; return; } return hitFoe(c, st, L0[0], 999, tot); }
@@ -180,12 +180,12 @@ function fightRoll(c){ const st = c.g.q[0], f = c.g.fight; if(!st || st.t !== 'f
   if(e.die){ f.last = `You roll ${tot}.`; say(c, f.last); c.g.fight = null; c.g.q.shift(); return die(c, e.die); }
   if(e.fn){ f.last = `You roll ${tot}.`; say(c, f.last); const r = book(c).fn[e.fn](c, st, H, f, v); if(Array.isArray(r)){ c.g.fight = null; c.g.q.shift(); markWait(r); c.g.q.unshift(...r); return run(c); } if(r === 'dead' || dead(c)) return fightEnd(c, st, false); if(!liveFoes(f).length) return fightEnd(c, st, true); return afterRoll(c, st, f); }
   if(e.you && e.unless && test(c, e.unless)){ f.last = `You roll ${tot}: ${e.what || 'a blow'}, but it does you no harm.`; say(c, f.last); return; }
-  if(e.you) return hurt(c, st, f, e.you, e.psi || 0, tot); 
+  if(e.you){ if(e.flag) F(c)[e.flag] = true; if(e.hitChk && st.hitCheck) f.hitc = true; return hurt(c, st, f, e.you, e.psi || 0, tot); } 
   const L_ = liveFoes(f); if(L_.length > 1){ f.pick = {n:e.foe, tot}; return; }
   hitFoe(c, st, L_[0], e.foe, tot); }
 /* a fight that lasts a fixed number of rolls (rounds:N, after:[steps]) */
 function afterRoll(c, st, f){ if(st.rounds && c.g.fight === f && f.rnd >= st.rounds){ c.g.fight = null; c.g.q.shift(); if(st.carry) F(c)[st.carry] = {v:f.list.map(y => y.vig), v0:f.list.map(y => y.vig0), rnd:f.rnd}; const s = clone(st.after || []); markWait(s); c.g.q.unshift(...s); return run(c); } }
-function hitFoe(c, st, x, n, tot){ const f = c.g.fight; x.vig = Math.max(0, x.vig - n); f.last = `You roll ${tot}: ${x.n} loses ${n} VIGOR (${x.vig} left)${x.vig <= 0 ? ', and falls' : ''}.`; say(c, f.last);
+function hitFoe(c, st, x, n, tot){ const f = c.g.fight; if(book(c).foeDmg) n = num(book(c).foeDmg(c, st, f, n)); x.vig = Math.max(0, x.vig - n); f.last = `You roll ${tot}: ${x.n} loses ${n} VIGOR (${x.vig} left)${x.vig <= 0 ? ', and falls' : ''}.`; say(c, f.last);
   if(!liveFoes(f).length || (st.winAt === 'one' && x.vig <= 0) || (st.stopAt != null && liveFoes(f).every(y => y.vig <= st.stopAt))){ if(st.carry) F(c)[st.carry] = {v:f.list.map(y => y.vig), v0:f.list.map(y => y.vig0), rnd:f.rnd}; return fightEnd(c, st, true); }
   return afterRound(c, st, f); }
 /* a wound from the combat table: the book may ask first (a shield roll, a spell to stop it) */
@@ -193,12 +193,12 @@ function hurt(c, st, f, n, psi, tot){ const bk_ = book(c), q = bk_.hitPend ? bk_
   f.last = tot ? `You roll ${tot}: you lose ${n} VIGOR${psi ? ` and ${psi} PSI` : ''}.` : `You lose ${n} VIGOR.`;
   if(q && (q.sh || q.ask)){ f.pend = {n, psi, sh:!!q.sh, sr:false}; say(c, tot ? `You roll ${tot}: you are hit for ${n} VIGOR.` : `You are hit for ${n} VIGOR.`); return; }
   say(c, f.last); return wound(c, st, f, n, psi); }
-function wound(c, st, f, n, psi){ f.pend = null; chg(c, 'vig', -n, {why:f.list.length > 1 ? 'the fight' : f.list[0].n}); if(psi) chg(c, 'psi', -psi, {why:f.list.length > 1 ? 'the fight' : f.list[0].n}); f.undo = {n, psi};
+function wound(c, st, f, n, psi){ f.pend = null; f.hurt = true; chg(c, 'vig', -n, {why:f.list.length > 1 ? 'the fight' : f.list[0].n}); if(psi) chg(c, 'psi', -psi, {why:f.list.length > 1 ? 'the fight' : f.list[0].n}); f.undo = {n, psi};
   if(dead(c) || (st.youBelow && num(c.vig) < st.youBelow)) return fightEnd(c, st, false); return afterRound(c, st, f); }
 /* a roll every round besides the combat roll (st.check: {n, k, q, fail}) */
-function afterRound(c, st, f){ if(st.check && c.g.fight === f){ f.chk = true; return; } return afterRoll(c, st, f); }
-function fightEnd(c, st, won){ c.g.fight = null; c.g.q.shift();
-  if(won){ markK(c, 'fight'); const s = clone(st.win || []); markWait(s); c.g.q.unshift(...s); return run(c); }
+function afterRound(c, st, f){ if(c.g.fight === f && f.hitc){ f.hitc = false; f.chk = 'hit'; return; } if(st.check && c.g.fight === f){ f.chk = true; return; } return afterRoll(c, st, f); }
+function fightEnd(c, st, won){ const cf_ = c.g.fight || {}; c.g.fight = null; c.g.q.shift();
+  if(won){ markK(c, 'fight'); F(c).wins = num(F(c).wins) + 1; if(st.person) F(c).slew = true; const af = book(c).afterFight ? book(c).afterFight(c, st, cf_) || [] : []; const s = clone(af.concat(st.win || [])); markWait(s); c.g.q.unshift(...s); return run(c); }
   if(st.lose){ const s = clone(st.lose); markWait(s); c.g.q.unshift(...s); return run(c); }
   die(c, 'You are slain.'); }
 /* FLEE: two dice; more than your AGILITY and the blow at your back costs 3 VIGOR */
@@ -214,7 +214,7 @@ function stepView(c){
     case 'choose': { const ok = st.o.map((o, i) => [o, i]).filter(([o]) => !o[2] || test(c, o[2]));
       return `${L(esc(st.q || 'What do you do?'), st.sub ? esc(st.sub) : '')}<div class="gopts">${ok.map(([o, i]) => `<button data-a="kchoose" data-v="${i}"><span>${esc(o[0])}</span>${o[3] ? `<b>${esc(o[3])}</b>` : ''}</button>`).join('')}</div>`; }
     case 'goto': return `<div class="gopts"><button data-a="kgoto"><span>Turn to ${esc(String(st.to))}</span></button></div>`;
-    case 'roll': return `${L(esc(st.q || 'Roll the dice'), st.hint ? esc(st.hint) : '')}${diceBtn('kroll', `Roll ${st.n || 2} ${(st.n || 2) === 1 ? 'die' : 'dice'}`, st.n || 2)}`;
+    case 'roll': return `${L(esc(st.q || 'Roll the dice'), st.hint ? esc(st.hint) : '')}${diceBtn('kroll', `Roll ${st.n || 2} ${(st.n || 2) === 1 ? 'die' : 'dice'}`, st.n || 2)}${bActs(c, 'roll', st)}`;
     case 'test': return `${L(esc(st.q || `Roll your ${STAT[st.k]} or less`), `${(st.dice || 2) === 3 ? 'Three' : 'Two'} dice: ${num(c[st.k])} or less (your current ${STAT[st.k]}) succeeds.`)}${diceBtn('ktest', `${STAT[st.k]} roll`, st.dice || 2)}${bActs(c, 'test', st)}`;
     case 'fight': return c.g.fight ? fightView(c, st) : '';
     case 'flee': return fleeView(c, st);
@@ -294,12 +294,14 @@ const Acts = {
     if(d[0] === 6){ say(c, 'Your shield: a 6! You deflect the blow.'); f.last = 'Your shield deflects the blow.'; f.pend = null; return afterRound(c, st, f); }
     say(c, `Your shield: ${d[0]}: it does not stop the blow.`); f.pend.sr = true; const q = book(c).hitPend ? book(c).hitPend(c, st, f, f.pend.n, true) : null; if(!(q && q.ask)) return wound(c, st, f, f.pend.n, f.pend.psi); },
   kpend(c){ const st = cur(c), f = c.g && c.g.fight; if(!f || !f.pend || f.pend.dice || (f.pend.sh && !f.pend.sr)) return; say(c, f.last || 'You take the wound.'); wound(c, st, f, f.pend.n, f.pend.psi); },
-  kchk(c){ const st = cur(c), f = c.g && c.g.fight; if(!f || !f.chk || !st.check) return; const k = st.check, d = roll(k.n || 1), v = sum(d), ok = v <= num(c[k.k]); rec(k.q || 'Roll', d, 6, 0, ok ? 'you are fine' : 'you fail');
-    say(c, `${k.q || "Roll"}: ${v}: ${ok ? 'you keep your footing' : 'you fail'}.`); f.chk = false; if(!ok){ c.g.fight = null; c.g.q.shift(); return die(c, k.fail || 'You fall.'); } return afterRoll(c, st, f); },
+  kchk(c){ const st = cur(c), f = c.g && c.g.fight; if(!f || !f.chk) return; const k = f.chk === 'hit' ? st.hitCheck : st.check; if(!k) return; const d = roll(k.n || 1), v = sum(d), ok = v <= num(c[k.k]); rec(k.q || 'Roll', d, 6, 0, ok ? 'you are fine' : 'you fail');
+    say(c, `${k.q || "Roll"}: ${v}: ${ok ? 'you succeed' : 'you fail'}.`); f.chk = false; if(!ok && k.failFn){ const r = book(c).fn[k.failFn](c, st, H, f); if(Array.isArray(r)){ c.g.fight = null; c.g.q.shift(); markWait(r); c.g.q.unshift(...r); return run(c); } return afterRoll(c, st, f); } if(!ok){ c.g.fight = null; c.g.q.shift(); return die(c, k.fail || 'You fall.'); } return afterRoll(c, st, f); },
   kbact(c, v){ const st = cur(c), f = c.g && c.g.fight, bk_ = book(c); if(!bk_ || !bk_.act || !st) return; const [where, id] = String(v).split(':');
     const ok = (bk_.acts(c, where, st, f) || []).some(a => a.id === id); if(!ok) return;
     const r = bk_.act(c, where, id, st, f, H);
-    if(where === 'test' && r === 'pass') return testDo(c, 'you cast the spell');
+    if(where === 'test' && r === 'pass') return testDo(c, bk_.passWhy || 'you cast the spell');
+    if(where === 'roll' && r && r.set != null){ say(c, `You take a ${r.set}.`); return rollApply(c, r.set); }
+    if(where === 'fight' && r && r.roll != null){ return fightRoll(c, r.roll); }
     if(where === 'flee' && r === 'dodge'){ say(c, 'You escape without the parting blow.'); return nxt(c, [{t:'goto', to:st.to}]); }
     if(where === 'pend' && r === 'cancel'){ say(c, 'You take no wound.'); f.last = 'The wound is stopped.'; f.pend = null; return afterRound(c, st, f); }
     if(f && where === 'fight'){ if(r && r.pick){ if(liveFoes(f).length > 1){ f.pick = {n:r.pick, tot:r.tot || ''}; return; } return hitFoe(c, st, liveFoes(f)[0], r.pick, r.tot || ''); } if(!liveFoes(f).length) return fightEnd(c, st, true); } },

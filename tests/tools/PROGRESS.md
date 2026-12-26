@@ -484,3 +484,9 @@ Standard FF; one potion with one measure (potDoses:1); eat any time (eatAny:4); 
 ## gd5 Curse of the Pharaoh (Golden Dragon 5)
 - Guide: 301 sections; Ahmed's shop, the staff's bolts, the gambling den, the bet, the Mirror Warrior; ruling r190.
 - Map: the desert of Khem; plans of Arkos, the tunnels under the hill and the pyramid. Checks as for gd4.
+
+## gd6 Castle of Lost Souls (Golden Dragon 6)
+- Guide: 309 sections; the six items for Slank, the Salve of Healing, the Luck Charm and potions, the cock fight, the
+  Undine's PSI drain, blood thinning, the mists; ruling r62.
+- Map: Lynton and the fete, the road west over the toll bridge and the Mungo Hills, the moors of Bosh; plans of the
+  castle's ground floor and dungeon, and its upper floors and tower. Checks: sims, golden (309), unit, map, walks.
