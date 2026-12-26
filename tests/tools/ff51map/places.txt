@@ -1,0 +1,93 @@
+# Island of the Undead, north up. Washed up on the north-west shore of Solani; the coastline runs north-east past a cliff wreck to the
+# lighthouse, with a wrecked ship in the bay to its east; the moorland lies east, the central hillock in the middle, the monastery
+# north-east of it by a small bay, woodland west and south-west, the marshes across the south, the Plain of Swords south-west with
+# the shrine on the south-western tip, and the black tower on the eastern cliffs in the south-east.
+o_shore|The shore where you are washed up|2.6|3.2|shore|1
+o_coast|The coastline north-east|4.6|1.8|road|351
+o_cliffwreck|The rowing-boat wreck below the cliff|5.8|0.9|shipw|221 152 77 202 279 387 305
+o_lightdoor|Outside the lighthouse|9.0|1.6|tower|333 166
+o_shipshore|The shore below the lighthouse|10.4|2.4|anchor|291 272 318 298 225
+o_moor|The moorland|6.4|3.6|grass|90
+o_outcrop|The rocky outcrop|5.8|5.0|rocks|70 111 212
+o_hillock|The central hillock|7.4|6.4|hills|186 389 370 34
+o_monastery|Outside the monastery|10.8|4.8|temple|18 33 290 206 281 379
+o_woods|The woodland|3.4|5.0|woods|57 363
+o_fungi|The circular clearing of fungi|4.4|4.0|woods|8 311
+o_southfork|The southern trail through the woods|2.8|6.6|road|345 321 294
+o_hermit|The hermit’s twisted tree|1.6|7.4|woods|43 73 94 204 118 16 168 394 107 129 156 183 331
+o_arch|The clearing with the stone archway|4.4|6.6|woods|141 122 249
+o_circle|The circle of standing stones|4.2|8.0|stonering|26 276 20
+o_marsh|The edge of the marshes|7.6|8.4|pond|6 315 384 147
+o_swtrail|The south-western trail|6.0|9.6|road|69 162 188 175
+o_ropebridge|The rope-bridge of vines|7.6|9.8|bridge|84 327
+o_setrail|The south-eastern trail|9.0|9.6|road|372 47 27 214 258 241
+o_seside|The south-eastern side of the swamp|9.6|10.8|grass|393
+o_swborder|The south-western edge of the swamp|5.0|10.8|grass|283
+o_cliffs|The cliffs above the western bay|2.6|10.6|rocks|41 55 139 173 253 96 216 285 347
+o_plain|The Plain of Swords|4.6|12.0|bones|201
+o_shrineout|Before the stone shrine|3.0|13.0|temple|365 338 164 234 296
+o_shrine|Inside the shrine|2.0|13.6|temple|286 195 143 274 245 329 309 181 21
+o_ash|The plain of ash|7.4|12.4|grass|390 266
+o_towernear|On the cliffs near the black tower|10.8|11.4|tower|124 334 53 128 24 226 270
+l_base|The base of the lighthouse|1|1|room|299 228 29
+l_top|The lamp room at the top|1|1|room|376 100 14 135 190
+l_cellar|The cellar under the lighthouse|1|1|room|261
+s_deck|The deck of the wrecked ship|1|1|ship|367 5
+s_hold|The hold under the tarpaulin|1|1|room|343
+s_mess|The seamen’s mess|1|1|room|52 356
+s_fore|The forward hold|1|1|room|85 145 396
+s_symbol|The cabin with the magical symbol|1|1|room|97 40
+s_cabin|The Captain’s cabin|1|1|room|114 236 382 22
+m_entry|The corridor inside the door|1|1|hall|222
+m_kitchen|The kitchens|1|1|room|180
+m_cellar|The cellars|1|1|room|45 313
+m_cells|The junior monks’ cells|1|1|room|398 243
+m_tj|The T-junction|1|1|cross|154
+m_study|The despoiled study|1|1|room|255 230 80
+m_smashed|The smashed chamber|1|1|room|61 104
+m_stairs|The staircase and the pentagram|1|1|stairs|302 3 116 193 392 264 368 12 31
+m_dorm|The dormitory|1|1|room|325
+m_sanctum|The meditation chamber|1|1|room|336 354 170
+b_right|The right-hand barrow|1|1|bones|38 87
+b_left|The left-hand barrow|1|1|bones|160 269 330 374 287
+b_central|The central barrow|1|1|bones|59 137 102 307 208
+b_ante|The antechamber of the golden globe|1|1|room|218 232 177 361 251 323 63
+t_quad|The quadrant chamber|1|1|room|380 92
+t_upper|The fire-blasted upper chamber|1|1|room|316 35 148 171
+t_belfry|The belfry|1|1|room|341 267 155
+d_passage|The magically lit passageway|1|1|hall|2 76 399 37 56
+d_store|The storeroom|1|1|room|15 65
+d_crypt|The old crypt|1|1|bones|89 178 223 353 277
+d_appr|The apprentice’s rooms|1|1|room|385 250 7 184 288 262 395 303 19 30 48 386 293 138 161 213 246 373
+d_library|The library in the magic circle|1|1|room|110 306 377 13 357 337
+e_main|The long main passageway|1|1|hall|144 23 101
+e_brown|The antechamber of the brown door|1|1|room|215 348
+e_earth|The Master of Earth’s lair|1|1|room|388 362 200 44 134
+e_black|The passage beyond the black door|1|1|hall|381
+e_circle|The chamber of the stone pillar|1|1|room|185 205 227
+e_pwdoor|The door with no lock|1|1|door|252
+e_rose|The rosewood door|1|1|door|71
+e_air|The chamber of the vortex|1|1|room|340 265 11 244 99 314
+e_elements|The Chamber of Elements|1|1|room|256 121 240 378 91 179 28 192 220 167
+f_hub|The blasted passage below|1|1|cross|322 106
+f_charred|The fire-blasted room|1|1|room|371 339 66
+f_rune|The chamber of the restrained creature|1|1|room|352 233 125 151
+f_tank|The tank of green slime|1|1|room|289 51 176 207 359
+f_side|The right-hand side-passage|1|1|hall|78
+f_grotto|The grotto of pools|1|1|cave|42 60 112 130 169 189 209 231
+f_brass|The door with the brass plaque|1|1|door|328 82 132 50 165
+f_lab|The alchemical laboratory|1|1|room|383 58 72 88 108 140 157 182 259 273 284 297 324
+f_left|The left-hand side-passage|1|1|hall|219
+f_water|The sunken water-filled chamber|1|1|room|49 64 83 95 133 254 153
+f_waters|The Master of Waters’ study|1|1|room|191 32 235 350 263 342 300 119 317 172
+f_stair366|The stairs to the deepest level|1|1|stairs|366
+f_deep|The chamber of the Skeletal Mutant|1|1|room|397 79
+f_spider|The spider-web door|1|1|door|146 349 360 282
+f_cosy|The room of four chairs|1|1|room|211 109 123 203 335
+f_wizstudy|The luxurious study|1|1|room|198 103 115 9 46 268 369
+f_sealed|The sealed door|1|1|door|310 280 159 194
+f_corridor|The corridor of Red Skeletons|1|1|hall|355 292 62 275 344 67
+f_fire|The chamber of the Master of Fire|1|1|room|260 17 86 98 248 224 301 346 126 93 68 4 142 391 332 39 25 364 308 150 196 295 229 375 326 163 278 312 149 117 54 242 127 319 257 400 10 174 217 105 131 239 81 120 271 113 136 187 74 199
+c_tunnel|The dark tunnel below the chute|1|1|hall|158 210
+c_cavern|The cavern of skeletons|1|1|cave|320 197
+c_pent|The chamber of the Tiger Eye pentagram|1|1|room|75 36 247 304 238 358

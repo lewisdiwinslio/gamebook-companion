@@ -374,3 +374,9 @@ Standard FF; one potion with one measure (potDoses:1); eat any time (eatAny:4); 
 - Book rules as hooks only: no Provisions; golden dragons’ teeth and their numbers; number puzzles; “Z” coins; Deep Sea’s shop; the boat’s crew and the Razorfish; the Harpy; the Doppelganger; the undead Chaos Warrior; the Hunchback; the Gorgon; the Slime Beast; the Death Head; the eyeball contest; the Mummies; losing your sword; Demon’s breath. Ten rulings shown as start notes, plus the 79 switch.
 - Map: tools/ff50map. Overland, a plan of Kaad and a plan of the tunnels inside the mountain. 0 problems, 0 overlaps, 0 crossings.
 - Golden: found by simwinD from section 1, 248 steps to 400. simall4: no errors, no stuck states, no loops.
+
+## Island of the Undead (Fighting Fantasy 51) — ff51
+- Book: tools/ff51book. All 400 sections written and checked against full-section cuts of the page images; notes in NOTES.md. A ruling covers the misprint at 79 (46 against 146).
+- Book rules as hooks only: Presence, knife and shield penalties, meals you must eat, Lung Rot, numbered gems and names, highest-Attack-Strength fights, the Black Skeleton, Parraine, the Brass Orb, Stoneskin, the Blue Potion, venom, bane, Ethereal Oil, acid, slime, the hermit and the apprentice, diving and the five actions. Eleven rulings shown as start notes, plus the 79 switch.
+- Map: tools/ff51map. The island with plans of the lighthouse, the ship, the monastery, the barrows, the tower, the chute and three dungeon levels. 0 problems, 0 overlaps, 0 crossings.
+- Golden: found by simwinD from 390 (with the first half's gear), 188 steps to 400; from section 1 simulated heroes reach the last chamber but none of 20,000 won. simall4: no errors, no stuck states, no loops.
