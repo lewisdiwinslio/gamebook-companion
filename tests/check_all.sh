@@ -36,12 +36,12 @@ echo "== 3g. Cretan Chronicles simulations (every paragraph, random play, and ag
 for k in cr1 cr2 cr3; do [ -f $W/books/$k.js ] || continue; for rr in "" 1; do R=$(cd /tmp/sim && RUL=$rr LONG=${rr:+40} SEED=${rr:-99}${rr:+7} node simcr.js $k $W/books/$k.js 4 all 150 2>&1)
   echo "$R" | grep -q "errs 0 {}" && echo "$R" | grep -q "stuck {}" && echo "$R" | grep -q "unseen 0" && echo "  ok $k${rr:+ (rulings)}" || { echo "  FAIL $k $(echo $R | tr '\n' ' ' | cut -c1-300)"; FAIL=1; }; done; done
 echo "== 3h. every book's rulings panel is well formed (each ruling has its key, question and two readings)"
-R=$(node -e "global.window={};const fs=require('fs');for(const f of fs.readdirSync('$W/books')){if(!f.endsWith('.js')||f=='maps.js')continue;try{require('$W/books/'+f);}catch(e){}}const B=window.BOOKS||{};let bad=[];for(const k in B){for(const r of (B[k].rulings||[]))if(!r||!r.k||!r.q||!r.a||!r.b)bad.push(k);}console.log(bad.length?'bad '+[...new Set(bad)].join(' '):'ok');")
+R=$(node -e "global.window={};const fs=require('fs');for(const f of fs.readdirSync('$W/books')){if(!f.endsWith('.js')||f=='maps.js'||f=='maps2.js')continue;try{require('$W/books/'+f);}catch(e){}}const B=window.BOOKS||{};let bad=[];for(const k in B){for(const r of (B[k].rulings||[]))if(!r||!r.k||!r.q||!r.a||!r.b)bad.push(k);}console.log(bad.length?'bad '+[...new Set(bad)].join(' '):'ok');")
 echo "  $R"; [ "$R" = "ok" ] || FAIL=1
 echo "== 4. every map: every possible move drawn (checkall) and no crowded labels"
-for k in $(node -e "global.window={};require('$W/books/maps.js');console.log(Object.keys(window.BOOKMAPS).join(' '))"); do
+for k in $(node -e "global.window={};require('$W/books/maps.js');require('$W/books/maps2.js');console.log(Object.keys(window.BOOKMAPS).join(' '))"); do
   if [ -f /tmp/dm/$k.spec.json ] || [ -f /tmp/dm/$k.items.json ]; then R=$(cd /tmp/dm && python3 checkall.py $k 2>&1 | tail -1); echo "$R" | grep -qE "(^| )0( |$)|fail(ure)?s?: ?0|0 fail" && echo "  ok moves $k" || { echo "  FAIL moves $k: $R"; FAIL=1; }; fi
   (cd /tmp/mx && node full.js $k >/dev/null 2>&1); done
-OV=$(cd /tmp/mx && python3 overlap.py $(node -e "global.window={};require('$W/books/maps.js');console.log(Object.keys(window.BOOKMAPS).join(' '))") 2>&1 | grep -v proxy | grep -v " 0$" | grep -v "^ ")
+OV=$(cd /tmp/mx && python3 overlap.py $(node -e "global.window={};require('$W/books/maps.js');require('$W/books/maps2.js');console.log(Object.keys(window.BOOKMAPS).join(' '))") 2>&1 | grep -v proxy | grep -v " 0$" | grep -v "^ ")
 [ -z "$OV" ] && echo "  ok labels" || { echo "  FAIL labels: $OV"; FAIL=1; }
 echo; [ $FAIL = 0 ] && echo "GATE PASSED" || echo "GATE FAILED"

@@ -9,9 +9,5 @@ svg=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {D["W"]} {D["H"]}" wi
 open('/tmp/dm/ffe29.final.svg','w').write(svg)
 PY
 rsvg-convert -w 2000 /tmp/dm/ffe29.final.svg -o /tmp/e29/map/v.png
-node -e "
-const fs=require('fs');const f='/home/claude/gamebook/books/maps.js';const t=fs.readFileSync(f,'utf8');
-const i=t.indexOf('window.BOOKMAPS = ');const head=t.slice(0,i);let body=t.slice(i+'window.BOOKMAPS = '.length).trim();if(body.endsWith(';'))body=body.slice(0,-1);
-const M=JSON.parse(body);M.ffe29=JSON.parse(fs.readFileSync('/tmp/dm/ffe29.items.json','utf8'));
-fs.writeFileSync(f,head+'window.BOOKMAPS = '+JSON.stringify(M)+';\n');console.log('maps', Object.keys(M).length);"
+node /tmp/dm/putmap.js ffe29
 cd /tmp/mx && node full.js ffe29 >/dev/null && python3 overlap.py ffe29
