@@ -408,3 +408,10 @@ Standard FF; one potion with one measure (potDoses:1); eat any time (eatAny:4); 
 - Book rules as hooks only: Special Skills, Honor and days, weapons, armor and shields, fight actions (Holy Strike, Holy Oil, crossbow, lance, grenades), Engage in Battle, Dragon’s Hoard and the special fights.
 - Map: tools/ff56map. Ruddlestone with seven plans. 0 problems, 0 overlaps, 0 crossings.
 - Golden: from 23, 194 steps to 400. simall4: no errors, no stuck states, no loops.
+
+## Magehunter (Fighting Fantasy 57) — ff57
+- Book: tools/ff57book. All 400 sections written from full-section cuts of the page images and every target checked against its section's text; notes in NOTES.md. Three rulings (106, 399, 229).
+- Book rules as hooks only: the two boxes and the Switch box, scalp-prickle switches, the ring's secret, crosses and circles, the Kallamehr hub, the markets, the bullet puzzle, the trap of 333, the flying carpet, the bird and the serpent, and the special fights.
+- Map: tools/ff57map; the strange land with plans of the Margrave's castle, the town, Kallamehr and the Rangor Tower, and Al-Haddar's tale. Golden from 100, 24 steps.
+
+- FF58 Revenge of the Vampire is skipped for now: every copy we have is the same scan, and on many spreads a black marker stroke across the middle hides words and "turn to" numbers (for example 33, 34 and 37), in the page images and the text layer alike. The guide can't be checked against the book until a clean copy is found.
