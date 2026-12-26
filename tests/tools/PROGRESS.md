@@ -415,3 +415,9 @@ Standard FF; one potion with one measure (potDoses:1); eat any time (eatAny:4); 
 - Map: tools/ff57map; the strange land with plans of the Margrave's castle, the town, Kallamehr and the Rangor Tower, and Al-Haddar's tale. Golden from 100, 24 steps.
 
 - FF58 Revenge of the Vampire is skipped for now: every copy we have is the same scan, and on many spreads a black marker stroke across the middle hides words and "turn to" numbers (for example 33, 34 and 37), in the page images and the text layer alike. The guide can't be checked against the book until a clean copy is found.
+
+## Curse of the Mummy (Fighting Fantasy 59) — ff59
+- Book: tools/ff59book. All 400 sections written from the OCR and checked against full-section cuts of the page images; notes in NOTES.md. Three rulings (242, 177, 355); the scan lacks the page that begins 242.
+- Book rules as hooks only: POISON (18 kills), the markets and Cranno's trade, the hidden-number rules (Khunam +30, the Fangs halve, hieroglyphs −20, the hidden room −100, Lopar ×30) and the typed answers, fire against the Mummies and animals, the Mummy hordes, the game of Tenet, Akharis's damage carried between fights, and the special fights.
+- Map: tools/ff59map. The lands round the Desert of Skulls with plans of Rimon, the tomb's three levels and the Necropolis. 0 problems, 0 overlaps, 0 crossings.
+- Golden: from 347 with gear, 78 steps to 400. simall4: no errors, no stuck states, no loops.
