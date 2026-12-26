@@ -1,0 +1,8 @@
+# Knights of Doom (FF56): build notes
+- Scan: two book pages per pdf page; section 1 is on p-032 and 400 on p-289. Three pairs of scanned pages are out of order in the PDF (pdf pages 21–22, 27–28 and 60–61): the images were swapped back (swap.json) and pdf page links use the original numbers. The PDF copy with 291 pages is the same scan with every page doubled.
+- Every section was written while reading its full-section cut of the page images (fs/ sheets); the rules (pages 7–23) were read in full: Special Skills, Honor, Time Elapsed, the magic sword and Firemane.
+- Numbers you work out, checked against the book: Cadaver ×5 = 270 (door of skulls), Celastrix ×3 = 333, Wolfsbane = 97 (password), the spell-lock 6 (Savant’s laboratory), Taris Varen = 127 (the Raven), eleven bands of runes = 11, the clues THREE (281), SEVEN (34) and the statue give 378, the Words of Power spoken backwards 196, and the alchemist’s grid 34 (the watery element).
+- Ruling: 64 gives no penalty for not eating three meals.
+- Book rules as hooks in b/tail.js, sorg.js unchanged: Special Skills, Honor, days, weapons and armor, shields, Holy Strike / Holy Oil / crossbow / lance / grenades / Khrizat’s Gift as fight actions, Engage in Battle, the armory, the markets, Dragon’s Hoard, the Ironbane, the special fights.
+- Map: Ruddlestone from the book’s map with plans of Havalok, Myrton, the Cairns, the Beast Men’s camp, the Juggernaut, the Shrine and Caer Skaal. 0 problems, 0 overlaps, 0 crossings.
+- Golden: from 23 (after the Shrine) with the earlier finds as flags (Aelgar, the sap, Ironbane, Ronnoc, the army), 194 steps to 400; earlier waypoint runs from 1 reached the Shrine. Waypoints in way.txt (from 1) and way2.txt (from 23).
