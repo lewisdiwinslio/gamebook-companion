@@ -380,3 +380,9 @@ Standard FF; one potion with one measure (potDoses:1); eat any time (eatAny:4); 
 - Book rules as hooks only: Presence, knife and shield penalties, meals you must eat, Lung Rot, numbered gems and names, highest-Attack-Strength fights, the Black Skeleton, Parraine, the Brass Orb, Stoneskin, the Blue Potion, venom, bane, Ethereal Oil, acid, slime, the hermit and the apprentice, diving and the five actions. Eleven rulings shown as start notes, plus the 79 switch.
 - Map: tools/ff51map. The island with plans of the lighthouse, the ship, the monastery, the barrows, the tower, the chute and three dungeon levels. 0 problems, 0 overlaps, 0 crossings.
 - Golden: found by simwinD from 390 (with the first half's gear), 188 steps to 400; from section 1 simulated heroes reach the last chamber but none of 20,000 won. simall4: no errors, no stuck states, no loops.
+
+## Night Dragon (Fighting Fantasy 52) — ff52
+- Book: tools/ff52book. All 400 sections written and checked against full-section cuts of the page images; notes in NOTES.md. Four rulings shown at the start.
+- Book rules as hooks only: bonus points, Time Track, Nemesis, Honour, meals and hunting, the Night Dragon's final scores, the magic armor, shield and swords, poison, Salve and Antidote, the Mirror, the Amulet, Dreamtime and its passages, mazes, drains, the pilgrims' highest-Attack-Strength fight, and the special foes.
+- Map: tools/ff52map. Overland with eleven plans. 0 problems, 0 overlaps, 0 crossings.
+- Golden: found by simwinD80 from section 1, 311 steps to 400. simall4: no errors, no stuck states; a rare loop at 332 (the antechamber's doors) is the book's own.

@@ -1,0 +1,161 @@
+# Night Dragon. Overland from the book: Port Blacksand south-west, the coast road north to Rentarn on Corpse Bay, Stormdrake Pass and the Conclave,
+# Ismater north-east, Carnex west of the Conclave, the Mist Crypts south-west, Slate Peak north-west, the Frost Giants east, the Night Dragon north.
+TITLE='Night Dragon'
+FLOURISH=False
+STYLE='island'
+LANDLOCK=False
+GRID_PRE=('d_','m_','c_','n_')
+U=46
+PAD=0.6
+REACH_LIM=9
+P={}
+P['o_sea']=('The voyage north on the Blackheart',5.72,27.72,'anchor',['122', '208', '112', '184'])
+P['o_floe']=('The ice-floe in the mist',3.52,25.08,'ice',['394', '35', '328'])
+P['o_marzail']=('The village of Marzail on the coast road',10.12,31.24,'village',['212'])
+P['o_pilgrims']=('The road with the pilgrims',11.44,29.48,'road',['252', '55', '119'])
+P['o_cabin']=('The woodcutter’s cabin in the pines',14.08,29.92,'woods',['382', '369', '90', '337', '157'])
+P['o_road']=('The northerly coast road',12.32,27.72,'road',['275', '3'])
+P['o_sharndale']=('The village of Sharndale',14.52,26.84,'village',['176'])
+P['o_pass']=('Stormdrake Pass',14.52,20.68,'peaks',['124'])
+P['o_trail23']=('The broken trail north-north-west',12.76,18.48,'road',['23'])
+P['o_conclave']=('The crater of the Dragon Conclave',12.32,15.84,'pit',['49', '309', '378', '136', '240'])
+P['o_fork']=('The fork towards the Frost Giants',22.88,17.6,'road',['39', '12'])
+P['o_foothills']=('The high foothills of the Frost Giant mountains',25.52,19.36,'hills',['334', '284'])
+P['o_slaves']=('The column of chained slaves',17.16,8.36,'snow',['161', '69'])
+P['o_wastes']=('The frozen wastes of the north',14.96,7.48,'snow',['18', '353'])
+P['o_arrive']=('Two days south of the Night Dragon’s lair',15.4,10.12,'snow',['289'])
+P['o_tunnelcamp']=('Below the Night Dragon’s mountain',15.4,4.84,'snow',['258'])
+P['o_lair']=('Outside the Night Dragon’s mountain',18.04,2.64,'peaks',['400'])
+P['o_highpeaks']=('The high peaks of the north-west',5.72,9.68,'peaks',['85', '330'])
+P['o_cx217']=('The CARNEX signpost in the rocky hills',7.48,12.32,'hills',['17', '217', '64'])
+P['o_cx186']=('The track east to Carnex',3.96,16.72,'hills',['186'])
+P['o_cx288']=('The parting of the ways south of Carnex',9.68,19.36,'road',['288'])
+P['o_cryptmount']=('The mountain with the streak of fool’s gold',6.16,19.8,'peaks',['21', '58', '137', '169', '54', '359'])
+P['o_cryptroad']=('The march to the Mist Crypts',11.0,22.0,'road',['2'])
+P['o_giants219']=('The long march from the Frost Giants',21.56,22.44,'road',['219'])
+P['b_start']=('The cellar of the Dark Elf’s tavern',34.0,2.0,'room',['1'])
+P['b_market']=('The merchants of Port Blacksand',37.64,2.0,'trader',['65'])
+P['b_harbour']=('Harbour Street by the Black Lobster',37.64,5.64,'plaza',['77', '11', '101', '279'])
+P['b_wharf']=('Lobster Wharf',34.0,5.64,'anchor',['354', '171'])
+P['r_market']=('The trading outpost of Rentarn',37.64,15.16,'trader',['304', '236', '68'])
+P['r_tavern']=('The Rudderless Galley tavern',34.0,15.16,'inn',['286'])
+P['r_room']=('The room behind the third door',34.0,18.8,'room',['261', '314', '30', '83', '109'])
+P['r_jail']=('The militia’s jail',34.0,22.44,'room',['143', '194'])
+P['r_street']=('The streets of Rentarn',37.64,18.8,'plaza',['387', '352', '272', '246', '226'])
+P['r_shop']=('The leather tanner’s workshop',41.28,18.8,'room',['38', '213', '94'])
+P['r_docks']=('The docks of Rentarn',41.28,15.16,'anchor',['167', '62', '155'])
+P['r_gate']=('The road out of Rentarn',37.64,12.04,'road',['178'])
+P['i_square']=('The village of Ismater',37.64,31.96,'plaza',['322', '10', '373', '397'])
+P['i_emporium']=('The Firewater Emporium',41.28,31.96,'room',['37'])
+P['i_nevill']=('Nevill’s shop',41.28,35.08,'room',['238', '106', '92', '160', '129', '198'])
+P['i_taverns']=('Ismater’s taverns',34.0,31.96,'inn',['207', '257', '293', '357', '303', '344'])
+P['i_backyard']=('The tavern’s back yard',34.0,35.08,'plaza',['52'])
+P['i_gate']=('The trail out of Ismater',37.64,28.84,'road',['268'])
+P['x_outside']=('Outside the walls of Carnex',65.64,9.28,'road',['135', '61', '79', '96', '390'])
+P['x_gate']=('The east gate of Carnex',62.0,9.28,'gate',['8', '32', '358', '223', '343'])
+P['x_sewer']=('The sewers beneath Carnex',58.36,12.92,'sewer',['66', '195'])
+P['x_streets']=('The streets of Carnex',54.72,9.28,'plaza',['333', '103', '125', '142'])
+P['x_gardens']=('The gardens',51.08,5.64,'garden',['175'])
+P['x_graves']=('The graveyards',58.36,5.64,'bones',['355', '241'])
+P['x_crypt']=('The crypt complex',58.36,2.0,'bones',['273', '13'])
+P['x_towers']=('The gate of the walled towers',54.72,5.64,'gate',['383', '140', '203', '165', '105'])
+P['x_tower']=('The central tower',54.72,2.0,'tower',['26', '45', '63', '181', '315', '126', '57'])
+P['x_brewery']=('The brewery',51.08,12.92,'room',['209', '151', '245', '341', '221', '163', '327', '287', '364', '231', '285', '22'])
+P['x_den']=('The den below the brewery',51.08,16.04,'room',['347', '42', '166', '280', '297', '91', '114', '131', '310'])
+P['x_leave']=('The trail away from Carnex',65.64,5.64,'road',['75', '370'])
+P['g_valley']=('The valley of the goatherd',51.08,24.52,'hills',['239', '134', '153'])
+P['g_camp']=('Above the camp of the Frost Giants',54.72,24.52,'tent',['371', '190'])
+P['g_cabin']=('The Great Jarl’s cabin',58.36,22.44,'room',['29', '111', '204', '148', '307', '170', '260', '360', '250'])
+P['g_edge']=('The edge of the camp',58.36,26.6,'tent',['298', '74', '100', '50'])
+P['d_statue']=('The statue of the stone Dwarf',79.08,11.88,'statue',['5'])
+P['d_guardroom']=('The dusty guardroom',82.72,8.24,'room',['19', '385'])
+P['d_smithy']=('The great smithy',75.44,8.24,'room',['33', '367', '152', '127', '220', '9', '41', '270'])
+P['d_junction']=('The main passage under Slate Peak',79.08,8.24,'hall',['47', '232'])
+P['d_landing']=('The landing of the Dwarf statue',84.28,5.64,'stairs',['206', '130', '180'])
+P['d_hall']=('The hall of stone Dwarfs',84.8,2.0,'hall',['60'])
+P['d_lower']=('The landing of the two small doors',77.52,4.6,'stairs',['296', '120', '282', '80'])
+P['d_dining']=('The dining hall',81.16,4.86,'hall',['342', '324'])
+P['m_junction']=('The junction of the mine shafts',79.08,21.92,'cross',['159', '391', '259'])
+P['m_north']=('The iron mines',79.08,18.28,'shaft',['27', '97'])
+P['m_west']=('The dwarven tombs',75.44,21.92,'bones',['14', '363', '346'])
+P['m_south']=('The experimental shaft',79.08,25.56,'shaft',['242', '265'])
+P['m_east']=('The Great Mine',82.72,21.92,'shaft',['302', '107'])
+P['m_basilisk']=('The lair of the Mountain Basilisk',82.72,18.28,'cave',['317', '200', '188', '51'])
+P['c_mistdoor']=('The fog-bound cavern of the Mist Crypts',94.6,11.36,'cave',['115', '132', '356', '339'])
+P['c_stairs']=('The carved stone stairs',98.24,2.0,'stairs',['78'])
+P['c_ante']=('The antechamber of the brass plaque',98.24,5.12,'room',['332', '234', '44', '196'])
+P['c_ghoul']=('The Stench Ghoul’s lair',101.88,5.12,'room',['311', '192', '277', '398'])
+P['c_well']=('The round chamber with the well',98.24,8.24,'room',['99', '376', '46'])
+P['c_portc']=('The passage of the portcullis',101.88,8.24,'hall',['138', '263', '182'])
+P['c_tombs']=('The chamber of tombs',94.6,5.12,'bones',['210', '249', '224', '380'])
+P['c_throne']=('The Chieftain’s throne',94.6,2.0,'bones',['87', '173', '202', '254', '215', '365', '72', '150'])
+P['c_oval']=('The oval cavern of the two doors',98.24,11.36,'cave',['201', '247', '326'])
+P['c_ledge']=('The glacier and the misty ledge',101.88,11.36,'ice',['145', '16', '276', '81'])
+P['n_entry']=('The tunnel entrance and guard chamber',121.84,2.0,'hall',['197', '294', '110', '222'])
+P['n_cross']=('The crossroads',121.84,5.08,'cross',['323'])
+P['n_pipes']=('The long passage of pipes',121.84,8.16,'hall',['133', '308', '262'])
+P['n_skel389']=('The bare chamber of the skeleton guards',125.36,6.84,'room',['389'])
+P['n_hall228']=('The chamber of the rosy archway',128.88,6.84,'room',['228', '43', '73', '93', '193'])
+P['n_ante183']=('The antechamber half-way along',118.32,8.16,'room',['183', '225', '331'])
+P['n_lab']=('The Red Wizard’s laboratory',114.8,8.16,'room',['154', '76', '34', '121', '313', '384', '345', '40', '248', '316', '128', '283'])
+P['n_serpents']=('The locked door of the Iron Serpents',125.36,10.8,'door',['299', '372'])
+P['n_room86']=('The room of the two robed men',125.36,5.08,'room',['86', '396'])
+P['n_stairs']=('The stairs to the pits of the Juggernaut',118.32,5.08,'stairs',['340', '28', '168', '274', '67', '300', '187'])
+P['n_furnace']=('The bone furnace',132.4,6.84,'room',['267', '351', '325', '237', '25', '141'])
+P['n_slope']=('The steep bony passage',128.88,10.8,'hall',['172', '205', '320'])
+P['n_valve']=('The valve-door',132.4,10.8,'door',['362', '379'])
+P['n_duct']=('The duct to the bristly pillars',132.4,13.88,'hall',['15', '59', '116'])
+P['n_bones']=('The chamber of the giant mouth',128.88,13.88,'cave',['164', '349'])
+P['n_maze']=('The maze of the pillars',132.4,16.96,'cave',['392', '290', '243'])
+P['n_dome']=('The domed chamber of the pyramid',128.88,20.04,'room',['144', '88', '189', '117', '374', '321'])
+P['n_core']=('The chamber of the last guardian',132.4,20.04,'room',['53', '156', '399', '24', '368', '108', '278'])
+P['n_lairdoor']=('The ledge above the Night Dragon’s cavern',132.4,23.12,'stairs',['48', '229', '388', '147', '177'])
+P['n_cavern']=('The Night Dragon’s cavern',132.4,26.2,'cave',['291', '336', '271', '199', '149', '82', '4', '350', '295', '216', '7', '244', '71', '98', '230', '253', '306', '214', '335'])
+P['z_chamber']=('The misty chamber of six passages',101.36,22.44,'room',['20', '31', '123', '366'])
+P['z_mirrors']=('The maze of mirrors',101.36,18.8,'room',['56', '104', '381', '174'])
+P['z_bower']=('The green bower',105.0,19.84,'woods',['318', '338', '36', '84', '139', '158', '102', '348', '227', '255', '375', '386'])
+P['z_white']=('The chamber of white light',105.0,25.04,'room',['218', '235'])
+P['z_cloud']=('The cloud island',101.36,26.08,'garden',['292', '191', '251', '305'])
+P['z_grey']=('The bloodstained chamber of the amulet',97.72,25.04,'room',['95', '377', '185', '269', '312', '113'])
+P['z_black']=('The black passage',97.72,19.84,'hall',['395'])
+P['z_dragon']=('The cavern of the Dream Dragon',94.6,17.76,'cave',['329', '179', '70', '211'])
+P['z_maze']=('The maze of passages',95.12,22.96,'hall',['146'])
+P['l_study']=('The Loremaster’s home',75.44,31.96,'room',['6', '89', '118', '162', '233', '256', '264', '266', '281', '301', '319', '361', '393'])
+POINTS={}
+ROADS=[('', ['o_marzail', 'o_pilgrims'], 'path'), ('', ['o_marzail', 'o_cabin'], 'path'), ('', ['o_pilgrims', 'o_road'], 'path'), ('', ['o_cabin', 'o_road'], 'path'), ('', ['o_road', 'o_sharndale'], 'path'), ('', ['o_sea', 'o_floe'], 'path'), ('', ['o_pass', 'o_trail23'], 'path'), ('', ['o_trail23', 'o_conclave'], 'path'), ('', ['o_conclave', 'o_cx288'], 'path'), ('', ['o_conclave', 'o_cx217'], 'path'), ('', ['o_conclave', 'o_fork'], 'path'), ('', ['o_cx288', 'o_cryptmount'], 'path'), ('', ['o_cryptroad', 'o_cryptmount'], 'path'), ('', ['o_cx186', 'o_cryptmount'], 'path'), ('', ['o_cx186', 'o_highpeaks'], 'path'), ('', ['o_cx217', 'o_highpeaks'], 'path'), ('', ['o_fork', 'o_foothills'], 'path'), ('', ['o_giants219', 'o_cryptroad'], 'path'), ('', ['o_giants219', 'o_fork'], 'path'), ('', ['o_wastes', 'o_slaves'], 'path'), ('', ['o_wastes', 'o_arrive'], 'path'), ('', ['o_slaves', 'o_tunnelcamp'], 'path'), ('', ['o_tunnelcamp', 'o_lair'], 'path'), ('', ['b_start', 'b_market'], 'lane'), ('', ['b_start', 'b_wharf'], 'lane'), ('', ['b_market', 'b_harbour'], 'lane'), ('', ['b_harbour', 'b_wharf'], 'lane'), ('', ['r_gate', 'r_market'], 'lane'), ('', ['r_market', 'r_tavern'], 'lane'), ('', ['r_market', 'r_docks'], 'lane'), ('', ['r_tavern', 'r_room'], 'lane'), ('', ['r_room', 'r_street'], 'lane'), ('', ['r_room', 'r_jail'], 'lane'), ('', ['r_jail', 'r_street'], 'lane'), ('', ['r_street', 'r_docks'], 'lane'), ('', ['r_street', 'r_shop'], 'lane'), ('', ['r_shop', 'r_docks'], 'lane'), ('', ['i_gate', 'i_square'], 'lane'), ('', ['i_square', 'i_emporium'], 'lane'), ('', ['i_emporium', 'i_nevill'], 'lane'), ('', ['i_square', 'i_nevill'], 'lane'), ('', ['i_square', 'i_taverns'], 'lane'), ('', ['i_taverns', 'i_backyard'], 'lane'), ('', ['x_outside', 'x_gate'], 'lane'), ('', ['x_outside', 'x_leave'], 'lane'), ('', ['x_outside', 'x_sewer'], 'lane'), ('', ['x_gate', 'x_streets'], 'lane'), ('', ['x_streets', 'x_towers'], 'lane'), ('', ['x_towers', 'x_tower'], 'lane'), ('', ['x_streets', 'x_graves'], 'lane'), ('', ['x_graves', 'x_crypt'], 'lane'), ('', ['x_streets', 'x_gardens'], 'lane'), ('', ['x_streets', 'x_brewery'], 'lane'), ('', ['x_brewery', 'x_den'], 'lane'), ('', ['x_sewer', 'x_streets'], 'lane'), ('', ['g_valley', 'g_camp'], 'lane'), ('', ['g_camp', 'g_cabin'], 'lane'), ('', ['g_camp', 'g_edge'], 'lane'), ('', ['g_edge', 'g_cabin'], 'lane'), ('', ['d_statue', 'd_junction'], 'lane'), ('', ['d_junction', 'd_smithy'], 'lane'), ('', ['d_junction', 'd_guardroom'], 'lane'), ('', ['d_junction', 'd_lower'], 'lane'), ('', ['d_junction', 'd_dining'], 'lane'), ('', ['d_junction', 'd_landing'], 'lane'), ('', ['d_landing', 'd_hall'], 'lane'), ('', ['m_junction', 'm_north'], 'lane'), ('', ['m_junction', 'm_south'], 'lane'), ('', ['m_junction', 'm_west'], 'lane'), ('', ['m_junction', 'm_east'], 'lane'), ('', ['m_north', 'm_basilisk'], 'lane'), ('', ['m_east', 'm_basilisk'], 'lane'), ('', ['c_stairs', 'c_ante'], 'lane'), ('', ['c_ante', 'c_ghoul'], 'lane'), ('', ['c_ante', 'c_tombs'], 'lane'), ('', ['c_ante', 'c_well'], 'lane'), ('', ['c_well', 'c_portc'], 'lane'), ('', ['c_portc', 'c_ante'], 'lane'), ('', ['c_well', 'c_oval'], 'lane'), ('', ['c_oval', 'c_mistdoor'], 'lane'), ('', ['c_oval', 'c_ledge'], 'lane'), ('', ['c_tombs', 'c_throne'], 'lane'), ('', ['z_chamber', 'z_mirrors'], 'lane'), ('', ['z_chamber', 'z_bower'], 'lane'), ('', ['z_chamber', 'z_white'], 'lane'), ('', ['z_chamber', 'z_cloud'], 'lane'), ('', ['z_chamber', 'z_grey'], 'lane'), ('', ['z_chamber', 'z_black'], 'lane'), ('', ['z_chamber', 'z_maze'], 'lane'), ('', ['z_black', 'z_dragon'], 'lane'), ('', ['n_entry', 'n_cross'], 'lane'), ('', ['n_cross', 'n_room86'], 'lane'), ('', ['n_cross', 'n_stairs'], 'lane'), ('', ['n_cross', 'n_pipes'], 'lane'), ('', ['n_pipes', 'n_skel389'], 'lane'), ('', ['n_skel389', 'n_hall228'], 'lane'), ('', ['n_hall228', 'n_furnace'], 'lane'), ('', ['n_pipes', 'n_ante183'], 'lane'), ('', ['n_ante183', 'n_lab'], 'lane'), ('', ['n_pipes', 'n_serpents'], 'lane'), ('', ['n_serpents', 'n_slope'], 'lane'), ('', ['n_slope', 'n_valve'], 'lane'), ('', ['n_valve', 'n_duct'], 'lane'), ('', ['n_duct', 'n_bones'], 'lane'), ('', ['n_duct', 'n_maze'], 'lane'), ('', ['n_bones', 'n_maze'], 'lane'), ('', ['n_maze', 'n_dome'], 'lane'), ('', ['n_maze', 'n_core'], 'lane'), ('', ['n_dome', 'n_core'], 'lane'), ('', ['n_core', 'n_lairdoor'], 'lane'), ('', ['n_lairdoor', 'n_cavern'], 'lane')]
+WALK_EXITS=[['b_start', 'o_marzail'], ['o_road', 'r_market'], ['b_harbour', 'o_marzail'], ['i_square', 'o_fork'], ['c_stairs', 'o_cryptmount'], ['c_mistdoor', 'd_smithy'], ['d_smithy', 'o_cx186'], ['d_smithy', 'o_cx217'], ['g_edge', 'o_giants219'], ['d_hall', 'm_junction'], ['o_cx217', 'x_gate'], ['b_market', 'o_marzail'], ['c_ledge', 'o_cryptmount'], ['d_statue', 'o_highpeaks'], ['o_sea', 'r_market'], ['i_square', 'o_pass'], ['b_wharf', 'o_sea'], ['b_wharf', 'o_marzail'], ['o_sharndale', 'r_market'], ['o_pass', 'r_gate'], ['o_cx186', 'x_gate'], ['n_cavern', 'o_lair'], ['i_square', 'o_giants219'], ['n_entry', 'o_tunnelcamp'], ['i_gate', 'o_trail23'], ['i_gate', 'o_foothills'], ['i_gate', 'o_cx217'], ['i_gate', 'o_cryptroad'], ['g_valley', 'o_foothills'], ['o_cx288', 'x_gate'], ['g_cabin', 'o_giants219'], ['c_oval', 'o_cryptmount'], ['o_highpeaks', 'x_leave'], ['o_cx288', 'x_leave'], ['o_fork', 'x_leave']]
+LABEL_OFF=22
+LABEL_POS={'o_foothills': (-22, 5, 'end'), 'r_shop': (0, 30, 'middle'), 'r_street': (22, -18, 'start'), 'r_room': (0, 30, 'middle'), 'c_tombs': (-22, 5, 'end'), 'c_ante': (22, 26, 'start'), 'c_oval': (22, -18, 'start'), 'c_mistdoor': (0, 30, 'middle'), 'c_ledge': (0, 30, 'middle'), 'd_smithy': (-22, 5, 'end'), 'd_guardroom': (22, 5, 'start'), 'd_junction': (22, 26, 'start'), 'd_lower': (-22, 5, 'end'), 'd_dining': (22, -18, 'start'), 'm_junction': (-22, 26, 'end'), 'm_east': (22, 5, 'start'), 'n_cross': (-22, 26, 'end'), 'n_stairs': (-22, 5, 'end'), 'n_pipes': (0, 30, 'middle'), 'n_ante183': (0, -24, 'middle'), 'n_lab': (0, 30, 'middle'), 'n_skel389': (0, -24, 'middle'), 'n_hall228': (0, 30, 'middle'), 'n_furnace': (0, -24, 'middle'), 'n_serpents': (0, 30, 'middle'), 'n_slope': (0, -24, 'middle'), 'n_valve': (22, 5, 'start'), 'o_cx217': (22, -14, 'start'), 'o_giants219': (0, 30, 'middle'), 'o_cx288': (22, 5, 'start'), 'o_cryptmount': (0, 30, 'middle'), 'o_arrive': (22, 5, 'start'), 'o_sea': (-22, 5, 'end'), 'n_dome': (-22, 5, 'end'), 'n_core': (0, 30, 'middle')}
+PLACES={k:(v[0],v[1],v[2],v[3]) for k,v in P.items()}
+WHERE={}
+WALL=[]
+GATES=[]
+COAST=[(0.88, -3.52), (31.68, -3.52), (31.68, 38.72), (6.6, 38.72), (7.04, 36.52), (6.16, 33.44), (7.48, 31.24), (9.68, 28.6), (11.44, 26.4), (14.08, 24.86), (15.4, 23.76), (13.64, 22.88), (10.12, 23.1), (6.6, 22.88), (3.52, 23.32), (1.32, 22.44), (0.44, 13.2), (0.66, 4.4)]
+ISLES=[]
+LAKES=[]
+RIVERS=[]
+REGIONS=[('peaks', [(1.76, 5.72), (7.48, 5.72), (7.48, 11.0), (1.76, 11.0)]), ('peaks', [(12.32, 0.88), (20.68, 0.88), (20.68, 3.96), (12.32, 3.96)]), ('hills', [(23.76, 16.72), (29.04, 16.72), (29.04, 24.64), (23.76, 24.64)]), ('snow', [(11.0, 5.72), (20.68, 5.72), (20.68, 11.44), (11.0, 11.44)])]
+REGION_LABELS=[('The Icefinger Mountains', 16.28, 1.1, 0, 'o_lair'), ('The frozen north', 18.04, 11.66, 0, 'o_wastes'), ('The lands of the Frost Giants', 26.4, 16.06, 0, 'o_foothills'), ('The Western Ocean', 3.08, 29.48, 0, 'o_sea'), ('Corpse Bay', 11.44, 24.42, 0, 'o_sea'), ('The Dragon Reaches', 17.6, 14.08, 0, 'o_conclave')]
+CITY_ICONS=[(8.36, 33.88, 'b_', 'tower'), (16.28, 24.2, 'r_', 'village'), (20.68, 19.8, 'i_', 'village'), (7.48, 15.4, 'x_', 'tower'), (27.28, 22.44, 'g_', 'tent'), (3.52, 7.92, 'd_', 'statue'), (4.4, 21.12, 'c_', 'bones'), (16.72, 1.98, 'n_', 'cave')]
+INSETS=[(30.0, -1.2, 42.04, 8.04, 'Port Blacksand', 'b_'), (30.0, 8.84, 45.68, 24.84, 'Rentarn', 'r_'), (30.0, 25.64, 45.68, 37.48, 'Ismater', 'i_'), (47.08, -1.2, 70.04, 18.44, 'Carnex', 'x_'), (47.08, 19.24, 62.76, 29.0, 'The camp of the Frost Giants', 'g_'), (71.44, -1.2, 89.2, 14.28, 'Under Slate Peak', 'd_'), (71.44, 15.08, 87.12, 27.96, 'The deep mines', 'm_'), (71.44, 28.76, 81.44, 34.36, 'The Loremaster', 'l_'), (90.6, -1.2, 106.28, 13.76, 'The Mist Crypts', 'c_'), (90.6, 14.56, 109.4, 28.48, 'The Dreamtime', 'z_'), (110.8, -1.2, 136.8, 28.6, 'The Night Dragon’s mountain', 'n_')]
+INSET_SHAPES={}
+EXTENT=[(-0.4,-0.6),(137.60,38.28)]
+def build_secs(key):
+    import json
+    S_=json.load(open(f'/tmp/dm/{key}.spec.json'))
+    secs={k:[str(s) for s in v[4] if not s.endswith('x')] for k,v in P.items()}
+    seen={}
+    for k,ss in secs.items():
+        for s in ss:
+            if s in seen: print('TWICE',s,seen[s],k)
+            seen[s]=k
+    miss=[s for s in S_['sections'] if s not in seen and s not in S_.get('stay',[])]
+    if miss: print('UNPLACED',miss)
+    extra=[s for s in seen if s not in S_['sections']]
+    if extra: print('NOSUCH',extra)
+    return secs
+
+
+
+
+
