@@ -473,3 +473,14 @@ Standard FF; one potion with one measure (potDoses:1); eat any time (eatAny:4); 
 - Map: the land, the courtyard and lower Keep, the upper Keep; 0 problems, crossings and overlaps.
 - Checks: simgd clean, golden win at 300, unit tests all OK, browser walks at 1280 and 390 clean.
 - GD2 Temple of Flame is blocked: both copies lack page 26 (sections 62 to 64).
+
+## gd4 The Eye of the Dragon (Golden Dragon 4)
+- Guide: 310 sections; the twelve spells (offered ones as choices, the four anytime spells from the Character Sheet,
+  the fight, the AGILITY roll and the FLEE), the shield, the Glove, the games of the Gloomviles, Chu's wager, the
+  swim, the reset at 226. Engine: book acts, wound pauses, dice wounds, each-round checks, three-dice tests.
+- Map: Thalios with the bay, the island and the Vault of Heroes; plans of the mansion, the Pantechnicon, the Citadel
+  and the Palace. Checks: sims, golden (310), unit, map, browser walks.
+
+## gd5 Curse of the Pharaoh (Golden Dragon 5)
+- Guide: 301 sections; Ahmed's shop, the staff's bolts, the gambling den, the bet, the Mirror Warrior; ruling r190.
+- Map: the desert of Khem; plans of Arkos, the tunnels under the hill and the pyramid. Checks as for gd4.

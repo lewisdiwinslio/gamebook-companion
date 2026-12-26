@@ -186,7 +186,7 @@ function fightRoll(c){ const st = c.g.q[0], f = c.g.fight; if(!st || st.t !== 'f
 /* a fight that lasts a fixed number of rolls (rounds:N, after:[steps]) */
 function afterRoll(c, st, f){ if(st.rounds && c.g.fight === f && f.rnd >= st.rounds){ c.g.fight = null; c.g.q.shift(); if(st.carry) F(c)[st.carry] = {v:f.list.map(y => y.vig), v0:f.list.map(y => y.vig0), rnd:f.rnd}; const s = clone(st.after || []); markWait(s); c.g.q.unshift(...s); return run(c); } }
 function hitFoe(c, st, x, n, tot){ const f = c.g.fight; x.vig = Math.max(0, x.vig - n); f.last = `You roll ${tot}: ${x.n} loses ${n} VIGOR (${x.vig} left)${x.vig <= 0 ? ', and falls' : ''}.`; say(c, f.last);
-  if(!liveFoes(f).length || (st.winAt === 'one' && x.vig <= 0)){ if(st.carry) F(c)[st.carry] = {v:f.list.map(y => y.vig), v0:f.list.map(y => y.vig0), rnd:f.rnd}; return fightEnd(c, st, true); }
+  if(!liveFoes(f).length || (st.winAt === 'one' && x.vig <= 0) || (st.stopAt != null && liveFoes(f).every(y => y.vig <= st.stopAt))){ if(st.carry) F(c)[st.carry] = {v:f.list.map(y => y.vig), v0:f.list.map(y => y.vig0), rnd:f.rnd}; return fightEnd(c, st, true); }
   return afterRound(c, st, f); }
 /* a wound from the combat table: the book may ask first (a shield roll, a spell to stop it) */
 function hurt(c, st, f, n, psi, tot){ const bk_ = book(c), q = bk_.hitPend ? bk_.hitPend(c, st, f, n) : null;
@@ -194,7 +194,7 @@ function hurt(c, st, f, n, psi, tot){ const bk_ = book(c), q = bk_.hitPend ? bk_
   if(q && (q.sh || q.ask)){ f.pend = {n, psi, sh:!!q.sh, sr:false}; say(c, tot ? `You roll ${tot}: you are hit for ${n} VIGOR.` : `You are hit for ${n} VIGOR.`); return; }
   say(c, f.last); return wound(c, st, f, n, psi); }
 function wound(c, st, f, n, psi){ f.pend = null; chg(c, 'vig', -n, {why:f.list.length > 1 ? 'the fight' : f.list[0].n}); if(psi) chg(c, 'psi', -psi, {why:f.list.length > 1 ? 'the fight' : f.list[0].n}); f.undo = {n, psi};
-  if(dead(c)) return fightEnd(c, st, false); return afterRound(c, st, f); }
+  if(dead(c) || (st.youBelow && num(c.vig) < st.youBelow)) return fightEnd(c, st, false); return afterRound(c, st, f); }
 /* a roll every round besides the combat roll (st.check: {n, k, q, fail}) */
 function afterRound(c, st, f){ if(st.check && c.g.fight === f){ f.chk = true; return; } return afterRoll(c, st, f); }
 function fightEnd(c, st, won){ c.g.fight = null; c.g.q.shift();
