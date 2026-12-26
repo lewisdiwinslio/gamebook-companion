@@ -386,3 +386,9 @@ Standard FF; one potion with one measure (potDoses:1); eat any time (eatAny:4); 
 - Book rules as hooks only: bonus points, Time Track, Nemesis, Honour, meals and hunting, the Night Dragon's final scores, the magic armor, shield and swords, poison, Salve and Antidote, the Mirror, the Amulet, Dreamtime and its passages, mazes, drains, the pilgrims' highest-Attack-Strength fight, and the special foes.
 - Map: tools/ff52map. Overland with eleven plans. 0 problems, 0 overlaps, 0 crossings.
 - Golden: found by simwinD80 from section 1, 311 steps to 400. simall4: no errors, no stuck states; a rare loop at 332 (the antechamber's doors) is the book's own.
+
+## Spellbreaker (Fighting Fantasy 53) — ff53
+- Book: tools/ff53book. All 400 sections written and checked against full-section cuts of the page images; notes in NOTES.md. Three rulings (83, 144, 276).
+- Book rules as hooks only: Faith, Infection, herbs and Sam's potions, the Heal-all, shops, Eclipse, the fens, the crypt's zombies and the special fights.
+- Map: tools/ff53map. Overland with ten plans. 0 problems, 0 overlaps, 0 crossings.
+- Golden: from 280 with carried gear, 93 steps to 400 (none of ~4,000 runs won from section 1). simall4: no errors, no stuck states, no loops.

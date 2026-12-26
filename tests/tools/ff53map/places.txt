@@ -1,0 +1,63 @@
+# Spellbreaker, north up. Rassin Abbey on the eastern moors; the road west over the River Sanct to Hallow's Well; from Hallow's Well a road south
+# into the hills to Aryll and Gwythain's barrow beyond, and a road west through the forest to Driteham and a junction (Mussuck west, Fenford south-west);
+# Blackmire south-west of Fenford with Selwick beyond; the Tallow road west from Fenford; Tallow at the foot of the western hills and Claybury in them.
+o_moor|The storm-swept heath|17.2|6.4|grass|1
+o_abbeyroad|The road west from Rassin Abbey|15.2|7.0|road|44 166 153 194 298 94 23 208 379 191
+o_bridge|The bridge over the Sanct|13.8|7.2|bridge|175 226 347
+o_westroad|The road west into the forest|9.6|6.8|road|37
+o_junction|The junction west of Driteham|7.4|6.2|cross|130 383
+o_mussroad|The road west out of Mussuck|4.6|4.8|road|264 124 93 390 27
+o_wode|The Wodewitch’s hovel in the forest|5.4|3.8|hut|74 316 386
+o_fenroad|The Tallow road over the Grimiry|4.6|7.6|road|21 135
+o_graveyard|The graveyard in the small wood|3.8|7.0|bones|293 231 353
+o_blackmire|The paths of Blackmire|5.4|10.0|marsh|333 274 301 198 174 237 396 43 97 59 339 152 285 375 11 288 5
+o_samhut|Sam Boggart’s hut|6.4|10.8|hut|307 380 236 76 247
+o_isle|The isle in Miremere|5.0|11.4|isle|31 105 360 296 265 137 24 112 268
+o_selroad|The road to Selwick|6.0|12.4|road|79 66 233 342 392 212 36 278 229 54 141 385
+o_hills|The hills south of Hallow’s Well|12.0|9.6|hills|57 349 387 142 101 155 203 189 117 15
+o_hillsw|The hills west of Aryll|10.0|12.2|hills|96 146 367 335 53 359
+o_forest|The road through the brooding forest|8.4|11.4|woods|114 45 92 128 207 232 253 363 312 223 26 158 310 370
+o_campwood|The woodland near the outlaws’ camp|8.4|9.4|woods|149 178 281
+o_westfork|The fork in the road west|8.6|12.8|road|273 145
+o_selwick|The village of Selwick|3.6|12.2|village|19 61 89 167 291 72 399 121 46
+o_paddocks|Paddocks Wood|2.2|12.8|woods|228 388 40 156 84 63 185 239 132 181 350 190 12 50 314
+o_tallowhills|The hills beyond Tallow|1.8|7.4|hills|297
+a_gate|The abbey door|1|1|gate|322
+a_hall|The guest hall of Rassin Abbey|1|1|room|238 204 123 108 317 91 18 184 68
+a_garden|The monks’ herb garden|1|1|garden|366 277
+h_gate|The Pilgrim’s Gate|1|1|gate|254 341
+h_square|The Market Square|1|1|plaza|131 313 389
+h_relics|The relic-seller’s stall|1|1|trader|29 80 140 244 398 303 197 16
+h_falcon|The falconer’s stall|1|1|trader|218 235 148
+h_apoth|Hemlock & Hogweed’s stall|1|1|trader|365 160 290 113 35
+h_temple|The temple on the hill|1|1|temple|261 248 372 171 122 49 352 14
+h_taverns|The taverns round the square|1|1|inn|332 266 246 362 211 337 164 75 328 230 39 382 55 214 369 103 62
+h_clown|The Ragged Clown|1|1|inn|99 286 219 318 20 110 202
+h_rest|The Pilgrim’s Rest|1|1|inn|85 10 118 357 284 309 179 144 393
+h_alley|The alleyway off the market|1|1|street|272 71 168 126
+h_tent|The entertainers’ square|1|1|plaza|4 340 157 22 199 133 377 120 257
+h_south|The South Gate|1|1|gate|187 300 8 269 311 374 222 88
+h_west|The West Gate|1|1|gate|98 51 192 334 201 391 32 182 42 173 177 136 65 294 275
+h_wall|The town wall by the barrels|1|1|street|355 240 67 129 161 287 82 77 127 282
+h_block|The blockhouse|1|1|jail|25 30 47 115 325 106 151 344 41 83 206
+d_street|The streets of Driteham|1|1|plaza|78 9 143 163 183 262 302
+d_house|Lida’s house|1|1|house|205
+m_cross|The stone cross of Mussuck|1|1|plaza|3 38 52
+m_well|The well by the derelict mill|1|1|well|242 107 139 176 330 243 361 119 172
+f_inn|The Brindled Cat|1|1|inn|100 34 81 213 348 299 276 324 188
+f_road|Leaving Fenford|1|1|road|48 86
+y_elders|The elders of Aryll|1|1|hall|162 224 321 138 90 279 13 64 60
+y_barn|The barn on the outskirts|1|1|barn|241 17 329
+y_tunnel|The tunnel under the hill|1|1|cave|180 251 195 221 73 259 354 216 320 395 186 292 346 33 6
+g_circle|The circle of tall stones|1|1|stonering|249 111 305 7 196
+g_tunnel|The tunnel into the barrow|1|1|hall|271 170 104 267 58 210
+g_chamber|The burial chamber of Gwythain|1|1|bones|134 147 165 87 343 306
+k_wall|The walls of the outlaws’ camp|1|1|wall|227 378 358 315 70 154
+k_keep|The keep of the outlaws’ camp|1|1|room|125 215 381 351 252 373
+t_square|Tallow’s market-place|1|1|plaza|280 220 256 338 368 116 225 345 327 260 193
+c_village|Claybury|1|1|village|28 289 371 336
+c_room|Karad’s hidden room|1|1|room|200 255 323 217
+c_circle|The stone circle north of Claybury|1|1|stonering|326
+c_wood|The Withered Wood|1|1|woods|95
+c_monastery|The ruined monastery|1|1|ruin|159 308 394
+c_crypt|The crypt of the Cauldron of Midnight|1|1|bones|150 102 245 319 295 384 69 397 270 304 234 56 364 250 356 263 283 331 209 258 400 109 2 376 169
