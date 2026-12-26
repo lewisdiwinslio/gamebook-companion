@@ -726,6 +726,7 @@ for a,b in S['edges']:
     A,B=pl.get(a),pl.get(b)
     if A and B and A!=B:
         adj=False if not H.ROADS else (any((A in seq and B in seq and abs(seq.index(A)-seq.index(B))<=3) for _,seq,_ in H.ROADS) or reach(A,B))
+        if (a,b) in getattr(H,'FORCE_JUMPS',set()): adj=False
         if not adj: J.setdefault(tuple(sorted((A,B))),[]).append(f'{a}>{b}')
 # Walks into and out of a plan (WALK_EXITS): a solid road from the place to the edge of its plan, and from the place on
 # the other side a short road pointing the way, each ending in an arrow with the name of the place it leads to.

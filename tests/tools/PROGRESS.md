@@ -392,3 +392,9 @@ Standard FF; one potion with one measure (potDoses:1); eat any time (eatAny:4); 
 - Book rules as hooks only: Faith, Infection, herbs and Sam's potions, the Heal-all, shops, Eclipse, the fens, the crypt's zombies and the special fights.
 - Map: tools/ff53map. Overland with ten plans. 0 problems, 0 overlaps, 0 crossings.
 - Golden: from 280 with carried gear, 93 steps to 400 (none of ~4,000 runs won from section 1). simall4: no errors, no stuck states, no loops.
+
+## Legend of Zagor (Fighting Fantasy 54) — ff54
+- Book: tools/ff54book. All 400 sections written and checked against full-section cuts of the page images; notes in NOTES.md. Two rulings (120, 260) plus a note on 373.
+- Book rules as hooks only: four heroes, Magic Points and the Grimoire, Tower Chests, plagues, the timed race, shops, and the special fights.
+- Map: tools/ff54map. Tower Island with six plans. 0 problems, 0 overlaps, 0 crossings.
+- Golden: from section 1, 419 steps to 400. simall4: no errors, no stuck states, no loops.
