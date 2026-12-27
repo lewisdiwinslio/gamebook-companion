@@ -174,14 +174,14 @@ function initFight(c, st){
   /* foes killed on an earlier journey are only ghosts now */
   const bkI = book(c); if(bkI && bkI.repeatHalf){ for(const x of list) if(x.id && (P(c).killed || {})[x.id]){ x.lp = Math.ceil(x.lp / 2); x.lp0 = x.lp; x.again = true; } }
   const ghosts = bkI && bkI.repeatHalf ? [] : list.filter(x => x.id && (P(c).killed || {})[x.id]);
-  if(ghosts.length === list.length && list.length){ say(c, `${list.map(x => x.n).join(', ')}: only harmless ghosts now, since you killed ${list.length > 1 ? 'them' : 'it'} before.`); c.g.q.shift(); const s = clone(st.ghost || st.win || []); markWait(s); c.g.q.unshift(...s); return false; }
+  if(ghosts.length === list.length && list.length){ say(c, bkI && bkI.ghostMsg ? bkI.ghostMsg(list) : `${list.map(x => x.n).join(', ')}: only harmless ghosts now, since you killed ${list.length > 1 ? 'them' : 'it'} before.`); c.g.q.shift(); const s = clone(st.ghost || st.win || []); markWait(s); c.g.q.unshift(...s); return false; }
   const FL = F(c).flp || {}; for(const x of list) if(x.keep && FL[x.keep] != null) x.lp = FL[x.keep];
   c.g.fight = {list, ph:'pre', rnd:0, last:null, queue:[], strikes:0, lp0me:num(c.lp), row:0};
   const bkS = book(c); if(bkS && bkS.fightStart) bkS.fightStart(c, st, c.g.fight, H);
   if(st.fr === false && !st.bribe) startBlows(c, st);
   return true; }
 function startBlows(c, st){ const f = c.g.fight; f.ph = 'order';
-  let first = st.first || 'you'; if(/^f:/.test(first)){ const k = first.slice(2); first = F(c)[k] ? 'foe' : 'you'; delete F(c)[k]; }
+  let first = st.first || ((book(c) || {}).firstDefault) || 'you'; if(/^f:/.test(first)){ const k = first.slice(2); first = F(c)[k] ? 'foe' : 'you'; delete F(c)[k]; }
   { const bkF = book(c); if(bkF && bkF.firstStrike){ const r = bkF.firstStrike(c, st, f, H); if(r) first = r; } }
   if(P(c).halfZombie && first !== 'foe') { first = 'foe'; say(c, 'Being half a Zombie, you never get the first strike.'); }
   if(first === 'you'){ f.order = 'you'; buildRound(c, st, true); }
@@ -213,6 +213,7 @@ function fightView(c, st){ const f = c.g.fight;
   if(f.ph === 'pre'){ const bc = st.bribe ? (st.bribeAmt || [0, 100, 500, 1000, 10000][st.bribe]) * (st.bribeEach ? f.list.length : 1) : 0;
     return `${head}<div class="gopts">${st.fr !== false ? `<button data-a="qfr"><span>Test for a Friendly Reaction</span></button>` : ''}${st.bribe ? `<button data-a="qbribe"${num(c.gold) + num(c.gems) >= bc && (!st.bribeNeed || has(c, st.bribeNeed)) ? '' : ' disabled'}><span>Offer a bribe of ${bc} Gold Pieces</span></button>` : ''}<button data-a="qfightgo"><span>Fight</span></button></div></div>`; }
   if(f.ph === 'roll') return `${head}${diceBtn('qinit', 'Who strikes first?', 1, null, 'One die for you, one for your foe: the higher strikes first')}</div>`;
+  if(f.ph === 'roll2') return `${head}${diceBtn('qinit', 'Who strikes first?', 4, null, 'Two dice for you, then two for your foe: the higher total strikes first')}</div>`;
   if(f.ph === 'die1') return `${head}${diceBtn('qinit', 'Who strikes first?', 1, null, 'More than 1 and you strike first')}</div>`;
   if(f.ask) return `${head}${diceBtn('qask', f.ask.q, f.ask.n || 2, null, f.ask.hint)}</div>`;
   const t = f.queue[0];
@@ -243,7 +244,7 @@ function strikeAt(c, st, x, d, extra){ const f = c.g.fight, tot = sum(d) + num((
   const bkD = book(c); if(bkD && bkD.myDmg){ const r2 = bkD.myDmg(c, st, x, dm, raw, H); if(r2 != null){ f.last2 = r2.note || ''; dm = r2.dm; } }
   x.lp = Math.max(0, x.lp - dm); f.last = `You roll ${tot}: a hit for ${raw}${x.arm ? `, less ${x.arm} for armor` : ''}: ${x.n} loses ${dm} (${x.lp} left)${x.lp <= (x.koAt != null ? x.koAt : 5) ? (x.lp <= 0 ? ', dead' : ', knocked out') : ''}.${f.last2 ? ' ' + f.last2 : ''}`; f.last2 = ''; }
 const spEx = (c, x) => { const bk = book(c); return bk && bk.spellExtra ? num(bk.spellExtra(c, x, H)) : 0; };
-function afterYou(c, st){ const f = c.g.fight; say(c, f.last); f.queue.shift(); { const bkS = book(c); if(bkS && bkS.afterStrike) bkS.afterStrike(c, st, f, 'you', H); } if(!live(f).length || (st.winLeft != null && live(f).length <= st.winLeft) || (st.lossTo && f.list.some(x => x.lp0 - x.lp >= st.lossTo))) return fightEnd(c, st, true); nextTurn(c, st); }
+function afterYou(c, st){ const f = c.g.fight; say(c, f.last); f.queue.shift(); { const bkS = book(c); if(bkS && bkS.afterStrike) bkS.afterStrike(c, st, f, 'you', H); } if(num(c.lp) <= 0) return fightEnd(c, st, false); if(!live(f).length || (st.winLeft != null && live(f).length <= st.winLeft) || (st.lossTo && f.list.some(x => x.lp0 - x.lp >= st.lossTo))) return fightEnd(c, st, true); nextTurn(c, st); }
 function target(c){ const f = c.g.fight, L_ = live(f); return L_.find(x => x.i === f.tgt) || L_[0]; }
 function foeStrike(c, st, x, d){ const f = c.g.fight; let tot = sum(d); { const bkA_ = book(c); if(bkA_ && bkA_.foeAdd) tot += num(bkA_.foeAdd(c, st, x, f, H)); }
   if(f.tank && f.tank.lp > 0){ const T = f.tank; if(tot < x.hit){ f.last = `${x.n} rolls ${tot}: it misses ${T.n}.`; return; } let dmT = tot - x.hit + num(x.dmg) + (x.flat ? x.flat - (tot - x.hit) : 0); dmT = Math.max(0, dmT);
@@ -270,15 +271,16 @@ function foeStrike(c, st, x, d){ const f = c.g.fight; let tot = sum(d); { const 
 function poisonDeath(c, st){ const f = c.g.fight; if(has(c, 'Antidote Spell scroll')){ f.antidote = true; return; } c.lp = 0; }
 function hurtMe(c, st, dm, x, magic){ chgLP(c, -dm, {why:x.n}); if(magic) F(c).magicHurt = num(F(c).magicHurt) + dm; }
 function afterFoe(c, st){ const f = c.g.fight; say(c, f.last); f.queue.shift(); { const bkS = book(c); if(bkS && bkS.afterStrike && num(c.lp) > 0) bkS.afterStrike(c, st, f, 'foe', H); }
+  if(st.koBelow && num(c.lp) < st.koBelow){ if(num(c.lp) < 1) c.lp = 1; return fightEnd(c, st, 'ko'); }
   if(f.rowTo && num(c.lp) > 0){ f.rowTo = false; return breakOff(c, st, st.row.to); }
   if(num(c.lp) <= 0){ const bkR = book(c); if(bkR && bkR.canRes && bkR.canRes(c, H)){ f.resAsk = true; return; } return fightEnd(c, st, false); }
   if(st.lossTo && num(f.lp0me) - num(c.lp) >= st.lossTo) return fightEnd(c, st, 'ko');
   if(num(c.lp) <= 5 && rul(c, 'rKO') === 'a' && !st.noKO){ say(c, 'You fall unconscious.'); return fightEnd(c, st, 'ko'); }
   nextTurn(c, st); }
 function fightEnd(c, st, won){ const f = c.g.fight; c.g.fight = null; c.g.q.shift();
-  if(won === true){ for(const x of f.list) if(x.id) { const K = P(c).killed = P(c).killed || {}; K[x.id] = 1; }
+  if(won === true){ const bkK = book(c); if(!(f.bribed && bkK && bkK.bribeNoKill)) for(const x of f.list) if(x.id) { const K = P(c).killed = P(c).killed || {}; K[x.id] = 1; }
     if(!f.friendly || rul(c, 'rFRexp') === 'b') addExp(c, st.exp || 1, f.friendly ? 'as if you had won the fight' : 'a fight won'); markK(c, 'fight');
-    const s = clone((f.friendly && st.peace) || st.win || []); markWait(s); c.g.q.unshift(...s); return run(c); }
+    const s = clone((f.bribed && st.bribed) || (f.friendly && st.peace) || st.win || []); markWait(s); c.g.q.unshift(...s); return run(c); }
   if(won === 'ko' && st.ko){ const s = clone(st.ko); markWait(s); c.g.q.unshift(...s); return run(c); }
   if(won === 'ko' && st.lose){ const s = clone(st.lose); markWait(s); c.g.q.unshift(...s); return run(c); }
   if(st.dead){ c.lp = 0; const s = clone(st.dead); markWait(s); c.g.q.unshift(...s); return run(c); }
@@ -350,7 +352,8 @@ function rulingsPanel(c){ const R = (book(c) || B()[keyFor(c)] || {}).rulings ||
 const busy = c => !c.g || c.g.over || c.g.fight || (c.g.q[0] && !['choose','goto'].includes(c.g.q[0].t)) || /^d/.test(String(c.g.sec));
 function sheet(c){ const fi = c.g && c.g.fight;
   const rows = [['LIFE POINTS', `${num(c.lp)} of ${cap(c)}${num(c.buf) ? ` (and ${num(c.buf)} from the Lady's draught)` : ''}`], ['EXPERIENCE', `${num(c.exp)}${num(c.perm) ? ` · ${num(c.perm)} PERMANENT LIFE POINTS` : ''}`], ['Gold Pieces', (book(c) || B()[keyFor(c)] || {}).silver ? `${num(c.gold)} and ${sv(num(c.sp))} Silver Pieces` : num(c.gold)],
-    ['Lightning Bolts', num(c.ff)], ['Fireballs', num(c.fb)], ['Healing Potion doses', num(c.pot)], ['Salve', `${num(c.salve)} applications`], ['Equipment', inv(c).map(esc).join(', ') || 'nothing']];
+    ...((book(c) || B()[keyFor(c)] || {}).noMagicRows ? [] : [['Lightning Bolts', num(c.ff)], ['Fireballs', num(c.fb)]]), ['Healing Potion doses', num(c.pot)], ['Salve', `${num(c.salve)} applications`], ['Equipment', inv(c).map(esc).join(', ') || 'nothing']];
+  if(num(c.gems)) rows.splice(3, 0, ['Gemstones', `worth ${num(c.gems)} Gold Pieces`]);
   if(num(c.glob)) rows.push(['Globule wand', `${num(c.glob)} globules`]);
   { const bkW = book(c); if(bkW && bkW.sheetRows) rows.push(...bkW.sheetRows(c, H)); }
   if(SPL(c)) rows.push(['Spells', SPL(c).map(z => `${esc(z.n)} ${spLeft(c, z.k)}`).join(' · ') + (F(c).pip ? ' · immune to the next poison' : '')]);
@@ -383,7 +386,7 @@ function card(c){
   const key = c.g ? c.g.book : keyFor(c), bk = B()[key]; if(!bk) return '';
   const map = api.mapView ? api.mapView(c, key) : '';
   if(!c.g) return `<section class="pn guide"><h2>Guided play</h2>${api.cover ? api.cover(key) : ''}${setupView(c, key)}${map}${rulingsPanel(c)}</section>`;
-  const g = c.g, ss = g.sec === 'start' ? 'Before you begin' : /^d/.test(String(g.sec)) ? 'Dreamtime ' + esc(String(g.sec).slice(1)) : 'Section ' + esc(String(g.sec));
+  const g = c.g, bkT_ = book(c), ss = bkT_ && bkT_.secTitle && bkT_.secTitle(String(g.sec)) ? esc(bkT_.secTitle(String(g.sec))) : g.sec === 'start' ? 'Before you begin' : /^d/.test(String(g.sec)) ? 'Dreamtime ' + esc(String(g.sec).slice(1)) : 'Section ' + esc(String(g.sec));
   return `<section class="pn guide"><div class="ghd"><h2>${ss}</h2><span class="ghl">${Object.keys(((c.maps||{})[g.book]||{n:{}}).n).length > 1 ? '<button class="link" data-a="gtomap">Map</button>' : ''}${api.pdfOpen && api.pdfOpen() ? '' : '<button class="link" data-a="gpage">Show your book</button>'}</span></div>
   ${g.sec === 'start' && api.cover ? api.cover(key) : ''}<div class="gstep">${stepView(c)}</div>${api.lastRoll ? api.lastRoll() : ''}
   ${g.log.length ? `<ol class="grecent">${g.log.slice(0, 3).map(l => `<li>${esc(l)}</li>`).join('')}</ol>` : ''}
@@ -419,15 +422,16 @@ const Acts = {
     if(ok){ f.friendly = true; return fightEnd(c, st, true); } f.last = 'No Friendly Reaction: you must fight.'; startBlows(c, st); },
   qbribe(c){ const st = cur(c), f = c.g && c.g.fight; if(!st || st.t !== 'fight' || !f || f.ph !== 'pre' || !st.bribe) return; const bc = (st.bribeAmt || [0, 100, 500, 1000, 10000][st.bribe]) * (st.bribeEach ? f.list.length : 1); if(num(c.gold) + num(c.gems) < bc) return; if(st.bribeNeed){ if(!has(c, st.bribeNeed)) return; inv(c).splice(inv(c).indexOf(st.bribeNeed), 1); }
     const d = roll(2), ok = sum(d) >= 8; rec('Bribery', d, 6, 0, '8 or more is accepted'); const fromG = Math.min(num(c.gold), bc); c.gold -= fromG; c.gems = num(c.gems) - (bc - fromG); say(c, `You offer ${bc} Gold Pieces and roll ${sum(d)}: ${ok ? 'the bribe is accepted' : 'the bribe is refused'}.`);
-    if(ok){ f.friendly = true; return fightEnd(c, st, true); } f.last = 'The bribe is refused: you must fight.'; startBlows(c, st); },
-  qinit(c){ const st = cur(c), f = c.g && c.g.fight; if(!st || !f || !['roll','die1'].includes(f.ph)) return;
+    if(ok){ f.friendly = true; f.bribed = true; return fightEnd(c, st, true); } f.last = 'The bribe is refused: you must fight.'; startBlows(c, st); },
+  qinit(c){ const st = cur(c), f = c.g && c.g.fight; if(!st || !f || !['roll','roll2','die1'].includes(f.ph)) return;
     if(f.ph === 'die1'){ const d = roll(1); rec('First strike', d, 6, 0, ''); f.order = d[0] > 1 ? 'you' : 'foe'; say(c, `You roll ${d[0]}: ${f.order === 'you' ? 'you' : 'your foe'} strike${f.order === 'you' ? '' : 's'} first.`); }
+    else if(f.ph === 'roll2'){ let a, b; do { const d = roll(4); a = d[0] + d[1]; b = d[2] + d[3]; rec('First strike', d, 6, 0, 'two dice for you, then two for your foe'); } while(a === b); f.order = a > b ? 'you' : 'foe'; say(c, `You roll ${a}, your foe ${b}: ${f.order === 'you' ? 'you strike' : 'your foe strikes'} first.`); }
     else { let a, b; do { const d = roll(2); a = d[0]; b = d[1]; rec('First strike', d, 6, 0, 'you, then your foe'); } while(a === b); f.order = a > b ? 'you' : 'foe'; say(c, `You roll ${a}, your foe ${b}: ${f.order === 'you' ? 'you strike' : 'your foe strikes'} first.`); }
     buildRound(c, st, true); },
   qaim(c){ F(c).aim = !F(c).aim; },
   qtgt(c, i){ const f = c.g && c.g.fight; if(f) f.tgt = num(i); },
   qwpn(c, v){ const T = WPN(c); if(['ej','dagger','fist'].includes(v) || (T && T[v] != null && has(c, v))) F(c).wpn = v; },
-  qatk(c){ const st = cur(c), f = c.g && c.g.fight; if(!st || !f || f.queue[0] !== 'you') return; const x = target(c); if(!x) return; const d = roll(2); rec('Your strike', d, 6, 0, `${myNeed(c, st)} or more hits`);
+  qatk(c){ const st = cur(c), f = c.g && c.g.fight; if(!st || !f || f.queue[0] !== 'you') return; const x = target(c); if(!x) return; const d = roll(2); f.atkD = d; rec('Your strike', d, 6, 0, `${myNeed(c, st)} or more hits`);
     if(luck(c) && !f.luckAsk){ const need = myNeed(c, st), tot = sum(d); f.luckDice = d; f.luckAsk = true; f.last = `You roll ${tot}${tot < need ? ` (a miss: ${need} needed)` : ''}.`; return; }
     strikeAt(c, st, x, d); afterYou(c, st); },
   qally(c){ const st = cur(c), f = c.g && c.g.fight; if(!st || !f || !/^ally/.test(String(f.queue[0]))) return; const bk = book(c); if(!bk || !bk.allyStrike) return; const x = target(c); if(!x) return; bk.allyStrike(c, st, f, f.queue[0], x, H); afterYou(c, st); },

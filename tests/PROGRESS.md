@@ -73,3 +73,10 @@
 - Winning path: golden/gq5.json (299 taps, staged with the pick5 director in tools/sim/simwinQ.js: Merlin's House for the raft tools, the false beard and magic for the Berkwaddle). Browser replay tools/browser/goldgq.py (BK 5) and walks tools/browser/walkgq5.py.
 - Unit tests: tools/gq5book/t/unit.js (27 checks).
 - Map: tools/gq5map (rend.sh). The Wilderness moves are dashed tracks over open ground; they cross, because the book's directions there cannot be drawn without crossing (not a planar graph), and the book says the Fairy Kingdom's reality shifts. nudge_fk.json holds small hand nudges.
+
+## Realm of Chaos (GrailQuest 6)
+- Guide: tools/gq6book (build.sh joins src_a to src_d with the page map): all 221 sections and the Dreamtime; Glastonbury from its map (numbers until visited), the Castle Plan room by room, the Astral Plane by the Key and Pathwalking, Section 14's restart at the start of the sequence. NOTES.md has the page-image checks (independent OCR of every number), the puzzles, and the rulings (r14, r16, r34, r124, r149, r163, r178, r216, rAlly, rD5).
+- Engine (gqg.js): first strike by two dice each (book.firstDefault 'roll2'), a fight that ends when your LIFE POINTS fall below a mark (koBelow), your own strike can kill you (the monks' lightning, the plateau's edge), bribed steps apart from peace steps, a bribe is not a kill (bribeNoKill), the book's message for foes killed before (ghostMsg), a section title (secTitle), Journal rows without spells (noMagicRows) and the value of gemstones.
+- Winning path: golden/gq6.json (staged with the pick6 director in tools/sim/simwinQ.js). Browser replay tools/browser/goldgq.py (BK 6) and walks tools/browser/walkgq6.py.
+- Unit tests: tools/gq6book/t/unit.js.
+- Map: tools/gq6map (rend.sh): Avalon with the village from page 202 turned north-up, the tunnels and both Camelot floors on squared paper, the Castle Plan, the Astral Plane from its picture, the Dreamtime. No crossings.

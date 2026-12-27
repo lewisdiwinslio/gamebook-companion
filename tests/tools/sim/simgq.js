@@ -12,7 +12,7 @@ const stuck = {}, errs = {}, ends = {}, seen = new Set();
 const S = process.argv[5] && process.argv[5] !== 'all' ? process.argv[5].split(',') : Object.keys(bk.S);
 const skip = ['qquit','qagain','qrewind','qrule','qnew','qstart','qaim','qtgt','qwpn'];
 const rare = {qpot:0.8, qsalve:0.8, qsleep:0.9, qheal:0.8, qring:0.8, qtele:0.97, qduck:0.5, qflee:0.5, qsecretno:0.3};
-const SECRETS = (process.env.SECRETS || (key === 'gq5' ? '43,51,62,88,9,167' : key === 'gq4' ? '187,11,50' : key === 'gq3' ? '44,16' : '61,102,17,119')).split(',');
+const SECRETS = (process.env.SECRETS || (key === 'gq6' ? '13,24,134' : key === 'gq5' ? '43,51,62,88,9,167' : key === 'gq4' ? '187,11,50' : key === 'gq3' ? '44,16' : '61,102,17,119')).split(',');
 function walk(sec, n){
   const c = {name: 'Pip', book: bk.title, sys: 'gq'};
   G.A.qnew(c);
@@ -26,7 +26,7 @@ function walk(sec, n){
     if (R() < 0.2) { const w = [...h.matchAll(/data-a="qwpn" data-v="([^"]*)"/g)]; if (w.length) G.A.qwpn(c, w[Math.floor(R() * w.length)][1]); }
     if (!btn.length) { stuck[c.g.sec] = (stuck[c.g.sec] || 0) + 1; if (process.env.DBG && !globalThis.__shown) { globalThis.__shown = 1; console.log(c.g.sec, JSON.stringify(c.g.q[0]), c.path.slice(-8).join(">"), JSON.stringify(c.g.log.slice(-6)), h.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").slice(-600)); } break; }
     const [a, v] = btn[Math.floor(R() * btn.length)];
-    c._num = R() < 0.6 ? SECRETS[Math.floor(R() * SECRETS.length)] : String(1 + Math.floor(R() * 156));
+    c._num = R() < 0.6 ? SECRETS[Math.floor(R() * SECRETS.length)] : String(1 + Math.floor(R() * 221));
     c._poem = Array.from({length: 1 + Math.floor(R() * 16)}, (_, i) => 'line ' + i).join('\n');
     G.A[a](c, v && v.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'"));
     for (const k of ['lp', 'gold', 'ff', 'fb', 'pot', 'salve', 'exp']) if (!Number.isFinite(+c[k] || 0) || +c[k] < 0) throw new Error(k + ' is ' + c[k]);
