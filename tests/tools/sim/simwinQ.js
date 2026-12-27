@@ -20,6 +20,7 @@ function heroFromPrev(){ const pk = bk.carryFrom, pb = BOOKS[pk], g = CARRY; s =
   c.g = null; c.book = bk.title; c.gqReady = false; return c; }
 const tgts = (x, o) => { if(!x || typeof x !== 'object') return o; if(Array.isArray(x)){ x.forEach(y => tgts(y, o)); return o; } if((x.t === 'goto' || x.t === 'secret') && x.to != null) o.add(String(x.to)); if(x.t === 'fn' && bk.fnTargets) for(const t of bk.fnTargets(x)) o.add(t); for(const k in x) if(k !== 't') tgts(x[k], o); return o; };
 const E = {}; for(const [id, sec] of Object.entries(bk.S)) E[id] = [...tgts(sec.s, new Set())];
+if(bk.secretDoors) for(const [id, L] of Object.entries(bk.secretDoors)) if(E[id]) for(const [w, t] of L) if(!E[id].includes(t)) E[id].push(t);
 const distTo = goal => { const D = {[goal]:0}; let ch = true; while(ch){ ch = false; for(const [id, ts] of Object.entries(E)){ let m = Infinity; for(const t of ts) if(D[t] != null) m = Math.min(m, D[t] + 1); if(m < Infinity && (D[id] == null || m < D[id])){ D[id] = m; ch = true; } } } return D; };
 const MODE = process.env.MODE || 'find', GOLD = (process.env.GDIR || '/tmp/rt/golden/') + key + (process.env.CARRY ? '.carry' : '') + '.json';
 const gold0 = MODE === 'check' ? JSON.parse(fs.readFileSync(GOLD)) : null;
@@ -57,6 +58,16 @@ function pick6(c, btn, h){ const st = c.g.q[0] || {}, B = (n, v) => btn.find(([b
   if(+c.lp < 20 && B('qpot')) return B('qpot');
   const nb = btn.filter(([b]) => b !== 'qbks'); if(nb.length !== btn.length){ btn.length = 0; btn.push(...nb); }
   return null; }
+function pick7(c, btn, h){ const st = c.g.q[0] || {}, B = (n, v) => btn.find(([b, w]) => b === n && (v == null || w === v)), D = WD[wayI] || {};
+  const dOf = steps => { let d = Infinity; for(const t of tgts(steps, new Set())) if(D[t] != null) d = Math.min(d, D[t] + (AVOID.has(t) ? 50 : 0)); return d; };
+  if(c.g.fight){ if(B('qbkf', 'gv')) return B('qbkf', 'gv'); if(B('qbkf', 'ring')) return B('qbkf', 'ring'); if(B('qbkf', 'rod')) return B('qbkf', 'rod'); if(B('qfr') && !/^(204|222|209)$/.test(c.g.sec)) return B('qfr');
+    const nw = btn.filter(([b, v]) => !(b === 'qwpn' && v !== 'ej') && b !== 'qbks' && b !== 'qcast'); btn.length = 0; btn.push(...nw); return null; }
+  if(st.t === 'choose' && /secret door/.test(st.q || '')){ let bd = Infinity, bi = null; st.o.forEach((o, i) => { const d = dOf(o[1]); if(d < bd && B('qchoose', String(i))){ bd = d; bi = i; } }); if(bi != null) return ['qchoose', String(bi)]; }
+  if((st.t === 'choose' || st.t === 'goto') && B('qbks', 'search') && bk.secretDoors[c.g.sec]){ const best = Math.min(...bk.secretDoors[c.g.sec].map(([w, t]) => D[t] != null ? D[t] : Infinity)); const here = D[c.g.sec]; if(best + 1 <= here) return B('qbks', 'search'); }
+  if(B('qbks', 'pearl') && +c.lp < 20) return B('qbks', 'pearl');
+  if(+c.lp < 25 && B('qpot')) return B('qpot'); if(+c.lp < 25 && B('qsalve')) return B('qsalve');
+  const nb = btn.filter(([b]) => b !== 'qbks' && b !== 'qcast'); if(nb.length !== btn.length){ btn.length = 0; btn.push(...nb); }
+  return null; }
 let RESEED = null, CONT = false;
 function play(seed0, acts){ s = seed0; s2 = seed0 * 3 + 1; wayI = 0;
   const c = CARRY ? heroFromPrev() : {name: 'Pip', book: bk.title, sys: 'gq'}; const rec = [];
@@ -69,11 +80,12 @@ function play(seed0, acts){ s = seed0; s2 = seed0 * 3 + 1; wayI = 0;
     if(!btn.length) return {c, rec, stuck:c.g.sec};
     let a, v;
     if(acts && !(CONT && steps >= acts.length)){ const x = acts[steps]; if(!x) return {c, rec, diverged:steps}; const m = btn.find(([b, w]) => b === x[0] && w === x[1]); if(!m) return {c, rec, diverged:steps, want:x, have:btn.slice(0, 8)}; [a, v] = m; }
+    else if(key === 'gq7' && (()=>{ const P_ = pick7(c, btn, h); if(P_){ a = P_[0]; v = P_[1]; return true; } return false; })()) {}
     else if((key === 'gq4' || key === 'gq5' || key === 'gq6') && (()=>{ const P_ = (key === 'gq6' ? pick6 : key === 'gq5' ? pick5 : pick4)(c, btn, h); if(P_){ a = P_[0]; v = P_[1]; return true; } return false; })()) {}
     else { const st0 = c.g.q[0]; const nb = btn.filter(([b]) => !['qpot','qsalve','qheal','qring','qduck'].includes(b) || (b !== 'qduck' && +c.lp < 15)); [a, v] = (nb.length ? nb : btn)[Math.floor(R2() * (nb.length || btn.length))];
       if(st0 && st0.t === 'choose'){ const D = WD[wayI]; let bd = Infinity;
         for(const [b, w] of btn){ if(b !== 'qchoose') continue; const o = st0.o[+w]; if(!o) continue; let d = Infinity; for(const t of tgts(o[1], new Set())) if(D[t] != null) d = Math.min(d, D[t] + (AVOID.has(t) ? 50 : 0)); if(d === Infinity && !tgts(o[1], new Set()).size) d = 0.5; if(d < bd || (d === bd && R2() < 0.3)){ bd = d; a = b; v = w; } } } }
-    c._num = '61'; c._poem = Array.from({length: 12}, (_, i) => 'line ' + i).join('\n'); if(st0c(c) === 'secret' && c.g.sec === '101') c._num = '102'; if(key === 'gq3' && st0c(c) === 'secret') c._num = c.g.sec === '37' ? '44' : '16'; if(key === 'gq4' && st0c(c) === 'secret') c._num = '187'; if(key === 'gq6' && st0c(c) === 'secret') c._num = ({'8':'13', '21':'24', '78':'134'})[c.g.sec] || '13'; if(key === 'gq5' && st0c(c) === 'secret') c._num = ({'6':'43', '106':'88', '156':'9', '179':'167'})[c.g.sec] || '51'; rec.push([a, v]); G.A[a](c, v); steps++; if(key === 'gq4' && c.g && c.g.sec === '14') wayI = 0; while(wayI < WAY.length - 1 && c.g && c.g.sec === WAY[wayI]) wayI++;
+    c._num = '61'; c._poem = Array.from({length: 12}, (_, i) => 'line ' + i).join('\n'); if(st0c(c) === 'secret' && c.g.sec === '101') c._num = '102'; if(key === 'gq3' && st0c(c) === 'secret') c._num = c.g.sec === '37' ? '44' : '16'; if(key === 'gq4' && st0c(c) === 'secret') c._num = '187'; if(key === 'gq7' && st0c(c) === 'secret') c._num = '204'; if(key === 'gq6' && st0c(c) === 'secret') c._num = ({'8':'13', '21':'24', '78':'134'})[c.g.sec] || '13'; if(key === 'gq5' && st0c(c) === 'secret') c._num = ({'6':'43', '106':'88', '156':'9', '179':'167'})[c.g.sec] || '51'; rec.push([a, v]); G.A[a](c, v); steps++; if(key === 'gq4' && c.g && c.g.sec === '14') wayI = 0; while(wayI < WAY.length - 1 && c.g && c.g.sec === WAY[wayI]) wayI++;
   }
   if(c.g && GOAL === 'WIN' && c.g.over === 'win') reached = true;
   if(c.g && c.g.sec === GOAL && (!process.env.REQ || (c.sf || {})[process.env.REQ])) reached = true;

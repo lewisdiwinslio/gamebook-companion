@@ -80,3 +80,10 @@
 - Winning path: golden/gq6.json (staged with the pick6 director in tools/sim/simwinQ.js). Browser replay tools/browser/goldgq.py (BK 6) and walks tools/browser/walkgq6.py.
 - Unit tests: tools/gq6book/t/unit.js.
 - Map: tools/gq6map (rend.sh): Avalon with the village from page 202 turned north-up, the tunnels and both Camelot floors on squared paper, the Castle Plan, the Astral Plane from its picture, the Dreamtime. No crossings.
+
+## Tomb of Nightmares (GrailQuest 7)
+- Guide: tools/gq7book (build.sh joins prelude and src_a to src_d with the page map): all 224 sections, the Dreamtime, the SECRET DOORS table as a search from the Journal, the scroll at 221 as a number to enter (204), Section 14's choice and the DEATHOMETER. NOTES.md has the page-image checks, the puzzles and the rulings (r14, r137, rGrott, rPlop, rAlly).
+- Engine (gqg.js): kills that hold for one life (book.lifeDead with repeatHalf), the poem box's hint and button per book, foeAdd sees the dice, afterWin can add steps (the penicillin's roll), no potion in a fight (noPotInFight), potions that cure (onPotion, potAlways), the salve's points (salveLP).
+- Winning path: golden/gq7.json (436 taps, staged with chain7.sh and the pick7 director in tools/sim/simwinQ.js). Browser replay tools/browser/goldgq.py (BK 7) and walks tools/browser/walkgq7.py.
+- Unit tests: tools/gq7book/t/unit.js.
+- Map: tools/gq7map (rend.sh): Cornwall from Merlin's map, the tomb on squared paper, the statue level, under the Fish Temple, the Dreamtime. No crossings.
