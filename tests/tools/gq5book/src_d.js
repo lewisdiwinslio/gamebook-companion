@@ -61,6 +61,7 @@ const FN = {
       known[n] = k ? num(c[k]) : 1; out.push(note(`${n}: ${INSTR[n]}`));
       if(USES[n]) out.push(roll(`${n}: how many uses? One die`, 1, [], {k:USES[n], luck:false}), fn('usesSet', {k:USES[n]}));
       if(FIXED[n]) c[FIXED[n][0]] = num(c[FIXED[n][0]]) + FIXED[n][1];
+      if(n === 'Smarm Oil' && !s.sex) out.push(ch('Smarm Oil works on the opposite sex: is Pip a boy or a girl?', ['A boy', [flag('sex', 'm')]], ['A girl', [flag('sex', 'f')]]));
       if(n === 'Lucky Coin') s.coinWin = 1; if(n === 'Vorpal Sword') s.vorp = 0; }
     return out; },
   usesSet(c, st, H){ c[st.k] = num(c[st.k]) + num(c.sf[st.k]); delete c.sf[st.k]; },

@@ -21,7 +21,7 @@ def(133, ch('Two priests with maces: Hail who? What is the number? And: is it Sw
 def(110, fight([1, 2].map(i => ({n:`dwarf priest ${i}`, lp:25, hit:4, dmg:3, id:'priest' + i, hum:true, sex:'m'})), {fr:false, note:'A sinner! They attack with missionary zeal: maces, +3, and they hit on 4.', win:141}));
 def(158, note('A saint! They step aside and bow.'), to(141));
 def(141, ch('The temple: an organ, meditating dwarves, statues of Dackworth, and an octagonal copper token on an offering plate.', ['Grab the token, at 161', 161], ['Steal away to the City Plan', [CITY]]));
-def(161, roll('Free and clear: 6 or more', 2, [[2, 5, [to(177)]], [6, 12, [count('copper', 1), note('You take the copper token.'), CITY]]]));
+def(161, roll('Free and clear: 6 or more', 2, [[2, 5, [to(177)]], [6, 12, [count('copper', 1), flag('got_tcopper'), note('You take the copper token.'), CITY]]]));
 def(104, ch('The Municipal Music Hall, with a ticket booth.', ['Enter, at 122', 122], ['Creep closer to hear the song, at 139', 139], ['Creep away to the City Plan', [CITY]]));
 def(139, note('The song: the Scroghollow racetrack is three feet long, in the northern half.'), ch('The Music Hall.', ['Enter, at 122', 122], ['Creep away to the City Plan', [CITY]]));
 def(122, iff('has:Free Pass to the Municipal Music Hall', [to(159)], [to(151)]));

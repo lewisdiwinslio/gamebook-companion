@@ -77,7 +77,7 @@ const book = {id:'gq:5', sys:'gq', title:'Kingdom of Horror', series:'GrailQuest
     if(s.fk && hasC(c, 'Sphere of Warning') && !s.fkSaid){ s.fkSaid = 1; }
     return out; },
   onDeath(c, why, H){ const s = F_(c); if(!s.resCharged || num(c.resN) < 1) return null;
-    delete s.resCharged; c.resN--; const d = H.roll(2), v = H.sum(d); H.rec('Resurrection Wand', d, 9, 0, '9 or more'); if(v >= 9){ H.say(c, `The Resurrection Wand (${v}): you rise again, with your LIFE POINTS intact.`); c.lp = c.lpS + num(c.perm); c.g.fight = null; H.run(c); return true; } H.say(c, `The Resurrection Wand fails (${v}).`); return null; },
+    delete s.resCharged; c.resN--; const d = H.roll(2), v = H.sum(d); H.rec('Resurrection Wand', d, 9, 0, '9 or more'); if(v >= 9){ H.say(c, `The Resurrection Wand (${v}): you rise again, with your LIFE POINTS intact.`); c.lp = c.lpS + num(c.perm); c.g.fight = null; c.g.q = JSON.parse(JSON.stringify(S[c.g.sec].s)); H.say(c, 'You start this section again.'); H.run(c); return true; } H.say(c, `The Resurrection Wand fails (${v}).`); return null; },
   sheetActs(c, fi, H){ const s = F_(c), o = [];
     if(s.mhOk && !fi && !s.mhAt && !s.sleptAt && c.g.q[0] && c.g.q[0].t === 'choose' && !/^(d\d|mh)/.test(c.g.sec)) o.push(['Roll for MERLIN\u2019S HOUSE (one die)', 'mh']);
     if(s.scorp && hasC(c, 'yarrow')) o.push(['Munch some yarrow (cures the scorpion\u2019s poison)', 'yarrow']);

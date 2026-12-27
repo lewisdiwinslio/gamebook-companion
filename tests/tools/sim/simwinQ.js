@@ -30,10 +30,22 @@ const st0c = c => (c.g && c.g.q[0] || {}).t;
 const AVOID = new Set((process.env.AVOID || '').split(',').filter(Boolean));
 const WANT = ['Greek sword', 'Greek breastplate', 'Greek helmet', 'Rope (50ft coil)', 'Grappling hook', 'Ceramic lamp', 'Flint and steel', 'Container of olive oil', 'Box of biscuits'];
 function pick4(c, btn, h){ const st = c.g.q[0] || {}, B = (n) => btn.find(([b]) => b === n);
-  if(st.t === 'shop'){ for(const w of WANT){ const m = [...h.matchAll(/<span class="ck">([^<]*?)(?: <small>[^<]*<\/small>)?<\/span>.*?data-a="qbuy" data-v="([^"]*)"/g)].find(x => x[1] === w && !(c.inv||[]).includes(w)); if(m && btn.find(([b, v]) => b === 'qbuy' && v === m[2])) return ['qbuy', m[2]]; } return B('qshopdone'); }
+  if(st.t === 'shop'){ const L = c.g.sec === 'mh3' ? WANTM : WANT5; const rows = [...h.matchAll(/<span class="ck">([^<]*)<\/span><span class="cv"> <button class="chip"( disabled)? data-a="qbuy" data-v="([^"]*)"/g)];
+    for(const w of L){ const r = rows.find(x => x[1] === w && !x[2]); if(r && !(c.inv || []).includes(w)) return ['qbuy', r[3]]; } return btn.find(([b]) => /shopdone|done/.test(b)) || null; }
   if(c.g.fight){ if(key === 'gq4' && (c.inv || []).includes('Greek sword')){ const nw = btn.filter(([b, v]) => !(b === 'qwpn' && v !== 'Greek sword')); btn.length = 0; btn.push(...nw); } const kn = btn.find(([b, v]) => b === 'qbkf' && v === 'knife'); if(kn && c.g.sec === '203') return kn; const nb_ = btn.filter(([b, v]) => !(b === 'qbkf' && v === 'knife')); btn.length = 0; btn.push(...nb_); if(B('qbribe')) return B('qbribe'); if(B('qfr')) return B('qfr'); if(+c.lp < 14 && B('qpot')) return B('qpot'); if(+c.lp < 14 && B('qsalve')) return B('qsalve'); const k = btn.find(([b, v]) => b === 'qbkf' && v === 'knife'); if(k && c.g.sec === '203') return k; const pg = btn.find(([b, v]) => b === 'qbkf' && v === 'pig'); if(pg && c.g.sec === '203' && !btn.find(([b, v]) => v === 'knife')) return pg; }
   if(st.t === 'choose'){ const o = st.o.map((x, i) => [x, i]); const pref = ['Bribe them (500 Gold Pieces)', 'Offer him a bribe', 'Fit the ten tiny golden keys', 'Hire Gopi']; for(const p of pref){ const m = o.find(([x]) => x[0].startsWith(p)); if(m && btn.find(([b, v]) => b === 'qchoose' && v === String(m[1]))) return ['qchoose', String(m[1])]; } }
   if(+c.lp < 12 && !c.g.fight && B('qpot')) return B('qpot');
+  return null; }
+
+const WANT5 = ['Axe', 'Saw', 'Hammer', 'Nails (half pound)', 'False Beard and Moustache', 'Rations (week\u2019s supply)', 'Rope (50 feet coil)', 'Healing Potion (flask)', 'Breastplate', 'Quartz Crystal'];
+const WANTM = ['Sleep Globe', 'Lightning Wand', 'Sanctuary Scroll', 'Magic Fireball', 'Xerox Copy'];
+const tools5 = c => ['Axe', 'Saw', 'Hammer', 'Nails (half pound)'].every(x => (c.inv || []).includes(x));
+function pick5(c, btn, h){ const st = c.g.q[0] || {}, B = (n, v) => btn.find(([b, w]) => b === n && (v == null || w === v));
+  if(st.t === 'shop'){ const L = c.g.sec === 'mh3' ? WANTM : WANT5; for(const w of L){ const m = [...h.matchAll(/<span class="ck">([^<]*?)(?: <small>[^<]*<\/small>)?<\/span>.*?data-a="qbuy" data-v="([^"]*)"/g)].find(x => x[1] === w && !(c.inv||[]).includes(w)); if(m && B('qbuy', m[2]) && !/disabled[^>]*data-v="/.test('')) { const bt = h.match(new RegExp('<button class="chip"( disabled)? data-a="qbuy" data-v="' + m[2] + '"')); if(bt && !bt[1]) return ['qbuy', m[2]]; } } return B('qshopdone'); }
+  if(c.g.fight){ { const nw = btn.filter(([b, v]) => !(b === 'qwpn' && v !== 'ej')); btn.length = 0; btn.push(...nw); } for(const k of ['globe1', 'sanc', 'fireball', 'wand', 'pills', 'kang', 'tbolt']) if(B('qbkf', k)) return B('qbkf', k); if(B('qbribe')) return B('qbribe'); if(B('qfr')) return B('qfr'); if(+c.lp < 14 && B('qpot')) return B('qpot'); return null; }
+  if(st.t === 'choose' && B('qbks', 'mh')){ const s = c.sf || {}; if((['53', '40'].includes(c.g.sec) && !tools5(c) && !s.raft40) || (c.g.sec === '85' && !(c.inv || []).includes('False Beard and Moustache')) || (c.g.sec === '58' && !tools5(c)) || (process.env.WANTWAND && (c.sf||{}).city && c.g.q[0] && c.g.q[0].q === 'The City Plan: where next?' && +(c.pewter||0) >= 4 && ((+c.wandN > 0) + (+c.globe > 0) + (+c.sancN > 0) + (+c.fireball > 0)) < +process.env.WANTWAND)) return B('qbks', 'mh'); }
+  if(+c.lp < 15 && B('qpot')) return B('qpot');
+  const nb = btn.filter(([b]) => b !== 'qbks'); if(nb.length !== btn.length){ btn.length = 0; btn.push(...nb); }
   return null; }
 let RESEED = null, CONT = false;
 function play(seed0, acts){ s = seed0; s2 = seed0 * 3 + 1; wayI = 0;
@@ -47,11 +59,11 @@ function play(seed0, acts){ s = seed0; s2 = seed0 * 3 + 1; wayI = 0;
     if(!btn.length) return {c, rec, stuck:c.g.sec};
     let a, v;
     if(acts && !(CONT && steps >= acts.length)){ const x = acts[steps]; if(!x) return {c, rec, diverged:steps}; const m = btn.find(([b, w]) => b === x[0] && w === x[1]); if(!m) return {c, rec, diverged:steps, want:x, have:btn.slice(0, 8)}; [a, v] = m; }
-    else if(key === 'gq4' && (()=>{ const P_ = pick4(c, btn, h); if(P_){ a = P_[0]; v = P_[1]; return true; } return false; })()) {}
+    else if((key === 'gq4' || key === 'gq5') && (()=>{ const P_ = (key === 'gq5' ? pick5 : pick4)(c, btn, h); if(P_){ a = P_[0]; v = P_[1]; return true; } return false; })()) {}
     else { const st0 = c.g.q[0]; const nb = btn.filter(([b]) => !['qpot','qsalve','qheal','qring','qduck'].includes(b) || (b !== 'qduck' && +c.lp < 15)); [a, v] = (nb.length ? nb : btn)[Math.floor(R2() * (nb.length || btn.length))];
       if(st0 && st0.t === 'choose'){ const D = WD[wayI]; let bd = Infinity;
         for(const [b, w] of btn){ if(b !== 'qchoose') continue; const o = st0.o[+w]; if(!o) continue; let d = Infinity; for(const t of tgts(o[1], new Set())) if(D[t] != null) d = Math.min(d, D[t] + (AVOID.has(t) ? 50 : 0)); if(d === Infinity && !tgts(o[1], new Set()).size) d = 0.5; if(d < bd || (d === bd && R2() < 0.3)){ bd = d; a = b; v = w; } } } }
-    c._num = '61'; c._poem = Array.from({length: 12}, (_, i) => 'line ' + i).join('\n'); if(st0c(c) === 'secret' && c.g.sec === '101') c._num = '102'; if(key === 'gq3' && st0c(c) === 'secret') c._num = c.g.sec === '37' ? '44' : '16'; if(key === 'gq4' && st0c(c) === 'secret') c._num = '187'; rec.push([a, v]); G.A[a](c, v); steps++; if(key === 'gq4' && c.g && c.g.sec === '14') wayI = 0; while(wayI < WAY.length - 1 && c.g && c.g.sec === WAY[wayI]) wayI++;
+    c._num = '61'; c._poem = Array.from({length: 12}, (_, i) => 'line ' + i).join('\n'); if(st0c(c) === 'secret' && c.g.sec === '101') c._num = '102'; if(key === 'gq3' && st0c(c) === 'secret') c._num = c.g.sec === '37' ? '44' : '16'; if(key === 'gq4' && st0c(c) === 'secret') c._num = '187'; if(key === 'gq5' && st0c(c) === 'secret') c._num = ({'6':'43', '106':'88', '156':'9', '179':'167'})[c.g.sec] || '51'; rec.push([a, v]); G.A[a](c, v); steps++; if(key === 'gq4' && c.g && c.g.sec === '14') wayI = 0; while(wayI < WAY.length - 1 && c.g && c.g.sec === WAY[wayI]) wayI++;
   }
   if(c.g && GOAL === 'WIN' && c.g.over === 'win') reached = true;
   if(c.g && c.g.sec === GOAL && (!process.env.REQ || (c.sf || {})[process.env.REQ])) reached = true;

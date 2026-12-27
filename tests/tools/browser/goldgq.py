@@ -27,7 +27,11 @@ async def main():
           h=await pg.locator('.guide h2').first.inner_text(); print('DIVERGED at',tagx,i,a,v,'on',h); await pg.screenshot(path=f'/tmp/gt/gq{BK}_div_{W}.png'); return False
         if a=='qsecret':
           hh=await pg.locator('.guide h2').first.inner_text()
-          await pg.fill('#qsecret','102' if 'Section 101' in hh else '44' if BK=='3' and 'Section 37' in hh else '16' if BK=='3' and 'Section 31' in hh else '61')
+          if BK=='5':
+            import re as _re
+            _m=_re.search(r'Section (\d+)',hh); _s=_m.group(1) if _m else ''
+            await pg.fill('#qsecret',{'6':'43','106':'88','156':'9','179':'167'}.get(_s,'51'))
+          else: await pg.fill('#qsecret','102' if 'Section 101' in hh else '44' if BK=='3' and 'Section 37' in hh else '16' if BK=='3' and 'Section 31' in hh else '61')
         if a=='qnum': await pg.fill('#qnum','61')
         if await pg.locator('.gstep textarea').count(): await pg.fill('.gstep textarea','\n'.join(f'line {j}' for j in range(12)))
         await pg.evaluate("document.querySelectorAll('details.gstat').forEach(d=>d.open=true)")

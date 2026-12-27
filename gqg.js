@@ -210,8 +210,8 @@ function fightView(c, st){ const f = c.g.fight;
   const card = `<div class="bcard"><div class="bside"><div class="bhead">${f.list.length > 1 ? 'Your foes' : esc(f.list[0].n)}</div>${rows}</div><div class="bvs">vs</div><div class="bside"><div class="bhead">${esc(c.name || 'Pip')}</div><div class="bfoe"><span class="bn">LIFE POINTS <small>you hit on ${need}${bonus ? `, ${sgn(bonus)} damage` : ''}; armor ${myArmour(c, st)}</small></span>${bar(num(c.lp), cap(c), 'you')}<span class="bv">${num(c.lp)}<small>/${cap(c)}</small></span></div>${num(c.buf) ? `<p class="hint">The Lady's draught: ${num(c.buf)} more LIFE POINTS to spend first.</p>` : ''}</div></div>`;
   const last = f.last ? `<p class="hint">${esc(f.last)}</p>` : '';
   const head = `<div class="gfight"><p class="gfoe"><b>Combat</b>${f.rnd ? ` · round ${f.rnd}` : ''}</p>${card}${st.note ? `<p class="hint">${esc(st.note)}</p>` : ''}${last}`;
-  if(f.ph === 'pre'){ const bc = st.bribe ? [0, 100, 500, 1000, 10000][st.bribe] * (st.bribeEach ? f.list.length : 1) : 0;
-    return `${head}<div class="gopts">${st.fr !== false ? `<button data-a="qfr"><span>Test for a Friendly Reaction</span></button>` : ''}${st.bribe ? `<button data-a="qbribe"${num(c.gold) + num(c.gems) >= bc ? '' : ' disabled'}><span>Offer a bribe of ${bc} Gold Pieces</span></button>` : ''}<button data-a="qfightgo"><span>Fight</span></button></div></div>`; }
+  if(f.ph === 'pre'){ const bc = st.bribe ? (st.bribeAmt || [0, 100, 500, 1000, 10000][st.bribe]) * (st.bribeEach ? f.list.length : 1) : 0;
+    return `${head}<div class="gopts">${st.fr !== false ? `<button data-a="qfr"><span>Test for a Friendly Reaction</span></button>` : ''}${st.bribe ? `<button data-a="qbribe"${num(c.gold) + num(c.gems) >= bc && (!st.bribeNeed || has(c, st.bribeNeed)) ? '' : ' disabled'}><span>Offer a bribe of ${bc} Gold Pieces</span></button>` : ''}<button data-a="qfightgo"><span>Fight</span></button></div></div>`; }
   if(f.ph === 'roll') return `${head}${diceBtn('qinit', 'Who strikes first?', 1, null, 'One die for you, one for your foe: the higher strikes first')}</div>`;
   if(f.ph === 'die1') return `${head}${diceBtn('qinit', 'Who strikes first?', 1, null, 'More than 1 and you strike first')}</div>`;
   if(f.ask) return `${head}${diceBtn('qask', f.ask.q, f.ask.n || 2, null, f.ask.hint)}</div>`;
@@ -278,7 +278,7 @@ function afterFoe(c, st){ const f = c.g.fight; say(c, f.last); f.queue.shift(); 
 function fightEnd(c, st, won){ const f = c.g.fight; c.g.fight = null; c.g.q.shift();
   if(won === true){ for(const x of f.list) if(x.id) { const K = P(c).killed = P(c).killed || {}; K[x.id] = 1; }
     if(!f.friendly || rul(c, 'rFRexp') === 'b') addExp(c, st.exp || 1, f.friendly ? 'as if you had won the fight' : 'a fight won'); markK(c, 'fight');
-    const s = clone(st.win || []); markWait(s); c.g.q.unshift(...s); return run(c); }
+    const s = clone((f.friendly && st.peace) || st.win || []); markWait(s); c.g.q.unshift(...s); return run(c); }
   if(won === 'ko' && st.ko){ const s = clone(st.ko); markWait(s); c.g.q.unshift(...s); return run(c); }
   if(won === 'ko' && st.lose){ const s = clone(st.lose); markWait(s); c.g.q.unshift(...s); return run(c); }
   if(st.dead){ c.lp = 0; const s = clone(st.dead); markWait(s); c.g.q.unshift(...s); return run(c); }
@@ -328,7 +328,8 @@ const money = c => num(c.gold) * 10 + num(c.sp);
 function setMoney(c, sp){ sp = Math.round(sp * 2) / 2; c.gold = Math.floor(sp / 10); c.sp = Math.round((sp - c.gold * 10) * 2) / 2; }
 const sv = v => (v % 1 ? (v >= 1 ? Math.floor(v) + '½' : '½') : String(v));
 function shopView(c, st){ const bk = book(c), b = c.g.bought = c.g.bought || {};
-  const row = (it, i, grp) => { const [n, pr, o] = it, k = grp + ':' + i, got = num(b[k]), can = money(c) >= pr && !(o && o.one && got);
+  const full = st.perVisit && st.max && st.base && Object.keys(b).reduce((t, k) => t + num(b[k]) - num((st.base || {})[k]), 0) >= st.max;
+  const row = (it, i, grp) => { const [n, pr, o] = it, k = grp + ':' + i, got = num(b[k]), can = money(c) >= pr && !(o && o.one && got) && !(o && o.stock && got >= o.stock) && !full;
     return `<div class="crow"><span class="ck">${esc(n)}${o && o.note ? ` <small>${esc(o.note)}</small>` : ''}</span><span class="cv">${bk.freeShop ? (o && o.w != null ? `${o.w} off SPEED ` : '') : `${sv(pr)} SP `}${got ? `· <b>${got} ${bk.freeShop ? 'taken' : 'bought'}</b> <button class="chip" data-a="qsell" data-v="${grp}:${i}">${bk.freeShop ? 'Put it back' : 'Take one back'}</button>` : ''} <button class="chip"${can ? '' : ' disabled'} data-a="qbuy" data-v="${grp}:${i}">${bk.freeShop ? 'Take' : 'Buy'}</button></span></div>`; };
   return `${L(esc(st.q || 'Equip yourself'), bk.freeShop ? (bk.shopNote ? bk.shopNote(c) : '') : `You have ${num(c.gold)} Gold Pieces and ${sv(num(c.sp))} Silver Pieces (${sv(money(c))} Silver in all). Prices are in Silver Pieces.`)}
   ${(bk.shop || []).map(([title, list], g) => st.g != null && st.g !== g ? '' : `<h4>${esc(title)}${st.max ? ` <small>(up to ${st.max})</small>` : ''}</h4><div class="gsum">${list.map((it, i) => row(it, i, g)).join('')}</div>`).join('')}
@@ -409,14 +410,14 @@ const Acts = {
   qpick(c, i){ const st = cur(c); if(!st || st.t !== 'pick') return; const x = st.o[num(i)]; if(!x) return; nxt(c, x[1]); },
   qnum(c){ const st = cur(c); if(!st || st.t !== 'num') return; const el = typeof document !== 'undefined' && document.getElementById('qnum'); const raw = el ? el.value : c._num, v = num(raw); if(raw === '' || raw == null || v < num(st.min) || (st.max && v > st.max)) return; F(c)[st.k] = v; nxt(c, []); },
   qsecret(c){ const st = cur(c); if(!st || st.t !== 'secret') return; const el = typeof document !== 'undefined' && document.getElementById('qsecret'); const v = String(num(el ? el.value : c._num));
-    if(v === String(st.to)){ addExp(c, 1, 'a puzzle solved'); nxt(c, [{t:'goto', to:String(st.to)}]); } else say(c, 'Nothing happens. That is not it.'); },
+    if(v === String(st.to)){ addExp(c, 1, 'a puzzle solved'); nxt(c, [{t:'goto', to:String(st.to)}]); } else if(st.alt && st.alt[v]){ nxt(c, clone(st.alt[v])); } else say(c, 'Nothing happens. That is not it.'); },
   qsecretno(c){ const st = cur(c); if(!st || st.t !== 'secret') return; nxt(c, st.no || []); },
   qpoem(c){ const st = cur(c); if(!st || st.t !== 'poem') return; const el = typeof document !== 'undefined' && document.getElementById('qpoem'); const t = el ? el.value : (c._poem || '');
     const n = t.split('\n').filter(x => x.trim()).length; if(!n) return; F(c).poem = t; F(c).poemLines = n; nxt(c, []); },
   qfightgo(c){ const st = cur(c), f = c.g && c.g.fight; if(!st || st.t !== 'fight' || !f || f.ph !== 'pre') return; startBlows(c, st); },
   qfr(c){ const st = cur(c), f = c.g && c.g.fight; if(!st || st.t !== 'fight' || !f || f.ph !== 'pre' || st.fr === false) return; const ok = frRoll(c);
     if(ok){ f.friendly = true; return fightEnd(c, st, true); } f.last = 'No Friendly Reaction: you must fight.'; startBlows(c, st); },
-  qbribe(c){ const st = cur(c), f = c.g && c.g.fight; if(!st || st.t !== 'fight' || !f || f.ph !== 'pre' || !st.bribe) return; const bc = [0, 100, 500, 1000, 10000][st.bribe] * (st.bribeEach ? f.list.length : 1); if(num(c.gold) + num(c.gems) < bc) return;
+  qbribe(c){ const st = cur(c), f = c.g && c.g.fight; if(!st || st.t !== 'fight' || !f || f.ph !== 'pre' || !st.bribe) return; const bc = (st.bribeAmt || [0, 100, 500, 1000, 10000][st.bribe]) * (st.bribeEach ? f.list.length : 1); if(num(c.gold) + num(c.gems) < bc) return; if(st.bribeNeed){ if(!has(c, st.bribeNeed)) return; inv(c).splice(inv(c).indexOf(st.bribeNeed), 1); }
     const d = roll(2), ok = sum(d) >= 8; rec('Bribery', d, 6, 0, '8 or more is accepted'); const fromG = Math.min(num(c.gold), bc); c.gold -= fromG; c.gems = num(c.gems) - (bc - fromG); say(c, `You offer ${bc} Gold Pieces and roll ${sum(d)}: ${ok ? 'the bribe is accepted' : 'the bribe is refused'}.`);
     if(ok){ f.friendly = true; return fightEnd(c, st, true); } f.last = 'The bribe is refused: you must fight.'; startBlows(c, st); },
   qinit(c){ const st = cur(c), f = c.g && c.g.fight; if(!st || !f || !['roll','die1'].includes(f.ph)) return;
@@ -472,14 +473,15 @@ const Acts = {
   qcasts(c){ const st = cur(c); if(!st || st.t !== 'cast') return; const ok = castRoll(c, st.k); if(ok === null) return; if(ok === 'dead') return die(c, 'The spell costs your last LIFE POINTS.'); if(ok) spellOut(c, st.k); nxt(c, ok ? st.y : st.n); },
   qcastno(c){ const st = cur(c); if(!st || st.t !== 'cast' || !st.no) return; nxt(c, st.no); },
   qbuy(c, v){ const st = cur(c); if(!st || st.t !== 'shop') return; const [g, i] = String(v).split(':').map(Number), it = shopItem(c, g, i); if(!it) return; const [n, pr, o] = it, b = c.g.bought = c.g.bought || {};
-    const tk = fl => Object.keys(b).filter(k => { const [gg, ii] = k.split(':').map(Number); const it2 = shopItem(c, gg, ii); return gg === g && it2 && fl(it2); }).reduce((t, k) => t + num(b[k]), 0);
+    if(st.perVisit && !st.base) st.base = clone(b);
+    const tk = fl => Object.keys(b).filter(k => { const [gg, ii] = k.split(':').map(Number); const it2 = shopItem(c, gg, ii); return gg === g && it2 && fl(it2); }).reduce((t, k) => t + num(b[k]) - (st.perVisit ? num((st.base || {})[k]) : 0), 0);
     if(st.max && tk(() => true) >= st.max) return; if(o && o.cls && st.cap && st.cap[o.cls] != null && tk(it2 => (it2[2] || {}).cls === o.cls) >= st.cap[o.cls]) return;
-    if(money(c) < pr || (o && o.one && b[g + ':' + i])) return; setMoney(c, money(c) - pr); b[g + ':' + i] = num(b[g + ':' + i]) + 1;
+    if(money(c) < pr || (o && o.one && b[g + ':' + i]) || (o && o.stock && num(b[g + ':' + i]) >= o.stock)) return; setMoney(c, money(c) - pr); b[g + ':' + i] = num(b[g + ':' + i]) + 1;
     if(o && o.k) c[o.k] = num(c[o.k]) + num(o.n); else inv(c).push(n); say(c, book(c).freeShop ? `You take ${n}.` : `You buy ${n} for ${sv(pr)} Silver Pieces.`); },
   qsell(c, v){ const st = cur(c); if(!st || st.t !== 'shop') return; const [g, i] = String(v).split(':').map(Number), it = shopItem(c, g, i); if(!it) return; const [n, pr, o] = it, b = c.g.bought || {};
     if(!num(b[g + ':' + i])) return; if(o && o.k){ if(num(c[o.k]) < num(o.n)) return; c[o.k] = num(c[o.k]) - num(o.n); } else { const j = inv(c).lastIndexOf(n); if(j < 0) return; inv(c).splice(j, 1); }
     b[g + ':' + i]--; setMoney(c, money(c) + pr); say(c, `You take back ${n}.`); },
-  qshopdone(c){ const st = cur(c); if(!st || st.t !== 'shop') return; c.g.bought = {}; nxt(c, []); },
+  qshopdone(c){ const st = cur(c); if(!st || st.t !== 'shop') return; if(!(book(c) || {}).shopKeep) c.g.bought = {}; nxt(c, []); },
   qtelego(c, v){ const st = cur(c); if(!st || st.t !== 'tele') return; if(!v){ nxt(c, []); return; } const i = inv(c).indexOf('Teleportation Spell scroll'); if(i < 0) return; inv(c).splice(i, 1); say(c, `The Teleportation Spell takes you back to Section ${v}.`); c.g.q = []; enter(c, String(v)); },
   qlolly(c){ const st = cur(c), f = c.g && c.g.fight; if(!f || !has(c, 'magic lollipop') || num(c.lolly) < 1) return; const x = target(c), n = cap(c) - num(c.lp); if(n <= 0) return; c.lolly--; chgLP(c, n, {why:'a lick of the magic lollipop'}); if(x){ x.lp = Math.max(0, x.lp - n); f.last = `The lollipop: you gain ${n} and ${x.n} loses ${n} (${x.lp} left).`; say(c, f.last); } if(!num(c.lolly)){ const j = inv(c).indexOf('magic lollipop'); if(j >= 0) inv(c).splice(j, 1); } if(!live(f).length) return fightEnd(c, st, true); },
   qflee(c){ const st = cur(c); if(!st || st.t !== 'fight' || !st.flee) return; c.g.fight = null; nxt(c, st.flee[1]); },

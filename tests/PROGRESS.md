@@ -66,3 +66,10 @@
 - Unit tests: tools/gq4book/t/unit.js (22 checks).
 - Map: tools/gq4map (rend.sh): the Sea Chart, and plans of the Argo, Avalon, the Dreamtime, Demondim Isle, Shipwreck Island, the cottage, Maiden Call, Lost Island, Dragon Island, Skull Island and the Five Fingers. handrender3.py skips a stretch two roads share when a map sets DEDUP_STRETCH.
 - gq3.carry.json is retired for now: with the knock-out fix, a Pip carried over from The Den of Dragons is too slow (SPEED) to beat the Djinns at 154 in 2,000 staged tries. The carry-over itself is still covered by gq2.carry.json.
+
+## Kingdom of Horror (GrailQuest 5)
+- Guide: tools/gq5book (build.sh joins src_a to src_e with the page map and the Dreamtime): all 181 sections, Merlin's House by the die (mh1-mh6, from the Quest Journal), the equipment and magic stores, the codes as number entries, the Fairy Kingdom, Scroghollow City with its patrols, and the Berkwaddle. NOTES.md has the rulings (r14, r38, r120) and every choice made where the book is silent.
+- Engine (gqg.js): secret alternatives, shop stock and per-visit limits (shown as full), items kept marked off between visits (shopKeep), peace steps after a bribe or Friendly Reaction, a bribe amount and a thing a bribe needs.
+- Winning path: golden/gq5.json (299 taps, staged with the pick5 director in tools/sim/simwinQ.js: Merlin's House for the raft tools, the false beard and magic for the Berkwaddle). Browser replay tools/browser/goldgq.py (BK 5) and walks tools/browser/walkgq5.py.
+- Unit tests: tools/gq5book/t/unit.js (27 checks).
+- Map: tools/gq5map (rend.sh). The Wilderness moves are dashed tracks over open ground; they cross, because the book's directions there cannot be drawn without crossing (not a planar graph), and the book says the Fairy Kingdom's reality shifts. nudge_fk.json holds small hand nudges.
