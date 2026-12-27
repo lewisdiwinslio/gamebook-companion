@@ -58,3 +58,11 @@
 - Engine: the Shin-Ren skill now shows as "Shin-Ren" (also in Usurper!); a reason ending in a full stop no longer prints two.
 - Winning paths: golden/wot4.json (Climbing, Picking Locks, Arrow Cutting) and golden/wot4.carry.json (the ninja of wot3.json carried on); found with tools/sim/simplanW.js and tools/wot4book/plan.json.
 - Map: tools/wot4map (run.sh). Irsmuncast to the Deeping Woods, Segesvar and Pest, the Mountains of Undying Solitude (the chasm and its bridge, the Cyclops's ledge and cave, the Crags of Abandoned Hope, the Valley of Scorpions), the Inner Sea with the Isle of Thieves and the Haven of Tor, the Forest of Fables and the river Greenfen, the Fangs of Nadir and the Elemental Sea. Plans: Irsmuncast with the Palace, and the Ryu of the Scorpion. No jumps. cross 0, checkall 0, labels 0.
+
+## Voyage of Terror (GrailQuest 4)
+- Guide: tools/gq4book (build.sh concatenates src_a to src_d with the page map and the Dreamtime), 203 sections, the Sea Chart with Cross-Eyed Navigation, Plan 1 (the Argo), Plan 2 (the cottage at 160), the Battle Royal, the ten golden keys and the Mummy. NOTES.md lists the rulings (r24, r88) and the choices made where the book is silent.
+- Engine (gqg.js): repeatHalf, firstStrike, foeAdd, ask/askRes rolls inside a fight, afterStrike, shop groups and limits, steps on death. Fix: a knock-out of Pip no longer counts as a fight won (fightEnd tested a truthy value); the gq1, gq2, gq3 and gq2.carry winning paths were found again on the fixed engine (gq3's final fight needs the Djinns dealt with first).
+- Winning path: golden/gq4.json (staged search with reseeds; simwinQ.js MODE=stage, PICK=lp, MAXD, SOFF); browser replay tools/browser/goldgq.py now honours the reseeds; random walks tools/browser/walkgq4.py.
+- Unit tests: tools/gq4book/t/unit.js (22 checks).
+- Map: tools/gq4map (rend.sh): the Sea Chart, and plans of the Argo, Avalon, the Dreamtime, Demondim Isle, Shipwreck Island, the cottage, Maiden Call, Lost Island, Dragon Island, Skull Island and the Five Fingers. handrender3.py skips a stretch two roads share when a map sets DEDUP_STRETCH.
+- gq3.carry.json is retired for now: with the knock-out fix, a Pip carried over from The Den of Dragons is too slow (SPEED) to beat the Djinns at 154 in 2,000 staged tries. The carry-over itself is still covered by gq2.carry.json.

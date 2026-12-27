@@ -1,0 +1,82 @@
+
+/* the Giant's Dance (plan on page 221) */
+def(128, flag('dance'), note('The Giant\u2019s Dance: Stonehenge, on Salisbury Plain. Use the plan of the Dance (page 221 in your book).'), DANCE);
+def(15, note('A plain mound of earth.'), DANCE);
+def(26, note('A plain mound of earth.'), DANCE);
+def(16, fn('druids'));
+def(8, iff('!f:got_flasks', [flag('got_flasks'), count('pot', 18)], []), note('Three full flasks of Healing Potion on the Druids: eighteen doses.'), DANCE);
+def(56, fn('giant'));
+def(132, iff('has:sprig of cherry blossom', [drop('sprig of cherry blossom')], []), once('scroll', item('coded scroll (the Giant)')), note('The Giant gives you a coded scroll. Through the Gateway, straight to 72.'), to(72));
+def(144, once('scroll', item('coded scroll (the Giant)')), note('The Giant comes round, and gives you a coded scroll. Through the Gateway, straight to 72.'), to(72));
+def(72, ch('The altar of the henge, and something white-faced and long-fanged rising from it.', ['Face it, at 120', 120], ['Back to the plan', [DANCE]]));
+def(120, fn('fiend'));
+def(6, note('The Fiend wishes you luck: follow the instructions on your scroll, if you have decoded them.'), secret('Follow the instructions on the scroll', 43, [DANCE]));
+def(43, flag('voice'), note('The stones glow and the ground heaves. The voice: reverse the numbers of the mounds to find what you seek; the wrong mound means death.'), DANCE);
+def(51, ch('One of the mounds: a brass-bound door, and steps going down into darkness.', ['Go down the steps, to 105', 105], ['Look for the other mound', [DANCE]]));
+def(62, ch('One of the mounds: a brass-bound door, and steps going down into darkness.', ['Go down the steps, to 95', 95], ['Look for the other mound', [DANCE]]));
+def(95, ch('A stone chamber with no exit, and a message on the far wall.', ['Read the message, at 156', 156], ['Back to the plan', [DANCE]]));
+def(105, ch('A stone chamber with no exit, and a message on the far wall.', ['Read the message, at 135', 135], ['Back to the plan', [DANCE]]));
+def(156, note('The stairs withdraw: you are sealed in. The message is in code, and the number you must know is 3.'), secret('Only your wits can save you now', 9, [die('You wait, and starve to death.')]));
+def(9, note('Indeed it does: unbelievably simple.'), DANCE);
+def(135, note('The stairs withdraw. The Ghastly Guardian Ghoul.'), fn('ghoul'));
+def(22, iff('!f:got_sphere', [flag('got_sphere'), item('Sphere of Warning')], []), note('The Ghoul becomes a silver-skinned being and gives you a Sphere of Warning: green no danger, amber some, red great danger; golden when the sword is close. It may never leave you.'), flag('fk'), to(58));
+
+/* the Fairy Kingdom: the Wilderness of Karn and around (map on page 217) */
+def(58, flag('fk'), note('A ring of small, ancient stones under a green sky and a violet sun.'), WAY('Eight directions from the ring.', 'N', 11, 'S', 17, 'E', 24, 'W', 92, 'NE', 35, 'NW', 48, 'SE', 67, 'SW', 80));
+def(11, fn('rations11'));
+def(13, note('The Mountains of Madness. West is impassable.'), fn('confuse'), WAY('Out of the mountains.', 'E_due', 73, 'N_due', 87, 'S_due', 32));
+def(17, note('The sphere glows blood red: a Sand Dragon. No chance to surrender.'), ch('Fight or run.', ['Fight it', [fight([{n:'Sand Dragon', lp:55, hit:7, dmg:5, arm:4, id:'sanddragon'}], {bribe:false, note:'It hits on 7 or better, being unwieldy, but does +5; its skin takes 4 off every blow. A Friendly Reaction is possible; Bribery is not.', win:34})]], ['Run', [RUN]]));
+def(34, once('lair', count('pot', 36), count('globe', 1)), note('The Sand Dragon\u2019s lair: six bottles of healing potion (thirty-six doses) and an unused Sleep Globe.'), WAY('Out of the cavern.', 'N', 58, 'S', 38, 'W', 80, 'E', 67));
+def(19, note('Three Barbarians on ponies; the sphere glows amber.'), fn('barbs'));
+def(65, iff('!f:got_bgold', [flag('got_bgold'), roll('The first bag: two dice times 10', 2, [], {k:'bg1', luck:false}), roll('The second bag: two dice times 10', 2, [], {k:'bg2', luck:false}), roll('The third bag: two dice times 10', 2, [], {k:'bg3', luck:false}), fn('bgold')], []), WAY('The Wilderness.', 'N', 87, 'S', 58));
+def(20, iff('!f:got_code5', [flag('got_code5'), item('wolf-chewed parchment (Code 5)')], []), note('The Wolf\u2019s lair, and a scrap of parchment in Code 5.'), WAY('Your available directions.', 'NW_N', 13, 'NE', 73, 'E', 80, 'S_any', 53));
+def(24, ch('A curious metal cube, nearly ten feet high.', ['Investigate the cube, at 94', 94], ['West, to 58', 58], ['East, to 59', 59], ['North, to 87', 87], ['South, to 53', 53]));
+def(94, ch('One side orange, one indigo, one violet, one yellow: DO NOT TOUCH!', ['Touch the yellow side', [flag('cube', 'Y'), to(89)]], ['Touch the orange side', [flag('cube', 'O'), to(89)]], ['Touch the violet side', [flag('cube', 'V'), to(89)]], ['Touch the indigo side', [flag('cube', 'I'), to(89)]], ['Leave it: west, to 58', 58], ['Leave it: east, to 59', 59], ['Leave it: north, to 87', 87], ['Leave it: south, to 53', 53]));
+def(89, note('A transportation device: the world whirls, and the fog slowly clears.'), fn('cube89'));
+def(29, ch('BEWARE. WITCHWOOD.', ['Ignore the notice and enter the forest, at 45', 45], ['North, to 87', 87], ['West, to 71', 71], ['South, to 59', 59]));
+def(45, roll('Lost in the forest: one die', 1, [[1, 1, [to(76)]], [2, 5, [to(78)]], [6, 6, [to(87)]]]));
+def(78, note('Three witches at a cauldron: you are dessert. Fight or be stewed.'), fn('witches'));
+def(97, once('witch', count('bolt', 1), count('kang', 2), count('pills', 2)), note('Minnie\u2019s Thunderbolt (6 or more: half your opponent\u2019s LIFE POINTS, once), Aggie\u2019s Kangling (6 or more: a cube eats 10 of your opponent\u2019s LIFE POINTS every round, twice) and Scrog\u2019s Dragonfire Pills (no roll: 35 damage; two).'), WAY('Out of the Witchwood.', 'N', 87, 'W', 11, 'SE', 71, 'S', 24));
+def(103, ch('A basalt pillar, and an ancient sitting on top.', ['Approach the ancient, at 27', 27], ['Due west, to 13', 13], ['South, to 92', 92], ['South-west, to 73', 73], ['East, to 19', 19], ['South-east, to 48', 48], ['Any northerly direction, to 87', 87]));
+def(27, iff('f:got_ruby', [note('The Sage sleeps on his pillar.'), WAY('Creep away.', 'W', 13, 'S', 92, 'E', 19, 'SE', 48, 'SW', 73, 'N_any', 87)],
+  [note('The Sage of the Basalt Pillar tests your skill with magic: a rosewood box whose lid is inlaid with numbers. The sphere glows blood red. The right number is his age.'),
+   ch('Which number will you touch?', ['1000', 12], ['1042', 25], ['1052', 30], ['1032', 44], ['1123', 57], ['1160', 69], ['99', 84])]));
+for(const n of [12, 25, 44, 57, 69, 84]) def(n, die('A bolt of lightning from the clear sky, by way of your head.'));
+def(30, flag('got_ruby'), item('small ruby'), note('A small ruby in the box: never sell it; it is vital to your quest, and works with the ebony rod. The Sage falls asleep.'), WAY('Creep away.', 'W', 13, 'S', 92, 'E', 19, 'SE', 48, 'SW', 73, 'N_any', 87));
+def(32, note('The sphere turns red: movement in the shrub.'), ch('Investigate, or steal away?', ['Investigate: a fight', [fight([{n:'Wolf', lp:25, hit:5, dmg:2, fast:true, id:'wolf'}], {bribe:false, note:'The Wolf is fast: two strikes for every one of yours. Bribery is not possible; a Friendly Reaction might be.', win:20})]], ['Steal away: north or west, to 13', 13], ['Steal away: north-east, to 73', 73], ['Steal away: east, to 80', 80], ['Steal away: any southerly direction, to 53', 53]));
+def(35, note('A bog, and you are sinking: the sphere glows red. No going back to Merlin\u2019s House now.'), fn('bog'));
+def(67, note('A well-armored dwarf on a rock; the sphere flashes blue. Ben, here to catch a Borfax.'), ch('Will you help Ben?', ['Offer to help, at 36', 36], ['West, to 17', 17], ['South-west, to 38', 38], ['South, to 53', 53], ['East, to 59', 59], ['North, to 24', 24]));
+def(36, fn('borfax'));
+def(42, once('vron', item('Vron tooth')), note('Ben gives you a Vron tooth: the only thing that protects you from Vron attack.'), WAY('Pick a direction.', 'W', 17, 'SW', 38, 'S', 53, 'E', 59, 'N', 24));
+def(38, ch('Salt flats under the violet sun.', ['Approach the dried lake, at 82', 82], ['North, to 17', 17], ['South', [fn('r38')]], ['East, to 47', 47], ['West, to 13', 13]));
+def(82, note('Invisibility crystals! But the sphere glows red, and something invisible grips you.'), fight([{n:'invisible attacker', lp:45, hit:5, dmg:6, id:'bear82'}], {first:'foe', fr:false, bribe:false, grip:true, invisFoe:true, note:'No chance to run, surrender or strike first. Roll 7 or better to break its grip before you can strike; each failure crushes 6 LIFE POINTS out of you. Once free, you miss every second strike.', win:96}));
+def(96, once('cryst', count('cryst', 6)), note('A brown bear. Six doses of the crystals: each time you take one, one die: 6 totally invisible (surprise, and your opponent misses every second strike), 5 your head only (your opponent must roll 6 or more on two dice, or run away in terror).'), WAY('Before more bears turn up.', 'N', 17, 'S', 53, 'E', 47, 'W', 13));
+def(47, fn('vron', {to:[['E', 76], ['N', 24], ['W', 38], ['S', 53]]}));
+def(92, fn('vron', {to:[['E', 58], ['N', 103], ['W', 73], ['S', 53], ['SE', 80]]}));
+def(116, fn('vron', {to:[['E', 71], ['N', 87], ['W', 19], ['S', 24], ['SE', 59], ['SW', 35]]}));
+def(48, note('Sandy soil and desert dunes.'), WAY('Quite a few choices.', 'SE', 58, 'N', 87, 'S', 80, 'NW', 103, 'W', 13, 'NE', 19, 'SW', 32, 'E', 11));
+def(80, ch('A large mound like a giant anthill.', ['Explore it, at 74', 74], ['North, to 48', 48], ['East, to 17', 17], ['West, to 13', 13], ['South, to 53', 53], ['South-east, to 38', 38]));
+def(74, ch('An opening in the anthill, and an ant as big as a rat.', ['Explore the anthill, at 49', 49], ['North, to 48', 48], ['East, to 17', 17], ['West, to 13', 13], ['South, to 53', 53], ['South-east, to 38', 38]));
+def(49, once('honey', count('pot', 36)), note('The telepathic colony knows Merlin, and gives you six honeycombs: thirty-six doses of healing.'), WAY('Pick your next direction.', 'N', 48, 'S', 53, 'E', 17, 'SE', 38, 'W', 13));
+def(53, note('A broad, swift river, too deep to swim.'), fn('raft', {to:39, alt:[['N', 38], ['W', 13], ['E', 76]]}));
+def(40, note('A broad, swift river, too deep to swim.'), iff('f:raft40', [note('Your raft is safe in the shrub.'), ch('Sail?', ['Launch it, to 77', 77], ['South, to 99', 99], ['West, to 64', 64], ['East, to 54', 54])], [fn('raft', {to:77, set:'raft40', alt:[['S', 99], ['W', 64], ['E', 54]]})]));
+def(39, ch('The river narrows and slows: a chance for the southern bank.', ['Try for the southern bank: above 3', [roll('Reach the southern bank', 2, [[2, 3, [die('Your raft overturns.')]], [4, 12, [to(81)]]])]], ['Stay on the river, east to 91', 91]));
+def(77, flag('raft40'), ch('The river narrows and slows: a chance for the northern bank.', ['Try for the northern bank: above 3', [roll('Reach the northern bank', 2, [[2, 3, [lp(-10, 'the chill of the river'), to(81)]], [4, 12, [to(81)]]])]], ['Stay on the river, east to 91', 91]));
+def(81, note('Travelling due south.'), to(99));
+def(99, note('The Giant\u2019s Wall: violet grass, and cut stones fifty tons each. No way south.'), WAY('Along the wall.', 'N', 40, 'W', 64, 'E', 54));
+def(54, fn('bridge54'));
+def(76, note('A walled city with spires and towers, divided by a river, and no entrances anywhere.'), WAY('No way in.', 'S', 81, 'E', 29, 'W', 47, 'N', 87));
+def(59, note('Very rocky.'), WAY('Your only real choice.', 'N', 29, 'NW', 116));
+def(64, ch('A vast dark lake, and a ferryboat with a hooded, beckoning ferryman.', ['Join him, at 108', 108], ['Around the lake: north, to 40', 40], ['Around the lake: further east, to 13', 13]));
+def(108, note('The craft glides across the lake to 14. No, sorry: 114.'), to(114));
+def(114, note('An island with a dark stone tower; the ferryman and his craft have vanished.'), ch('The island.', ['Explore the tower, at 86', 86], ['Swim back across: 3 or more', [fn('swim')]]));
+def(86, fn('tower86'));
+def(106, iff('!f:got_rod', [flag('got_rod'), item('ebony rod'), item('leaden ball'), item('coded parchment (Code 3)')], []), note('Filthy straw: an ebony rod with a hollow for a gemstone, a small leaden ball, and a parchment in Code 3. The sphere glows green.'),
+  ch('No way off the island but swimming, unless you have found a better way.', ['Swim: 3 or more', [fn('swim')]], ['Follow the coded instructions', [secret('The instructions on the parchment', 88, [to(106)])]]));
+def(88, iff('has:leaden ball', [note('You take the ball in your left hand: your surroundings spin away into the Wilderness.'), to(71)], [note('You have no leaden ball to take in your hand.'), to(106)]));
+def(71, WAY('One bit of Wilderness looks much like any other.', 'N', 87, 'W', 116, 'S', 76, 'E', 29));
+def(73, note('An amber glow you fail to notice: a scorpion by your foot.'), fight([{n:'scorpion', lp:8, hit:6, flat:3, id:'scorpion', poisonSc:true}], {first:'foe', fr:false, bribe:false, note:'No chance to run or strike first. It needs 6, and does only 3 whatever the dice; its first hit poisons you: 2 LIFE POINTS lost in every new section until you munch some yarrow.', win:[WAY('Assuming you survive.', 'NW_W', 13, 'NE', 103, 'E', 92, 'SE', 38, 'S', 53, 'SW', 32, 'N', 87)]}));
+def(87, note('The edge of the world: the cliff drops into the depths of Space, with stars far below.'), WAY('The World\u2019s Edge.', 'S', 11, 'SW', 103, 'SE', 116, 'other', 147));
+def(147, note('Over the edge of the world: you fall, and float.'), fn('edge'));
+def(91, ch('A city ahead, and a bridge trailing fishing nets.', ['Grab the nets: above 4', [roll('Climb the nets to the bridge', 2, [[2, 4, [die('You fall into the river, or the nets strangle you.')]], [5, 12, [to(85)]]])]], ['Stick with your raft, to 101', 101]));
+def(101, note('A waterfall over the edge of the world: you fall, and float.'), fn('edge'));

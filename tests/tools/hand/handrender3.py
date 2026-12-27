@@ -325,11 +325,16 @@ if WALL:
     for gx,gy in gates: wallsvg+=f'<rect x="{gx-26:.0f}" y="{gy-7:.0f}" width="8" height="14" class="lm-towr"/><rect x="{gx+18:.0f}" y="{gy-7:.0f}" width="8" height="14" class="lm-towr"/>' if any(abs(gy-y_)<2 for y_ in (T,B)) else f'<rect x="{gx-7:.0f}" y="{gy-26:.0f}" width="14" height="8" class="lm-towr"/><rect x="{gx-7:.0f}" y="{gy+18:.0f}" width="14" height="8" class="lm-towr"/>'
 SNB=[]
 # ---- roads, one piece per stretch between two places, shown once you have walked it
+_DONE=set()
 for name,seq,kind in H.ROADS:
     # nearest real place backwards/forwards for each node
     pl=[k if k in H.PLACES else None for k in seq]
     for i in range(len(seq)-1):
         a=next((pl[j] for j in range(i,-1,-1) if pl[j]),None); b=next((pl[j] for j in range(i+1,len(seq)) if pl[j]),None)
+        if getattr(H,'DEDUP_STRETCH',False):
+            _key=(frozenset((seq[i],seq[i+1])),frozenset((a,b)),kind)
+            if _key in _DONE: continue
+            _DONE.add(_key)
         (ax,ay),(bx,by)=PXY(seq[i]),PXY(seq[i+1])
         if kind in ('path','sail'):
             r=random.Random(name+str(i)+seq[i]); nx,ny=-(by-ay),(bx-ax); Lh=math.hypot(nx,ny)+1e-6; off=r.uniform(-.12,.12)*Lh

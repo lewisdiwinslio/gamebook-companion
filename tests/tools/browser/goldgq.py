@@ -16,6 +16,8 @@ async def main():
       STOPS=[int(z) for z in os.environ.get('SHOTS','').split(',') if z]
       for i,x in enumerate(GG['acts']):
         if i in STOPS and tagx=='this book': await pg.screenshot(path=f'/tmp/gt/gq{BK}_shot{i}_{W}.png', full_page=True)
+        RS={k:v for k,v in GG.get('reseed') or []}
+        if i in RS: await pg.evaluate(f"window.__lcg={RS[i]}")
         a,v=x[0],x[1]
         if a in ('qnum','qsecret'):
           sel=f'.guide [data-a="{a}"]'
