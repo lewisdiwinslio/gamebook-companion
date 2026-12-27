@@ -297,7 +297,8 @@ function spellOut(c, k){ if(k === 'pip'){ F(c).pip = 1; say(c, 'You are immune t
 
 /* Friendly Reaction: one die for the foe, one die three times for you; Bribery: two dice, 8 or more */
 function frView(c, st){ return `${L(esc(st.q || 'Test for a Friendly Reaction'), rul(c, 'rFR') === 'a' ? 'One die for your foe, then one die three times for you: if any of your throws is lower than his, he is Friendly.' : 'One die for your foe, then one die three times for you: if your three throws added together are lower than his, he is Friendly.')}${diceBtn('qfrroll', 'Roll for the Friendly Reaction', 4, null, 'One die for your foe and three for you')}`; }
-function frRoll(c){ const d = roll(4), foe = d[0], me = d.slice(1), ok = rul(c, 'rFR') === 'a' ? me.some(v => v < foe) : sum(me) < foe;
+function frRoll(c){ const bkR = book(c), boost = bkR && bkR.frBoost ? bkR.frBoost(c, H) : 0; if(boost === 'auto'){ say(c, 'A sure Friendly Reaction.'); return true; }
+  const d = roll(4 + (boost === 'double' ? 3 : 0)), foe = d[0], me = d.slice(1), ok = rul(c, 'rFR') === 'a' ? me.some(v => v < foe) : sum(me) < foe;
   rec('Friendly Reaction', d, 6, 0, ''); say(c, `Your foe throws ${foe}; you throw ${me.join(', ')}: ${ok ? 'a Friendly Reaction' : 'no Friendly Reaction'}.`); return ok; }
 
 /* ---------- views ---------- */

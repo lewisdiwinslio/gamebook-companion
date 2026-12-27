@@ -100,7 +100,7 @@ link('t_48','t_k63','t_63','t_78'); link('t_78','t_96','t_87'); link('t_78','t_1
 # ---------------- under the Fish Temple (l_): the trapdoor steps and the corridor south
 LX,LY=27.0,0.6
 for k,nm,x,y,kd,ss in [('120','The damp corridor at the foot of the steps, and a looted storeroom',0,0,'stairs',[120,110]),
- ('134','The mould corridor: the intelligent penicillin',0,3,'fungus',[134,146,158]),('167','The third storeroom: the silver sword',0,6,'storex',[167,175]),
+ ('134','The mold corridor: the intelligent penicillin',0,3,'fungus',[134,146,158]),('167','The third storeroom: the silver sword',0,6,'storex',[167,175]),
  ('186','The steps up to the trapdoor',0,9,'stairs',[186])]:
     pl('l_'+k,nm,LX+x,LY+y*1.1,kd,ss)
 link('l_120','l_134','l_167','l_186')
@@ -140,8 +140,8 @@ link('s_90','s_113','s_f121','s_156','s_178','s_199','s_207'); link('s_178','s_2
 
 # ---------------- the Dreamtime (z_)
 ZX,ZY=44.0,1.6
-for i,(nm,kd) in zip(range(2,13),[('The Lost Treasure of Llandudno','coins'),('The centre of the earth','chasm'),('The jungle fruit','bush'),('The Rubik Cube','crystal'),('The manticore','beast'),('The Mystic Banana','whirl'),('The faulty wand','light'),('Fifty feet of rope','sack'),('The hologram','mirror'),('The gem in the maze','whirl'),('Dreaming you are dreaming','whirl')]):
-    pl('z_d%d'%i,'%d: %s'%(i,nm),ZX+((i-2)%2)*7.0,ZY+((i-2)//2)*1.7,kd,['d%d'%i])
+for i,(nm,kd) in zip(range(2,13),[('The Lost Treasure of Llandudno','coins'),('The center of the earth','chasm'),('The jungle fruit','bush'),('The Rubik Cube','crystal'),('The manticore','beast'),('The Mystic Banana','whirl'),('The faulty wand','light'),('Fifty feet of rope','sack'),('The hologram','mirror'),('The gem in the maze','whirl'),('Dreaming you are dreaming','whirl')]):
+    pl('z_d%d'%i,'%d: %s'%(i,nm),ZX+((i-2)%2)*7.0,ZY+((i-2)//2)*2.2,kd,['d%d'%i])
 
 import json as _j, heapq
 _SP=_j.load(open('/tmp/dm/gq7.spec.json'))
@@ -189,18 +189,20 @@ RAVINES=[]
 REGIONS=[('woods',[(1.6,-0.6),(9.0,-0.6),(11.6,1.0),(11.0,3.0),(5.6,3.0),(1.6,1.6)]),('marsh',[(9.8,4.8),(13.4,4.8),(13.4,7.8),(9.8,7.8)]),('hills',[(5.0,10.8),(11.8,10.8),(11.4,13.6),(5.2,13.6)])]
 REGION_LABELS=[('Strangulation Forest',3.4,1.5,0,'o_9'),('Doomglug Swamp',11.6,8.4,0,'o_56')]
 LABEL_OFF=24
-LABEL_POS={'o_13':(0,28,'middle'),'o_77':(0,-14,'middle'),'o_60':(4,28,'start'),'o_47':(12,-12,'start'),'o_56':(0,26,'middle'),'o_egg':(-6,28,'start'),'o_65':(12,5,'start'),'o_9':(12,5,'start'),'o_40':(12,5,'start'),
+LABEL_POS={'z_d3':(0,-22,'middle'),'z_d2':(-34,42,'start'),'o_13':(0,28,'middle'),'o_77':(0,-14,'middle'),'o_60':(4,28,'start'),'o_47':(12,-12,'start'),'o_56':(0,26,'middle'),'o_egg':(-6,28,'start'),'o_65':(12,5,'start'),'o_9':(12,5,'start'),'o_40':(12,5,'start'),
  't_88':(14,5,'start'),'t_93':(0,26,'middle'),'t_100':(0,-14,'middle'),'t_117':(0,24,'middle'),'t_54':(14,-14,'start'),'t_57':(0,-14,'middle'),'t_43':(-14,-14,'end'),'t_28':(0,28,'middle'),'t_49':(0,-18,'middle'),'t_17':(-14,5,'end'),'t_7':(-16,5,'end'),
  't_143':(0,26,'middle'),'t_153':(0,-20,'middle'),'t_78':(-12,24,'end'),'t_63':(0,-16,'middle'),'t_73':(16,5,'start'),'t_122':(0,-14,'middle'),'t_150':(0,30,'middle'),'t_85':(16,5,'start'),'t_75':(14,-12,'start'),
  's_123':(16,-14,'start'),'s_178':(16,26,'start'),'s_199':(0,-18,'middle'),'s_207':(0,28,'middle'),'s_204':(0,28,'middle'),'s_219':(16,-12,'start'),'s_217':(16,8,'start'),'s_161':(-16,5,'end'),'s_181':(-16,-14,'end'),
  's_195':(0,30,'middle'),'s_211':(0,-18,'middle'),'s_156':(-16,5,'end'),'s_165':(0,-16,'middle'),'s_202':(0,26,'middle'),'s_193':(0,-16,'middle')}
-EXTENT=[(69.0,48.0)]
+EXTENT=[(70.2,54.0)]
 _TT={'o_':'Cornwall: Merlin\u2019s map (page 26)','t_':'Grott\u2019s Tomb','l_':'Under the Fish Temple','s_':'The statue level, down the green passage\u2019s steps','z_':'The Dreamtime'}
+_PADL={'t_':0.5,'l_':0.8,'s_':0.3}
+_PADR={'o_':0.9,'l_':9.6,'s_':0.3}
 INSETS=[]
 for _p_,_t in _TT.items():
     _xs=[v[1] for k,v in P.items() if k.startswith(_p_)]+[v[0] for k,v in POINTS.items() if k.startswith(_p_)]
     _ys=[v[2] for k,v in P.items() if k.startswith(_p_)]+[v[1] for k,v in POINTS.items() if k.startswith(_p_)]
-    INSETS.append((round(min(_xs)-1.8,2),round(min(_ys)-1.6,2),round(max(_xs)+2.4,2),round(max(_ys)+1.6,2),_t,_p_))
+    INSETS.append((round(min(_xs)-1.8-_PADL.get(_p_,0),2),round(min(_ys)-1.6,2),round(max(_xs)+2.4+_PADR.get(_p_,0),2),round(max(_ys)+1.6,2),_t,_p_))
 GRID_PRE=('t_','s_','l_')
 COAST=[(-0.6,y) for y in range(-1,15,2)]
 PLACES={k:(v[0],v[1],v[2],v[3]) for k,v in P.items()}

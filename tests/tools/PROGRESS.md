@@ -490,3 +490,11 @@ Standard FF; one potion with one measure (potDoses:1); eat any time (eatAny:4); 
   Undine's PSI drain, blood thinning, the mists; ruling r62.
 - Map: Lynton and the fete, the road west over the toll bridge and the Mungo Hills, the moors of Bosh; plans of the
   castle's ground floor and dungeon, and its upper floors and tower. Checks: sims, golden (309), unit, map, walks.
+
+## gq8 Legion of the Dead (GrailQuest 8)
+- Guide: 237 sections, the Dreamtime, the shop, six typed-in answers, the Sunstone ending, Friendly Reaction boosts;
+  rulings r14, r84, rWrestle, rWelsh, rAlly.
+- Map: Scotland from the maps at 8 and 36; the painted cave; the cave complex; the castle, its dungeon, the village,
+  the Legion's headquarters and the Dreamtime. Checks: sims, golden (102), unit, map, browser walks.
+- Also: GQ7's "Show your book" page jump fixed; British spellings in GQ7 and GQ8 text made American; GQ7 map labels
+  kept inside their frames.

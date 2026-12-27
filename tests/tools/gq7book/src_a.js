@@ -19,7 +19,7 @@ def(1, note('Merlin\u2019s house this time is a roc\u2019s egg.'), ch('About thi
 def(2, note('The rules card: LIFE POINTS (two dice times four, best of three tries), combat (EJ hits on 4 for +5), magic, bribery, Friendly Reactions, healing, sleep and EXPERIENCE. Then on to 3.'), to(3));
 def(3, note('Grott the Hoddle owes Merlin fifty gold pieces, plus interest: just about everything he has. Your pack is ready: axe, knife, blanket, lantern, bandages, rope, cooking utensils, six sacks, oil, saw, climbing spikes, tent, clothes, tinderbox, boots, waterbag and food. And PIP\u2019S COMBINED SPELL BOOK (page 179). 10% collector\u2019s fees.'),
   item('Axe', 'Knife', 'Blanket', 'Lantern', 'Bandages', 'Rope', 'Cooking utensils', 'Sacks (6)', 'Container of oil', 'Saw', 'Climbing spikes', 'Tent', 'Change of clothes', 'Tinderbox', 'Change of boots', 'Waterbag', 'Food rations'), to(4));
-def(4, note('Out of the roc\u2019s egg, along the causeway to the mainland, Cornwall, near Tintagel. Merlin points to a grey stone tower at the end of a second promontory, gives you a map, and scampers back.'), ch('The tower.', ['Walk to the landward end of its promontory, at 47', 47], ['Consult the map first, at 26', 26]));
+def(4, note('Out of the roc\u2019s egg, along the causeway to the mainland, Cornwall, near Tintagel. Merlin points to a gray stone tower at the end of a second promontory, gives you a map, and scampers back.'), ch('The tower.', ['Walk to the landward end of its promontory, at 47', 47], ['Consult the map first, at 26', 26]));
 def(26, note('The map: the keep to the west is a false keep; north, Strangulation Forest; east, Doomglug Swamp; and Grott\u2019s tomb, clearly marked. Grott is dead?'), to(47));
 def(47, ch('Landward of the promontory: the neat little road runs west to the keep.', ['West, to 13', 13], ['East, inland, to 56', 56], ['North, up the coast, to 65', 65], ['South, down the coast, to 36', 36]));
 def(13, ch('Westwards for nearly an hour, and the keep no nearer.', ['Continue west, to 77', 77], ['Turn back, to 47', 47]));
@@ -32,7 +32,7 @@ def(65, ch('North, the road runs into a gloomy forest.', ['Continue north, to 9'
 def(9, ch('Strangulation Forest: writhing vines and fungus. A battered signpost east: Honeysuckle Cottage.', ['Return south, to 47', 47], ['Continue north, to 40', 40], ['The path to Honeysuckle Cottage, to 71', 71]));
 def(40, die('A vine snakes round your neck, and tightens.'));
 def(71, ch('Honeysuckle Cottage, in a sea of nettles.', ['Hack your way to the ruin: two dice of stings, times two', [...HURT('The nettles: two dice, times two', 2, 'the nettles', 2), to(83)]], ['Backtrack to 9', 9]));
-def(83, once('gkey', item('golden key')), note('Under a table in the ruin: a gold-coloured key, very oddly designed.'), to(9));
+def(83, once('gkey', item('golden key')), note('Under a table in the ruin: a gold-colored key, very oddly designed.'), to(9));
 def(36, note('The road twists and turns to a signpost: GROTT\u2019S TOMB, and a cliff face with four entrances: a dead-end passage, a gloomy passage to a door, an open chamber with sealed double doors, and a single door in the rock.'), ENT('Grott\u2019s Tomb.'));
 
 /* the four entrances */
@@ -124,7 +124,7 @@ def(94, note('A flash of magical lightning: a granite demon climbs off its pedes
 def(104, note('Under where the statue stood: a trapdoor, and narrow steps down.'), ch('The trapdoor.', ['Descend the steps, to 120', 120], ['Back through the secret door to the Fish Temple: draw back the curtain, at 99', 99], ['A closer look at the murals, at 114', 114], ['Examine the chest, at 133', 133, '!f:crabDead'], ['Try swimming back', [SWIM(104, 59)]]));
 def(120, note('A damp corridor due south; a broken door east into a looted storeroom.'), ch('The storeroom.', ['Search it, at 110', 110], ['Continue along the corridor, to 134', 134]));
 def(110, note('Nothing but broken rubbish.'), to(134));
-def(134, note('Blue-green mould spreads over the eastern wall; another looted storeroom west.'), ch('The mould corridor.', ['Search the storeroom, at 146', 146], ['Taste the mould, at 158', 158], ['Continue south, to 167', 167]));
+def(134, note('Blue-green mold spreads over the eastern wall; another looted storeroom west.'), ch('The mold corridor.', ['Search the storeroom, at 146', 146], ['Taste the mold, at 158', 158], ['Continue south, to 167', 167]));
 def(146, note('Nothing but broken rubbish.'), to(167));
 def(158, once('penicillin', flag('penicillin'), roll('The intelligent penicillin: two dice of LIFE POINTS back', 2, [], {heal:true, why:'the intelligent penicillin', luck:false})), note('From now on it restores two dice of LIFE POINTS at the end of every fight (not for falls, traps or other silliness).'), ch('Onward.', ['Search the junk room, at 146', 146], ['Continue south, to 167', 167]));
 def(167, note('Another looted storeroom west.'), ch('The storeroom.', ['Search it, at 175', 175], ['Continue south, to 186', 186]));

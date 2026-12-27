@@ -12,7 +12,7 @@ const stuck = {}, errs = {}, ends = {}, seen = new Set();
 const S = process.argv[5] && process.argv[5] !== 'all' ? process.argv[5].split(',') : Object.keys(bk.S);
 const skip = ['qquit','qagain','qrewind','qrule','qnew','qstart','qaim','qtgt','qwpn'];
 const rare = {qpot:0.8, qsalve:0.8, qsleep:0.9, qheal:0.8, qring:0.8, qtele:0.97, qduck:0.5, qflee:0.5, qsecretno:0.3};
-const SECRETS = (process.env.SECRETS || (key === 'gq7' ? '204' : key === 'gq6' ? '13,24,134' : key === 'gq5' ? '43,51,62,88,9,167' : key === 'gq4' ? '187,11,50' : key === 'gq3' ? '44,16' : '61,102,17,119')).split(',');
+const SECRETS = (process.env.SECRETS || (key === 'gq8' ? '70,75,100,174,190,227' : key === 'gq7' ? '204' : key === 'gq6' ? '13,24,134' : key === 'gq5' ? '43,51,62,88,9,167' : key === 'gq4' ? '187,11,50' : key === 'gq3' ? '44,16' : '61,102,17,119')).split(',');
 function walk(sec, n){
   const c = {name: 'Pip', book: bk.title, sys: 'gq'};
   G.A.qnew(c);

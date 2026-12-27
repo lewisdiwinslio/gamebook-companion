@@ -869,7 +869,7 @@ for (X,gk),g in sorted(GRP.items(),key=lambda kv:(-len(kv[1]['Y']),kv[0][0])):
     Y=g['Y'][0]
     if gk[0] in ('plan','out'):
         t=[ttl for (p1,p2,ttl,pre) in INS if pre==gk[1]][0]
-        t=re.sub(r'^Plan of (the )?','',t); label=('to ' if gk[0]=='plan' else 'out of ')+lc(t)
+        t=re.sub(r'^Plan of (the )?','',t); t=re.sub(r'\s*\((the )?maps? at [^)]*\)$','',t); label=('to ' if gk[0]=='plan' else 'out of ')+lc(t)
     else: label=ename(Y)
     sv=exit_end(X,Y,label,free=(gk[0]=='out'))
     if sv: items.append({'k':'j','z':5,'e':sorted(set(g['e'])),'m':'<g class="lm-ex">'+sv+'</g>'})

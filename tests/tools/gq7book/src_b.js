@@ -107,7 +107,7 @@ def(221, note('The skull was animated by a magical scroll; on its back, a crypti
   secret('If you have decoded the scroll, turn to the section it gives', 204, [note('Back to the Statue Chamber.'), STATUE]));
 
 /* Grott the Hoddle */
-def(204, note('The whole west wall slides back: a vast treasure room, and a jewelled golden casket. And Grott the Hoddle, a thousand years undead, with two pet Flying Wyrms.'), fn('odeCheck'),
+def(204, note('The whole west wall slides back: a vast treasure room, and a jeweled golden casket. And Grott the Hoddle, a thousand years undead, with two pet Flying Wyrms.'), fn('odeCheck'),
   fight([1, 2].map(i => ({n:`Flying Wyrm ${i}`, lp:15, hit:6, dmg:2, id:'fwyrm' + i})), {fr:false, you:{hit:7}, note:'15 LIFE POINTS each, strike on 6, +2; you need 7 or more to hit them, even with EJ.', win:[fight([{n:'Grott the Hoddle', lp:25, hit:5, dmg:3, id:'grott1', grott:true, hum:true, sex:'m'}], {fr:false, grott:true, note:'25 LIFE POINTS, hits on 5, +3 with his dirty fingernails, and every spell of the first and second Spell Books (see the ruling).', win:222})]}));
 def(222, note('Grott resurrects himself as you step towards the hoard.'), fight([{n:'Grott the Hoddle', lp:25, hit:5, dmg:3, id:'grott2', grott:true, hum:true, sex:'m'}], {fr:false, grott:true, note:'Another 25 LIFE POINTS, with his fighting and spells as before.', win:209}));
 def(209, note('He\u2019s getting up again! His spell power seems to have run out.'), fight([{n:'Grott the Hoddle', lp:25, hit:5, dmg:3, id:'grott3', grott:true, noSpells:true, hum:true, sex:'m'}], {fr:false, grott:true, note:'Another 25 LIFE POINTS; no spells now.', win:224}));
@@ -115,7 +115,7 @@ def(224, note('This time Grott stays knackered. A tunnel north marked SECRET EXI
 
 /* the Dreamtime (pages 188 to 190): only when you decide to SLEEP */
 def('d2', lp(-1, 'undue excitement'), gold(100, 'the Lost Treasure of Llandudno'), note('The Lost Treasure of Llandudno.'), WAKE);
-def('d3', note('Sinking to the molten centre of the earth.'), roll('One die: under 4 and you come out in China', 1, [[1, 3, [note('You wake in China, no worse for wear.')]], [4, 6, [die('Stuck in the centre of the earth.')]]], {luck:false}), WAKE);
+def('d3', note('Sinking to the molten center of the earth.'), roll('One die: under 4 and you come out in China', 1, [[1, 3, [note('You wake in China, no worse for wear.')]], [4, 6, [die('Stuck in the center of the earth.')]]], {luck:false}), WAKE);
 def('d4', note('Unknown fruit in a lush jungle.'), roll('How many fruit: one die', 1, [], {k:'fruit', luck:false}), fn('fruit'), WAKE);
 def('d5', note('An enraged Rubik Cube in an octagon.'), fight([{n:'Rubik Cube', lp:25, hit:5, dmg:2}], {fr:false, you:{hit:6, noWeapons:true}, note:'25 LIFE POINTS, hits on 5, +2. Without EJ you hit on 6, dice damage only.', win:WAKE}));
 def('d6', note('Feet on backwards, running into a manticore\u2019s mouth.'), ...HURT('Two dice, doubled', 2, 'the manticore', 2), WAKE);
