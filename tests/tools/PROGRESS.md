@@ -505,6 +505,6 @@ Standard FF; one potion with one measure (potDoses:1); eat any time (eatAny:4); 
 - Map labels: checked in the app's real fonts; ~280 labels moved back inside their plans, 10 maps redrawn so no plan
   box lies over another, compass or scale bar moved clear of plans on 18 maps.
 - Bad text: GQ3 Minch room from 142, GQ4/5 "null" in the fight log, House of Hell "Section NaN", and four guards against
-  impossible states (CR3 beast and mutineers, Trial of Champions grubs, Spellbreaker battle strength).
+  impossible states (CR3 beast and mutineers, Eye of the Dragon grubs, Knights of Doom battle strength).
 - Gate: real map fonts, label frames, plan overlaps, labels in their own plan, bad text in every engine.
 - Sources for FF2, FF9, FF10 and LW1 copied into the repo.
