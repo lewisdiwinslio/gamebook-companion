@@ -100,3 +100,14 @@ The browser walk-through on a computer screen and the full page-by-page read-thr
 ## Readability
 - Text on the page background must read in every book's colors (check the Fighting Fantasy dark green and the
   Sorcery! night theme); put such text on a panel.
+
+## Added 2026-12-27
+- American spelling on screen: us.js turns British spellings into American ones in everything the app shows, map labels
+  included, and keeps names from the books as printed (Greystaff, Harbour Street, the Green Sceptre, book titles). New
+  words go in its list; internal names in the guides stay as they are so saved games keep working.
+- Map labels are measured in the app's own fonts (IM Fell English, in tests/fonts): no label may cross the frame of a
+  plan, no plan box may lie over another, every label stays in the plan its place is in, and the compass and scale bar
+  stay clear of the plans (tests/maps/finish.sh after any map is drawn or redrawn).
+- No card may show "undefined", "NaN", "null" or "[object Object]" (gate step 3i, every engine).
+- Lone Wolf books are the Project Aon editions: "Your book" opens the section on projectaon.org.
+- Every guide's source files live in the repo under tests/tools.

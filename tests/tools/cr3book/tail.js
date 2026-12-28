@@ -63,7 +63,7 @@ const FN = {
   beastStart(c, st, H){ const F = H.F(c); F.beastN = st.n; F['beast' + st.n] = true; F.honMark = H.num(c.hon); H.say(c, `Beast number ${st.n}. Your Honor now: ${c.hon}.`); },
   beastWon(c, st, H){ const F = H.F(c); F.beastsWon = H.num(F.beastsWon) + 1; const p = BEAST[F.beastN]; if(p){ H.inv(c).push(p); H.say(c, `You hold the ${p}.`); } },
   honRestore(c, st, H){ const F = H.F(c); if(F.honMark != null){ c.hon = F.honMark; F.honLock = c.hon === 0 && F.honLock; H.say(c, `Your Honor is restored to ${c.hon}.`); delete F.honMark; } },
-  beastLost(c, st, H){ const F = H.F(c); FN.honRestore(c, st, H); H.setSh(c, H.num(F.beastN), `failing against beast number ${F.beastN}`); },
+  beastLost(c, st, H){ const F = H.F(c); FN.honRestore(c, st, H); H.setSh(c, H.num(F.beastN), F.beastN ? `failing against beast number ${F.beastN}` : `failing against the beast`); },
   dropPlaques(c, st, H){ c.inv = H.inv(c).filter(x => !PLAQUES.includes(x)); },
   /* the dice games: the Golden Fleece (401) and Markos' Phoenician rules (106) */
   gameItems(c, H){ return (H.F(c).gameItems || []).filter(n => n === 'Achaian sword' ? H.weap(c).some(w => w.n === n) : H.has(c, n)); },
@@ -95,7 +95,7 @@ const FN = {
   /* 515: the mutineers below deck */
   mutineers(c, st, H){ const n = 10 - H.num(H.F(c).mutRoll); if(n <= 0){ H.say(c, 'No mutineer is left to fight you.'); return [{t:'goto', to:'348'}]; }
     return [{t:'fight', foes:Array.from({length:n}, (_, i) => ({n:`Mutineer ${i + 1} (knife)`, m:5, p:10, human:true})), zeus:'74', atSW:'348', surrender:'249', surrRaw:true,
-      note:`You must fight ${n} mutineer${n > 1 ? 's' : ''} (10 less your roll of ${H.F(c).mutRoll}): each Might 4, Protection 10, with a knife (Might 1). You may not retreat.`}]; },
+      note:`You must fight ${n} mutineer${n > 1 ? 's' : ''}${H.F(c).mutRoll != null ? ` (10 less your roll of ${H.F(c).mutRoll})` : ''}: each Might 4, Protection 10, with a knife (Might 1). You may not retreat.`}]; },
   /* 454: the fight on the cart */
   cartStart(c, st, H){ H.F(c).cart = {rnd:1, turn:'you'}; },
   /* the boat-race (435) */

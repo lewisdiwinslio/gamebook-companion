@@ -430,7 +430,7 @@ const fnx = {
     return [to(y > e ? 209 : e > y ? 220 : 344)]; }
 };
 const WLIKE = ['Sommerswerd', 'Magic Spear', 'Bone Sword'];
-const book0 = {id:'lw:4', sys:'lw', title:'The Chasm of Doom', series:'Lone Wolf', start:'start', S, fn:fnx, discCount:5,
+const book0 = {id:'lw:4', sys:'lw', aon:'04tcod', title:'The Chasm of Doom', series:'Lone Wolf', start:'start', S, fn:fnx, discCount:5,
   kit:{wpns:[], special:['Map of the Southlands', 'Badge of Rank'], inv:[], meals:0, gold0:10}, armoury:ARMOURY,
   carry:{pack:'reset', note:'Your Combat Skill, Endurance, Kai Disciplines, Weapons and Special Items carry over (not Backpack Items or Meals). In Holmgard you are given a Map of the Southlands, a Badge of Rank and a pouch of gold.'},
   oneOf:['Onyx Medallion', 'Scroll', 'Dagger of Vashna', 'Badge of Rank', 'Map of the Southlands'],

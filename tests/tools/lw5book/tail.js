@@ -49,7 +49,7 @@ const fnx = {
     return [ch(st.q || 'What will you buy?', ...o)]; }
 };
 const WLIKE = ['Sommerswerd', 'Magic Spear', 'Bone Sword', 'Jewelled Mace'];
-const book0 = {id:'lw:5', sys:'lw', title:'Shadow on the Sand', series:'Lone Wolf', start:'start', S, fn:fnx, discCount:5,
+const book0 = {id:'lw:5', sys:'lw', aon:'05sots', title:'Shadow on the Sand', series:'Lone Wolf', start:'start', S, fn:fnx, discCount:5,
   kit:{wpns:[], special:['Map of Vassagonia'], inv:[], meals:0, gold0:10}, armoury:ARMOURY,
   carry:{pack:'reset', note:'Your Combat Skill, Endurance, Kai Disciplines, Weapons and Special Items carry over (not Backpack Items or Meals). In Holmgard you are given a map of the desert empire and a pouch of gold.'},
   oneOf:['Map of Vassagonia', 'Copper Key', 'Gaoler\'s Keys', 'Herb Pad', 'Black Sash', 'Brass Whistle', 'Black Crystal Cube', 'Book of the Magnakai'],

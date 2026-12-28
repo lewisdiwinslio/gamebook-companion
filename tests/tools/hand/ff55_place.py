@@ -121,7 +121,7 @@ group('g_',-16.4,-5.2,2.2,1.7,[
  ('basement','The flooded basement',(1.6,2.6),'poolx','157 51 108 167 274'),
 ])
 # ---------------- the Flintskin village (plan)
-group('f_',-5.4,-9.6,2.0,1.1,[
+group('f_',-4.8,-9.6,2.0,1.1,[
  ('square','The pole in the village square',(2.0,1.0),'poles','316 37 63 160 101 112 191 129 238 256 230 243 300 31 376'),
  ('elders','The elders’ hut',(3.4,1.0),'hut','352 105 46 180 322 400 120 194'),
  ('outside','Outside the elders’ hut',(3.4,2.2),'hut','360'),

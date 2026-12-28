@@ -9,7 +9,7 @@ const B = () => window.BOOKS || {};
 const book = c => c.g && B()[c.g.book];
 const clone = o => JSON.parse(JSON.stringify(o));
 const norm = s => String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
-const say = (c, t) => { c.g.log.unshift(t); c.g.log = c.g.log.slice(0, 80); };
+const say = (c, t) => { if(t == null || t === '') return; c.g.log.unshift(t); c.g.log = c.g.log.slice(0, 80); };
 const d6 = () => rnd(6), roll = n => Array.from({length:n}, d6), sum = a => a.reduce((x, y) => x + y, 0);
 const IDLE = [[5,2],[3,6],[4,1],[6,3],[2,5],[1,4]];
 const PIPS = {1:[[50,50]],2:[[29,29],[71,71]],3:[[28,28],[50,50],[72,72]],4:[[29,29],[71,29],[29,71],[71,71]],5:[[28,28],[72,28],[50,50],[28,72],[72,72]],6:[[30,26],[70,26],[30,50],[70,50],[30,74],[70,74]]};
@@ -245,7 +245,7 @@ function strikeAt(c, st, x, d, extra){ const f = c.g.fight, tot = sum(d) + num((
   const bkD = book(c); if(bkD && bkD.myDmg){ const r2 = bkD.myDmg(c, st, x, dm, raw, H); if(r2 != null){ f.last2 = r2.note || ''; dm = r2.dm; } }
   x.lp = Math.max(0, x.lp - dm); f.last = `You roll ${tot}: a hit for ${raw}${x.arm ? `, less ${x.arm} for armor` : ''}: ${x.n} loses ${dm} (${x.lp} left)${x.lp <= (x.koAt != null ? x.koAt : 5) ? (x.lp <= 0 ? ', dead' : ', knocked out') : ''}.${f.last2 ? ' ' + f.last2 : ''}`; f.last2 = ''; }
 const spEx = (c, x) => { const bk = book(c); return bk && bk.spellExtra ? num(bk.spellExtra(c, x, H)) : 0; };
-function afterYou(c, st){ const f = c.g.fight; say(c, f.last); f.queue.shift(); { const bkS = book(c); if(bkS && bkS.afterStrike) bkS.afterStrike(c, st, f, 'you', H); } if(num(c.lp) <= 0) return fightEnd(c, st, false); if(!live(f).length || (st.winLeft != null && live(f).length <= st.winLeft) || (st.lossTo && f.list.some(x => x.lp0 - x.lp >= st.lossTo))) return fightEnd(c, st, true); nextTurn(c, st); }
+function afterYou(c, st){ const f = c.g.fight; if(f.last !== c.g.log[0]) say(c, f.last); f.queue.shift(); { const bkS = book(c); if(bkS && bkS.afterStrike) bkS.afterStrike(c, st, f, 'you', H); } if(num(c.lp) <= 0) return fightEnd(c, st, false); if(!live(f).length || (st.winLeft != null && live(f).length <= st.winLeft) || (st.lossTo && f.list.some(x => x.lp0 - x.lp >= st.lossTo))) return fightEnd(c, st, true); nextTurn(c, st); }
 function target(c){ const f = c.g.fight, L_ = live(f); return L_.find(x => x.i === f.tgt) || L_[0]; }
 function foeStrike(c, st, x, d){ const f = c.g.fight; let tot = sum(d); { const bkA_ = book(c); if(bkA_ && bkA_.foeAdd) tot += num(bkA_.foeAdd(c, st, x, f, H, d)); }
   if(f.tank && f.tank.lp > 0){ const T = f.tank; if(tot < x.hit){ f.last = `${x.n} rolls ${tot}: it misses ${T.n}.`; return; } let dmT = tot - x.hit + num(x.dmg) + (x.flat ? x.flat - (tot - x.hit) : 0); dmT = Math.max(0, dmT);
@@ -437,8 +437,8 @@ const Acts = {
     if(luck(c) && !f.luckAsk){ const need = myNeed(c, st), tot = sum(d); f.luckDice = d; f.luckAsk = true; f.last = `You roll ${tot}${tot < need ? ` (a miss: ${need} needed)` : ''}.`; return; }
     strikeAt(c, st, x, d); afterYou(c, st); },
   qally(c){ const st = cur(c), f = c.g && c.g.fight; if(!st || !f || !/^ally/.test(String(f.queue[0]))) return; const bk = book(c); if(!bk || !bk.allyStrike) return; const x = target(c); if(!x) return; bk.allyStrike(c, st, f, f.queue[0], x, H); afterYou(c, st); },
-  qask(c){ const st = cur(c), f = c.g && c.g.fight, bk = book(c); if(!st || !f || !f.ask || !bk || !bk.askRes) return; const A_ = f.ask, d = roll(A_.n || 2), v = sum(d); rec(A_.q, d, 6, 0, A_.hint || ''); f.ask = null; const r = bk.askRes(c, st, f, A_, v, d, H); if(r === 'dead'){ return fightEnd(c, st, false); } if(r === 'turn') return afterYou(c, st); if(r === 'win') return fightEnd(c, st, true); if(!live(f).length) return fightEnd(c, st, true); },
-  qbkf(c, v){ const st = cur(c), f = c.g && c.g.fight, bk = book(c); if(!st || !f || !bk || !bk.FA || !bk.FA[v]) return; const r = bk.FA[v](c, st, f, H); if(r === 'turn') return afterYou(c, st); if(r === 'win') return fightEnd(c, st, true); if(r === 'flee') return; },
+  qask(c){ const st = cur(c), f = c.g && c.g.fight, bk = book(c); if(!st || !f || !f.ask || !bk || !bk.askRes) return; const A_ = f.ask, d = roll(A_.n || 2), v = sum(d); rec(A_.q, d, 6, 0, A_.hint || ''); f.ask = null; f.last = null; const r = bk.askRes(c, st, f, A_, v, d, H); if(r === 'dead'){ return fightEnd(c, st, false); } if(r === 'turn') return afterYou(c, st); if(r === 'win') return fightEnd(c, st, true); if(!live(f).length) return fightEnd(c, st, true); },
+  qbkf(c, v){ const st = cur(c), f = c.g && c.g.fight, bk = book(c); if(!st || !f || !bk || !bk.FA || !bk.FA[v]) return; f.last = null; const r = bk.FA[v](c, st, f, H); if(r === 'turn') return afterYou(c, st); if(r === 'win') return fightEnd(c, st, true); if(r === 'flee') return; if(c.g.fight === f && !live(f).length) return fightEnd(c, st, true); },
   qbks(c, v){ const bk = book(c); if(!c.g || c.g.over || !bk || !bk.SA || !bk.SA[v]) return; const r = bk.SA[v](c, H); if(Array.isArray(r)){ c.g.q.unshift(...r); markWait(r); run(c); } },
   qres(c){ const st = cur(c), f = c.g && c.g.fight, bk = book(c); if(!f || !f.resAsk) return; f.resAsk = false; const ok = bk.resRoll(c, H); if(ok){ f.last = 'The Resurrection Spell works: you rise with all your LIFE POINTS and fight on.'; nextTurn(c, st); } else if(bk.canRes(c, H)) f.resAsk = true; else { c.g.noRes = true; fightEnd(c, st, false); } },
   qresno(c){ const st = cur(c), f = c.g && c.g.fight; if(!f || !f.resAsk) return; f.resAsk = false; c.g.noRes = true; fightEnd(c, st, false); },

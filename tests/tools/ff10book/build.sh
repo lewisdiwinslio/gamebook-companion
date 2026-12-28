@@ -1,0 +1,1 @@
+cd "$(dirname "$0")" && cat head.js d1.js d2.js d3.js pg.js tail.js > /home/claude/gamebook/books/ff10.js && node /home/claude/gamebook-companion/tests/tools/readthrough/desc.js /home/claude/gamebook/books/ff10.js ff10 /tmp/hoh/desc.json >/dev/null && cd /tmp/hoh && rm -f sh/* && python3 rt.py /tmp/hoh desc.json 1 400 sh/s

@@ -100,7 +100,7 @@ group('d_',1.0,35.0,1.45,1.45,[
  ('crater','Vulcan\u2019s crater',(1.2,8.0),'sulph',[107,29,144]),
 ])
 # ---------------- Shipwreck Isle
-group('s_',22.4,35.0,1.45,1.45,[
+group('s_',23.6,35.0,1.45,1.45,[
  ('beach','The white sand beach',(0.0,6.0),'shore',[39,159]),
  ('mansion','The mansion by the shore',(-0.6,9.6),'bighouse',[51,96,78]),
  ('castle','The castle on the hill, a haunted ruin',(5.0,1.2),'ruin',[61,126,84,173]),
@@ -112,7 +112,7 @@ group('s_',22.4,35.0,1.45,1.45,[
  ('cell','The darkened cell',(3.0,11.8),'jail',[114]),
 ])
 # ---------------- the cottage (Plan 2)
-group('c_',39.6,35.6,1.9,1.9,[
+group('c_',42.0,35.6,1.9,1.9,[
  ('106','106: the kitchens',(0.4,2.6),'hkitchen',[106]),
  ('149','149: the dining room',(2.4,0.8),'htable',[149,174]),
  ('138','138: the living room',(6.0,0.8),'roomx',[138]),
@@ -127,7 +127,7 @@ group('c_',39.6,35.6,1.9,1.9,[
  ('up','Upstairs (98): the King\u2019s Bedchamber',(5.8,4.2),'hbed',[98,197]),
 ])
 # ---------------- Maiden Call
-group('n_',58.6,35.0,1.45,1.45,[
+group('n_',60.6,35.0,1.45,1.45,[
  ('shore','The harbor, and the singing',(4.0,10.0),'jetty',[111,116]),
  ('south','The south coast',(4.0,7.6),'shore',[127]),
  ('north','The trees of the two little birds (north)',(4.0,2.4),'woods',[81,99,157,181]),
@@ -136,7 +136,7 @@ group('n_',58.6,35.0,1.45,1.45,[
  ('east','The great stone head (east)',(8.0,5.0),'statue',[170,178,186,202]),
 ])
 # ---------------- Lost Island
-group('l_',74.6,35.0,1.5,1.5,[
+group('l_',77.4,35.0,1.5,1.5,[
  ('corr','The giant corridor of green arrows',(0.0,2.0),'hhall',[153]),
  ('left','The left-hand tunnel',(0.0,4.6),'hdark',[119]),
  ('dark','The magical darkness',(2.8,5.6),'dark',[192,187]),

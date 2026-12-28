@@ -393,7 +393,7 @@ const fnx = {
   /* 347: as many Torches as you can carry, one Backpack place each */
   torches(c, s, h){ return [ch('Torches in the chest (each takes one Backpack place).', ['Take a Torch', [item('Torch'), fn('torches')]], ['That is enough', []])]; }
 };
-const book0 = {id:'lw:1', sys:'lw', title:'Flight from the Dark', series:'Lone Wolf', start:'start', S, fn:fnx, rulings:[], discCount:5,
+const book0 = {id:'lw:1', sys:'lw', aon:'01fftd', title:'Flight from the Dark', series:'Lone Wolf', start:'start', S, fn:fnx, rulings:[], discCount:5,
   kit:{wpns:['Axe'], special:['Map of Sommerlund'], inv:[], meals:1, gold0:0}, findTable:FIND,
   startLine:'The monastery lies in ruins. You set out for Holmgard.',
   next:'lw2',

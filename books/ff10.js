@@ -478,7 +478,7 @@ const fnx = {
     if(ok){ h.chg(c, 'st', 2, {why:'Lucky: you put out the flame'}); return null; }
     h.chg(c, 'st', -2, {why:'Unlucky: the flame burns you'}); return num(c.st) <= 0 ? 'dead' : null; },
   /* the old woman's hint: under the cellar stairs, deduct 10 from the section you are on */
-  sub10(c, s, h){ const n = +c.g.sec, t = SUB10[n];
+  sub10(c, s, h){ const n = parseInt(c.g.sec, 10), t = SUB10[n];
     if(t) return [call(t)];
     return [note(`Section ${n - 10} does not follow on from here: you find no secret door.`)]; }
 };

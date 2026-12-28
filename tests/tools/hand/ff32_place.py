@@ -132,7 +132,7 @@ COAST=[_s(q) for q in COAST]
 RIVERS=[([_s(q) for q in r],w*SC) for r,w in RIVERS]
 REGIONS=[(n,[_s(q) for q in pts]) for n,pts in REGIONS]
 REGION_LABELS=[(n,round(x*SC,3),round(y*SC,3),a,k) for n,x,y,a,k in REGION_LABELS]
-INSETS=[(UU(-0.8,0)[0],UU(0,-0.8)[1],UU(4.8,0)[0],UU(0,3.8)[1],'Beneath the mountain','u_'),(AA(-0.8,0)[0],AA(0,-0.7)[1],AA(5.4,0)[0],AA(0,5.2)[1],'The Abyss','a_')]
+INSETS=[(UU(-0.8,0)[0],UU(0,-0.8)[1],UU(4.8,0)[0],UU(0,3.8)[1],'Beneath the mountain','u_'),(AA(-0.8,0)[0],AA(0,-0.55)[1],AA(5.4,0)[0],AA(0,5.2)[1],'The Abyss','a_')]
 EXTENT=[(-3.8,LANDH+0.3),(AA(5.6,0)[0],-6.8)]
 def build_secs(key):
     import json

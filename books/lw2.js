@@ -444,7 +444,7 @@ const fnx = {
     const [p1, p2, me] = F.ph; if(me > p1 && me > p2){ c.gold = Math.min(50, +c.gold + 6); h.say(c, `You beat them both and win 6 Gold Crowns (${c.gold}).`); } else { c.gold = Math.max(0, +c.gold - 3); h.say(c, `You do not beat them both and lose 3 Gold Crowns (${c.gold}).`); }
     F.ph = []; return [fn('portholes')]; }
 };
-const book0 = {id:'lw:2', sys:'lw', title:'Fire on the Water', series:'Lone Wolf', start:'start', S, fn:fnx, discCount:5,
+const book0 = {id:'lw:2', sys:'lw', aon:'02fotw', title:'Fire on the Water', series:'Lone Wolf', start:'start', S, fn:fnx, discCount:5,
   kit:{wpns:[], special:['Seal of Hammerdal'], inv:[], meals:0, gold0:10}, armoury:ARMOURY,
   carry:{pack:'reset', note:'Your Combat Skill, Endurance, Kai Disciplines, Weapons and Special Items carry over (not Backpack Items or Meals). The King gives you the Seal of Hammerdal and Captain D\'Val a pouch of gold.'},
   rulings:[{k:'r290', q:'Section 290: you use Hunting instead of eating the food sent up. Do you still lose 3 Endurance for missing a Meal?', why:'Gorn Cove is in the Wildlands, where Hunting cannot find food; the footnote to 314 says this depends on how strictly you read the text.', a:'Yes: lose 3 Endurance (strict)', b:'No: Hunting covers it'},{k:'r194', q:'Section 194: what do the fishermen steal while you lie senseless?', why:'The Project Aon text says your gold, Backpack, Weapons and all Special Items; the Mongoose edition says only your Weapons and the Seal of Hammerdal.', a:'Everything (Project Aon text)', b:'Only your Weapons and the Seal (Mongoose edition)'}],

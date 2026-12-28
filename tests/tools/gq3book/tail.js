@@ -129,8 +129,9 @@ const FN = {
     return [ch('An invisible wizard, and a fireball past your ear. He takes only a magical item as a bribe.', ...o)]; },
   wizBribe(c, st, H){ const i = c.inv.indexOf(st.x); if(i >= 0) c.inv.splice(i, 1); H.say(c, `You offer ${st.x}.`);
     return [roll('The bribe: 8 or more and he accepts', 2, [[2, 7, [note('Refused, and your item is gone.'), fn('wizard')]], [8, 12, [note('He accepts and fades away.'), ch('Out of 113.', ['The southern door to 102', 102], ['The southern door to 87', 87])]]])]; },
-  minches(c, st, H){ const prev = String(c.g.prev || '87'), from = DOORS102[prev] || 'w', o = [];
-    for(const [s_, d] of Object.entries(DOORS102)){ if(s_ === prev) continue; const n = SQ102[from + '|' + d];
+  minches(c, st, H){ const prev = String(c.g.prev || '87'), from = DOORS102[prev === '142' ? '113' : prev] || 'w', o = [];
+    // 142 is the vast room of 113 after the Invisible Wizard falls, so from there you come in by 113's door
+    for(const [s_, d] of Object.entries(DOORS102)){ if(s_ === prev || d === from) continue; const n = SQ102[from + '|' + d];
       o.push([`Cross to the door to ${s_}: ${n} squares${H.has(c, 'Minch charm') ? ' (your Minch charm keeps them away)' : ', a die roll for each'}`, H.has(c, 'Minch charm') ? [to(s_)] : [fn('minchRun', {k:n, to:s_})]]); }
     o.push([`Back to ${prev}, slamming the door`, [to(prev)]]);
     return [ch('Several thousand friendly Minches, moving towards you.', ...o)]; },

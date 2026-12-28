@@ -29,7 +29,7 @@ const fnx = {
   lose258(c, s, h){ const n = Math.max(0, +h.F(c).b258 || 0); return n ? [ep(-n, 'the cursed Bracelet')] : [note('You lose no Endurance.')]; }
 };
 const WLIKE = ['Sommerswerd', 'Magic Spear', 'Bone Sword'];
-const book0 = {id:'lw:3', sys:'lw', title:'The Caverns of Kalte', series:'Lone Wolf', start:'start', S, fn:fnx, discCount:5,
+const book0 = {id:'lw:3', sys:'lw', aon:'03tcok', title:'The Caverns of Kalte', series:'Lone Wolf', start:'start', S, fn:fnx, discCount:5,
   kit:{wpns:[], special:['Map of Kalte'], inv:[], meals:0, gold0:10}, armoury:ARMOURY,
   carry:{pack:'reset', note:'Your Combat Skill, Endurance, Kai Disciplines, Weapons and Special Items carry over (not Backpack Items or Meals). At Anskaven you are given winter clothes, a Map of Kalte and a pouch of gold.'},
   /* one of each is enough to carry */

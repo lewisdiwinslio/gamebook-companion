@@ -531,7 +531,7 @@ const fnx = {
   battle(c, s, h){ return [dz('b1', '2d6', `Engage in Battle: roll two dice for your army (Battle Strength ${num(F0(c).bsYou)})`), dz('b2', '2d6', `Roll two dice for the Beast Men (Battle Strength ${num(F0(c).bsThem)})`), fT('battle2', s, ['207', '149', String(s.adv), String(s.dis)])]; },
   battle2(c, s, h){ const F = F0(c), a = num(F.b1) + num(F.bsYou), b = num(F.b2) + num(F.bsThem); h.say(c, `Your army ${a}, the Beast Men ${b}.`);
     if(a === b){ F.bsYou = num(F.bsYou) - 1; F.bsThem = num(F.bsThem) - 1; h.say(c, 'A tie: both sides lose 1.'); if(F.bsYou <= 0) return [to(207)]; if(F.bsThem <= 2) return [to(149)]; return [fn('battle', s)]; }
-    if(a > b) F.bsThem = num(F.bsThem) - 2; else F.bsYou = num(F.bsYou) - 2; h.say(c, `Battle Strength: yours ${F.bsYou}, theirs ${F.bsThem}.`);
+    if(a > b) F.bsThem = num(F.bsThem) - 2; else F.bsYou = num(F.bsYou) - 2; h.say(c, `Battle Strength: yours ${num(F.bsYou)}, theirs ${num(F.bsThem)}.`);
     if(F.bsYou <= 0) return [to(207)]; if(F.bsThem <= 2) return [to(149)]; return [to(a > b ? s.adv : s.dis)]; },
   army35(c, s, h){ const F = F0(c); delete F.varenSoldiers; F.bsYou = num(F.bsYou) - 4; if(!F.stronn && !F.assartArmy && !F.carass) return [end('dead', 'Lord Varen’s soldiers turn on you: greatly outnumbered, you soon fall.')];
     return [fight0(foe('Soldier', 7, 7), {rounds:4, after:[to(207)], win:[to(302)], note:'If the battle lasts more than four Attack Rounds, turn to 207.'})]; },

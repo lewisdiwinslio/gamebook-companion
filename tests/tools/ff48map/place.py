@@ -56,7 +56,7 @@ group('k_',KX,KY,KS,KS,[
  ('hut','The stone hut outside the village',(8.6,6.8),'hut','35 118 129 234 181'),
 ])
 # ---------------- Blackhaven: the streets, laid out as a plan of blocks; the river runs down the east side
-BX,BY,BS=2.0,50.0,2.0
+BX,BY,BS=2.0,51.0,2.0
 group('b_',BX,BY,BS,BS,[
  ('attic','Silas Entador\u2019s attic',(3.2,0.0),'roomx','87 167 379 268'),
  ('malt','Malt Lane: the tenement stairs',(5.8,1.2),'house','207 184 353 146 297 239 324 9 46 398'),
@@ -164,7 +164,7 @@ group('c_',CX,CY,CS,CS,[
 ])
 pt('jc',CX,CY,CS,CS,4.6,4.4)
 # ---------------- Weathern Mill above the shanty town
-MX,MY,MS=49.0,64.0,1.7
+MX,MY,MS=49.9,64.0,1.7
 group('m_',MX,MY,MS,MS,[
  ('ground','The ground floor',(3.2,2.2),'hhay','39'),
  ('loft','The loft',(3.2,0.0),'roomx','201 16 111 214 4 308 350 293 165'),

@@ -1,0 +1,60 @@
+# Caverns of the Snow Witch (ff9) work in progress
+- Pages: /tmp/csw/p-001..244.png (spreads split), OCR done, asg.json complete (400), secs.json, show.py, pv.py (page viewer), crop needs /tmp/coc/crop.py adapted (paths).
+- Rules: standard FF; sword, leather armor, backpack, 10 Provisions (4 Stamina each), one potion (Skill/Strength/Fortune). Background p-024..026 → turn to 1.
+- Defs: /tmp/csw/w/d1.js (1-60), d2.js (61-120) drafted from OCR; NOT yet image-checked. Next: 121-400, head.js (I items: stick, garlic, hammer, dagger, fish, candle, horn, flute, shield, spear, egg, sling, discSq/discCi/discSt...), tail.js fns: skRoll{y,n,q}, cureFrost, losePack, cave74{done}, ashRoll{y,n}, goblinDaggers, gas(onRound); tests: silver, disc, shield, sk>10.
+- Suspect: 392 used by both 113 (star disc) and 77 (spear) — check images.
+- Engine: sorg.js has youDice, foeFixed, spellPick (from ff2).
+- Artifact now 1797917799-0612 (after ff2).
+- d3.js (121-180) drafted.
+- d4.js (181-240) drafted. TODO: 235 Sentinel stats (OCR lost; check image), 219 Yeti stamina (OCR 'Q' maybe 9), 143 Ice Demon skill 9?, 108 Ice Demon skill unknown.
+- d5.js (241-300). Suspect: 112 attack→122? (288 'attack him' →122 in OCR; I used 112) check; 152 circle→292 likely 291; 289 drink→458 OCR → 158.
+- d6 (301-360). 352 OCR is sling-miss text?? (shows Frost Giant sling) — conflicts: 305 slay→352 seems wrong; check images. 315 hide target 58 assumed. 321 sword thrown later at 254.
+- d7 (361-400) drafted; all 400 drafted. Next: head.js + tail.js, build, read-through sheets (/tmp/hoh/rt.py with ORD range to 245), fix. 388 white→11 assumed (OCR 14). 101 should set f:red. 225 sets frost arm (f:frostArm). Frostbite skill tracked F.frost for cureFrost (24).
+- built books/ff9.js, script tag added, sheets in /tmp/csw/sh (s00..). Read-through in progress; fixes via /tmp/csw/fix.py 'SEC|old|new'.
+- read-through: sheets s00-s07 (sections 1-89) checked, no fixes needed.
+- fixed 90→104
+- fixed 108 sk9, 101 red flag; s08-s09 done
+- fixed 110→251; s10 done
+- fixed 127 sk-1; s11 done
+- fixed 152 circle→291; s12-s13 done (to 161)
+- s14 done (to 173)
+- fixed 177→137; s15 done (to 187). TODO: 185 Banshee fear roll is automatic in fightAdj — must become a tapped roll (standards). Also 108/143 gas, 223 breath rolls automatic in onRound — same issue; look at how ff24/ff10 did per-round rolls (onWound pend / youPhase) or add engine 'preRound' pend.
+- s16 done (to 199)
+- s17 done (to 210)
+- fixed 212 wolf (columns swapped in book: Stamina then Skill); s18 done (to 219)
+- fixed 229 shelter→281; s19 done (to 234)
+- fixed 235 Sentinel 9/9; s20 done (to 249)
+- s21 done (to 261)
+- s22 done (to 275)
+- 285 share: no Stamina gain (book gives none); s23 done (to 288)
+- s24 done (to 300)
+- fixed 305 slay→351, 352 is sling miss →292; s25 done (to 313)
+- s26 done (to 327); 315 hide→58 confirmed by 58's text
+- s27 done (to 339)
+- s28 done (to 353)
+- s29 done (to 367)
+- s30 done (to 381)
+- s31 done (to 393)
+- s32 done; read-through complete (400 is end win). Next: make 185/108/143/223/313 per-round rolls tapped, then sims.
+- golden search running: /tmp/csw/find1.txt (WAY in command history: 345,356,327,74,31,376,156,232,72,288,2,14,368,200,52,297,210,34,235,171,213,101,339,262,113,15,104,289,158,38,75,359,19,328,146,400; EDGES in edges.txt; STRONG EAT EPS=0)
+- map: /tmp/hand/ff9_place.py drafted, insmap via /tmp/csw/insmap.sh (inserts into maps.js); fixing label overlaps
+- map v1 done, checkall 0, overlap 0 (inserted into maps.js)
+- added eatAny:4 (book: eat any time except in battle)
+- kit fixed: no lantern
+- golden FOUND and PASS (/tmp/rt/golden/ff9.json; WAY in way.txt, PREFER '^Take 0 Gold|^Ground minotaur|^Garlic|^Four dragon', EAT, STRONG). Next: simall4, browser walk, copy to repo, gate, deploy.
+- potDoses:1 (one measure per book)
+- golden re-found PASS; repo files copied; gate running /tmp/csw/gate.txt
+- LW1 mobi extracted to /tmp/lw1/ex/mobi7/book.html (pip mobi)
+- LW Combat Results Table transcribed to /tmp/lw/crt.js (from images 165/167; verified visually)
+- LW1 sections parsed: /tmp/lw1/secs.json (350, clean text, links as numbers). Next for LW: design lw engine (new sys 'lw'), see /tmp/lw/crt.js
+## Lone Wolf plan (task 70)
+- index.html already has LW hero cards: fields csI/cs, endI/end, disc[], wpns[], special[], meals, inv (backpack ≤8), gold (≤50), foe, mods; lwSheet/lwFight manual.
+- Guided engines: guided.js (T&T, GD0), sorg.js (ff/sor, SG). GX(c) picks engine by sys; guidedFor(c) at index.html:712; GD merges A actions.
+- Plan: new engine lwg.js (window.LWG(api)) with LW-native fields, same API shape as SORG (card,keyFor,label,pageFor,A,test,enter,start), hook into GX/guidedFor/SGAPI for sys 'lw'. Book files books/lw1.js with sys:'lw'. CRT in /tmp/lw/crt.js. LW1 text /tmp/lw1/secs.json.
+- ff9 DONE: commit 68f62ec, artifact 1797922198-1b47. Now task 70 LW1.
+- lwg.js written (/home/claude/gamebook/lwg.js) and wired in index.html (script tag, LG, GX, guidedFor, A merge). deploy cp list must include lwg.js!
+- /tmp/lw1/show.py LO HI prints LW1 sections
+- LW1 parser fixed (footnotes no longer truncate). secs.json regenerated.
+- LW1 defs d1 (1-45), d2 (46-95), d3 (96-185) drafted in /tmp/lw1/w. TODO fns: captured162; 147 direction via onEnter (prev=42 sets from42_147); 170 torch −3 CS (fightAdj); Laumspur meal; Alether added to engine.
+- d4 (186-235). fns needed: fullHeal (212), captured162. check 214 and 205 getPack (205 drops pack items not the Backpack).
+- LW1 all 350 defs written (d1-d6, tail) build: /tmp/lw1/build.sh → books/lw1.js

@@ -88,7 +88,7 @@ group('m_',-24.0,10.4,1.5,1.3,[
  ('cave','The Octopus’s sea-cave',(0.0,4.8),'cave','354 161 190 280 46 73 379'),
 ])
 # ---------------- the tomb and the tunnels under the cemetery (plan)
-group('h_',-11.4,10.4,1.8,1.3,[
+group('h_',-10.7,10.4,1.8,1.3,[
  ('tomb','The old tomb',(0.0,0.0),'necro','247 269 92'),
  ('tj','The T-junction under the cemetery',(0.0,1.4),'hub','129'),
  ('hideout','The pirates’ deserted hideout',(-1.6,1.4),'store','221 305 199 252'),

@@ -100,7 +100,7 @@ link('u_j128s','u_148','u_j163s','u_sw','u_171'); link('u_128','u_154','u_j154')
 link('u_j128n','u_110','u_j163n','u_nw','u_171'); link('u_171','u_j111w','u_111','u_j111e'); link('u_j163n','u_j111e','u_j154','u_163','u_j163s'); link('u_j154','u_d180','u_180'); link('u_163','u_d119','u_119')
 
 # ---------------- the Castle Plan (page 204) (k_)
-KX,KY=27.5,1.2
+KX,KY=31.4,1.2
 for k,nm,x,y,kd,ss in [
  ('118','118: the Throne Room',5,2.6,'hhall',[118]),('208','The north-west door: a caved-in corridor',1.8,1.2,'ruin',[208]),('212','The west door: the kitchens of poisoned soup',1.8,4.2,'hkitchen',[212]),
  ('176','176: the King\u2019s anteroom (robing room)',8.4,1.2,'hdress',[176]),('164','164: the Waiting Room',5,5.6,'roomx',[164]),('172','172: the Guardroom',5,8.2,'roomx',[172]),
@@ -112,7 +112,7 @@ for a,b in [('118','164'),('118','208'),('118','212'),('118','176'),('164','172'
     link('k_'+a,'k_'+b)
 
 # ---------------- the Astral Plane (page 203) (a_): x = 40 + px/28, y = 1.5 + px/28 from the picture
-AX,AY=44.0,1.5
+AX,AY=45.8,1.5
 SPH=[('120','A: the golden dome of the Crawman',520,340,'beast'),('125','The asteroid floating in space',230,400,'boulder'),('122','B: the Pondifilous Maximus on his throne',405,440,'chair'),
  ('133','The gothic gateway: the Guardian Spooks and the chest',690,475,'chest'),('192','An empty dome',165,545,'circle'),('146','The sphere of sheer pleasure',285,545,'rainbow'),
  ('124','C: the fern garden of the Kootbraker',400,565,'garden'),('138','An empty dome',560,570,'circle'),('156','The plateau: the old lady with the trombone',755,610,'spire'),
@@ -134,7 +134,7 @@ for a,b in PATHS: link('a_'+a,'a_'+b)
 link('a_125','a_144'); link('a_125','a_152'); link('a_202','a_210')
 
 # ---------------- the Dreamtime (z_)
-ZX,ZY=65.0,42.0
+ZX,ZY=67.4,42.0
 for i,(nm,kd) in zip(range(2,13),[('Falling from the cliff','chasm'),('The Voodoo doll','idol'),('The dream within a dream','whirl'),('The scrambled dragon\u2019s egg','casket'),('The swamp of Lizard Men','croc'),('The Borgia banquet','table'),('Merlin\u2019s perpetual motion spell','whirl'),('Three fireballs','light'),('SPIELUNKER','whirl'),('The fungoid forest','fungus'),('The warthog','pig')]):
     pl('z_d%d'%i,'%d: %s'%(i,nm),ZX+((i-2)%2)*7.6,ZY+((i-2)//2)*2.0,kd,['d%d'%i])
 
